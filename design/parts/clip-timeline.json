@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ebf2a56",
-            "note": "ClipTimeline (4686236, c9d6add): tracks with the kind icon and toggles, the ruler with minor ticks, the knob and corner timecode, clips in kind colors with waveforms, moves, trims and snap with the card and landing, drops, zoom and fit, narrow headers and the keys."
+            "note": "ClipTimeline (4686236, c9d6add) has tracks with the kind icon and toggles, the ruler with minor ticks, the knob and the corner timecode. It has clips in kind colors with waveforms, moves, trims and snap with the card and landing, and drops. It also has zoom and fit, narrow headers and the keys."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "ad6784e",
-            "note": "As its cells note says (c27): a box with the headers' column (13 columns under 640 px of its own width), a one-row ruler of timecode over a rule row, two rows a track with rule rows between; clips in their color's flat wash, edge and ink, a title dashed with type, the waveform in spark-levels in the color's waveform solid ink with a silent column blank, faded in faded.faded's ground, edge and ink (the waveform in the faded edge), chosen in the heavy box; the playhead's column and knob, a label's letter or a waveform's level under it kept in primary on the clip's ground. , and . nudge in place of Alt with an arrow; PageDown and PageUp, and Shift with an arrow where the terminal reports it, step a second; Shift with Delete or Backspace ripples where the Shift arrives; the zoom is the app's buttons; a thing from another part lands through the app's arrival. Every glyph from glyphs.json, the icons in their Unicode or ASCII form (sokkel-tui has no Nerd Font set yet)."
+            "note": "As its cells note gives it (c27). It is a box with the headers' column (13 columns under 640 px of its own width), and a one-row ruler of timecode over a rule row. Each track is two rows, with rule rows between tracks. The clips are in their color's flat wash, edge and ink, and a title is dashed with type. The waveform is in spark-levels in the color's waveform solid ink, and a silent column is blank. A faded clip is in faded.faded's ground, edge and ink (the waveform in the faded edge), and a chosen clip is in the heavy box. The playhead is its column and knob. A label's letter or a waveform's level under it stays, in primary on the clip's ground. , and . nudge in place of Alt with an arrow. PageDown and PageUp step a second, and so does Shift with an arrow where the terminal reports it. Shift with Delete or Backspace ripples where the terminal reports the Shift. The zoom is the app's buttons. A thing from another part lands through the app's arrival. Every glyph is from glyphs.json. The icons are in their Unicode or ASCII form (sokkel-tui has no Nerd Font set yet)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The multi-track timeline of a video editor, in a box on the card: a row per track, its header at the start (its kind's icon, its name, and with onTrackChange toggles to mute or hide it and to lock it), and its lane after it, under a ruler of timecode that fits the zoom. Clips are blocks in their color with their label, an audio clip drawing its waveform and a title dashed; the chosen ones are outlined. A press or a drag on the ruler moves the playhead, a line across every track. With onClipsChange a clip drags along its track or onto another of the same kind and either end trims it, snapped to the playhead, other clips' edges and 0, a card at the pointer saying the new start or length, never landing on another clip. With onDrop a thing dragged from another part of the same drag area lands on a track that takes it, an outline showing where. The lanes scroll sideways and down while the ruler stays at the top, the headers at the start and the playhead's timecode over both. The clips stay where they are until the app moves them.",
+    "summary": "The multi-track timeline of a video editor, in a box on the card. Each track is a row, under a ruler of timecode that fits the zoom. The track's header is at the start of the row, and its lane is after it. The header has the kind's icon and the track's name. With onTrackChange, it also has toggles to mute or hide the track and to lock it. Clips are blocks in their color with their label. An audio clip draws its waveform, and a title is dashed. The chosen clips have an outline. A press or a drag on the ruler moves the playhead, which is a line across every track. With onClipsChange, a drag moves a clip along its track or onto another track of the same kind. A drag of either end trims the clip. Both drags snap to the playhead, other clips' edges and 0, and a card at the pointer shows the new start or length. A clip never lands on another clip. With onDrop, a thing from another part of the same drag area can land on a track that takes it, and an outline shows where. The lanes scroll both ways. The ruler stays at the top, the headers stay at the start, and the playhead's timecode stays over both. The clips stay where they are until the app moves them.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ClipTimeline.tsx",
@@ -32,25 +32,25 @@
         ]
     },
     "anatomy": {
-        "box": "The whole timeline: a box on the card, edged in border, rounded by radius-surface, its text the body role. It fills its container; inside it one scroller holds the headers and the lanes, scrolling both ways.",
-        "corner": "Over the headers' column and level with the ruler: the playhead's time as timecode (HH:MM:SS:FF), in the code face with tabular figures. It stays put both ways.",
-        "headers": "The headers' column at the start, headerWidth wide (headerWidthNarrow below 640), ruled at its end; it stays at the start while the lanes scroll sideways.",
-        "trackHeader": "One track's header, as tall as its lane, ruled under: the kind's icon (named words.kinds) and the track's name, cut short; under them, with onTrackChange, the toggles.",
+        "box": "The whole timeline: a box on the card, with an edge in border, rounded by radius-surface, its text in the body role. It fills its container. One scroller inside holds the headers and the lanes, and scrolls both ways.",
+        "corner": "Over the headers' column and level with the ruler: the playhead's time as timecode (HH:MM:SS:FF), in the code face with tabular figures. It does not move when the lanes scroll, in either direction.",
+        "headers": "The headers' column at the start, headerWidth wide (headerWidthNarrow below 640), with a rule at its end. It stays at the start while the lanes scroll sideways.",
+        "trackHeader": "One track's header, as tall as its lane, with a rule under it. It has the kind's icon (named words.kinds) and the track's name, cut where it does not fit. Under them, with onTrackChange, are the toggles.",
         "kindIcon": "The track's kind: a film for video, a sound wave for audio, a T for a title; 14.",
         "trackName": "The track's name (name), cut short.",
-        "toggle": "A header's toggles, parts/button's ghost icon buttons, square at xs: words.mute (an audio track) or words.hide (a video or title track), then words.lock, each pressed while on, its icon saying which (a struck speaker, a shut eye, a shut lock).",
-        "ruler": "The ruler over the lanes, rulerHeight tall, ruled under: a labeled tick at each step, a short minor tick at each fifth of a step, and the playhead's line and knob. It stays at the top while the lanes scroll down. A press or a drag on it moves the playhead.",
-        "tick": "A labeled tick: a rule down the ruler's height in border-strong, its timecode after it, 4 in and 4 down, in the code face with tabular figures.",
-        "minorTick": "A minor tick, 1 wide and 6 tall at the ruler's foot, drawn only while a fifth of a step is at least minorTickMin wide.",
-        "playhead": "The playhead: a line 1 wide down the ruler and every lane, and a knob on the ruler's foot (12 wide, 16 tall, its foot corners rounded), the knob a slider named words.playhead whose value is the timecode.",
-        "lane": "One track's lane, as wide as the timeline at the zoom and rowHeight tall, ruled under (the last not). A locked track's lane is shaded. A press on an empty part of it lets the chosen clips go.",
-        "clip": "A clip: a block from its start to its end at the zoom (at least clipMinWidth), inset 4 from the lane's top and bottom, rounded by radius-control, a 1 wide edge, a wash and an ink in its color (by its track's kind when it names none: video blue, audio green, a title violet); a title's edge dashed. Named words.clip; a tab stop.",
-        "clipLabel": "The clip's label at its top start, 8 in and 4 down, cut short; a title's with a T before it.",
-        "waveform": "An audio clip's loudness for the part of its source it plays, mirrored about the middle, filling the clip under its label (20 from its top, 4 from its foot), in the clip's ink at 60 percent.",
-        "grip": "Each end of a clip that changes: gripWidth wide, the clip's full height; dragged, it trims that end. Under the pointer it is washed in the clip's ink at 25 percent.",
-        "landing": "Where a drag would put a clip, or a thing from outside: a dashed outline 2 wide, inset 4 from the lane's top and bottom, rounded by radius-control, as long as the clip (a thing whose length is unknown: a mark at the time, centered on it); in primary where it lands, a thing from outside washed primary at 10 percent, in destructive where it would cover another clip.",
-        "snapLine": "While an edge snaps: a line 1 wide in ring at the time it snapped to, down every lane under the ruler.",
-        "card": "While a pointer drags a clip or a grip: words.start with the new start, or words.length with the new length, on a card that follows the pointer, cardOffset right of and below it."
+        "toggle": "A header's toggles, parts/button's ghost icon buttons, square at xs: words.mute (an audio track) or words.hide (a video or title track), then words.lock. Each is pressed while on, and its icon shows which (a struck speaker, a shut eye, a shut lock).",
+        "ruler": "The ruler over the lanes, rulerHeight tall, with a rule under it. It has a labeled tick at each step, a short minor tick at each fifth of a step, and the playhead's line and knob. It stays at the top while the lanes scroll down. A press or a drag on it moves the playhead.",
+        "tick": "A labeled tick: a rule down the ruler's height in border-strong. Its timecode is after it, 4 in and 4 down, in the code face with tabular figures.",
+        "minorTick": "A minor tick, 1 wide and 6 tall at the ruler's foot. It is drawn only while a fifth of a step is at least minorTickMin wide.",
+        "playhead": "The playhead: a line 1 wide down the ruler and every lane, and a knob on the ruler's foot (12 wide, 16 tall, its foot corners rounded). The knob is a slider named words.playhead, and its value is the timecode.",
+        "lane": "One track's lane, as wide as the timeline at the zoom and rowHeight tall, with a rule under it (the last lane has none). A locked track's lane is shaded. A press on an empty part of it clears the choice of clips.",
+        "clip": "A clip: a block from its start to its end at the zoom (at least clipMinWidth wide). It is inset 4 from the lane's top and bottom, rounded by radius-control, with a 1 wide edge. Its wash and its ink are in its color. If it names no color, its track's kind gives the color: video blue, audio green, a title violet. A title's edge is dashed. It is named words.clip and is a tab stop.",
+        "clipLabel": "The clip's label at its top start, 8 in and 4 down, cut where it does not fit. A title's label has a T before it.",
+        "waveform": "An audio clip's loudness for the part of its source that it plays, mirrored about the middle. It fills the clip under its label (20 from its top, 4 from its foot), in the clip's ink at 60 percent.",
+        "grip": "Each end of a clip that can change: gripWidth wide, the clip's full height. A drag of it trims that end. Under the pointer, it has a wash of the clip's ink at 25 percent.",
+        "landing": "Where a drag would put a clip, or a thing from outside. It is a dashed outline 2 wide, inset 4 from the lane's top and bottom, rounded by radius-control, as long as the clip. For a thing of unknown length, it is a mark at the time, centered on it. It is in primary where the clip lands, and in destructive where it would cover another clip. A thing from outside also has a wash of primary at 10 percent.",
+        "snapLine": "While an edge snaps: a line 1 wide in ring at the time that it snapped to, down every lane under the ruler.",
+        "card": "While a pointer drags a clip or a grip: words.start with the new start, or words.length with the new length. It is on a card that follows the pointer, cardOffset right of and below it."
     },
     "standsOn": {"default": "card", "box": "background"},
     "options": {
@@ -61,77 +61,81 @@
         },
         "kind": {
             "values": ["video", "audio", "title"],
-            "does": "What a track holds, which sets its icon, its clips' color by default and which clips may move onto it.",
+            "does": "What a track holds. It sets the track's icon, the default color of its clips, and which clips can move onto the track.",
             "sokkel-ui": "ClipTrackKind"
         },
         "clips": {
             "type": "rows",
-            "does": "The clips: { id, track, start, duration, inPoint?, sourceDuration?, label, color?, waveform? }, times in seconds; waveform is the loudness of the clip's whole source from 0 to 1.",
+            "does": "The clips: { id, track, start, duration, inPoint?, sourceDuration?, label, color?, waveform? }, with times in seconds. waveform is the loudness of the clip's whole source from 0 to 1.",
             "sokkel-ui": "TimelineClip"
         },
         "color": {
             "values": ["blue", "green", "jade", "pink", "teal", "violet"],
-            "does": "A clip's color, one of the kind colors; by its track's kind when left out.",
+            "does": "A clip's color, one of the kind colors. Without it, the track's kind gives the color.",
             "sokkel-ui": "TimelineClip color (KindColor)"
         },
         "duration": {
             "type": "number",
-            "does": "The timeline's length in seconds; the ruler reaches at least this far, and further when a clip does."
+            "does": "The timeline's length in seconds. The ruler reaches at least this far, and further when a clip does."
         },
         "playhead": {"type": "number", "does": "Where the playhead stands, in seconds."},
         "onPlayheadChange": {
             "type": "callback",
-            "does": "Hears where the playhead goes, on a frame: a press or a drag on the ruler, or a key."
+            "does": "Tells the app where the playhead goes, on a frame: by a press or a drag on the ruler, or by a key."
         },
-        "selected": {"type": "rows", "default": [], "does": "The ids of the clips chosen, drawn outlined."},
+        "selected": {
+            "type": "rows",
+            "default": [],
+            "does": "The ids of the chosen clips, which are drawn with an outline."
+        },
         "onSelectedChange": {
             "type": "callback",
-            "does": "Hears the clips chosen: a press or Enter chooses one; with Shift, Cmd or Ctrl it adds the clip or takes it away; a press on an empty part of a lane chooses none."
+            "does": "Tells the app which clips are chosen. A press or Enter chooses one clip. With Shift, Cmd or Ctrl, it adds the clip to the choice or removes it. A press on an empty part of a lane chooses none."
         },
         "onClipsChange": {
             "type": "callback",
-            "does": "Hears [{ id, start?, duration?, inPoint?, track? }], only what changed, once a clip is moved or trimmed. Without it the clips are read-only: no grips, no drag, no Alt+arrows."
+            "does": "Tells the app [{ id, start?, duration?, inPoint?, track? }], only what changed, when a clip is moved or trimmed. Without it the clips are read-only: no grips, no drag, no Alt+arrows."
         },
         "onSplit": {
             "type": "callback",
-            "does": "Hears S: each chosen clip the playhead stands inside, and the time, on a frame. Without it S does nothing."
+            "does": "Called by S with each chosen clip that the playhead is inside, and the time, on a frame. Without it, S does nothing."
         },
         "onDelete": {
             "type": "callback",
-            "does": "Hears Delete or Backspace on the chosen clips not on a locked track; ripple true with Shift, to close the gap they leave. Without it the keys do nothing."
+            "does": "Called by Delete or Backspace with the chosen clips that are not on a locked track. With Shift, ripple is true, to close the gap that they leave. Without it, the keys do nothing."
         },
         "onDrop": {
             "type": "callback",
-            "does": "Hears { data, track, at } once a thing dragged from another part of the same drag area is let go on a track that takes it; at in seconds, snapped, clear of the track's clips when its length is known. From the keyboard it lands at the playhead."
+            "does": "Tells the app { data, track, at } when the user lets go of a thing from another part of the same drag area on a track that takes it. at is in seconds and snapped, and is clear of the track's clips when the thing's length is known. From the keyboard, the thing lands at the playhead."
         },
         "accepts": {
             "type": "callback",
-            "does": "Which things from outside a track takes; every one without it. A locked track takes none."
+            "does": "Which things from outside a track takes. Without it, a track takes every one. A locked track takes none."
         },
         "dropDuration": {
             "type": "callback",
-            "does": "How long a thing from outside lasts once dropped, in seconds, for its outline, its snapping at both ends and keeping it off the track's clips; its value's duration when that is a number by default."
+            "does": "How long a thing from outside lasts after the drop, in seconds. It sets the thing's outline and its snapping at both ends, and keeps it off the track's clips. The default is its value's duration, when that is a number."
         },
         "onTrackChange": {
             "type": "callback",
-            "does": "Hears a header's toggles as { muted }, { hidden } or { locked }; without it the headers draw none."
+            "does": "Tells the app of a header's toggles as { muted }, { hidden } or { locked }. Without it, the headers draw no toggles."
         },
         "zoom": {
             "type": "number",
-            "does": "How wide a second is drawn, in px. Left out, the fit: the length fits the lanes' width, never tighter than fitPixelsPerSecond, or than the length fitted to fitRoom when that is tighter still; past that the lanes scroll sideways. With neither zoom nor onZoomChange the timeline keeps its own zoom."
+            "does": "How wide a second is drawn, in px. Without it, the timeline uses the fit: the length fits the lanes' width. The fit is never tighter than fitPixelsPerSecond, or than the length fitted to fitRoom when that is tighter still. Past that limit, the lanes scroll sideways. With neither zoom nor onZoomChange, the timeline keeps its own zoom."
         },
         "onZoomChange": {
             "type": "callback",
-            "does": "Hears a zoom asked for with Cmd or Ctrl and the wheel, or a pinch, held around the pointer: from zoomMin to zoomMax, never under half the fit."
+            "does": "Tells the app of a zoom that the user asks for with Cmd or Ctrl and the wheel, or with a pinch, around the pointer. It is from zoomMin to zoomMax, never under half the fit."
         },
         "onFitChange": {
             "type": "callback",
-            "does": "Hears the fit as the lanes' width changes, for an app's zoom buttons to start from."
+            "does": "Tells the app the fit when the lanes' width changes, so that an app's zoom buttons can start from it."
         },
         "fps": {
             "type": "number",
             "default": 30,
-            "does": "Frames a second: the timecode's frames, what a time snaps to and how far an arrow steps."
+            "does": "Frames a second. It sets the timecode's frames, what a time snaps to and how far an arrow steps."
         },
         "snap": {
             "type": "boolean",
@@ -150,23 +154,23 @@
             "height": 56,
             "padX": 12,
             "gap": 2,
-            "note": "The name's line and the toggles' row, centered down it."
+            "note": "The name's line and the toggles' row, centered from top to bottom."
         },
         "kindIcon": {"icon": 14, "note": "6 before the name."},
         "trackName": {"text": "text.badge"},
         "ruler": {"height": 32},
         "tick": {
             "text": "text.2xs",
-            "note": "4 in from the rule, 4 down from the top; in the code face, tabular figures."
+            "note": "4 in from the rule, 4 down from the top, in the code face with tabular figures."
         },
         "minorTick": {"height": 6, "width": 1},
-        "playhead": {"height": 16, "width": 12, "note": "The knob; the line is 1 wide."},
+        "playhead": {"height": 16, "width": 12, "note": "The knob. The line is 1 wide."},
         "lane": {"height": 56},
         "clipLabel": {
             "padX": 8,
             "gap": 4,
             "text": "text.badge",
-            "note": "4 down from the clip's top, on a 16 line; a title's T is 12."
+            "note": "4 down from the clip's top, on a 16 line. A title's T is 12."
         },
         "grip": {"width": 8},
         "card": {"padX": 8, "padY": 4, "text": "text.help", "note": "In the code face, on one line."}
@@ -176,48 +180,51 @@
         "headerWidthNarrow": {"value": 112, "note": "The headers' column below 640."},
         "rowHeight": {"value": 56, "note": "A track's header and lane."},
         "rulerHeight": {"value": 32, "note": "The ruler and the corner over the headers."},
-        "clipInset": {"value": 4, "note": "A clip's and a landing's room from the lane's top and bottom."},
-        "clipMinWidth": {"value": 2, "note": "A clip is drawn at least this wide, however short at the zoom."},
+        "clipInset": {"value": 4, "note": "The room between a clip or a landing and the lane's top and bottom."},
+        "clipMinWidth": {
+            "value": 2,
+            "note": "A clip is drawn at least this wide, also when it is shorter than this at the zoom."
+        },
         "gripWidth": {"value": 8, "note": "Each trim grip at a clip's ends."},
         "snapReach": {
             "value": 8,
-            "note": "How near in px an edge comes to a time before it snaps to it; else it snaps to a frame."
+            "note": "How near in px an edge must be to a time to snap to it. Else the edge snaps to a frame."
         },
         "tickRoom": {
             "value": 88,
-            "note": "The least room a labeled tick takes: the step is the first of 1, 2, 5 and 10 frames, then 1, 2, 5, 10, 15 and 30 s, 1, 2, 5, 10, 15 and 30 min, and 1 h, that is at least this wide at the zoom."
+            "note": "The least room that a labeled tick takes. The step is the first of 1, 2, 5 and 10 frames, then 1, 2, 5, 10, 15 and 30 s, 1, 2, 5, 10, 15 and 30 min, and 1 h, that is at least this wide at the zoom."
         },
         "minorTickMin": {
             "value": 8,
-            "note": "Minor ticks, a fifth of a step apart, are drawn only while that is at least this wide."
+            "note": "Minor ticks are a fifth of a step apart. They are drawn only while that is at least this wide."
         },
         "fitPixelsPerSecond": {
             "value": 16,
-            "note": "The fit's floor: a second at least this wide, a 4 second clip's 64 px holding the first characters of its label."
+            "note": "The least width of a second at the fit. At this width, a 4 second clip has 64 px, which holds the first characters of its label."
         },
         "fitRoom": {
             "value": 960,
-            "note": "A length that would outgrow this room at the floor is fitted to this room instead, so a long timeline still fits whole on a desktop."
+            "note": "If a length is wider than this room at the least width, it is fitted to this room instead. Thus a long timeline still fits whole on a desktop."
         },
-        "defaultRoom": {"value": 640, "note": "The lanes' width taken until the scroller is measured."},
-        "zoomMin": {"value": 0.05, "note": "px a second, the narrowest a zoom asked for is drawn."},
+        "defaultRoom": {"value": 640, "note": "The lanes' width that is used until the scroller is measured."},
+        "zoomMin": {"value": 0.05, "note": "px a second: the least zoom that is drawn when a zoom is asked for."},
         "zoomMax": {"value": 600, "note": "px a second, the widest."},
-        "cardOffset": {"value": 12, "note": "How far right of and below the pointer the card stands."},
+        "cardOffset": {"value": 12, "note": "How far right of and below the pointer the card is."},
         "dragFrom": {
             "value": 4,
-            "note": "How far a mouse or pen moves pressed before a clip or a grip drags; a touch drags after a 300 ms hold that moves less than 8."
+            "note": "How far a mouse or pen moves while pressed before a clip or a grip drags. A touch drags after a 300 ms hold that moves less than 8."
         }
     },
     "states": {
         "rest": {
-            "means": "Drawn: the ruler, every track's header and lane, the clips at the zoom, the playhead in sight."
+            "means": "Drawn: the ruler, every track's header and lane, the clips at the zoom, and the playhead in sight."
         },
         "hover": {
-            "means": "The pointer is over a grip: washed in the clip's ink at 25 percent.",
+            "means": "The pointer is over a grip: the grip has a wash of the clip's ink at 25 percent.",
             "reached": "the pointer"
         },
         "focus": {
-            "means": "Keyboard focus on a clip or the playhead's knob: the frame's focus outline, focus-ring-offset outside it.",
+            "means": "Keyboard focus is on a clip or the playhead's knob: the frame's focus outline, focus-ring-offset outside it.",
             "on": "keyboard",
             "reached": "Tab"
         },
@@ -226,32 +233,32 @@
             "reached": "selected"
         },
         "title": {
-            "means": "A clip on a title track: its edge dashed, a T before its label.",
+            "means": "A clip on a title track: its edge is dashed, with a T before its label.",
             "reached": "a track of kind title"
         },
         "faded": {
-            "means": "A clip a drag carries elsewhere, or on a hidden or muted track: at half strength.",
+            "means": "A clip that is being dragged, or one on a hidden or muted track: at half strength.",
             "reached": "a drag, or hidden or muted on its track",
             "effect": {"piece": "container", "opacity": 0.5}
         },
         "locked": {
-            "means": "A locked track: its lane shaded, its clips neither move, trim, split nor delete, and it takes nothing from outside.",
+            "means": "A locked track: its lane is shaded. Its clips do not move, trim, split or delete, and it takes nothing from outside.",
             "reached": "locked on a track"
         },
         "dragging": {
-            "means": "A pointer carries a clip or one of its ends: the landing shows where it would go, snapped, the snap line where an edge snapped, the card its new start or length. A move goes along its track or onto another of its kind that is not locked; a trim never passes the source's ends or a neighbor. Let go, onClipsChange hears what changed; Escape or a lost pointer puts it back.",
-            "reached": "a press on a clip or a grip moved past dragFrom"
+            "means": "A pointer drags a clip or one of its ends. The landing shows where it would go, snapped. The snap line shows where an edge snapped, and the card shows the new start or length. A move goes along its track or onto another track of its kind that is not locked. A trim never passes the source's ends or a neighbor. When the user lets go, onClipsChange tells the app what changed. Escape or a lost pointer puts the clip back.",
+            "reached": "a press on a clip or a grip that moves past dragFrom"
         },
         "blocked": {
-            "means": "The landing would cover another clip with no free place within the clip's own length: drawn in destructive, and let go there, words.blocked is said and nothing changes. A clip let go on one goes to the nearest free place beside it when there is one.",
+            "means": "The landing would cover another clip, and there is no free place within the clip's own length. The landing is drawn in destructive. If the user lets go there, a screen reader reads words.blocked and nothing changes. If there is a free place beside the other clip, the clip goes to the nearest one.",
             "reached": "a drag over a full stretch"
         },
         "arriving": {
-            "means": "A thing from another part of the same drag area is over a track that takes it: the landing, washed, where it would be dropped.",
+            "means": "A thing from another part of the same drag area is over a track that takes it. The landing, with its wash, shows where the thing would land.",
             "reached": "onDrop and a drag from outside over a track"
         },
         "narrow": {
-            "means": "Below 640 the headers' column is headerWidthNarrow; a room narrower than the fit's floor scrolls the lanes sideways inside the box.",
+            "means": "Below 640 the headers' column is headerWidthNarrow. If the room is narrower than the fit's least width, the lanes scroll sideways inside the box.",
             "reached": "a window below 640"
         }
     },
@@ -276,13 +283,16 @@
         "playhead": {
             "rest": {
                 "ground": "primary",
-                "note": "The knob's foot corners rounded by radius-mini; the line in primary too."
+                "note": "The knob's foot corners are rounded by radius-mini. The line is in primary too."
             },
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
         "lane": {"rest": {"rule": "border"}, "locked": {"ground": "muted/50"}},
         "clip": {
-            "rest": {"radius": "radius-control", "note": "The wash, edge and ink are the clip's color's (variants)."},
+            "rest": {
+                "radius": "radius-control",
+                "note": "The clip's color gives the wash, the edge and the ink (variants)."
+            },
             "chosen": {"ring": {"color": "primary", "width": 2}},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
             "faded": {"opacity": 0.5},
@@ -293,7 +303,7 @@
             "rest": {
                 "ink": "inherit",
                 "opacity": 0.6,
-                "note": "Filled in the clip's ink; keyed by each color (clip-timeline.<color>.rest.waveform), its solid form the ink at 60 percent over the clip's flat ground."
+                "note": "Filled in the clip's ink. It is keyed by each color (clip-timeline.<color>.rest.waveform). Its solid form is the ink at 60 percent over the clip's flat ground."
             }
         },
         "grip": {"rest": {"note": "No paint of its own."}, "hover": {"note": "The clip's ink at 25 percent."}},
@@ -301,7 +311,7 @@
             "rest": {
                 "edge": "primary",
                 "radius": "radius-control",
-                "note": "Dashed, 2 wide; drawn only while a drag shows where it lands."
+                "note": "Dashed, 2 wide. It is drawn only while a drag shows where it lands."
             },
             "arriving": {"ground": "primary/10", "edge": "primary"},
             "blocked": {"edge": "destructive"}
@@ -312,7 +322,7 @@
                 "ground": "card",
                 "radius": "radius-surface",
                 "text": "text.help",
-                "note": "elevation-pop under it; the drag engine's card for a compact copy."
+                "note": "With elevation-pop under it: the drag engine's card for a compact copy."
             }
         }
     },
@@ -320,12 +330,12 @@
         {"keys": ["Tab"], "does": "Reaches the headers' toggles, the playhead's knob and each clip, in order."},
         {
             "keys": ["Enter", "Space"],
-            "does": "Chooses the clip; with Shift, Cmd or Ctrl adds it or takes it away.",
+            "does": "Chooses the clip. With Shift, Cmd or Ctrl, it adds the clip to the choice or removes it.",
             "when": "a clip has focus"
         },
         {
             "keys": ["ArrowLeft", "ArrowRight"],
-            "does": "Moves the playhead a frame earlier or later, held between 0 and the lanes' end; words.at says where. With Shift, a second.",
+            "does": "Moves the playhead a frame earlier or later, between 0 and the lanes' end. A screen reader reads words.at. With Shift, it moves a second.",
             "when": "focus is inside the timeline"
         },
         {
@@ -335,32 +345,32 @@
         },
         {
             "keys": ["Alt+ArrowLeft", "Alt+ArrowRight"],
-            "does": "Moves the chosen clips a frame along their tracks; when any would leave 0, be locked or cover another, none moves and words.blocked is said.",
+            "does": "Moves the chosen clips a frame along their tracks, all of them or none. If one would go before 0, is locked or would cover another clip, none moves and a screen reader reads words.blocked.",
             "when": "focus is inside the timeline and onClipsChange is given"
         },
         {
             "keys": ["S"],
-            "does": "Splits each chosen clip the playhead stands inside, not on a locked track, at the playhead.",
+            "does": "Splits each chosen clip that the playhead is inside, at the playhead. A clip on a locked track does not split.",
             "when": "focus is inside the timeline and onSplit is given"
         },
         {
             "keys": ["I"],
-            "does": "Trims each chosen clip's start to the playhead, its in point following, held within its source and the clip before it as a drag is; a clip on a locked track, or one the playhead stands at or past the end of, stays put. words.trimmed is said.",
+            "does": "Trims each chosen clip's start to the playhead, and its in point moves with it. The trim stays within the source and the clip before it, as a drag does. A clip on a locked track does not change, and neither does one when the playhead is at or past its end. A screen reader reads words.trimmed.",
             "when": "focus is inside the timeline and onClipsChange is given"
         },
         {
             "keys": ["O"],
-            "does": "Trims each chosen clip's end to the playhead, held within its source and the clip after it as a drag is; a clip on a locked track, or one the playhead stands at or before the start of, stays put. words.trimmed is said.",
+            "does": "Trims each chosen clip's end to the playhead. The trim stays within the source and the clip after it, as a drag does. A clip on a locked track does not change, and neither does one when the playhead is at or before its start. A screen reader reads words.trimmed.",
             "when": "focus is inside the timeline and onClipsChange is given"
         },
         {
             "keys": ["Delete", "Backspace"],
-            "does": "Deletes the chosen clips not on a locked track; with Shift, closing the gap they leave.",
+            "does": "Deletes the chosen clips that are not on a locked track. With Shift, it also closes the gap that they leave.",
             "when": "focus is inside the timeline, onDelete is given and a clip is chosen"
         },
         {
             "keys": ["Escape"],
-            "does": "Puts the carried clip back and ends the drag.",
+            "does": "Puts the dragged clip back and ends the drag.",
             "when": "a pointer drags a clip or a grip"
         }
     ],
@@ -467,83 +477,85 @@
     "appText": {
         "tracks": "Each track's name.",
         "clips": "Each clip's label.",
-        "drops": "A thing from outside names itself by its drag data's label, said in words.dropped and words.blocked."
+        "drops": "The label in the drag data of a thing from outside is its name in words.dropped and words.blocked."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The lanes' width is measured with a ResizeObserver on the scroller, less the headers' column; the fit takes defaultRoom until it is.",
-            "Moves, trims and drops run on the library's one drag engine (dnd-kit, DragDrop), whose layer (clip-timeline-drag) is fetched the first time a timeline with onClipsChange or onDrop is drawn; until then the clips are drawn and take keys but no drag. Each clip and each grip is a drag item, each track a drop target scoped to its timeline; a drop of a clip lands on no target, as the timeline places it itself.",
-            "The ruler, the corner and the headers' column are sticky in the one scroller, so both ways of scrolling keep them in sight; the playhead is scrolled into sight when the timeline is first drawn and as a key moves it.",
-            "A wheel with Cmd or Ctrl, which a trackpad's pinch sends too, zooms around the pointer, the time under it kept under it; a small delta (a trackpad) zooms faster per unit than a mouse wheel's.",
-            "Each change is said to a screen reader (polite): moved, trimmed, split, deleted, blocked, dropped, and where the playhead went by a key.",
-            "The waveform is an SVG polygon stretched over the clip, sliced to the clip's part of its source.",
-            "The card's words follow the drag through a store, as the drag engine draws the card once."
+            "A ResizeObserver on the scroller measures the lanes' width, less the headers' column. The fit uses defaultRoom until it does.",
+            "Moves, trims and drops run on the library's one drag engine (dnd-kit, DragDrop). Its layer (clip-timeline-drag) is fetched when a timeline with onClipsChange or onDrop is drawn for the first time. Until then the clips are drawn and take keys, but do not drag. Each clip and each grip is a drag item, and each track is a drop target scoped to its timeline. A dropped clip lands on no target, because the timeline places it itself.",
+            "The ruler, the corner and the headers' column are sticky in the one scroller, so they stay in sight when it scrolls either way. The playhead is scrolled into sight when the timeline is first drawn and when a key moves it.",
+            "A wheel with Cmd or Ctrl zooms around the pointer, and the time under the pointer stays under it. A trackpad's pinch sends the same event. A small delta (a trackpad) zooms faster for each unit than a mouse wheel's delta.",
+            "A screen reader reads each change (polite): moved, trimmed, split, deleted, blocked, dropped, and where a key moved the playhead.",
+            "The waveform is an SVG polygon stretched over the clip, cut to the clip's part of its source.",
+            "The card's words follow the drag through a store, because the drag engine draws the card only one time."
         ]
     },
     "drift": [],
     "cells": {
-        "width": "The width it is given, inside the box: the headers' column, 21 columns (176 px), or 13 (112 px) while the timeline's own width is under 76 columns (640 px), then the lanes across the rest. In cells narrow reads the part's own width, not the window's, as the dashboard's grid does: a part drawn in cells is not given the window, and its own width is the room the headers take from (open questions, C27).",
-        "density": "Nothing changes: the ruler is one row and a track two at either density; the 2 px gap in a header and the 4 px insets of a clip and a landing are no cells.",
+        "width": "The width that it is given, inside the box: the headers' column, then the lanes across the rest. The headers' column is 21 columns (176 px), or 13 (112 px) while the timeline's own width is under 76 columns (640 px). In cells, narrow reads the part's own width, not the window's, as the dashboard's grid does. A part drawn in cells is not given the window, and the headers take their room from the part's own width (open questions, C27).",
+        "density": "Nothing changes: the ruler is one row and a track is two at either density. The 2 px gap in a header and the 4 px insets of a clip and a landing are no cells.",
         "pieces": {
             "box": {
-                "note": "The box glyphs in border on card, corners by radius-surface. The headers' column is ruled at its end by the box's down glyph, the box's teeTop into its top and teeBottom into its foot, and the box's cross where a rule row meets it."
+                "note": "The box glyphs in border on card, corners by radius-surface. The headers' column has a rule at its end, in the box's down glyph. The rule meets the box's top in teeTop and its foot in teeBottom. Where a rule row meets it, it is the box's cross."
             },
             "corner": {
                 "rows": 1,
-                "note": "Level with the ruler, over the headers: the playhead's timecode a column in, in foreground and the help role."
+                "note": "Level with the ruler, over the headers: the playhead's timecode, a column in, in foreground and the help role."
             },
             "ruler": {
                 "rows": 1,
-                "note": "One row (a bar is one row whatever its 32 px), ruled under by a rule row, the box's across in border: the first track's top. A press or a drag on it moves the playhead."
+                "note": "One row (a bar is one row, also at 32 px). Under it is a rule row, the box's across in border, which is the first track's top. A press or a drag on the ruler moves the playhead."
             },
             "tick": {
-                "note": "A labeled tick: the box's down glyph in border-strong on the ruler's row, its timecode from the next column in muted-foreground and the 2xs role, and the box's teeBottom in border-strong under it on the rule row. At the lanes' first column the headers' rule stands for the tick at 0. A label whose tick is scrolled out of sight, or that does not fit whole, is left out. tickRoom in cells: a step is the first that is at least the larger of 10 columns (88 px) and the timecode's width and two (the tick's own column and a blank one; 13 for HH:MM:SS:FF) at the zoom, since 10 cannot hold a timecode of 11 and its tick (open questions, C27)."
+                "note": "A labeled tick is the box's down glyph in border-strong on the ruler's row. Its timecode starts at the next column, in muted-foreground and the 2xs role. Under it on the rule row is the box's teeBottom in border-strong. At the lanes' first column, the headers' rule is the tick at 0. A label is not drawn if its tick is scrolled out of sight, or if it does not fit whole. tickRoom in cells: a step is the first one that is wide enough at the zoom. It must be at least 10 columns (88 px), and at least the timecode's width and two (the tick's own column and a blank one; 13 for HH:MM:SS:FF). The second limit is necessary because 10 cannot hold a timecode of 11 and its tick (open questions, C27)."
             },
             "minorTick": {
-                "note": "The box's teeBottom in border on the rule row, a fifth of a step apart, drawn while a fifth is a column or more (minorTickMin, 8 px, is one)."
+                "note": "The box's teeBottom in border on the rule row, a fifth of a step apart. It is drawn while a fifth is a column or more (minorTickMin, 8 px, is one)."
             },
             "trackHeader": {
                 "rows": 2,
-                "note": "Two rows, the name's line and the toggles' row (56 px makes no third), ruled under by a rule row, the box's across in border teed into the box, but the last, whose rule is the box's foot."
+                "note": "Two rows, the name's line and the toggles' row (56 px makes no third). Under them is a rule row, the box's across in border, which joins the box with tees. The last track's rule is the box's foot."
             },
             "kindIcon": {"note": "A column in on the first row: film, audio-lines or type in muted-foreground."},
-            "trackName": {"note": "A column after the kind's icon, the badge role in foreground, cut with an ellipsis."},
+            "trackName": {
+                "note": "A column after the kind's icon, in the badge role in foreground, cut with an ellipsis."
+            },
             "toggle": {
-                "note": "On the second row, a column in: parts/button's ghost icon buttons at xs, three columns each (the glyph padded a column each side) and a column apart for the focus ring, pressed while on. Mute (an audio track) is volume-2, volume-x while muted; Hide (a video or title track) eye, eye-off while hidden; Lock lock-open, lock while locked."
+                "note": "On the second row, a column in: parts/button's ghost icon buttons at xs, pressed while on. Each is three columns (the glyph with a column on each side), and they are a column apart for the focus ring. Mute (an audio track) is volume-2, and volume-x while muted. Hide (a video or title track) is eye, and eye-off while hidden. Lock is lock-open, and lock while locked."
             },
             "lane": {
                 "rows": 2,
-                "note": "Its track's two rows on card, a locked track's on the locked lane's flat ground. The tracks scroll down under the ruler by whole tracks (the wheel, and focus moving to a track out of sight); the lanes sideways by columns, following the playhead a key moves and the clip focused."
+                "note": "Its track's two rows on card; a locked track's on the locked lane's flat ground. The tracks scroll down under the ruler by whole tracks (with the wheel, and when the focus moves to a track out of sight). The lanes scroll sideways by columns, and follow the playhead that a key moves and the clip with the focus."
             },
             "clip": {
                 "rows": 2,
-                "note": "The columns from round(start) to round(end) at the zoom, at least one (clipMinWidth, 2 px, is one), so clips that meet share no column; both rows on its color's flat ground (clip-timeline.<color>.rest.container), edge-start and edge-end in its flat edge at its end columns while it is two columns or more, a title's dashed-down at both. Faded (carried, or on a muted or hidden track), its ground, edge and ink take that key's faded forms (faded.faded, at half strength over card), never a dropped wash (open questions, C27). Chosen, the heavy box in primary round it: its top and foot on the rule rows over and under it (the ruler's rule over the first track, the box's foot under the last), its sides in its end columns, over the clips beside it. Keyboard focus is focus-ring-start and focus-ring-end in ring in the columns beside it on both rows, else (at the lanes' start or end) its label row in reverse video, and reverse video without color."
+                "note": "The columns from round(start) to round(end) at the zoom, at least one (clipMinWidth, 2 px, is one), so clips that meet share no column. Both rows are on its color's flat ground (clip-timeline.<color>.rest.container). While it is two columns or more, edge-start and edge-end are in its flat edge at its end columns. A title has dashed-down at both. When it is faded (dragged, or on a muted or hidden track), its ground, edge and ink take that key's faded forms (faded.faded, at half strength over card). The wash is never left out (open questions, C27). When it is chosen, the heavy box in primary is around it, over the clips beside it. The top and foot of that box are on the rule rows over and under the clip (the ruler's rule over the first track, the box's foot under the last). Its sides are in the clip's end columns. Keyboard focus is focus-ring-start and focus-ring-end in ring in the columns beside it on both rows. At the lanes' start or end, its label row is in reverse video instead. Without color, the focus is reverse video."
             },
             "clipLabel": {
                 "rows": 1,
-                "note": "A column in on the clip's first row, in its ink and the badge role, cut with an ellipsis; a title's with type's glyph and a space before it."
+                "note": "A column in on the clip's first row, in its ink and the badge role, cut with an ellipsis. A title's label has type's glyph and a space before it."
             },
             "waveform": {
                 "rows": 1,
-                "note": "An audio clip's second row, inside its end columns: a spark-levels glyph a column for the loudest sample in that column's part of the source, its level the loudness from 0 to 1 in eighths rounded up, a silent column blank. A bar rising from the row's foot stands for the wave mirrored about the middle, which one row cannot draw. In its color's waveform form (clip-timeline.<color>.rest.waveform, its solid ink: the ink at 60 percent over the clip's flat ground); in a faded clip in the color's faded edge, the nearest form resolved (open questions, C27)."
+                "note": "An audio clip's second row, inside its end columns. Each column is a spark-levels glyph for the loudest sample in that column's part of the source. Its level is the loudness from 0 to 1 in eighths, rounded up, and a silent column is blank. A bar that rises from the row's foot is used for the wave mirrored about the middle, which one row cannot draw. It is in its color's waveform form (clip-timeline.<color>.rest.waveform, its solid ink: the ink at 60 percent over the clip's flat ground). In a faded clip it is in the color's faded edge, the nearest resolved form (open questions, C27)."
             },
             "grip": {
-                "note": "A clip's end column (gripWidth, 8 px, is one) while the clip is three columns or more, so a clip of two only moves. Under the pointer both its rows are on the clip's flat edge: the ink at 25 percent is a wash of the clip's own ink that the paints cannot key by color, and a hover in cells is a hint nothing relies on (open questions, C27)."
+                "note": "A clip's end column (gripWidth, 8 px, is one) while the clip is three columns or more, so a clip of two columns only moves. Under the pointer, both its rows are on the clip's flat edge. The ink at 25 percent is a wash of the clip's own ink, and the paints cannot key it by color. A hover in cells is a hint that nothing relies on (open questions, C27)."
             },
             "playhead": {
                 "width": "1 column",
-                "note": "Its column in primary over the clips: the box's down glyph on the ruler's row and on every lane row, the box's cross on the rule rows, and playhead-knob on the ruler's rule row (12 by 16 px is one cell). Where it crosses a cell that holds a clip's label letter or a waveform level, the cell keeps its glyph and takes primary as its ink on the clip's ground: the label keeps its letter and the column still reads through it, as the web's 1 px line leaves the letter under it legible (open questions, C27). Keyboard focus on the knob is focus-ring-start and focus-ring-end in ring beside it on the rule row."
+                "note": "Its column is in primary over the clips. It is the box's down glyph on the ruler's row and on every lane row, and the box's cross on the rule rows. playhead-knob is on the ruler's rule row (12 by 16 px is one cell). Where it crosses a cell with a clip's label letter or a waveform level, the cell keeps its glyph, in primary on the clip's ground. Thus the label keeps its letter and the column is still clear, as the letter under the web's 1 px line is legible (open questions, C27). Keyboard focus on the knob is focus-ring-start and focus-ring-end in ring beside it on the rule row."
             },
             "landing": {
                 "rows": 2,
-                "note": "A dashed box over the target lane's two rows: its corners the box's by radius-control, its top and foot dashed-across, its sides dashed-down, in the landing's edge (primary, destructive when blocked); a thing from outside on the arriving landing's flat ground. A thing of unknown length is dashed-down at its time on both rows."
+                "note": "A dashed box over the target lane's two rows. Its corners are the box's by radius-control, its top and foot are dashed-across, and its sides are dashed-down. It is in the landing's edge (primary, destructive when blocked). For a thing from outside, it is on the arriving landing's flat ground. A thing of unknown length is dashed-down at its time on both rows."
             },
             "snapLine": {
                 "width": "1 column",
                 "note": "The box's down glyph in ring down every lane row and the box's cross on the rule rows, under the landing."
             },
             "card": {
-                "note": "A box (no elevation in cells) a column right of and a row under the pointer (cardOffset, 12 px), on card edged in border, its words in the help role. snapReach is one column; dragFrom is any move to another cell (4 px is under a column)."
+                "note": "A box (no elevation in cells) a column right of and a row under the pointer (cardOffset, 12 px). It is on card with an edge in border, and its words are in the help role. snapReach is one column. dragFrom is any move to another cell (4 px is under a column)."
             }
         },
         "glyphs": [
@@ -567,6 +579,6 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "Keys in cells (principle 17: no Alt chord): , and . move the chosen clips a frame earlier and later in place of Alt with the arrows, typed alike on a Norwegian and an American keyboard. PageDown and PageUp move the playhead a second earlier and later, a slider's larger step, and so does Shift with an arrow where the terminal reports it. Shift with Delete or Backspace ripples where the terminal reports the Shift (Delete's modified sequence, the kitty keyboard protocol); no typed key stands for it, since a key typed by mistake must not close gaps across a track, so where Shift does not arrive the ripple is the app's to offer among its commands. Ctrl with Space or Enter adds or takes away (Cmd never reaches a terminal). Ctrl with the wheel seldom reaches a part (a terminal zooms its own font with it), so the zoom is the app's (zoom, onFitChange and its buttons) and the wheel scrolls the tracks. A thing from another part comes through the app, which carries it and says where it is (a cell for a pointer, a track at the playhead for the keyboard); let go, the timeline says where it lands (onDrop) or that it is blocked. What the spec says to a screen reader is said in the status line (open questions, C27)."
+        "note": "Keys in cells (principle 17: no Alt chord): , and . move the chosen clips a frame earlier and later in place of Alt with the arrows. They are typed the same on a Norwegian and an American keyboard. PageDown and PageUp move the playhead a second earlier and later, a slider's larger step. Shift with an arrow does the same where the terminal reports it. Shift with Delete or Backspace ripples where the terminal reports the Shift (Delete's modified sequence, the kitty keyboard protocol). No typed key replaces it, because a key typed by mistake must not close gaps across a track. Where the terminal does not report Shift, the app can offer the ripple among its commands. Ctrl with Space or Enter adds a clip to the choice or removes it (Cmd never reaches a terminal). Ctrl with the wheel seldom reaches a part (a terminal zooms its own font with it). Thus the app sets the zoom (zoom, onFitChange and its buttons), and the wheel scrolls the tracks. A thing from another part comes through the app. The app moves it and gives its place (a cell for a pointer, a track at the playhead for the keyboard). When the user lets go, the timeline tells the app where it lands (onDrop) or that it is blocked. The status line shows what the spec gives to a screen reader (open questions, C27)."
     }
 }

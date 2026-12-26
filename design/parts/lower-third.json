@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "4b5ff68",
-            "note": "LowerThird::new(headline) with kicker, tone, size, open, span(from, to, position) and held, drawn over a picture's rect at a scale (show(ui, picture, scale): 1 over a video; show_on over a slide's canvas): the card at the lower start corner, inset 8, 12 from lg or 24 from 4xl, at most three quarters of the picture from lg, on lower-third.<tone>.rest.container's ground with the pop elevation, rounded by radius-surface; the bar 4 (6 from 4xl) in the tone's mark; the kicker in capitals, letter-spaced as the eyebrow role, in the tone's ink; the headline in terminal-foreground, balanced; sm, md and lg stepping the type and the padding with the picture's width as the sizes say. It shows as open says, else while the position is from from up to, not into, to, else always, LowerThirdResponse::changed telling the app once as the span shows and hides it; it slides 16 in from its start edge and fades over motion-base, at once with motion reduced (the app's or the system's), kept above held (the deck's captions on a stage), and is named to a screen reader by its kicker and headline while shown. The kicker is at 500 and the headline at 600, as sokkel-ui's code sets them (proposal f33)."
+            "note": "LowerThird::new(headline) has kicker, tone, size, open, span(from, to, position) and held. It is drawn over the rect of a picture at a scale (show(ui, picture, scale): 1 over a video; show_on over a slide's canvas). The card is at the lower start corner, inset 8, 12 from lg or 24 from 4xl, and is at most three quarters of the picture from lg. It is on the ground of lower-third.<tone>.rest.container with the pop elevation, rounded by radius-surface. The bar is 4 (6 from 4xl) in the tone's mark. The kicker is in capitals, letter-spaced as the eyebrow role, in the tone's ink. The headline is in terminal-foreground, balanced. In sm, md and lg, the type and the padding step with the picture's width as the sizes say. If the app gives open, the card shows as open says. If not, it shows while the position is at or after from and before to. With no span, it always shows. LowerThirdResponse::changed tells the app once each time the span shows or hides it. The card slides 16 in from its start edge and fades over motion-base, or shows at once with reduced motion (the app's or the system's). It stays above held (the deck's captions on a stage). While it shows, its kicker and headline name it to a screen reader. The kicker is at 500 and the headline at 600, as sokkel-ui's code sets them (proposal f33)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "As its cells note reads it (c111): LowerThird, the card at the picture's lower start corner, inset 8, 12 from lg or 24 from 4xl, on lower-third.<tone>.rest.container's flat ground, padded by size and the player's width; the bar a column of bar-levels' half block in the tone's mark; the kicker a row at the eyebrow role in capitals in the tone's ink, cut with the ellipsis; the headline bold in lower-third.base.rest.headline, balanced, at most three quarters of the player from lg; its lengths the player's in columns, or the canvas's share on a slide (on_canvas); kept above the rows the player holds at its foot (held); shown as open says, else while the position the app gives is in from up to to (open_change telling the app once as it comes and goes), else always. sm, md and lg differ in padding alone."
+            "note": "It is as its cells note reads it (c111). LowerThird is the card at the picture's lower start corner, inset 8, 12 from lg or 24 from 4xl. It is on the flat ground of lower-third.<tone>.rest.container, padded by size and the player's width. The bar is a column of bar-levels' half block in the tone's mark. The kicker is a row at the eyebrow role, in capitals in the tone's ink, cut with an ellipsis. The headline is bold in lower-third.base.rest.headline, balanced, and at most three quarters of the player from lg. Its lengths are the player's in columns, or the canvas's share on a slide (on_canvas). The card stays above the rows that the player holds at its foot (held). If the app gives open, the card shows as open says. If not, it shows while the position that the app gives is at or after from and before to. open_change tells the app once each time it comes and goes. With no span, it always shows. The sizes sm, md and lg differ only in padding."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A title over a video, as a documentary names who or what is on screen: a card at the picture's lower left, a solid bar in the accent down its start edge, a small kicker letter-spaced in capitals in the accent's ink and a large bold headline under it, on a dark translucent ground so it reads over any picture. It shows while the app holds it open, or while the player's playhead is within a span, sliding in from its start edge, and keeps above what the player draws at its bottom: the controls while they show, and two lines of captions while a caption track is on.",
+    "summary": "A title over a video, as a documentary names who or what is on screen. It is a card at the lower left of the picture, with a solid bar in the accent down its start edge. It has a small kicker, letter-spaced in capitals in the accent's ink, and a large bold headline under it. Its ground is dark and translucent, so that it can be read over any picture. It shows while the app keeps it open, or while the player's playhead is within a span, and slides in from its start edge. It stays above what the player draws at its bottom: the controls while they show, and two lines of captions while a caption track is on.",
     "sources": {
         "sokkel-ui": [
             "packages/presentation/src/LowerThird.tsx",
@@ -30,11 +30,11 @@
         ]
     },
     "anatomy": {
-        "container": "A card in the video player's overlay at the picture's lower start corner, inset 8 from the start and from what the player holds at its bottom (12 from a player as wide as lg, 24 from 4xl): its width the words', at most three quarters of the player from lg; on terminal/80, rounded by radius-surface, the pop elevation under it. Its corners clip the bar. A renderer whose video player keeps no playhead or publishes no held room is handed the picture's box, the position and the room held at its foot by the app (sokkel-egui's proposal f31).",
-        "bar": "The accent: a solid bar 4 wide (6 from a 4xl player) down the card's start edge, its full height, in the tone's mark.",
-        "kicker": "The small line, the app's: letter-spaced as the eyebrow role is (0.18em), in capitals, at 500, in the tone's ink; left out when the app gives none.",
-        "headline": "The large line, the app's: at 600 in terminal-foreground, balanced over as many lines as it needs and broken in a long word.",
-        "held": "What the player draws at its bottom, which the card keeps above: the controls while they show (16 spacing steps), and while a caption track is on two lines of captions at the caption size the viewer chose over where the captions sit. sokkel-ui's player publishes it as --video-bottom-held. Captions keep their own line under the card rather than moving."
+        "container": "A card in the video player's overlay at the lower start corner of the picture. It is inset 8 from the start and from what the player holds at its bottom (12 from a player as wide as lg, 24 from 4xl). It is as wide as its words, and at most three quarters of the player from lg. It is on terminal/80, rounded by radius-surface, with the pop elevation under it. Its corners clip the bar. The video player of a renderer may keep no playhead, or may not publish the held room. The app then gives the renderer the box of the picture, the position and the room held at its foot (sokkel-egui's proposal f31).",
+        "bar": "The accent: a solid bar 4 wide (6 from a 4xl player) down the card's start edge, as tall as the card, in the tone's mark.",
+        "kicker": "The app's small line: letter-spaced as the eyebrow role (0.18em), in capitals, at 500, in the tone's ink. If the app gives none, it is not drawn.",
+        "headline": "The app's large line: at 600 in terminal-foreground, balanced over as many lines as it needs. A long word breaks.",
+        "held": "What the player draws at its bottom. The card stays above it. It is the controls while they show (16 spacing steps). While a caption track is on, it is two lines of captions, at the caption size that the viewer chose, above the place of the captions. sokkel-ui's player publishes it as --video-bottom-held. Captions keep their own line under the card and do not move."
     },
     "standsOn": {"default": "terminal"},
     "options": {
@@ -42,29 +42,32 @@
             "type": "node",
             "does": "The large line: who or what is on screen, such as Juniper → Larkspur · 2024."
         },
-        "kicker": {"type": "node", "does": "The small line over it, such as Same project, new name, drawn in capitals."},
+        "kicker": {
+            "type": "node",
+            "does": "The small line over it, such as Same project, new name. It is drawn in capitals."
+        },
         "tone": {
             "values": ["primary", "neutral", "warning", "critical"],
             "default": "primary",
-            "does": "The accent: the theme's own on the terminal ground, or plain, worrying or bad news; the bar and the kicker take it. Each ink reads at 4.5:1 on the terminal ground in every theme."
+            "does": "The accent: the theme's own on the terminal ground, or plain, worrying or bad news. The bar and the kicker use it. Each ink has 4.5:1 on the terminal ground in every theme."
         },
         "size": {
             "values": ["sm", "md", "lg"],
             "default": "md",
-            "does": "How large it is drawn; each size steps up the type scale as the player grows, so it keeps its share of the picture in full screen."
+            "does": "How large it is drawn. Each size steps up the type scale as the player becomes larger, so it keeps its share of the picture in full screen."
         },
         "open": {
             "type": "boolean",
-            "does": "Whether it shows, held by the app. Left out, it shows while the playhead is within from and to, or all the time when neither is given."
+            "does": "Whether it shows, kept by the app. If the app does not give it, the card shows while the playhead is within from and to, or always when neither is given."
         },
         "from": {
             "type": "number",
-            "does": "Where it shows from, in seconds of the video it is drawn over, read off the player it is in."
+            "does": "When it starts to show, in seconds of the video that it is drawn over, read from the player that it is in."
         },
-        "to": {"type": "number", "does": "Where it hides again, in seconds: up to, not into, this second."},
+        "to": {"type": "number", "does": "When it hides again, in seconds. It does not show at this second itself."},
         "onOpenChange": {
             "type": "callback",
-            "does": "Heard with true as the playhead enters the span and false as it leaves it, when the app does not hold open."
+            "does": "Called with true when the playhead goes into the span and with false when it leaves it, if the app does not keep open."
         }
     },
     "sizes": {
@@ -74,7 +77,7 @@
             "gap": 0,
             "text": "text.xs",
             "radius": "radius-surface",
-            "note": "On the narrowest player: kicker text.2xs, headline text.xs. The headline steps to text.sm from a player as wide as lg, text.base from 3xl and text.page from 6xl; the kicker to text.xs from 3xl and text.sm from 6xl. The padding is 10 by 6 from lg and 12 by 8 from 3xl."
+            "note": "On the narrowest player: kicker text.2xs, headline text.xs. The headline steps to text.sm from a player as wide as lg, text.base from 3xl and text.page from 6xl. The kicker steps to text.xs from 3xl and text.sm from 6xl. The padding is 10 by 6 from lg and 12 by 8 from 3xl."
         },
         "md": {
             "padX": 10,
@@ -82,7 +85,7 @@
             "gap": 2,
             "text": "text.sm",
             "radius": "radius-surface",
-            "note": "On the narrowest player: kicker text.2xs, headline text.sm. The headline steps to text.base from a player as wide as md, text.page from xl, text.stat (32) from 4xl and text.display (48) from 7xl; the kicker to text.xs from lg and text.sm from 4xl. The padding is 16 by 8 from lg and 20 by 12 from 4xl."
+            "note": "On the narrowest player: kicker text.2xs, headline text.sm. The headline steps to text.base from a player as wide as md, text.page from xl, text.stat (32) from 4xl and text.display (48) from 7xl. The kicker steps to text.xs from lg and text.sm from 4xl. The padding is 16 by 8 from lg and 20 by 12 from 4xl."
         },
         "lg": {
             "padX": 12,
@@ -90,24 +93,24 @@
             "gap": 4,
             "text": "text.base",
             "radius": "radius-surface",
-            "note": "On the narrowest player: kicker text.xs, headline text.base. The headline steps to text.stat (32) from a player as wide as lg and text.display (48) from 4xl; the kicker to text.sm from lg and text.base from 4xl. The padding is 20 by 12 from lg and 24 by 16 from 4xl."
+            "note": "On the narrowest player: kicker text.xs, headline text.base. The headline steps to text.stat (32) from a player as wide as lg and text.display (48) from 4xl. The kicker steps to text.sm from lg and text.base from 4xl. The padding is 20 by 12 from lg and 24 by 16 from 4xl."
         }
     },
     "layout": {
         "inset": {
             "value": 8,
-            "note": "From the picture's start edge and from what the player holds at its bottom; 12 from a player as wide as lg, 24 from 4xl."
+            "note": "From the picture's start edge and from what the player holds at its bottom. It is 12 from a player as wide as lg, and 24 from 4xl."
         },
-        "bar": {"value": 4, "note": "The bar's width; 6 from a 4xl player."},
+        "bar": {"value": 4, "note": "The bar's width. It is 6 from a 4xl player."},
         "enter": {
             "value": "motion-base",
-            "note": "Sliding 16 in from its start edge and fading in, eased out; it slides back out as it hides. At once under reduced motion."
+            "note": "It slides 16 in from its start edge and fades in, eased out. It slides back out when it hides. With reduced motion, the change is immediate."
         }
     },
     "states": {
         "rest": {"means": "Shown: the card in its corner."},
         "hidden": {
-            "means": "Not shown: faded out and slid 16 toward its start edge, out of the reading order.",
+            "means": "Not shown: faded and moved 16 toward its start edge, out of the reading order.",
             "reached": "open false, or the playhead outside from and to, or a span with no player to read",
             "effect": {"opacity": 0}
         }
@@ -117,7 +120,7 @@
             "rest": {
                 "mark": "terminal-accent",
                 "ink": "terminal-accent",
-                "note": "mark is the bar's ground; ink the kicker's."
+                "note": "mark is the bar's ground, and ink is the kicker's."
             }
         },
         "neutral": {"rest": {"mark": "terminal-muted", "ink": "terminal-foreground"}},
@@ -134,7 +137,7 @@
     "messages": {},
     "appText": {"headline": "The large line: who or what is on screen.", "kicker": "The small line over it."},
     "cells": {
-        "width": "Its words' width and the bar, padded, at most three quarters of the player from lg, else the player less its insets. Its lengths are the player's: px in columns (a column 8.4 px) over a video in cells, or the canvas's share on a slide (parts/slide's cells); the player's width in px picks the inset, the padding and the widest it may be, as the web's container queries do.",
+        "width": "The width of its words and the bar, padded. It is at most three quarters of the player from lg, else the player less its insets. Its lengths are the player's: px in columns (a column is 8.4 px) over a video in cells, or the canvas's share on a slide (parts/slide's cells). The player's width in px sets the inset, the padding and the maximum width, as the web's container queries do.",
         "sizes": {
             "sm": {
                 "note": "Padded 8 by 4 px, 10 by 6 from lg, 12 by 8 from 3xl. The type steps are one size in a cell."
@@ -144,34 +147,34 @@
         },
         "pieces": {
             "container": {
-                "note": "At the picture's lower start corner, inset 8 px (12 from lg, 24 from 4xl) from its start and from what the player holds at its foot, on lower-third.<tone>.rest.container's flat ground (terminal/80 over the picture, flattened; no blur, no shadow)."
+                "note": "At the lower start corner of the picture, inset 8 px (12 from lg, 24 from 4xl) from its start and from what the player holds at its foot. It is on lower-third.<tone>.rest.container's flat ground (terminal/80 over the picture, flattened; no blur, no shadow)."
             },
             "bar": {
-                "note": "A column of bar-levels' fourth glyph (▌, # in ASCII) in the tone's mark down the start edge: 4 px is half a column, and the glyph keeps it without color."
+                "note": "A column of bar-levels' fourth glyph (▌, # in ASCII) in the tone's mark down the start edge. 4 px is half a column, and the glyph shows the bar without color too."
             },
             "kicker": {"note": "One row at the eyebrow role in capitals in the tone's ink, cut with the ellipsis."},
             "headline": {
                 "note": "Bold (600) in lower-third.base.rest.headline, balanced over as many rows as it needs."
             },
             "held": {
-                "note": "The rows the player holds at its foot, which the card keeps above: a deck's progress line, and two caption rows while captions are on."
+                "note": "The rows that the player holds at its foot: a deck's progress line, and two caption rows while captions are on. The card stays above them."
             }
         },
         "glyphs": ["bar-levels", "ellipsis"],
-        "note": "A terminal has no player for it to read: the app gives the position, and the span shows it while the position is in [from, to); onOpenChange is told once as it comes and goes. Hidden, nothing is drawn; the slide in and the fade are motion a cell grid does not draw. It takes no keys and no presses. From sokkel-tui's proposal, section c111."
+        "note": "A terminal has no player for it to read. The app gives the position, and the span shows the card while the position is in [from, to). onOpenChange is called once each time the card comes and goes. When it is hidden, nothing is drawn. The slide and the fade are motion that a cell grid does not draw. It takes no keys and no presses. From sokkel-tui's proposal, section c111."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "It goes in VideoPlayer's overlay, which spans the player, and places itself there; the player sets --video-bottom-held on its root, calc(where the captions sit + 2 × 1.35 × the caption size) while a caption track is on, else the controls' 16 spacing steps while they show, else 0, and the card's bottom is that plus its inset, eased as it changes.",
-            "The span is read off the player's playhead through useVideoPicture and useVideoTime, so a story or an app outside a player holds it with open.",
-            "It takes no presses (pointer-events none), so a press on it still plays or pauses the video; the player's first play button stands over it.",
-            "The card blurs what is behind it (backdrop-blur-sm): a look the web draws alone, kept out of every paint, so a renderer without a backdrop filter draws the card on terminal/80 alone (sokkel-egui's proposal f31)."
+            "It goes in VideoPlayer's overlay, which spans the player, and sets its own place there. The player sets --video-bottom-held on its root. While a caption track is on, this is calc(where the captions sit + 2 × 1.35 × the caption size). If not, it is the controls' 16 spacing steps while they show, else 0. The card's bottom is that plus its inset, eased as it changes.",
+            "The span is read from the player's playhead through useVideoPicture and useVideoTime. Thus a story or an app outside a player uses open.",
+            "It takes no presses (pointer-events none), so a press on it still plays or pauses the video. The player's first play button is over it.",
+            "The card blurs what is behind it (backdrop-blur-sm). Only the web draws this look, and no paint contains it. A renderer without a backdrop filter draws the card on terminal/80 alone (sokkel-egui's proposal f31)."
         ],
         "sokkel-egui": [
             "The video player hands its overlay the picture's rect and keeps no playhead, so LowerThird::show takes the picture's rect and the scale, span takes the position the app gives, and held the room the app holds at the picture's foot (on a stage, the SlideView's); onOpenChange is LowerThirdResponse::changed (proposal f31)."
         ],
         "sokkel-gpui": [
-            "gpui blurs no part of a window, so the ground is drawn on its paint alone, with no blur of what is behind it."
+            "gpui cannot blur a part of a window, so the ground is drawn on its paint alone, with no blur of what is behind it."
         ]
     },
     "drift": []

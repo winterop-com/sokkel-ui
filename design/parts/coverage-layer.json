@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "bf73cac",
-            "note": "As proposal c17 reads it, over the app's cells: cones and range rings stepped through cells, the rings dashed with their distances on chips, the sweep's beam turning on the app's clock and held three tenths round with motion reduced, a plain cone's fill in 24-bit and 256 colors in one wash. As the cells note reads them (c115, with the pin at dc8852e): a toned cone one wash whatever its bands, its tone's variant in its flat form (coverage-layer.<tone>.rest.container) and its edge the variant's, the primary tone among them (MapTone); a cone in a color the app gives (CoverageLayer::colors) its lines in it and no wash; opacity whole above 0 and nothing at 0; the fade over the bands and the sweep's glow not drawn (principle 21)."
+            "note": "As proposal c17 reads it, over the app's cells: cones and range rings are stepped through cells, and the rings are dashed with their distances on chips. The sweep's beam turns on the app's clock, and is held three tenths round with reduced motion. The fill of a plain cone is one wash in 24-bit and 256 colors. These rules are as the cells note reads them (c115, with the pin at dc8852e). A toned cone is one wash, whatever its bands. The wash is its tone's variant in its flat form (coverage-layer.<tone>.rest.container), and its edge is the variant's. The primary tone is one of these (MapTone). A cone in a color that the app gives (CoverageLayer::colors) has its lines in that color and no wash. The opacity is whole above 0, and nothing is drawn at 0. The fade over the bands and the glow of the sweep are not drawn (principle 21)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "What sensors cover, under the tracks: each cone a wedge from where its sensor stands, turned to its bearing and opened to its width (360 a whole disc), in its tone, fading out with distance to its range, inside a faint edge; and range rings, dashed circles at given distances round a position, each written with its distance. It answers no pointer. With sweep, a radar's beam turns round each cone: a bright leading edge with a phosphor glow fading behind it, once each period.",
+    "summary": "The area that sensors cover, under the tracks. Each cone is a wedge from the position of its sensor, turned to its bearing and opened to its width (360 is a whole disc). It is in its tone, and fades out with distance to its range, inside a faint edge. Range rings are dashed circles at given distances round a position, and each shows its distance. The layer does not respond to the pointer. With sweep, a radar's beam turns round each cone once each period: a bright leading edge, with a phosphor glow that fades behind it.",
     "sources": {
         "sokkel-ui": [
             "packages/maps/src/CoverageLayer.tsx",
@@ -30,11 +30,11 @@
         ]
     },
     "anatomy": {
-        "cone": "Bands from the sensor out, each a wedge along the great circle in the tone, faint and fading with distance so the far end all but vanishes.",
-        "edge": "Round the wedge from the sensor and back, or round the disc: 1 wide in the tone at 0.55 of full.",
+        "cone": "Bands from the sensor out, each a wedge along the great circle in the tone. They are faint and fade with distance, so that the far end is almost not visible.",
+        "edge": "A line round the wedge from the sensor and back, or round the disc. It is 1 wide in the tone at 0.55 of full.",
         "ring": "A circle at each distance, 1 wide in the tone at 0.7 of full, dashed 2 on 2.",
-        "distance": "Each ring's distance, written where its label bearing (north unless given) meets it, centered: text.2xs in muted-foreground in tabular figures on card at 80 percent, padded 4 across, rounded by radius-mini; in the unit with no more figures than it has (20 km, 2.5 NM), whole meters under a kilometer.",
-        "sweep": "With sweep, over the cones: a beam standing on a line from the sensor to its range, turning clockwise once each period (4000 ms), round a disc from north, or across a sector from one edge to the other and on until its trail has left (the turn is the width and the trail), each cone starting at its own point of the turn, drawn from its id. Its leading edge is bright in the tone (lighter in the dark scheme), with a glow fading behind it over the trail (90 degrees), both dimmer toward the range. It holds still where motion is reduced (the look's motion setting, else the system's), and stops while the map is out of sight: the document hidden, or the map's element off the screen. Held still, the beam stands three tenths of the way round its turn. A renderer with no shading per pixel may work the glow at a mesh's vertices, every 2 degrees and 6 rings behind the beam, blended between them, its leading edge keeping vertices of its own so it stays sharp (open questions, decision 14)."
+        "distance": "Each ring's distance, centered where its label bearing (north unless given) meets the ring. It is text.2xs in muted-foreground, in tabular figures, on card at 80 percent, padded 4 across, rounded by radius-mini. It is in the unit, with no more figures than it has (20 km, 2.5 NM), and in whole meters under a kilometer.",
+        "sweep": "With sweep, over the cones: a beam on a line from the sensor to its range. It turns clockwise once each period (4000 ms). Round a disc, it turns from north. Across a sector, it turns from one edge to the other, and continues until its trail has left (the turn is the width and the trail). Each cone starts at its own point of the turn, drawn from its id. The leading edge is bright in the tone (lighter in the dark scheme). A glow fades behind it over the trail (90 degrees), and both are dimmer toward the range. With reduced motion (the look's motion setting, else the system's), the beam does not move. It then stands three tenths of the way round its turn. It stops while the map is out of sight: the document hidden, or the map's element off the screen. A renderer with no shading per pixel may calculate the glow at the vertices of a mesh. The vertices are every 2 degrees and 6 rings behind the beam, and the glow is blended between them. The leading edge then keeps vertices of its own, so that it stays sharp (open questions, decision 14)."
     },
     "standsOn": {"default": "card"},
     "variants": {
@@ -42,7 +42,7 @@
             "rest": {
                 "ground": "track-friend/28",
                 "edge": "track-friend/55",
-                "note": "A cone in this tone: its nearest band's wash (ground) and its edge; a plain cone's are pieces.cone and pieces.edge. Resolved so a renderer that cannot blend has each tone's wash in its flat form (sokkel-tui's proposal c115)."
+                "note": "A cone in this tone: its nearest band's wash (ground) and its edge. A plain cone's are pieces.cone and pieces.edge. Thus a renderer that cannot blend has each tone's wash in its flat form (sokkel-tui's proposal c115)."
             }
         },
         "hostile": {"rest": {"ground": "track-hostile/28", "edge": "track-hostile/55"}},
@@ -54,7 +54,7 @@
     "options": {
         "cones": {
             "type": "rows",
-            "does": "Each cone { id, position, range, bearing?, width?, tone? }: the range in meters, the bearing in degrees from north (0), the width in degrees (360). Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground."
+            "does": "Each cone { id, position, range, bearing?, width?, tone? }: the range in meters, the bearing in degrees from north (0), the width in degrees (360). The tone is plain unless given. A tone of friend, hostile, neutral, unknown or pending is drawn in the token of that track affiliation (track-friend and the rest). The tone primary is drawn in primary. It is for what belongs to the app itself, such as the area that it serves. The tone plain is drawn in muted-foreground."
         },
         "rings": {
             "type": "rows",
@@ -65,32 +65,38 @@
             "type": "text",
             "values": ["km", "mi", "nmi"],
             "default": "km",
-            "does": "The unit the rings' distances are written in; meters below a kilometer."
+            "does": "The unit of the rings' distances. Below a kilometer, they are in meters."
         },
         "labels": {"type": "boolean", "default": true, "does": "Writes each ring's distance on it."},
-        "colors": {"type": "rows", "does": "Colors for the tones in place of their tokens."},
+        "colors": {"type": "rows", "does": "Colors that replace the tokens of the tones."},
         "opacity": {"type": "number", "default": 1, "does": "How opaque the whole layer is."},
         "visible": {"type": "boolean", "default": true, "does": "Draws the layer."},
         "sweep": {
             "type": "boolean",
             "default": false,
-            "does": "A radar's beam turning round each cone: true, or { period?, trail? }, the period in milliseconds (4000) and the trail in degrees (90). Off unless given."
+            "does": "A radar's beam that turns round each cone: true, or { period?, trail? }. The period is in milliseconds (4000) and the trail in degrees (90). It is off unless given."
         }
     },
     "sizes": {"distance": {"padX": 4, "text": "text.2xs", "radius": "radius-mini", "note": "Centered on the ring."}},
     "layout": {
         "edgeWidth": {"value": 1, "note": "The cone's edge and each ring."},
-        "sweepPeriod": {"value": 4000, "note": "How long a turn of the beam takes, in milliseconds, unless given."},
-        "sweepTrail": {"value": 90, "note": "How far behind the beam its glow reaches, in degrees, unless given."}
+        "sweepPeriod": {
+            "value": 4000,
+            "note": "How long a turn of the beam takes, in milliseconds, if the app gives no period."
+        },
+        "sweepTrail": {
+            "value": 90,
+            "note": "How far behind the beam its glow reaches, in degrees, if the app gives no trail."
+        }
     },
     "states": {
-        "rest": {"means": "The cones and rings drawn."},
+        "rest": {"means": "The cones and rings are drawn."},
         "sweeping": {
-            "means": "The beam turning round each cone.",
-            "reached": "sweep given, motion not reduced and the map in sight"
+            "means": "The beam turns round each cone.",
+            "reached": "sweep is given, motion is not reduced and the map is in sight"
         },
         "still": {
-            "means": "The beam held three tenths of the way round its turn.",
+            "means": "The beam does not move. It is three tenths of the way round its turn.",
             "reached": "sweep given and motion reduced"
         }
     },
@@ -98,20 +104,25 @@
         "cone": {
             "rest": {
                 "ground": "muted-foreground/28",
-                "note": "A plain cone's nearest band; a toned cone's is its tone's variant. Each further band less."
+                "note": "A plain cone's nearest band. A toned cone's is in the variant of its tone. Each band further out is fainter."
             }
         },
         "edge": {
-            "rest": {"edge": "muted-foreground/55", "note": "A plain cone's; a toned cone's is its tone's variant."}
+            "rest": {
+                "edge": "muted-foreground/55",
+                "note": "A plain cone's edge. A toned cone's is in the variant of its tone."
+            }
         },
-        "ring": {"rest": {"edge": "muted-foreground/70", "note": "In the tone token; plain unless given."}},
+        "ring": {
+            "rest": {"edge": "muted-foreground/70", "note": "In the token of the tone. The tone is plain unless given."}
+        },
         "distance": {
             "rest": {"ground": "card/80", "ink": "muted-foreground", "text": "text.2xs", "radius": "radius-mini"}
         },
         "sweep": {
             "rest": {
                 "ground": "muted-foreground/60",
-                "note": "The glow just behind the beam, in the cone's tone token; its leading edge at 70, toward white in the dark scheme."
+                "note": "The glow immediately behind the beam, in the token of the cone's tone. The leading edge is at 70, and mixed toward white in the dark scheme."
             }
         }
     },
@@ -119,17 +130,17 @@
     "words": {},
     "rendererSpecific": {
         "sokkel-ui": [
-            "Drawn on maplibre: the bands, edges and rings as one GeoJSON source with a fill and two line layers; a band round a hole winds the other way, so maplibre reads it as a hole.",
-            "The distances are written in the map's overlay, projected again after every move, and only those in view.",
-            "The sweep is a maplibre custom layer: one mesh of every cone, a fan in steps of 2 degrees cut into 6 rings from the sensor out, uploaded once, drawn in one call by a small WebGL2 shader projected by maplibre's own projectTile (flat map and globe). A frame sets only uniforms: where the turn stands, the trail, the opacity, the scheme and the six tone colors. The map is repainted each animation frame only while the beam turns. Positions are stored as 32-bit offsets from the mesh's own origin, which the projection's matrices take in, worked in 64 bits, so a 50 m link keeps its ends apart at any zoom; longitudes run on past 180 rather than jump back, so a cone or arc across the antimeridian stays whole. The layer deletes what it held on the GPU before it is added again, as a style rebuilt in full re-adds it without removing it."
+            "Drawn on maplibre: the bands, edges and rings are one GeoJSON source with a fill and two line layers. A band round a hole winds the other way, so maplibre reads it as a hole.",
+            "The distances are written in the map's overlay. They are projected again after every move, and only those in view are drawn.",
+            "The sweep is a maplibre custom layer: one mesh of every cone, a fan in steps of 2 degrees cut into 6 rings from the sensor out. The mesh is uploaded once. A small WebGL2 shader draws it in one call, projected by maplibre's own projectTile (flat map and globe). A frame sets only uniforms: the point of the turn, the trail, the opacity, the scheme and the six tone colors. The map is repainted in each animation frame only while the beam turns. Positions are stored as 32-bit offsets from the mesh's own origin. The projection's matrices include that origin and are calculated in 64 bits, so a 50 m link keeps its ends apart at any zoom. Longitudes continue past 180 and do not jump back, so a cone or arc across the antimeridian stays whole. The layer deletes what it kept on the GPU before it is added again, because a style that is rebuilt in full adds it again without removing it."
         ],
         "sokkel-egui": [
             "egui's painter has no shader per pixel: the sweep is a mesh whose colors are worked per vertex, every 2 degrees and 6 rings behind the beam, and blended linearly between them; the leading edge has vertices of its own, so it stays sharp."
         ],
-        "sokkel-gpui": ["gpui has no conic gradient, so the sweep's trail is a run of thin sectors."]
+        "sokkel-gpui": ["gpui has no conic gradient, so the trail of the sweep is a run of thin sectors."]
     },
     "drift": [],
     "cells": {
-        "note": "As sokkel-tui's proposal c17 reads a cone and c115 its wash. Cones and range rings are stepped through cells, the rings dashed with their distances on chips. A cone is one wash whatever bands says, its nearest band's flat form over card, since a cell cannot fade: a plain cone's coverage-layer.base.rest.cone, a toned cone's coverage-layer.<tone>.rest.container (friend, hostile, neutral, unknown, pending and primary), in 24-bit and 256 colors; a cone in a color the app gives in colors has no resolved flat form, so it lays no wash, its edges carrying it. The sweep's beam is a light line in the sweep's tone turning on the app's clock, held three tenths round while motion is reduced; its glow behind the beam is a blur below a cell, not drawn, and a sweep drawn without it is built (principle 21). opacity is a blend: the layer is drawn whole at any opacity above 0, and not at all at 0. In sixteen colors a coverage cone draws no fill: its edges carry it, and the map under it stays read (colorDepth.ansi16.mapWash)."
+        "note": "Proposal c17 of sokkel-tui reads a cone, and c115 reads its wash. Cones and range rings are stepped through cells, and the rings are dashed with their distances on chips. A cone is one wash, whatever bands says, because a cell cannot fade. The wash is the flat form of its nearest band over card, in 24-bit and 256 colors. For a plain cone it is coverage-layer.base.rest.cone. For a toned cone it is coverage-layer.<tone>.rest.container (friend, hostile, neutral, unknown, pending and primary). A cone in a color that the app gives in colors has no resolved flat form. Thus it has no wash, and only its edges show it. The sweep's beam is a light line in the sweep's tone that turns on the app's clock. With reduced motion, it is held three tenths round. The glow behind the beam is a blur smaller than a cell, and is not drawn. A sweep drawn without it is built (principle 21). opacity is a blend: the layer is drawn whole at any opacity above 0, and not at all at 0. In sixteen colors a coverage cone draws no fill. Its edges show it, and the map under it can still be read (colorDepth.ansi16.mapWash)."
     }
 }

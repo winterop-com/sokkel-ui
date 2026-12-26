@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "62cce70",
-            "note": "TitleSlide::new(headline) with kicker and subtitle: the kicker, the headline at 1.5 × text.display (72) at 600 with leading 1.25, balanced, and the subtitle at text.page in terminal-muted at most four fifths wide, 16 apart, set from the start edge and centered down the slide, at the canvas's scale. A screen reader reads the kicker, the headline (a heading at level 2) and the subtitle in that order, inside the stage's group."
+            "note": "TitleSlide::new(headline) has kicker and subtitle. The headline is at 1.5 × text.display (72) at 600 with leading 1.25, balanced. The subtitle is at text.page in terminal-muted at most four fifths wide. The kicker, the headline and the subtitle are 16 apart, set from the start edge and centered down the slide, at the canvas's scale. A screen reader reads the kicker, the headline (a heading at level 2) and the subtitle in that order, inside the stage's group."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "As its cells note reads it (c109): TitleSlide, the kicker, the title bold in title-slide.base.rest.headline balanced over the frame, the subtitle plain in title-slide.base.rest.subtitle wrapped to four fifths of it, from the frame's start, 16 px apart and centered from top to bottom, on the stage's canvas."
+            "note": "It follows its cells note (c109). TitleSlide has the kicker, then the title, bold in title-slide.base.rest.headline and balanced over the frame. The subtitle is plain in title-slide.base.rest.subtitle and wraps to four fifths of the frame. The lines are from the frame's start, 16 px apart and centered from top to bottom, on the stage's canvas."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A deck's opening slide: a kicker, a headline half again as large as the display size, and a muted subtitle under it, stacked at the stage's start and centered from top to bottom.",
+    "summary": "A deck's opening slide. It has a kicker, a headline one and a half times the display size, and a muted subtitle under it. They are stacked at the stage's start and centered from top to bottom.",
     "sources": {
         "sokkel-ui": ["packages/presentation/src/TitleSlide.tsx", "packages/presentation/src/slide-look.ts"],
         "sokkel-gpui": [
@@ -26,10 +26,10 @@
         ]
     },
     "anatomy": {
-        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. Its lines stacked 16 apart and centered from top to bottom.",
-        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "headline": "The title, the app's: 1.5 × text.display (72) at 600, leading tight, balanced, in terminal-foreground.",
-        "subtitle": "Under it, the app's: text.page (24) in terminal-muted, at most four fifths of the slide wide."
+        "container": "The slide, which fills the stage, padded 48 on every side, on the terminal ground. Its lines are stacked 16 apart and centered from top to bottom.",
+        "kicker": "The small line over the headline, which the app gives: a kicker part, in the accent, in capitals.",
+        "headline": "The title, which the app gives: 1.5 × text.display (72) at 600, leading tight, balanced, in terminal-foreground.",
+        "subtitle": "Under it, a line that the app gives: text.page (24) in terminal-muted, at most four fifths of the slide wide."
     },
     "standsOn": {"default": "terminal"},
     "options": {
@@ -48,13 +48,13 @@
     "words": {},
     "messages": {},
     "cells": {
-        "width": "The stage and its canvas as parts/slide's cells read them.",
+        "width": "The stage and its canvas, as the cells of parts/slide give them.",
         "pieces": {
             "container": {
-                "note": "Its lines from the frame's start, 16 px apart (a row on most stages), the whole centered from top to bottom."
+                "note": "Its lines start at the frame's start, 16 px apart (a row on most stages). Together they are centered from top to bottom."
             },
             "headline": {
-                "note": "The page title's role (bold) in title-slide.base.rest.headline, balanced over the frame's width; 1.5 × text.display has no larger cell."
+                "note": "The page title's role (bold) in title-slide.base.rest.headline, balanced over the frame's width. A cell has no larger size for 1.5 × text.display."
             },
             "subtitle": {
                 "note": "The page role, plain, in title-slide.base.rest.subtitle, wrapped to four fifths of the frame."

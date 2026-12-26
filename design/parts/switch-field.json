@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "b0432de",
-            "note": "Switch and SwitchField as this spec's cells read them (proposal c46): the track in columns with the thumb a status-dot at its end, without color the dot and rule, focus-ring glyphs beside it, shut on muted and faint; the row's label, the note a column on in faint, the switch at the row's end, a press anywhere on the row turning it, explain said in the status line while it has focus, a reason on a row under the label in muted-foreground; an issue's mark after the switch for a schema form's boolean. The label wraps onto the rows under it where it does not fit before the switch, the note after its last line or under it, the reason wrapping on the rows under the label (SwitchField::rows); the switch centered down the rows as sokkel-ui centers it, a press anywhere on them turning it; given fewer rows than it takes (the schema form's grid gives one) the last row is cut with the ellipsis. Shut or disabled, the label keeps its ink; the track alone says it cannot be turned."
+            "note": "Switch and SwitchField as the cells of this spec read them (proposal c46). The track is in columns with the thumb a status-dot at its end. Without color it is the dot and rule, and focus-ring glyphs are beside it. Shut, it is on muted, with the thumb in faint. The row has its label, the note a column after it in faint, and the switch at its end. A press anywhere on the row turns the switch. The status line shows explain while the switch has the focus. A reason is on a row under the label in muted-foreground. For a schema form's boolean, an issue's mark is after the switch. If the label does not fit before the switch, it wraps onto the rows under it. The note is then after its last line or under it. The reason wraps on the rows under the label (SwitchField::rows). The switch is centered down the rows as sokkel-ui centers it, and a press anywhere on them turns it. If the field is given fewer rows than it takes (the schema form's grid gives one), the last row is cut with the ellipsis. Shut or disabled, the label keeps its ink, and only the track shows that the switch cannot be turned."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "An on/off setting: its label and the switch at the row's end. The whole row is the label, so a press anywhere on it turns the switch. What it does, where the label alone does not say, is a help mark beside the label whose words show on hover or focus, rather than a line under it; a short note such as default can follow the label. A reason turns the switch off and says why in a line under the label, where it is read without hovering. The switch itself is the one every part draws, bare where a row of properties or a toolbar names it, at md or sm.",
+    "summary": "An on/off setting, with its label and the switch at the end of the row. The whole row is the label, so a press anywhere on it turns the switch. If the label alone does not tell what the switch does, a help mark is beside the label. Its words show on hover or focus, not on a line under the label. A short note such as default can come after the label. A reason disables the switch and says why in a line under the label, where the reader sees it without hover. The switch itself is the one that every part draws. It is drawn bare, at md or sm, where a row of properties or a toolbar names it.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/SwitchField.tsx",
@@ -34,48 +34,48 @@
         ]
     },
     "anatomy": {
-        "row": "The field, the whole of it its label, so a press anywhere on it turns the switch: the words at its start and the switch at its end, 16 apart at least, centered down the row; at least density.control tall, as wide as its room.",
-        "words": "The label line, then the reason under it, in a column that takes the room the switch leaves.",
-        "labelLine": "The label, then the note and the help mark after it, 6 apart; a long label breaks within its room, and the note and the help mark wrap under it, never running under the switch.",
-        "label": "The setting's name, text.sm in the ink of what it stands on; the switch's accessible name.",
-        "note": "With note: a short word after the label, such as default for a setting left at its default, text.xs in faint.",
-        "help": "With explain and no reason: a help mark after the label, a button 16 square and round with a circle-help icon 14 across in faint, muted-foreground under the pointer; parts/tooltip says the explain words on hover and on keyboard focus, and they are its accessible name.",
-        "reason": "With reason: the reason on a line under the label, text.help in muted-foreground, in place of the help mark; the switch's description to a screen reader.",
-        "switch": "The switch's track: spacing-switch-width by spacing-switch-height (the -sm lengths at sm), rounded by radius-control, a 1px edge that is clear; on primary while on, input while off. Its hit area reaches 12 past it across and 8 down and up, so a switch drawn bare takes a press near it.",
-        "thumb": "The switch's thumb: 16 square (12 at sm), radius-thumb, inside the track's edge at its start while off and moved its own width less 2 while on."
+        "row": "The field. The whole of it is its label, so a press anywhere on it turns the switch. The words are at its start and the switch at its end, at least 16 apart, centered down. It is at least density.control tall, and as wide as its room.",
+        "words": "The label line, then the reason under it, in a column that takes the room that the switch leaves.",
+        "labelLine": "The label, then the note and the help mark, 6 apart. A long label breaks within its room, and the note and the help mark wrap under it, never under the switch.",
+        "label": "The setting's name, text.sm in the ink of the ground under it. It is the switch's accessible name.",
+        "note": "With note: a short word after the label, in text.xs in faint, such as default for a setting that keeps its default.",
+        "help": "With explain and no reason: a help mark after the label, a round button 16 square. Its icon is a circle-help 14 across in faint, and in muted-foreground under the pointer. parts/tooltip shows the explain words on hover and on keyboard focus, and they are the button's accessible name.",
+        "reason": "With reason: the reason on a line under the label, text.help in muted-foreground, in place of the help mark. For a screen reader it is the switch's description.",
+        "switch": "The switch's track: spacing-switch-width by spacing-switch-height (the -sm lengths at sm), rounded by radius-control, with a clear 1px edge. It is on primary while on, and on input while off. Its hit area goes 12 past it across and 8 down and up, so a bare switch takes a press near it.",
+        "thumb": "The switch's thumb: 16 square (12 at sm), radius-thumb, inside the track's edge. It is at the track's start while off, and is moved its own width less 2 while on."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover", "sidebar"]},
     "options": {
-        "label": {"type": "text", "does": "The setting's name, beside the switch; the switch's accessible name."},
+        "label": {"type": "text", "does": "The setting's name, beside the switch. It is the switch's accessible name."},
         "explain": {
             "type": "text",
-            "does": "What turning it on does, where the label does not say: a help mark beside the label, its words shown on hover or focus."
+            "does": "What the switch does when it is on, if the label does not tell it. It is a help mark beside the label, whose words show on hover or focus."
         },
         "note": {
             "type": "node",
-            "does": "A short word after the label, quiet, such as default for a setting left at its default."
+            "does": "A short, quiet word after the label, such as default for a setting that keeps its default."
         },
         "reason": {
             "type": "node",
-            "does": "Why the setting cannot be changed now: given, the switch is disabled and the reason shows on a line under the label in place of the help mark, read without hovering, and is the switch's description."
+            "does": "Why the setting cannot be changed now. With it, the switch is disabled, and the reason shows on a line under the label in place of the help mark. The reader sees it without hover. It is the switch's description."
         },
         "checked": {
             "type": "boolean",
             "default": false,
-            "does": "Whether it is on; held from outside with onCheckedChange, or from where defaultChecked starts it.",
+            "does": "Whether the switch is on. The app keeps it with onCheckedChange, or it starts at defaultChecked.",
             "sokkel-ui": "checked, defaultChecked, onCheckedChange"
         },
-        "onCheckedChange": {"type": "callback", "does": "Hears the switch turned, with its new state."},
+        "onCheckedChange": {"type": "callback", "does": "Tells the app the switch's new state when it is turned."},
         "disabled": {
             "type": "boolean",
             "default": false,
-            "does": "Cannot be turned: the switch at disabled-opacity and out of the tab order, the row's cursor not-allowed; the label keeps its ink."
+            "does": "The switch cannot be turned. It is at disabled-opacity and out of the tab order, and the row's cursor is not-allowed. The label keeps its ink."
         },
         "size": {
             "values": ["sm", "md"],
             "default": "md",
-            "does": "The bare switch's size: md the field's, sm a toolbar's or a compact row's (the -sm lengths, a 12 thumb). The field draws md.",
+            "does": "The size of the bare switch: md is the field's, and sm is for a toolbar or a compact row (the -sm lengths, a 12 thumb). The field draws md.",
             "sokkel-ui": "Switch size"
         }
     },
@@ -92,28 +92,31 @@
     },
     "layout": {
         "thumbTravel": {"value": 14, "note": "How far the thumb moves while on: its width less 2 (10 at sm)."},
-        "switchHitX": {"value": 12, "note": "How far the switch's hit area reaches past it on each side across."},
-        "switchHitY": {"value": 8, "note": "How far the switch's hit area reaches past it above and below."}
+        "switchHitX": {"value": 12, "note": "How far the switch's hit area goes past it on each side across."},
+        "switchHitY": {"value": 8, "note": "How far the switch's hit area goes past it above and below."}
     },
     "states": {
-        "rest": {"means": "Off: the track on input, the thumb at its start."},
-        "hover": {"means": "The pointer over the help mark: its icon in muted-foreground.", "reached": "the pointer"},
+        "rest": {"means": "Off: the track is on input, with the thumb at its start."},
+        "hover": {
+            "means": "The pointer is over the help mark: its icon is in muted-foreground.",
+            "reached": "the pointer"
+        },
         "focus": {
-            "means": "Keyboard focus on the switch, or on the help mark: the focus outline in ring, focus-ring-width wide, focus-ring-offset off.",
+            "means": "Keyboard focus is on the switch, or on the help mark: the focus outline in ring, focus-ring-width wide, focus-ring-offset off.",
             "on": "keyboard",
             "reached": "Tab"
         },
         "checked": {
-            "means": "On: the track on primary, the thumb at its end.",
+            "means": "On: the track is on primary, with the thumb at its end.",
             "reached": "checked, or a press on the row, Space or Enter"
         },
         "disabled": {
-            "means": "Cannot be turned, by disabled or a reason: the switch at disabled-opacity and out of the tab order, the cursor not-allowed over the row.",
+            "means": "The switch cannot be turned, because of disabled or a reason. It is at disabled-opacity and out of the tab order, and the cursor is not-allowed over the row.",
             "reached": "disabled, or reason",
             "effect": {"piece": "switch", "opacity": "disabled-opacity", "cursor": "not-allowed", "focusable": false}
         },
         "invalid": {
-            "means": "A bare switch a form marks invalid (aria-invalid on the web): its edge critical/80 at rest, and with keyboard focus the critical edge and the invalid ring, as parts/text-field's control. A switch field itself takes no issues; a schema form says a boolean's with an issue mark after it (parts/schema-form).",
+            "means": "A bare switch that a form marks invalid (aria-invalid on the web). Its edge is critical/80 at rest. With keyboard focus, it has the critical edge and the invalid ring, as parts/text-field's control. A switch field itself takes no issues. A schema form shows a boolean's issues with an issue mark after it (parts/schema-form).",
             "reached": "the app marking the switch invalid"
         }
     },
@@ -142,7 +145,7 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches the help mark when there is one, then the switch; a disabled switch is passed over."
+            "does": "Reaches the help mark when there is one, then the switch. It does not stop at a disabled switch."
         },
         {"keys": ["Space", "Enter"], "does": "Turns the switch.", "when": "the switch has focus"},
         {"keys": ["Click"], "does": "Turns the switch: a press anywhere on the row, unless disabled."}
@@ -157,37 +160,35 @@
     },
     "cells": {
         "rows": 1,
-        "width": "The width its container gives it: the words at its start, the switch at its end.",
-        "density": "Nothing changes: the row is one row, a reason one more.",
+        "width": "The width that its container gives it, with the words at its start and the switch at its end.",
+        "density": "Nothing changes: the row is one row, and a reason is one more.",
         "pieces": {
             "row": {"rows": 1, "note": "A press anywhere on the row turns the switch."},
-            "label": {
-                "note": "In the body role, wrapping onto the rows under it where it does not fit before the switch."
-            },
+            "label": {"note": "In the body role. It wraps onto the rows under it if it does not fit before the switch."},
             "note": {"note": "A column after the label, in faint in the help role."},
             "help": {
-                "note": "No mark of its own: the status line says explain while the switch has focus, the cells form of the tooltip (principle 23)."
+                "note": "It has no mark of its own. The status line shows explain while the switch has focus, which is the cells form of the tooltip (principle 23)."
             },
             "reason": {
-                "note": "On the rows under the label, in muted-foreground in the help role, wrapping; the status line says it too while the switch has focus."
+                "note": "On the rows under the label, in muted-foreground in the help role, wrapping. The status line shows it too while the switch has focus."
             },
             "switch": {
                 "rows": 1,
                 "width": "spacing-switch-width in columns: 4 (32 px), 3 at sm (24 px).",
-                "note": "Every cell on primary while on and input while off; the dark scheme's input at 80 percent is a mix a cell cannot draw, so the token is drawn whole. Without color the track's cells are rule but the thumb's, in reverse video while on. Focus is focus-ring-start and focus-ring-end in ring in the columns either side, without color too, since reverse video is the on track's. Disabled: the track on muted and the thumb in faint, its place still saying on or off, as a cell has no opacity; where muted falls to the page's ground (sixteen colors) the track is drawn as without color, the dot and rule, in faint."
+                "note": "Every cell is on primary while on and on input while off. The dark scheme's input at 80 percent is a mix that a cell cannot draw, so the token is drawn whole. Without color, the track's cells are rule except the thumb's, in reverse video while on. Focus is focus-ring-start and focus-ring-end in ring in the columns on either side. This is so without color too, because reverse video means that the track is on. Disabled, the track is on muted and the thumb is in faint, because a cell has no opacity. The thumb's place still shows on or off. Where muted becomes the page's ground (sixteen colors), the track is drawn as without color, the dot and rule, in faint."
             },
             "thumb": {
-                "width": "1 column: status-dot in the thumb's ink (background in light; primary-foreground on and foreground off in dark) on the track's ground, in its first column while off and its last while on.",
-                "note": "A thumb drawn as a ground of its own loses its edge where it meets the page in its own color (the light scheme's white thumb on the page): the dot keeps the whole track drawn and says where the thumb is."
+                "width": "1 column: status-dot in the thumb's ink on the track's ground, in the track's first column while off and its last while on. The ink is background in light. In dark it is primary-foreground on and foreground off.",
+                "note": "The thumb is not a ground of its own. Such a thumb has no visible edge where it meets the page in the page's own color (the light scheme's white thumb on the page). With the dot, the whole track stays drawn and the thumb's place is clear."
             }
         },
         "glyphs": ["status-dot", "rule", "focus-ring-start", "focus-ring-end"],
-        "note": "From sokkel-tui's proposal, section c46, as parts/schema-form's cells first read the switch. Enter or Space turns it, as a button is pressed, and so does a press on it."
+        "note": "From sokkel-tui's proposal, section c46, as parts/schema-form's cells first read the switch. Enter or Space turns it, as they press a button, and so does a press on it."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "SwitchField takes an id, which its label's htmlFor, the switch's aria-labelledby and the reason's id are made from.",
-            "The switch is Base UI's Switch (primitives/switch), a span with role switch and a hidden input; it takes aria-invalid for the invalid state, and readOnly, which keeps a press from turning it and has no look of its own.",
+            "SwitchField takes an id. Its label's htmlFor, the switch's aria-labelledby and the reason's id are made from it.",
+            "The switch is Base UI's Switch (primitives/switch), a span with role switch and a hidden input. It takes aria-invalid for the invalid state. It also takes readOnly, with which a press does not turn it, and which has no look of its own.",
             "The help mark is a button inside the label, so a press on it does not turn the switch."
         ]
     },

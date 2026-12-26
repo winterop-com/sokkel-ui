@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "0b8d41c",
-            "note": "As its cells note reads it (c13, c93): a picked-up card moves through the grid itself, its ring in grip-vertical; the screen reader's words in the status line. With handle grip, grip-vertical in muted-foreground a column in from the end of each card's first row (SortCell::grip), a stop with its ring beside it, a press on it picking the card up and one elsewhere on the card the app's. With kind, a card dragged out of the grid goes back to its place, faint there, the status line its label, and is handed out (SortEvent::Carry, Drop) with what it carries (SortableGrid::drag_data) for the app to give the part under the pointer; back over the grid it is sorted again."
+            "note": "It follows its cells note (c13, c93). A picked-up card moves through the grid itself, with its ring in grip-vertical. The words of the screen reader are in the status line. With handle grip, each card has a grip-vertical in muted-foreground, one column in from the end of its first row (SortCell::grip). It is a tab stop with its ring beside it. A press on it picks the card up, and a press on another part of the card is for the app. With kind, a card that is dragged out of the grid goes back to its place, and is faint there. The status line shows its label. The grid gives the card to the app (SortEvent::Carry, Drop) with what it carries (SortableGrid::drag_data), and the app gives it to the part under the pointer. When the card is over the grid again, the grid sorts it again."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Cards the reader puts in order, as many across as the room holds. A card is dragged as a whole (or by a grip the app draws in it), the rest moving aside to show where it lands; letting go moves it, and Escape puts it back. With a card focused, the arrow keys move it a place, the focus following it, and Space or Enter picks it up to move it further. A screen reader hears each step.",
+    "summary": "Cards that the reader puts in order, with as many in each row as the room allows. The reader drags a whole card, or drags it by a grip that the app draws in it. The other cards move aside to show the new place. When the reader releases the card, it moves. Escape puts it back. If a card has the focus, the arrow keys move it one place, and the focus follows it. Space or Enter picks the card up to move it further. A screen reader reads each step.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Sortable.tsx (SortableGrid, SortableGroup, SortableItem, SORTABLE_WORDS)",
@@ -29,46 +29,52 @@
         ]
     },
     "anatomy": {
-        "grid": "The cards in a grid of as many equal columns as fit, each at least minItemWidth (or the whole width when narrower), 12 apart.",
-        "item": "One card's cell, its content filling it. With handle item, the whole card is the grip: a grab cursor, and the focus outline when reached by keyboard.",
-        "placeholder": "While a card is dragged, its own cell stays in place at 40 percent, as the room it will leave, and the other cards move aside.",
-        "lifted": "The copy that follows the pointer: the drag engine's card (DragDrop), shared by every drag."
+        "grid": "The cards in a grid of as many equal columns as fit, 12 apart. Each column is at least minItemWidth, or the whole width when the grid is narrower.",
+        "item": "The cell of one card, which its content fills. With handle item, the whole card is the grip. It has a grab cursor, and the focus outline when the keyboard moves the focus to it.",
+        "placeholder": "While a card is dragged, its own cell stays in place at 40 percent, as the room that it will leave. The other cards move aside.",
+        "lifted": "The copy that follows the pointer: the card of the drag engine (DragDrop), which every drag uses."
     },
     "standsOn": {"default": "background"},
     "options": {
         "items": {"type": "rows", "does": "The cards, in their order."},
-        "itemKey": {"type": "callback", "does": "Each card's key, stable across moves."},
-        "itemLabel": {"type": "callback", "does": "What a screen reader and a grip call a card."},
+        "itemKey": {"type": "callback", "does": "The key of each card, which stays the same when cards move."},
+        "itemLabel": {"type": "callback", "does": "The name of a card for a screen reader and for a grip."},
         "renderItem": {
             "type": "callback",
-            "does": "Draws a card's content, given its place, whether it is dragged, and whether it is the copy following the pointer."
+            "does": "Draws the content of a card. It gets the place of the card, whether the card is dragged, and whether it is the copy that follows the pointer."
         },
-        "onMove": {"type": "callback", "does": "Moves the card at from to to; the grid draws the order it is given."},
+        "onMove": {
+            "type": "callback",
+            "does": "Moves the card at from to to. The grid draws the order that the app gives."
+        },
         "handle": {
             "values": ["item", "grip"],
             "default": "item",
-            "does": "item: the whole card is the grip and takes the focus. grip: the app draws a SortableGrip in each card."
+            "does": "item: the whole card is the grip and gets the focus. grip: the app draws a SortableGrip in each card."
         },
         "minItemWidth": {
             "type": "length",
             "default": 192,
-            "does": "The least width of a cell; the grid fits as many across as its room holds."
+            "does": "The minimum width of a cell. The grid puts as many cells in a row as its room allows."
         },
-        "kind": {"type": "text", "does": "What a target outside the grid takes its cards as, such as a tree's folders."},
+        "kind": {
+            "type": "text",
+            "does": "The kind that a target outside the grid gets the cards as, such as the folders of a tree."
+        },
         "disabled": {"type": "boolean", "default": false, "does": "Nothing moves."},
-        "label": {"type": "text", "does": "What the grid is, for a screen reader."}
+        "label": {"type": "text", "does": "The name of the grid for a screen reader."}
     },
     "sizes": {"grid": {"gap": 12}},
-    "layout": {"minItemWidth": {"value": 192, "note": "minItemWidth's default (12rem)."}},
+    "layout": {"minItemWidth": {"value": 192, "note": "The default of minItemWidth (12rem)."}},
     "states": {
-        "rest": {"means": "The cards in their order."},
+        "rest": {"means": "The cards are in their order."},
         "focus": {
-            "means": "Keyboard focus on a card (handle item): the focus outline around it.",
+            "means": "A card has keyboard focus (handle item). The focus outline is around it.",
             "reached": "Tab",
             "on": "keyboard"
         },
         "dragging": {
-            "means": "A card is being moved: its cell stays at 40 percent, a copy follows the pointer, the rest move aside.",
+            "means": "A card moves. Its cell stays at 40 percent, a copy follows the pointer, and the other cards move aside.",
             "reached": "a drag, or Space or Enter on a focused card",
             "effect": {"opacity": 0.4}
         }
@@ -80,23 +86,27 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each card in turn (handle item), or each grip."},
+        {"keys": ["Tab"], "does": "Moves to each card in sequence (handle item), or to each grip."},
         {
             "keys": ["ArrowUp", "ArrowLeft"],
-            "does": "Moves the card a place back, the focus following it; a screen reader hears words.moved.",
+            "does": "Moves the card one place back, and the focus follows it. A screen reader reads words.moved.",
             "when": "a card has focus"
         },
         {
             "keys": ["ArrowDown", "ArrowRight"],
-            "does": "Moves the card a place on, the focus following it; a screen reader hears words.moved.",
+            "does": "Moves the card one place forward, and the focus follows it. A screen reader reads words.moved.",
             "when": "a card has focus"
         },
         {
             "keys": ["Space", "Enter"],
-            "does": "Picks the card up to move it further with the arrows; again lets it go there.",
+            "does": "Picks the card up, so that the arrows move it further. A second press puts it down there.",
             "when": "a card has focus"
         },
-        {"keys": ["Escape"], "does": "Puts a picked-up card back where it was.", "when": "a card is being moved"}
+        {
+            "keys": ["Escape"],
+            "does": "Puts a picked-up card back in the place that it had before.",
+            "when": "a card is being moved"
+        }
     ],
     "words": {"move": "Move {item}", "moved": "{item} moved to {place} of {count}"},
     "messages": {
@@ -113,23 +123,23 @@
     "appText": {"itemLabel": "Each card's name.", "label": "The grid's name."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "dnd-kit's sortable with its rect strategy, the library's one drag engine; the keys are the library's own over dnd-kit's keyboard sensor.",
+            "dnd-kit's sortable with its rect strategy, on the library's one drag engine. The keys are the library's own, over dnd-kit's keyboard sensor.",
             "The columns are a CSS grid: repeat(auto-fill, minmax(min(minItemWidth, 100%), 1fr)).",
-            "SortableList, the list beside it, is the same group in one column with a grip per row."
+            "SortableList, the list beside it, is the same group in one column with a grip on each row."
         ],
-        "sokkel-gpui": ["The other cards move aside at once, without a glide."]
+        "sokkel-gpui": ["The other cards move aside immediately, without a glide."]
     },
     "drift": [],
     "cells": {
         "gap": 1,
-        "width": "A column at each side for the focus ring, then as many equal columns as fit, each at least minItemWidth (192 px, 23 columns) or the whole width where narrower, a column apart (12 px).",
-        "density": "Rows of cards a blank row apart at regular (12 px), none at compact; each row as tall as its tallest card.",
+        "width": "A column at each side for the focus ring, then as many equal columns as fit, a column apart (12 px). Each is at least minItemWidth (192 px, 23 columns), or the whole width where that is narrower.",
+        "density": "The rows of cards are a blank row apart at regular (12 px), with none at compact. Each row is as tall as its tallest card.",
         "pieces": {
             "item": {
-                "note": "Keyboard focus is focus-ring-start and focus-ring-end in ring down each side of the card's cell, in the columns between cards. Nothing is drawn at 40 percent and no copy follows the pointer: a picked-up card moves through the grid itself as the others move aside, its ring drawn in grip-vertical while it is held, and the cell says it is held so the app may draw it as it likes. With handle grip, the grid draws each card's grip in three columns at the end of its first row, as the web's SortableGrip stands in a card's corner: grip-vertical in muted-foreground a column in from the row's end, the card's content keeping those columns. Tab reaches each grip, its focus ring beside it rather than round the card; the keys are the card's. A press on the grip picks the card up, and a press elsewhere on the card is the app's. A cell has no room for the web's grip button and its hover."
+                "note": "Keyboard focus is focus-ring-start and focus-ring-end in ring down each side of the card's cell, in the columns between cards. Nothing is drawn at 40 percent, and no copy follows the pointer. A picked-up card moves through the grid itself, and the others move aside. While it is held, its ring is drawn in grip-vertical. The cell tells the app that it is held, so the app can draw it as it wants. With handle grip, the grid draws each card's grip in three columns at the end of its first row, as the web's SortableGrip is in a card's corner. The grip is grip-vertical in muted-foreground, a column in from the row's end, and the card's content leaves those columns free. Tab reaches each grip. Its focus ring is beside it and not around the card, and the keys are the card's. A press on the grip picks the card up, and a press on another part of the card is for the app. A cell has no room for the web's grip button and its hover."
             }
         },
         "glyphs": ["grip-vertical", "focus-ring-start", "focus-ring-end"],
-        "note": "The screen reader's words (move, moved) are said in the status line. With kind, a card dragged out of the grid goes back to its place, faint there (40 percent has no cell form), and is carried out with what it carries, as the web's DragData (the kind, its label, its key), for the app to hand to the part under the pointer (index.json's pointer rule); let go there, it is the app's drop and the grid's order is kept; back over the grid it is sorted again; Escape puts it back. By the keyboard a card never leaves its grid, as a sortable item never leaves its group on the web. From sokkel-tui's proposal, sections c13 and c93."
+        "note": "The status line shows the screen reader's words (move, moved). With kind, a card that is dragged out of the grid goes back to its place, and is faint there (40 percent has no cell form). The grid gives the app what the card carries, as the web's DragData (the kind, its label, its key). The app gives that to the part under the pointer (index.json's pointer rule). If the card is released there, it is the app's drop, and the grid's order does not change. When the card is over the grid again, the grid sorts it again. Escape puts it back. With the keyboard, a card never leaves its grid, as a sortable item never leaves its group on the web. From sokkel-tui's proposal, sections c13 and c93."
     }
 }

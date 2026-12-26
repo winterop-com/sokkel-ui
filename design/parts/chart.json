@@ -11,13 +11,13 @@
             "note": "The look drawn with the painter, and all 28 kinds as ChartKinds from rows: bar, line, area, pie, donut, heatmap, scatter, histogram, boxplot, waterfall, funnel, bullet, step, range, fan, stream, dual, linked, candlestick, radar, rose, gauge, rings, treemap, sunburst, sankey, calendar and parallel, on shared axes (axis.rs) with a second value axis lined up with the first. statuses in the status colors; steps dashed across with their figures (a bullet's bands, a gauge's colors); targets and marks dashed with their labels, the value axis reaching each target; dashed; palette, and colors with an alpha; format and unit; field_names; words over the English defaults, each word left in English read from the installed catalog (ChartWords::resolved). hidden and hovered on ChartSpec: a hidden series, slice, band or stage left out with the others keeping their colors and the axes fitting the rest; an emphasized one drawn whole and the others blurred as blurred says (a line at 20 percent, an area at 4, a bar or mark at 25, the waterfall's bars and the bullet's target ticks among them). The tooltip one popup on the popover's look, at least 144 wide, the title at the medium weight, swatches 10 square rounded radius-mini, the figures in the code face at 450; the axis pointer a dashed muted line over lines and a muted band at 14 percent behind bars. ChartLegend made of buttons: a press, Enter or Space hides an entry, struck through with a hollow swatch; hover or focus emphasizes it; each kind lists what the web's lists, nothing for a heatmap, box plot, gauge or calendar. The linked and candlestick kinds zoom by the slider under the last panel, a drag, a pinch or Ctrl and the wheel, opening on zoom; ohlc with its volume panel, and averages. label (ChartSpec::label): the chart one AccessKit image node named by it, its tooltip and legend entries nodes of their own; a ChartPanel's or TimeSeriesPanel's chart that names none is named by the panel's title. A sunburst names every slice of 18 degrees or more along its ring, as ECharts' minAngle, a long name running over its edges and faded with its slice; a calendar's cells stretch to the room, as ECharts lays out the web's cellSize ['auto', 'auto'] (a95b390). minStep (ChartSpec::min_step) widens every value axis' round step to it, a scatter's y axis and linked panels sharing one scale too, and a two-axis chart's axes each take their own (ChartAxis::min_step), the spec's where they set none, the right axis lined up with the left keeping it; LineChart::min_step and BarChart::min_step on the panels' charts (d355ad9). As of ec8e76b8 the bar, line and area options of the second stage: stack (Stack, percent through ChartSpec::pivot), horizontal (BarChart::lying), fit (LineChart::fit), dashed and the stacked bars' 1 wide edge in card (BarChart::bar_look); the rest is drift."
         },
         "sokkel-tui": {
-            "state": "built",
-            "as_of": "e0a6987",
-            "note": "The time series panel's lines and areas, stacked and stepped series, the legend hiding series, marks and targets, the tooltip said in the status line, on the chart paints (c14). The other kinds as the cells note reads them (C36), in ChartPanel: bars up and along, grouped and stacked, in spark-levels and bar-levels eighths (ASCII whole cells, # from half), a bar starting inside a cell in the ground's block over its color and in sixteen colors reverse video with the bar's index as ink; without color each series a shade by its order from the darkest, the first keeping its eighths at a free end; a waterfall at most 5 columns, rises good, falls critical, the total chart-2, its steps joined by dashed-across; a gauge on the stat tile's meter; a heatmap in shades' four glyphs on one token, the first token's two shades then whole blocks on several, showScale, missing cells; a donut and a pie as a bar of their slices (the donut's total over it); a funnel in chart-2; BarGauge a row a reading. A hidden legend entry in chart.base.hidden.legendItem's faded.hidden ink with swatch-hollow, its name struck. As the cells note reads them (c98 to c101): a scatter's points two by two dots on two value axes, its size said; a histogram's bins cut as binsFor cuts them, a band whole each; a box plot up and along in the lightest shade with the median heavy, whiskers capped by the box's tees, outliers hollow; a bullet's bands as shades, the bar in eighths and the target a heavy tick; a range in the lightest shade with its middle through it; a fan's bands deepening inward, its median bridged from the history and the truth in foreground; a stream stacked in eighths about the middle; a two-axis chart, the end's figures without a grid; linked panels each with its name row, its own axis and weight, a hanging one from its top; a candlestick in one column a category, OHLC bars, the volume panel and the moving averages, the fall a shade of its own without color. The zoom's window as the app gives it (ChartPanel::zoom, ChartZoom, in percent or by its first and last category): linked panels and the candlestick drawn and said for the categories in view alone, each value axis fitting them, the moving averages read from the closes before the window too. As the cells note reads them with the pin at dc8852e: the zoom's slider of two thumbs in a row under the last panel's categories, the axis in rule, the window rule-heavy in primary, each end a status-dot in ring, each a Tab stop with the focus ring beside it (ChartPanel::zoom_focus, ZoomEnd; reverse video without color); the arrows moving the end with focus a category, PageUp and PageDown the window by its width, Home and End to the axis's ends (ChartPanel::zoom_key); the pointer where the terminal reports it, a drag on an end, on the window or across a panel and Ctrl with the wheel (ChartPanel::zoom_pointer, ZoomGrab); each answering with a window (ChartZoom::Window) the app holds, said in the status line (ChartPanel::say_window, Mon to Fri, words.to). The calendar (ChartKind::Calendar): a heatmap of days in shades' four glyphs in colors.value's token, a day with no figure missing; one month a wall calendar of 34 columns, a day its date then two columns of its shade; more months running their weeks across in seven rows, a day two columns, one where the weeks do not all fit; the day under the pointer said in the status line. Its own: the weekdays' and months' names are sokkel-tui's words (ChartWords::weekdays, months), English unless the app gives its locale's, where the web's come from its locale library. minStep (ChartPanel::min_step, e0a6987): every value axis' figures and grid lines at least that far apart, its ends held to whole steps (an end range fixes stays), the middle figure the whole step nearest the true middle and left out where that step is an end, so counts from 0 to 1 are written at 0 and 1: bars up and along, waterfalls, box plots, bullets, a scatter's y axis, ranges, fans, every linked panel, a candlestick and its volume panel, and a two-axis chart's axes, the end axis' own by ChartPanel::right_min_step, the chart's where it sets none. Its own: where min_step is not set the least step is one step of the last place decimals writes (decimals 0 by default, so 1), as a terminal axis writes its figures to decimals and has no finer step to write; no scale is shared between charts, each linked panel keeping its own axis. Not drawn: the kinds the cells note does not read at a panel's size."
+            "state": "partial",
+            "as_of": "86b0984",
+            "note": "It draws the lines and areas of the time series panel, stacked and stepped series, the legend that hides series, and marks and targets, on the chart paints (c14). The status line shows the tooltip. ChartPanel draws the other kinds as the cells note says (C36). Bars go up and along, grouped and stacked, in the eighths of spark-levels and bar-levels (in ASCII whole cells, # from half). A bar that starts inside a cell is in the ground's block over its color. In sixteen colors it is reverse video with the bar's index as ink. Without color, each series is a shade by its order from the darkest, and the first keeps its eighths at a free end. A waterfall is at most 5 columns, with rises good, falls critical and the total chart-2, and dashed-across joins its steps. A gauge is on the meter of the stat tile. A heatmap is in the four glyphs of shades on one token. On several tokens, it is the first token's two shades, then whole blocks. It has showScale and missing cells. A donut and a pie are a bar of their slices (with the donut's total over it), and a funnel is in chart-2. BarGauge has one row for each reading. A hidden legend entry is in the faded.hidden ink of chart.base.hidden.legendItem with swatch-hollow, and its name is struck. The next kinds are also as the cells note says (c98 to c101). The points of a scatter are two by two dots on two value axes, and the status line shows their size. The bins of a histogram are cut as binsFor cuts them, each a whole band. A box plot goes up and along in the lightest shade, with the median heavy, the whiskers capped by the box's tees and the outliers hollow. The bands of a bullet are shades, with the bar in eighths and the target a heavy tick. A range is in the lightest shade with its middle through it. The bands of a fan become deeper inward, with its median bridged from the history and the truth in foreground. A stream is stacked in eighths about the middle. A two-axis chart has the figures of the end axis without a grid. Linked panels each have a name row, an axis and a weight of their own, and a hanging one is drawn from its top. A candlestick is one column for each category, with OHLC bars, the volume panel and the moving averages. Without color, the fall is a shade of its own. The app gives the window of the zoom (ChartPanel::zoom, ChartZoom, in percent or by its first and last category). Linked panels and the candlestick then show only the categories in view, also in the status line, and each value axis fits them. The moving averages also read the closes before the window. The zoom's slider is as the cells note says with the pin at dc8852e. It has two thumbs, in a row under the categories of the last panel, with the axis in rule and the window rule-heavy in primary. Each end is a status-dot in ring, and a Tab stop with the focus ring beside it (ChartPanel::zoom_focus, ZoomEnd; reverse video without color). The arrows move the end that has the focus by a category. PageUp and PageDown move the window by its width, and Home and End move the end to the ends of the axis (ChartPanel::zoom_key). Where the terminal reports the pointer, a drag works on an end, on the window or across a panel, and so does Ctrl with the wheel (ChartPanel::zoom_pointer, ZoomGrab). Each of these answers with a window (ChartZoom::Window) that the app keeps. The status line shows it (ChartPanel::say_window, Mon to Fri, words.to). The calendar (ChartKind::Calendar) is a heatmap of days in the four glyphs of shades, in the token of colors.value, and a day with no figure is missing. One month is a wall calendar of 34 columns, where a day is its date, then two columns of its shade. More months run their weeks across in seven rows, where a day is two columns, or one where the weeks do not all fit. The status line shows the day under the pointer. One difference is its own: the names of the weekdays and months are sokkel-tui's words (ChartWords::weekdays, months). They are English unless the app gives the names of its locale, and the web's come from its locale library. minStep (ChartPanel::min_step, e0a6987): the figures and grid lines of every value axis are at least that far apart. The ends of the axis are at whole steps (an end that range fixes stays). The middle figure is the whole step nearest the true middle, and is left out where that step is an end. Thus counts from 0 to 1 are written at 0 and 1. This is so for bars up and along, waterfalls, box plots, bullets, the y axis of a scatter, ranges, fans, every linked panel, a candlestick and its volume panel, and the axes of a two-axis chart. The end axis has its own by ChartPanel::right_min_step, or the chart's where it sets none. A second difference is its own: where min_step is not set, the least step is one step of the last place that decimals writes (decimals is 0 by default, so 1). The reason is that a terminal axis writes its figures to decimals and has no finer step to write. Charts do not share a scale, and each linked panel keeps its own axis. It does not draw the kinds that the cells note does not give at a panel's size."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The look every chart kind shares, drawn from rows: a chart takes rows, a kind that says how to draw them and the fields to read, and draws in the theme it sits in. Quiet axes in border with their labels in muted-foreground, grid lines across the value axis a step lighter than the border, series in the theme's categorical order (or the colors a spec names, or each run state's status color with statuses), a line one and a half wide, bars at most 28 wide, a tooltip on the popover's look with a swatch, a label and a figure per series, dashed lines across at a scale's steps and down at marked categories, and a legend beside the chart whose entries hide or emphasize their series. A figure that is not there is the dash, and is left out of a tooltip. A candlestick draws open, high, low and close per category, rises in good and falls in critical, with an optional volume panel, moving averages and zoom. This spec is the look and the shared behavior. Bar, line and area add no pieces of their own beyond it, so their options are here; the gauge's dial and the heatmap's cells and scale are parts/gauge-panel's and parts/heatmap-panel's; the other kinds are not specified one by one yet. The frame around a chart (title, menu, export, expand, data view, loading, empty and failed) is parts/dashboard-panel's.",
+    "summary": "The look that every chart kind shares. A chart takes rows, a kind that says how to draw them, and the fields to read. It draws in the theme that it sits in. The axes are quiet, in border, with their labels in muted-foreground. The grid lines go across the value axis, a step lighter than the border. The series are in the categorical order of the theme (or in the colors that a spec names, or with statuses in the status color of each run state). A line is one and a half wide, and bars are at most 28 wide. A tooltip has the look of the popover, with a swatch, a label and a figure for each series. Dashed lines go across at the steps of a scale and down at marked categories. A legend beside the chart has entries that hide or emphasize their series. A figure that is not there is the dash, and is left out of a tooltip. A candlestick draws open, high, low and close for each category. Rises are in good and falls in critical, and it has an optional volume panel, moving averages and zoom. This spec is the look and the shared behavior. Bar, line and area add no pieces of their own, so their options are here. The dial of the gauge is in parts/gauge-panel, and the cells and the scale of the heatmap are in parts/heatmap-panel. The other kinds do not have a spec of their own yet. The frame around a chart (title, menu, export, expand, data view, loading, empty and failed) is parts/dashboard-panel.",
     "sources": {
         "sokkel-ui": [
             "packages/charts/src/look.ts",
@@ -45,31 +45,31 @@
         ]
     },
     "anatomy": {
-        "plot": "The chart's box: it fills the box it is given (an app or a frame gives it a size) and draws on what is under it, with no ground of its own (backgroundColor transparent). The grid inside it keeps 4 at the start and the foot, 10 at the end and the top (more at the top while a marked category's label needs the room), and grows to hold the axis labels.",
-        "axisLine": "The category or time axis' line along the plot's foot, 1 wide in border; a value axis draws none. No ticks.",
-        "axisLabel": "An axis' labels, in the sans face at chart-text-size, in muted-foreground; a value axis hides labels that would overlap and writes its figures short, by the spec's format and unit. An axis' name at chart-text-size-small.",
-        "gridLine": "A line across the plot at each value-axis step, 1 wide, in the border mixed 65 percent into the card (oklab); category and time axes draw none. The steps are never closer than minStep, so a value axis over counts with minStep 1 lines up at whole figures only.",
-        "series": "A series' marks in its color: the spec's colors for that name, else the spec's palette in order, else the theme's order (palette). A line 1.5 wide with its points hidden until hovered (5 across); an area under it fading from the color at 40 percent of the card to 4 percent (55 to 30 stacked), or solid; a bar at most 28 wide, its far corners rounded by a share of the radius (a stack's at its far end alone), stacked bars parted by a 1 wide edge in card, a bar of zero with baseline a line 1 tall; a point 7 across at 85 percent. A slice is edged in card; a heatmap's cell is parts/heatmap-panel's.",
-        "reference": "A series the spec draws dashed: a reference, such as a target or the period before, as a dashed line 1.25 wide with no area, and no points but a lone one.",
-        "lonePoint": "A figure on a line with none before it and none after: the line has nothing to join it to, so it is drawn as a dot 5 across in the series' color, always shown, on a reference too. In every kind that draws a line: line, area, step, range's middle, fan's median and observed line, linked, dual's lines and the candlestick's averages. The line's other points stay as the kind has them.",
-        "stepLine": "Each step of the spec's scale after the first, a dashed line 1 wide across the plot at its value in the step's color (muted-foreground when it names none), its figure written at its end over the line at chart-text-size-small.",
-        "markLine": "Each of the spec's marks, a dashed line 1 wide down the plot at its category in the mark's color (muted-foreground when it names none), its label at its top at chart-text-size-small.",
-        "axisPointer": "While the pointer is over the plot: a dashed line 1 wide in muted-foreground at the hovered category, or a shade of muted-foreground at 14 percent behind its bars.",
-        "tooltip": "The hovered category's figures on every popup's look: popover ground, a 1px border-strong edge, radius-surface, elevation-pop, on the popup layer (layer-popover), padded 10 across and 6 down, text.xs. The category over its rows at weight 450; a row per series with a figure: its swatch, its name, its figure at the end.",
-        "tooltipSwatch": "A row's swatch, 10 square, rounded radius-mini, in its series' color.",
+        "plot": "The chart's box. It fills the box that it is given (an app or a frame gives it a size). It draws on what is under it and has no ground of its own (backgroundColor transparent). The grid inside it keeps 4 at the start and the foot, and 10 at the end and the top (more at the top while the label of a marked category needs the room). The grid makes more room to hold the axis labels.",
+        "axisLine": "The line of the category axis or the time axis along the plot's foot, 1 wide in border. A value axis draws no line. There are no ticks.",
+        "axisLabel": "The labels of an axis, in the sans face at chart-text-size, in muted-foreground. A value axis hides labels that would overlap, and writes its figures short, by the spec's format and unit. An axis name is at chart-text-size-small.",
+        "gridLine": "A line across the plot at each step of the value axis, 1 wide, in the border mixed 65 percent into the card (oklab). Category and time axes draw none. The steps are never closer than minStep. Thus a value axis for counts with minStep 1 has lines at whole figures only.",
+        "series": "The marks of a series, in its color. The color is the one that the spec's colors give for its name, else the next of the spec's palette, else the next of the theme's order (palette). A line is 1.5 wide, and its points are hidden until hover (5 across). An area under it fades from the color at 40 percent of the card to 4 percent (55 to 30 stacked), or is solid. A bar is at most 28 wide, and its far corners are rounded by a share of the radius. A stack is rounded at its far end only. An edge 1 wide in card divides stacked bars. With baseline, a bar of zero is a line 1 tall. A point is 7 across at 85 percent. A slice has an edge in card. For the cell of a heatmap, see parts/heatmap-panel.",
+        "reference": "A series that the spec draws dashed: a reference, such as a target or the period before. It is a dashed line 1.25 wide with no area, and with no points except a lone one.",
+        "lonePoint": "A figure on a line with none before it and none after it, so there is nothing to join it to. It is a dot 5 across in the series' color. It always shows, also on a reference. This is so in every kind that draws a line: line, area, step, the middle of range, the median and observed line of fan, linked, the lines of dual, and the averages of the candlestick. The other points of the line stay as the kind has them.",
+        "stepLine": "Each step of the spec's scale after the first: a dashed line 1 wide across the plot at its value, in the step's color (muted-foreground when it names none). Its figure is at the end, over the line, at chart-text-size-small.",
+        "markLine": "Each of the spec's marks: a dashed line 1 wide down the plot at its category, in the mark's color (muted-foreground when it names none). Its label is at the top at chart-text-size-small.",
+        "axisPointer": "While the pointer is over the plot: a dashed line 1 wide in muted-foreground at the category under the pointer, or a shade of muted-foreground at 14 percent behind its bars.",
+        "tooltip": "The figures of the category under the pointer, with the look of every popup: popover ground, a 1px border-strong edge, radius-surface, elevation-pop, on the popup layer (layer-popover), padded 10 across and 6 down, text.xs. The category is over its rows at weight 450. There is a row for each series with a figure: its swatch, its name, and its figure at the end.",
+        "tooltipSwatch": "The swatch of a row, 10 square, rounded radius-mini, in its series' color.",
         "tooltipLabel": "A row's series name, in muted-foreground.",
-        "tooltipValue": "A row's figure at its end, 16 after the name at least, in the code face at weight 450 with tabular figures, in popover-foreground.",
-        "legend": "ChartLegend, beside the chart rather than in it: a wrapping row of entries 4 apart (list), or a list table of each series with its min, max, mean and current figure (table, parts/table's list variant, unframed).",
-        "legendItem": "An entry: a button holding its swatch and label (and its figure with figures), 24 tall, padded 6 across, 6 between swatch and label, radius-md, text.xs in muted-foreground; a finger tall below md. A press, Enter or Space hides or shows its series; hover or focus emphasizes it.",
-        "legendSwatch": "An entry's swatch, 10 square, rounded radius-mini, in its series' color; hollow (a 1 wide inset ring in the entry's ink) while its series is hidden.",
+        "tooltipValue": "The figure of a row at its end, at least 16 after the name, in the code face at weight 450 with tabular figures, in popover-foreground.",
+        "legend": "ChartLegend, beside the chart and not in it. It is a wrapping row of entries 4 apart (list), or a list table of each series with its min, max, mean and current figure (table, the list variant of parts/table, without a frame).",
+        "legendItem": "An entry: a button that holds its swatch and label (and its figure with figures). It is 24 tall, padded 6 across, 6 between swatch and label, radius-md, text.xs in muted-foreground. Below md, it is as tall as a touch target. A press, Enter or Space hides or shows its series. Hover or focus emphasizes it.",
+        "legendSwatch": "The swatch of an entry, 10 square, rounded radius-mini, in its series' color. While its series is hidden, it is hollow (a 1 wide inset ring in the entry's ink).",
         "legendFigure": "An entry's figure after its label, in the code face with tabular figures, in foreground.",
-        "missing": "A figure that is not there: left out of a tooltip (a null, or ECharts' own '-'), and drawn as the dash, —, where a figure is written: the data view's cells, a gauge's figure, a dual axis' tooltip, a legend table's figures.",
-        "candleRise": "The candlestick kind's mark per category: a body from the open to the close, 60 percent of the band and at most 14 wide, edged 1 wide in its own color, and a wick 1 wide from the low to the high. A category that closes at or above its open is a rise (candleRise), one below a fall (candleFall). The value axis fits the figures in view rather than starting at zero. A rise: closing at or above its open.",
-        "candleFall": "A candle that closes below its open, drawn as candleRise is, in the fall's color.",
-        "ohlcBar": "The candle drawn as a bar (ohlc style bars): a line 1.5 wide from the low to the high, a tick left at the open and one right at the close, each 30 percent of the band and at most 7 long, in the rise's or the fall's color.",
-        "volumeRise": "With ohlc volume: a bar per category in a panel under the candles, on the same category axis, a quarter of the height, named over its axis (fieldNames or the field); in its candle's color 45 percent into the card, its far corners rounded.",
-        "volumeFall": "A fall's volume bar, drawn as volumeRise is, in the fall's color 45 percent into the card.",
-        "average": "A moving average of the closes: a line 1.25 wide with no points but a lone one, in its series color, missing until its span is full."
+        "missing": "A figure that is not there. It is left out of a tooltip (a null, or ECharts' own '-'). Where a figure is written, it is drawn as the dash, —: in the cells of the data view, the figure of a gauge, the tooltip of a dual axis, and the figures of a legend table.",
+        "candleRise": "The mark of the candlestick kind for each category. A body goes from the open to the close, 60 percent of the band and at most 14 wide, with an edge 1 wide in its own color. A wick 1 wide goes from the low to the high. A category that closes at or above its open is a rise (candleRise), and one that closes below is a fall (candleFall). The value axis fits the figures in view and does not start at zero. A rise closes at or above its open.",
+        "candleFall": "A candle that closes below its open. It is drawn as candleRise is, in the fall's color.",
+        "ohlcBar": "The candle drawn as a bar (ohlc style bars): a line 1.5 wide from the low to the high. A tick goes left at the open and right at the close. Each tick is 30 percent of the band and at most 7 long. It is in the rise's or the fall's color.",
+        "volumeRise": "With ohlc volume: one bar for each category in a panel under the candles, on the same category axis. The panel is a quarter of the height, and its name is over its axis (fieldNames or the field). Each bar is in its candle's color, 45 percent into the card, with its far corners rounded.",
+        "volumeFall": "The volume bar of a fall. It is drawn as volumeRise is, in the fall's color, 45 percent into the card.",
+        "average": "A moving average of the closes: a line 1.25 wide in its series color. It has no points except a lone one. It is missing until its span is full."
     },
     "standsOn": {
         "default": "card",
@@ -110,125 +110,125 @@
                 "linked",
                 "candlestick"
             ],
-            "does": "How the rows are drawn. The same rows draw as any kind that reads their fields; a chart no kind draws becomes a new kind or an option on one, never a hand-built option. A renderer that paints the kinds itself, from the numbers ECharts lays them out by, may: draw a half dial smaller where its box is less than about twice as wide as it is tall, so it keeps within its sides (sokkel-egui's proposal f82); overlap a sankey's bands by half a point, so no hairline of the card shows between them (f83); place a time axis' dates by time and write its labels as the rows give them, as many as fit (f85); and draw smooth as ECharts' smoothing or as a monotone cubic, which never passes above or below the figures it joins (f86).",
+            "does": "How the rows are drawn. The same rows draw as any kind that reads their fields. If no kind draws a chart, it becomes a new kind or an option on a kind, never an option that an app builds by hand. Some renderers paint the kinds themselves, from the numbers that ECharts uses to lay them out. Such a renderer may do these things. It may draw a half dial smaller where its box is less than about twice as wide as it is tall. Thus the dial keeps within its sides (sokkel-egui's proposal f82). It may overlap the bands of a sankey by half a point, so that no hairline of the card shows between them (f83). It may place the dates of a time axis by time, and write the labels as the rows give them, as many as fit (f85). It may draw smooth as ECharts' smoothing or as a monotone cubic, which never passes above or below the figures that it joins (f86).",
             "sokkel-ui": "ChartProps kind, the keys of KINDS (kinds/index.ts)"
         },
         "label": {"type": "text", "does": "What the chart shows, for a screen reader."},
         "rows": {
             "type": "rows",
-            "does": "The rows to draw; kept stable between renders, since a change builds the chart again."
+            "does": "The rows to draw. Keep them stable between renders, because a change builds the chart again."
         },
         "fields": {
             "type": "text",
-            "does": "The fields to read, as a table's columns are picked: x, y, series, value, facet, path and the rest a kind reads; fieldNames names them for a reader."
+            "does": "The fields to read, chosen as the columns of a table are: x, y, series, value, facet, path and the others that a kind reads. fieldNames gives their names for a reader."
         },
         "palette": {
             "type": "rows",
             "default": ["chart-2", "chart-3", "chart-4", "kind-teal", "kind-pink", "kind-green", "kind-blue", "chart-5"],
-            "does": "The color tokens series take in order when the spec names no color for them; the theme's order (SERIES_ORDER) by default, an app's own palette in its place.",
+            "does": "The color tokens that series take in order when the spec names no color for them. The default is the theme's order (SERIES_ORDER). An app's own palette replaces it.",
             "sokkel-ui": "ChartSpec palette; SERIES_ORDER in look.ts"
         },
         "colors": {
             "type": "rows",
-            "does": "A color token per series or category name, over the palette; a token may carry an alpha (name/45)."
+            "does": "A color token for each series name or category name. It has priority over the palette. A token can have an alpha (name/45)."
         },
         "statuses": {
             "type": "boolean",
-            "does": "true: every series or category named for a run state (succeeded, failed, running, queued, pending, waiting, cancelled, skipped, completed_with_errors) in its status color (status-<state>); or the app's own StatusMap, its colors good (good), critical (critical), warning (warning), info (info) and neutral (faint) or a run state's. A name in colors keeps its own token.",
+            "does": "true: every series or category with the name of a run state (succeeded, failed, running, queued, pending, waiting, cancelled, skipped, completed_with_errors) is in its status color (status-<state>). Or the app's own StatusMap: its colors are good (good), critical (critical), warning (warning), info (info) and neutral (faint), or a run state's. A name in colors keeps its own token.",
             "sokkel-ui": "ChartSpec statuses (withStatuses in kinds/spec.ts, STATUS_CSS in lib/status.ts)"
         },
         "steps": {
             "type": "rows",
-            "does": "A threshold scale ({ value?, color }): the steps after the first drawn as dashed lines across (stepLine)."
+            "does": "A threshold scale ({ value?, color }). The steps after the first are drawn as dashed lines across (stepLine)."
         },
         "marks": {
             "type": "rows",
-            "does": "Lines down the chart at categories of x ({ x, label?, color? }): where a forecast starts, a release (markLine)."
+            "does": "Lines down the chart at categories of x ({ x, label?, color? }), such as the start of a forecast, or a release (markLine)."
         },
         "targets": {
             "type": "rows",
-            "does": "Lines across the chart at values, { value, label?, color? }: each dashed, 1 wide, in its color token (muted-foreground by default), its label and value written at its end above it; the value axis reaches each where the figures do not. ChartSpec targets, ChartTarget."
+            "does": "Lines across the chart at values, { value, label?, color? }. Each is dashed, 1 wide, in its color token (muted-foreground by default). Its label and value are at its end, above it. The value axis reaches each one, also where the figures do not. ChartSpec targets, ChartTarget."
         },
         "stack": {
             "values": ["stacked", "percent"],
-            "does": "bar and area: the series stacked, or as shares of each category's total, the value axis then 0 to 100 in quarters and the figures written in percent. Left out, bars stand side by side and areas overlap.",
+            "does": "bar and area: the series are on each other, or are shares of the total of each category. For shares, the value axis is 0 to 100 in quarters and the figures are in percent. When it is left out, bars are side by side and areas overlap.",
             "sokkel-ui": "ChartSpec stack"
         },
         "stacks": {
             "type": "rows",
-            "does": "bar, line and area: the stack each series joins, by its name; series sharing one are drawn on top of each other, a series in none standing alone or joining the one stack draws."
+            "does": "bar, line and area: the stack that each series joins, by its name. Series that share a stack are drawn on each other. A series in no stack is alone, or joins the one stack that stack draws."
         },
         "horizontal": {
             "type": "boolean",
-            "does": "bar: bars lying, the categories down the start from the top, the value axis along the foot; upright when left out. The bullet reads it too, lying unless it is false."
+            "does": "bar: draws the bars along, with the categories down the start from the top and the value axis along the foot. When it is left out, the bars go up. The bullet reads it too, and is along unless it is false."
         },
         "gap": {
             "values": ["normal", "tight"],
             "default": "normal",
-            "does": "bar: how far apart bars stand. tight: 6 percent of a band apart and up to 400 wide, a histogram's tall bars nearly touching; stacked bars stand 24 percent of a band apart, side by side ones as ECharts spaces them.",
+            "does": "bar: how far apart the bars are. tight is for the tall bars of a histogram, which nearly touch: 6 percent of a band apart and up to 400 wide. Stacked bars are 24 percent of a band apart. Bars side by side are spaced as ECharts spaces them.",
             "sokkel-ui": "ChartSpec gap"
         },
         "quiet": {
             "type": "boolean",
             "default": false,
-            "does": "bar, line and area: no value axis and no grid lines, the categories written in the code face, so the marks alone carry the figures, as a strip of recent runs."
+            "does": "bar, line and area: no value axis and no grid lines, and the categories are in the code face. Thus only the marks show the figures, as in a strip of recent runs."
         },
         "baseline": {
             "type": "boolean",
             "default": false,
-            "does": "bar: a bar of zero drawn as a line 1 tall with no edge, so an empty category still shows a mark."
+            "does": "bar: draws a bar of zero as a line 1 tall with no edge, so that an empty category still shows a mark."
         },
         "fill": {
             "values": ["solid", "gradient", "none"],
             "default": "solid",
-            "does": "area: each area its color at 15 percent over the card (solid; 55 stacked), fading from 40 to 4 percent toward the axis (gradient; 55 to 30 stacked), or none, the line alone. A dashed series has no area. parts/time-series-panel draws gradient by default.",
+            "does": "area: solid is the color at 15 percent over the card (55 stacked). gradient fades from 40 to 4 percent toward the axis (55 to 30 stacked). none draws only the line. A dashed series has no area. parts/time-series-panel draws gradient by default.",
             "sokkel-ui": "ChartSpec fill"
         },
         "smooth": {
             "type": "boolean",
             "default": false,
-            "does": "line and area: drawn smooth between points rather than straight (see kind for a native renderer's monotone cubic, f86)."
+            "does": "line and area: drawn smooth between points, not straight (see kind for the monotone cubic of a native renderer, f86)."
         },
         "fit": {
             "type": "boolean",
             "default": false,
-            "does": "line, area and step: the value axis fitted to the figures rather than starting at zero, for readings that never near it (a pulse, a temperature); not where the figures stack to 100 percent."
+            "does": "line, area and step: fits the value axis to the figures, so that it does not start at zero. It is for readings that never come near zero (a pulse, a temperature). It has no effect where the figures stack to 100 percent."
         },
         "dashed": {
             "type": "rows",
-            "does": "line and area: the series drawn as a reference, a dashed line 1.25 wide with no area or points (reference)."
+            "does": "line and area: the series is drawn as a reference, a dashed line 1.25 wide with no area or points (reference)."
         },
         "ohlc": {
             "type": "node",
-            "does": "The candlestick kind's fields, { open, high, low, close, volume?, style? }: each category's open, high, low and close; volume, bars in a panel under the candles on the same axis (volumeBar); style candles (the default) or bars (ohlcBar). Several rows of one category make one candle: the first open, the last close, the highest high, the lowest low and the summed volume.",
+            "does": "The fields of the candlestick kind, { open, high, low, close, volume?, style? }: the open, high, low and close of each category. volume draws bars in a panel under the candles on the same axis (volumeBar). style is candles (the default) or bars (ohlcBar). Several rows of one category make one candle: the first open, the last close, the highest high, the lowest low and the summed volume.",
             "sokkel-ui": "ChartSpec ohlc, ChartOhlc (kinds/spec.ts); candlesOf in kinds/legend-candles.ts"
         },
         "averages": {
             "type": "rows",
-            "does": "The candlestick kind's moving averages of the closes, one line per span in categories ([5, 20]), each named by the average word and its span (Average 5) and colored as a series in the palette's order (average).",
+            "does": "The moving averages of the closes for the candlestick kind: one line for each span, in categories ([5, 20]). Each is named by the average word and its span (Average 5), and colored as a series in the palette's order (average).",
             "sokkel-ui": "ChartSpec averages; movingAverage in kinds/legend-candles.ts"
         },
         "zoom": {
             "type": "rows",
-            "does": "The part of a linked or candlestick chart's shared axis in view at first, [from, to] in percent or the first and last category; it adds the zoom: a slider under the last panel, a drag across a panel, a pinch or Ctrl and the wheel, moving every panel together. On the web a finger dragged across the chart still scrolls the page; a native renderer, which gives a drag to one widget, gives it to the chart, a drag across the panels moving the part in view by mouse or finger, and may draw the slider's handles as its own grips (sokkel-egui's proposal f78).",
+            "does": "The part of the shared axis of a linked or candlestick chart that is in view at first: [from, to] in percent, or the first and last category. It adds the zoom: a slider under the last panel, a drag across a panel, a pinch, or Ctrl and the wheel. The zoom moves every panel together. On the web, a finger that drags across the chart still scrolls the page. A native renderer gives a drag to one widget, so it gives this drag to the chart. A drag across the panels, by mouse or finger, then moves the part in view. A native renderer may draw the slider's handles as its own grips (sokkel-egui's proposal f78).",
             "sokkel-ui": "ChartSpec zoom; panelZoom in kinds/panels.ts"
         },
         "format": {
             "type": "callback",
-            "does": "How a figure is written, in ticks, tooltips, the legend and the data view; unit is written after it."
+            "does": "How a figure is written, in ticks, tooltips, the legend and the data view. unit is written after it."
         },
         "minStep": {
             "type": "number",
-            "does": "The least step between the value axis' ticks and grid lines (a scatter's y axis), kept where charts share one scale: 1 for counts, so a range of whole figures from 0 to 1 ticks at 0 and 1, never at 0.2, 0.4 and on. A two-axis chart's axes each take their own in axes (left.minStep, right.minStep), the spec's where they set none. Left out, the steps are the engine's round ones however fine.",
+            "does": "The least step between the ticks and the grid lines of the value axis (the y axis of a scatter). It is kept where charts share one scale. It is 1 for counts, so whole figures from 0 to 1 tick at 0 and 1, never at 0.2, 0.4 and on. In a two-axis chart, the axes in axes each take their own (left.minStep, right.minStep), or the spec's where they set none. When it is left out, the steps are the engine's round ones, with no least step.",
             "sokkel-ui": "ChartSpec minStep, ChartAxis minStep (ECharts' minInterval on the value axis; niceExtent's least step in scales.ts)"
         },
         "hidden": {
             "type": "rows",
-            "does": "The series hidden, held by the legend (or a frame) around the chart; hovered emphasizes one. Both are state a renderer may hold with the spec or beside it, as long as the frame or the app's legend keeps them; an emphasis the legend answers may show a pass after it, where the legend is drawn under the chart (sokkel-egui's proposal f75)."
+            "does": "The hidden series, which the legend (or a frame) around the chart keeps. hovered emphasizes one series. Both are state. A renderer may keep them with the spec or beside it, as long as the frame or the app's legend keeps them. An emphasis that the legend answers may show a pass later, where the legend is drawn under the chart (sokkel-egui's proposal f75)."
         },
         "words": {
             "type": "node",
-            "does": "The chart's words over the English defaults (ChartSpec words). A word the app gives stands over the catalog's; a word left at its English default is read from the catalog (principle 24, sokkel-egui's proposal f87)."
+            "does": "The chart's words, which replace the English defaults (ChartSpec words). A word that the app gives has priority over the catalog's. A word that is still at its English default is read from the catalog (principle 24, sokkel-egui's proposal f87)."
         }
     },
     "sizes": {
@@ -248,7 +248,7 @@
             "gap": 4,
             "radius": "radius-surface",
             "text": "text.xs",
-            "note": "At least 144 wide; rows 4 apart."
+            "note": "At least 144 wide. The rows are 4 apart."
         },
         "tooltipRow": {"gap": 8},
         "tooltipSwatch": {"height": 10, "width": 10, "radius": "radius-mini"}
@@ -256,15 +256,15 @@
     "layout": {
         "axisText": {
             "value": "chart-text-size",
-            "note": "Axis labels, legend text drawn by ECharts, a tooltip's axis label (look.size.label)."
+            "note": "Axis labels, the legend text that ECharts draws, and a tooltip's axis label (look.size.label)."
         },
         "axisNameText": {
             "value": "chart-text-size-small",
-            "note": "An axis' name, a step's or a mark's label (look.size.small)."
+            "note": "The name of an axis, and the label of a step or a mark (look.size.small)."
         },
         "statText": {
             "value": "chart-stat-size",
-            "note": "A figure in a chart's middle, such as a gauge's or a ring's (look.size.stat)."
+            "note": "A figure in the middle of a chart, such as a gauge or a ring (look.size.stat)."
         },
         "statTextSmall": {
             "value": "chart-stat-size-small",
@@ -278,77 +278,82 @@
         },
         "gridFoot": {
             "value": 4,
-            "note": "The grid's room at the foot (grid.bottom); it grows to hold the axis labels (outerBoundsContain axisLabel)."
+            "note": "The grid's room at the foot (grid.bottom). It becomes larger to hold the axis labels (outerBoundsContain axisLabel)."
         },
         "lineWidth": {"value": 1.5, "note": "A line series (theme.ts line.lineStyle.width)."},
         "referenceWidth": {"value": 1.25, "note": "A dashed reference series (kinds/categories.ts)."},
         "pointSize": {"value": 5, "note": "A line's point, shown on hover (line.symbolSize)."},
         "scatterSize": {"value": 7, "note": "A scatter's point (scatter.symbolSize)."},
-        "barMaxWidth": {"value": 28, "note": "A bar at most this wide (bar.barMaxWidth)."},
+        "barMaxWidth": {"value": 28, "note": "The largest width of a bar (bar.barMaxWidth)."},
         "markCorner": {
             "value": 0.4,
-            "note": "A bar's or a cell's corner: this share of the radius token (look.corner)."
+            "note": "The corner of a bar or a cell: this share of the radius token (look.corner)."
         },
         "chartLegendIcon": {
             "value": 10,
-            "note": "The swatch of the legend ECharts draws in a chart (legend.itemWidth, itemHeight); 14 between its entries (legend.itemGap)."
+            "note": "The swatch of the legend that ECharts draws in a chart (legend.itemWidth, itemHeight). Its entries are 14 apart (legend.itemGap)."
         },
         "sliceEdge": {
             "value": 2,
-            "note": "A pie or ring slice's edge in card (pie.itemStyle.borderWidth); a heatmap cell's is 1."
+            "note": "The edge in card of a slice of a pie or a ring (pie.itemStyle.borderWidth). The edge of a heatmap's cell is 1."
         },
         "candleWidth": {
             "value": 14,
-            "note": "A candle, an OHLC bar or a volume bar at most this wide (WIDEST in kinds/candlestick.ts)."
+            "note": "The largest width of a candle, an OHLC bar or a volume bar (WIDEST in kinds/candlestick.ts)."
         },
         "averageWidth": {"value": 1.25, "note": "A moving average line (kinds/candlestick.ts)."},
-        "stackEdge": {"value": 1, "note": "Stacked bars parted by an edge in card this wide (kinds/categories.ts bar)."},
-        "tightGap": {"value": 0.06, "note": "gap tight: bars this share of a band apart (barCategoryGap 6%)."},
-        "stackedGap": {"value": 0.24, "note": "Stacked bars this share of a band apart (barCategoryGap 24%)."},
-        "baselineHeight": {"value": 1, "note": "baseline: a bar of zero drawn this tall (barMinHeight)."}
+        "stackEdge": {
+            "value": 1,
+            "note": "The width of the edge in card that divides stacked bars (kinds/categories.ts bar)."
+        },
+        "tightGap": {"value": 0.06, "note": "gap tight: bars are this share of a band apart (barCategoryGap 6%)."},
+        "stackedGap": {"value": 0.24, "note": "Stacked bars are this share of a band apart (barCategoryGap 24%)."},
+        "baselineHeight": {"value": 1, "note": "baseline: the height of a bar of zero (barMinHeight)."}
     },
     "cells": {
         "width": "Fills the box it is given.",
         "pieces": {
             "plot": {
-                "note": "Lines, areas and steps: dots in braille, two by four a cell (parts/time-series-panel's cells, c4 and c14). The other kinds read in cells (open questions, C36): bar, up: a category a band of the plot's columns, a fifth of it left between categories, its bars centered in it, each at most 3 columns (barMaxWidth, 28 px), grouped series side by side a column apart where the band has the room; a bar stands in spark-levels' blocks, eighths of a cell, up from the zero line (from the axis' foot where the scale starts above zero) and down from it below zero; stacked series share the bar, positives up and negatives down. Bar, along (the categories down the start): the categories at the start in muted-foreground, right-aligned, cut at a third of the width; the axis line down after them (box down, in the axis line's rule); a row a bar, grouped series a row each and a blank row between categories where the body has the room, stacked ones sharing a row; the bars in bar-levels' left blocks, eighths of a cell; the value figures under the plot at its start, middle and end, grid-dot down at the middle and the end, targets dashed down. Waterfall: bars up from where the last ended to its running total, the total last under the total word, 5 columns at most (the web's 40 px); rises in good, falls in critical, the total in chart-2 (colors names others for the rise, fall and total words); each step's end joined to the next bar by dashed-across in muted-foreground on the row that holds it; the legend Rise, Fall and Total. Gauge: parts/gauge-panel's cells, for every dial shape. Heatmap: parts/heatmap-panel's cells. Donut: a bar of its slices across the body, two rows where it has the room, each slice its share of the width in bar-levels' left blocks in its color; the total over it in the statistic role with the total word after it; the legend under it with each slice's figure, wrapping. A hidden slice leaves the bar, the others sharing its width, as the web's ring does. Pie: the donut's bar without the total, as the web leaves the total to the ring. Funnel: a row a stage, its name at the start, a bar of whole blocks centered in the room as wide as its share of the widest (8 percent at least, the web's minSize), its figure and its share of the first at the end (4,118 · 98%); every stage in chart-2, or its own from colors, since the web's fade into the card per stage has no resolved paint. Scatter (sokkel-tui's proposal c98): both axes values; each point a square of two by two braille dots (the web's 7 px point in a cell of two by four dots) in its group's color, and where two groups meet in a cell the later shows, as the web's later series lies over the earlier. The y figures at the plot's start, the x figures under it at its start, middle and end; an axis fieldNames names has its name over the plot (y) or under the x figures (x) in muted-foreground; both start at zero unless fit. value sizing the points has no cell form, a dot being the least a cell draws, so the size is said, not drawn. In ASCII a point is status-dot's * a cell. Histogram (c98): the figures counted into bins on round edges as sokkel-ui's binsFor cuts them (one more than the count's base-2 log, from 5 to 30, or bins), drawn as bars up, a bin a band, its bars filling the band whole, as the web's 6 percent between bins is under a cell; several groups side by side in the band as grouped bars, since a cell cannot lay one over another at 45 percent, and stacked with stack; the bins' labels their edges (10–15, ASCII 10-15), as many as fit. Box plot (c98), up: a box a category's band, at most 5 columns (boxWidth's 40 px), its cells between the quartiles' rows in the lightest of shades in the box's color, the glyph's coverage standing for the web's fill at 22 percent into the card (in ASCII the second shade, :, the lightest being the grid's dot); the median rule-heavy across it; the whisker the box's down from its middle to a cap at each end, the box's across over its width with teeTop at the high end and teeBottom at the low; the values beyond status-dot-hollow in its column. Along, a row a category: the whisker across with teeStart and teeEnd as its caps, the box in the shade, the median the heavy box's down, the values beyond hollow dots, the value figures under it as bars along have them. Its value axis fits the figures, the values beyond too; where pieces fall on one row, the median shows over the box, the box over a cap, a cap over the whisker. Bullet (c99), along (the default): a row a category, its name at the start and the axis' line down after it, a blank row between categories where there is room, as bars along. Its bands each run from the scale's start to their end, the last drawn first, so a hidden band leaves the others in place as on the web; a band is a shade, darkest first (▓, ▒, ░ from the third band back; two bands ▒ and ░, one ░), in its step's color or muted-foreground, the coverage standing for the web's 30 down to 10 percent into the card. The figure a bar of bar-levels' left eighths in its color over the bands from the scale's start; the target the heavy box's down in foreground at its value (the web's 2.5 px tick); the value figures under it at the start, middle and end; the scale from min (0) to max, else the round figure sokkel-ui's niceCeil gives over every figure, target and step. Up (horizontal false): a strip of bands a category at most 5 columns (44 px), the bar a column of band in from each side (the web's 16 px in 44) in spark-levels, the target rule-heavy across the strip. Range (c100): per series its band from the low to the high, a column a step of the categories joined straight, each covered cell the lightest of shades in the series' color (the web's fill at 18 percent), its middle the series' braille line through it on the panel's ground, so the line reads as a gap in the shade; the value axis fits the figures. Fan (c100): its bands from the outermost in, each a shade deepening inward (░, ▒, then ▓; in ASCII from :, as a box plot's box), as the web's opacity deepens from 12 to 22 percent; the median its braille line, drawn from the last figure of history where the forecast starts; the history a braille line and the points squares of two by two dots, both in foreground; marks dashed down with their labels. Stream (c100): each column a step of the categories joined straight, the shown series' figures stacked as segments of spark-levels eighths about the plot's middle, the widest column filling the plot, each boundary inside a cell drawn as stacked bars draw it, without color each series its shade; the category axis under it and no value figures, as the web's value axis has none. Dual (c101): each series a layer (layers; by default the first bars on the start's axis and the rest lines on the end's), bars up in their band as grouped bars, lines in braille through the bands' middles (a dashed series dashed), each on its side's axis from zero. Linked (c101): a panel a shown series, stacked on one category axis, its name in a row over it in muted-foreground (the web's axis name over each panel), its own value axis from zero, its rows its share of the plot by weight (two at least); a line in braille, an area in eighths up from zero, bars in their band; a hanging panel (hang) runs from zero at its top, its bars starting there and ending inside a cell in the ground's block over the bar's color, as a bar below zero ends; the categories under the last panel, and a hidden series drops its panel. The candlestick as candleRise, candleFall, ohlcBar, volumeRise and average say. The zoom of linked and the candlestick has no cells reading yet (see the note). The other kinds have no cells reading yet."
+                "note": "Lines, areas and steps: dots in braille, two by four a cell (parts/time-series-panel's cells, c4 and c14). The other kinds in cells (open questions, C36) are as follows. Bar, up: each category has a band of the plot's columns, with a fifth of it left between categories. Its bars are centered in the band, each at most 3 columns (barMaxWidth, 28 px). Grouped series are side by side, a column apart where the band has the room. A bar is in spark-levels' blocks, eighths of a cell. It goes up from the zero line (from the axis' foot where the scale starts above zero), and down from it below zero. Stacked series share the bar, with positives up and negatives down. Bar, along (the categories down the start): the categories are at the start in muted-foreground, right-aligned, cut at a third of the width. The axis line goes down after them (box down, in the axis line's rule). Each bar has a row. Grouped series have a row each, with a blank row between categories where the body has the room, and stacked ones share a row. The bars are in bar-levels' left blocks, eighths of a cell. The value figures are under the plot at its start, middle and end. grid-dot goes down at the middle and the end, and targets are dashed down. Waterfall: bars go up from the end of the last one to the running total, and the total is last, under the total word. They are 5 columns at most (the web's 40 px). Rises are in good, falls in critical and the total in chart-2 (colors names others for the rise, fall and total words). dashed-across in muted-foreground joins the end of each step to the next bar, on the row that holds it. The legend is Rise, Fall and Total. Gauge: parts/gauge-panel's cells, for every dial shape. Heatmap: parts/heatmap-panel's cells. Donut: a bar of its slices across the body, two rows where it has the room. Each slice is its share of the width in bar-levels' left blocks, in its color. The total is over the bar in the statistic role, with the total word after it. The legend is under it with each slice's figure, and wraps. A hidden slice leaves the bar, and the others share its width, as in the web's ring. Pie: the donut's bar without the total, because the web shows the total only in the ring. Funnel: each stage has a row, with its name at the start. A bar of whole blocks is centered in the room, as wide as its share of the widest (8 percent at least, the web's minSize). Its figure and its share of the first are at the end (4,118 · 98%). Every stage is in chart-2, or in its own color from colors, because the web's fade into the card for each stage has no resolved paint. Scatter (sokkel-tui's proposal c98): both axes are value axes. Each point is a square of two by two braille dots (the web's 7 px point in a cell of two by four dots) in its group's color. Where two groups meet in a cell, the later one shows, as the web's later series is over the earlier. The y figures are at the plot's start, and the x figures are under it at its start, middle and end. An axis that fieldNames names has its name over the plot (y) or under the x figures (x) in muted-foreground. Both axes start at zero unless fit. A value that sizes the points has no cell form, because a dot is the least that a cell draws. Thus the status line says the size, and the size is not drawn. In ASCII a point is status-dot's * a cell. Histogram (c98): the figures are counted into bins on round edges, as sokkel-ui's binsFor cuts them (one more than the count's base-2 log, from 5 to 30, or bins). They are drawn as bars up, with one band for each bin. Each bar fills its band, because the web's 6 percent between bins is less than a cell. Several groups are side by side in the band as grouped bars, because a cell cannot put one over another at 45 percent. With stack, they are stacked. The labels of the bins are their edges (10–15, ASCII 10-15), as many as fit. Box plot (c98), up: a box in each category's band, at most 5 columns (boxWidth's 40 px). Its cells between the quartiles' rows are in the lightest of shades in the box's color. The coverage of the glyph represents the web's fill at 22 percent into the card (in ASCII it is the second shade, :, because the lightest is the grid's dot). The median is rule-heavy across the box. The whisker is the box's down from its middle to a cap at each end. A cap is the box's across over its width, with teeTop at the high end and teeBottom at the low. The values beyond are status-dot-hollow in its column. Along, each category has a row. The whisker goes across with teeStart and teeEnd as its caps, the box is in the shade, the median is the heavy box's down, and the values beyond are hollow dots. The value figures are under it as for bars along. Its value axis fits the figures, which include the values beyond. Where pieces are on one row, the median shows over the box, the box over a cap, and a cap over the whisker. Bullet (c99), along (the default): each category has a row, with its name at the start and the axis' line down after it. There is a blank row between categories where there is room, as for bars along. Each band goes from the scale's start to its end, and the last is drawn first. Thus a hidden band leaves the others in place, as on the web. A band is a shade, darkest first (▓, ▒, ░ from the third band back; two bands ▒ and ░, one ░), in its step's color or muted-foreground. The coverage represents the web's 30 down to 10 percent into the card. The figure is a bar of bar-levels' left eighths in its color, over the bands, from the scale's start. The target is the heavy box's down in foreground at its value (the web's 2.5 px tick). The value figures are under it at the start, middle and end. The scale goes from min (0) to max, else to the round figure that sokkel-ui's niceCeil gives for all figures, targets and steps. Up (horizontal false): a strip of bands for each category, at most 5 columns (44 px). The bar is in spark-levels, with a column of band on each side (the web's 16 px in 44). The target is rule-heavy across the strip. Range (c100): each series has its band from the low to the high, a column a step of the categories joined straight. Each covered cell is the lightest of shades in the series' color (the web's fill at 18 percent). Its middle is the series' braille line through the band on the panel's ground, so the line shows as a gap in the shade. The value axis fits the figures. Fan (c100): its bands go from the outermost in, and each is a shade that becomes deeper inward (░, ▒, then ▓; in ASCII from :, as the box of a box plot). The web's opacity becomes deeper in the same way, from 12 to 22 percent. The median is its braille line, drawn from the last figure of history where the forecast starts. The history is a braille line and the points are squares of two by two dots, both in foreground. The marks are dashed down with their labels. Stream (c100): each column is a step of the categories joined straight. The figures of the shown series are stacked as segments of spark-levels eighths about the plot's middle, and the widest column fills the plot. Each boundary inside a cell is drawn as stacked bars draw it, and without color each series has its shade. The category axis is under it with no value figures, because the web's value axis has none. Dual (c101): each series is a layer (layers; by default the first is bars on the start's axis and the others are lines on the end's). Bars go up in their band as grouped bars. Lines are in braille through the bands' middles (a dashed series is dashed). Each is on its side's axis from zero. Linked (c101): each shown series has a panel, stacked on one category axis. Its name is in a row over it in muted-foreground (the web's axis name over each panel). It has its own value axis from zero, and its rows are its share of the plot by weight (two at least). A line is in braille, an area is in eighths up from zero, and bars are in their band. A hanging panel (hang) goes from zero at its top. Its bars start there and end inside a cell in the ground's block over the bar's color, as a bar below zero ends. The categories are under the last panel, and a hidden series removes its panel. The candlestick is as candleRise, candleFall, ohlcBar, volumeRise and average say. The zoom of linked and the candlestick is a slider (see the note). The other kinds have no cells reading yet."
             },
-            "axisLine": {"note": "A row of rule under the plot; bars along, a column of box down after the categories."},
+            "axisLine": {
+                "note": "A row of rule under the plot. For bars along, it is a column of box down after the categories."
+            },
             "axisLabel": {
-                "note": "In muted-foreground, as many as fit without touching, the first and the last kept. A scatter's x figures under the plot at its start, middle and end; a two-axis chart's end figures after the plot at its top, middle and foot; a linked panel's figures at its top and foot."
+                "note": "In muted-foreground, as many as fit and do not touch. The first and the last always show. The x figures of a scatter are under the plot at its start, middle and end. The end figures of a two-axis chart are after the plot at its top, middle and foot. The figures of a linked panel are at its top and foot."
             },
             "gridLine": {
-                "note": "grid-dot across at each value step; bars along, grid-dot down at the middle and the end. A scatter's grid-dot across at the top, middle and foot and down at the x axis' middle and end (the web's split lines on both); a two-axis chart's grid the start axis' alone, as the web keeps it; a linked panel's across its top."
+                "note": "grid-dot across at each value step. For bars along, grid-dot goes down at the middle and the end. For a scatter, grid-dot goes across at the top, middle and foot, and down at the x axis' middle and end (the web's split lines on both). A two-axis chart has only the grid of the start axis, as the web has. The grid of a linked panel is across its top."
             },
             "series": {
-                "note": "In its color, opaque. A bar that ends inside a cell ends in the block's ink over the next cell's ground: at its free end the part-block in the bar's color over the panel's ground; where it starts inside a cell (below zero, a waterfall's step, a stacked segment) the lower part-block in the ground below it (the panel's or the lower segment's color) as the ink over the bar's color as the cell's ground, as stacked time series draw (c4). In sixteen colors the panel's ground is the terminal's own, which has no index as an ink: that cell draws in reverse video, the bar's index as the ink, so its block shows in the terminal's own ground and the eighths stay. In ASCII, and without color where a cell would hold two shades, ends round to whole cells, a stack rounding each boundary from the bar's start so its whole stays true. Without color (index.json, colorDepth.none) every series takes a shade by its order from the darkest, shades' glyphs from the last (█, then ▓, ▒, ░, the fifth taking █ again), its legend swatch drawn in it, so the legend stays the key; the first series keeps its eighths at a free end, the others end on whole cells; grouped bars keep their column apart. Hidden series are not drawn."
+                "note": "In its color, opaque. A bar that ends inside a cell ends in the block's ink over the next cell's ground. At its free end, the part-block is in the bar's color over the panel's ground. Where the bar starts inside a cell (below zero, a waterfall's step, a stacked segment), the ground below it is the ink of the lower part-block (the panel's or the lower segment's color). The bar's color is then the cell's ground, as stacked time series draw (c4). In sixteen colors, the panel's ground is the terminal's own, which has no index as an ink. That cell is in reverse video, with the bar's index as the ink. Thus its block shows in the terminal's own ground and the eighths stay. In ASCII, and without color where a cell would hold two shades, ends round to whole cells. A stack rounds each boundary from the bar's start, so that its total stays true. Without color (index.json, colorDepth.none), every series takes a shade by its order from the darkest. These are shades' glyphs from the last (█, then ▓, ▒, ░, and the fifth takes █ again). Its legend swatch is drawn in the same shade, so the legend stays the key. The first series keeps its eighths at a free end, and the others end on whole cells. Grouped bars keep their column apart. Hidden series are not drawn."
             },
-            "stepLine": {"note": "dashed-across in its color at its value; bars along, dashed-down."},
+            "stepLine": {"note": "dashed-across in its color at its value. For bars along, dashed-down."},
             "markLine": {
-                "note": "dashed-down in its color at its category, its label at its top; bars along, dashed-across."
+                "note": "dashed-down in its color at its category, with its label at its top. For bars along, dashed-across."
             },
             "tooltip": {
-                "note": "No floating box in cells: the hovered or focused category's figures are said in the status line (principle 23), each series' swatch, name and figure. A waterfall's step says its category, Change with its sign and Total (10  Change -18, Total 18); a heatmap's cell as parts/heatmap-panel's cells say; a donut's slice its name, figure and share (failed  96 (7.1%)); a funnel's stage its name, figure and share of the first (matched  2,210, 53% of first). A scatter's point says its group, then x and y by their axes' names (harbor  rows 40, minutes 11); a histogram's bin its edges and figures (20–25  runs 24); a box plot its spread from the top, as the web's tooltip lists it (rebuild-index  High 35 min, Upper quartile 27 min, Median 22 min, Lower quartile 19 min, Low 12 min, Count 32); a bullet the category, the figure and the target (juniper  imported 91.5, Target 90.0); a range the middle with its band, the low without its unit as the web writes it (10  harbor 29 min (19 to 42 min)); a fan its median, bands and truth (10  Median 50, 5-95 40 to 60, 25-75 46 to 54, Observed 55); a stream and linked panels each series' figure; a two-axis chart each series with its side's unit (Wed  runs 130, failure rate 17 %); a candlestick its open, high, low, close, averages and volume (4  Open 46, High 49, Low 38, Close 41, Average 3 45, runs 131)."
+                "note": "There is no floating box in cells. The status line shows the figures of the category under the pointer or in focus (principle 23): each series' swatch, name and figure. For a waterfall's step, it shows its category, Change with its sign and Total (10  Change -18, Total 18). For a heatmap's cell, see parts/heatmap-panel's cells. For a donut's slice, it shows its name, figure and share (failed  96 (7.1%)). For a funnel's stage, it shows its name, figure and share of the first (matched  2,210, 53% of first). For a scatter's point, it shows its group, then x and y by their axes' names (harbor  rows 40, minutes 11). For a histogram's bin, it shows its edges and figures (20–25  runs 24). For a box plot, it shows its spread from the top, as the web's tooltip lists it (rebuild-index  High 35 min, Upper quartile 27 min, Median 22 min, Lower quartile 19 min, Low 12 min, Count 32). For a bullet, it shows the category, the figure and the target (juniper  imported 91.5, Target 90.0). For a range, it shows the middle with its band, and the low has no unit, as the web writes it (10  harbor 29 min (19 to 42 min)). For a fan, it shows its median, bands and truth (10  Median 50, 5-95 40 to 60, 25-75 46 to 54, Observed 55). For a stream and linked panels, it shows each series' figure. For a two-axis chart, it shows each series with its side's unit (Wed  runs 130, failure rate 17 %). For a candlestick, it shows its open, high, low, close, averages and volume (4  Open 46, High 49, Low 38, Close 41, Average 3 45, runs 131)."
             },
             "legend": {
-                "note": "A row of entries: the swatch glyph in the series' color, then its name; a donut's and a funnel's with each figure after its name, wrapping. A bullet's names the figure, Target where there is one (its swatch in foreground) and each band with a label, a band's swatch its own shade in its ink; one fan's its median, each band (its swatch its own shade) and Observed, several fans' each fan and Observed once, as sokkel-ui's fanLegend does, hiding one hiding its part; a candlestick's Rise, Fall and each average. So the legend stays the key at every depth."
+                "note": "A row of entries: the swatch glyph in the series' color, then its name. The legend of a donut and of a funnel has each figure after its name, and wraps. A bullet's legend names the figure, Target if there is one (its swatch in foreground) and each band with a label. The swatch of a band is its own shade in its ink. The legend of one fan has its median, each band (its swatch its own shade) and Observed. The legend of several fans has each fan and Observed once, as sokkel-ui's fanLegend does. An entry that is hidden hides its part. A candlestick's legend has Rise, Fall and each average. Thus the legend stays the key at every depth."
             },
             "legendItem": {
-                "note": "Hidden: its swatch and name in chart.base.hidden.legendItem's faded form (faded.hidden), the swatch swatch-hollow, the name struck through where the terminal draws struck text; the hollow swatch carries the state at every depth and in ASCII."
+                "note": "Hidden: its swatch and name are in the faded form of chart.base.hidden.legendItem (faded.hidden), and the swatch is swatch-hollow. The name is struck through where the terminal draws struck text. The hollow swatch shows the state at every depth and in ASCII."
             },
             "legendFigure": {"note": "In foreground after the name, a column apart."},
             "missing": {"note": "The missing glyph where a figure is not there (principle 10)."},
             "candleRise": {
-                "note": "A category's band, its candle one column in its middle (the web's 14 px is under two): the wick the box's down from the high's row to the low's, the body from the open to the close in spark-levels eighths over it (an eighth at least), in the rise's tone (colors for the word Rise, else good). The value axis fits the figures shown. From sokkel-tui's proposal, section c101."
+                "note": "In each category's band, a candle one column wide in its middle (the web's 14 px is less than two). The wick is the box's down from the high's row to the low's. The body goes from the open to the close in spark-levels eighths over the wick (an eighth at least), in the rise's tone (colors for the word Rise, else good). The value axis fits the figures that show. From sokkel-tui's proposal, section c101."
             },
             "candleFall": {
-                "note": "As candleRise, in the fall's tone (colors for the word Fall, else critical). Without color the fall takes the second of shades (+ in ASCII) in its bodies, its volume and its legend swatch, so the two still part."
+                "note": "As candleRise, in the fall's tone (colors for the word Fall, else critical). Without color, the fall takes the second of shades (+ in ASCII) in its bodies, its volume and its legend swatch. Thus the two still look different."
             },
             "ohlcBar": {
-                "note": "ohlc.style bars: the wick, the open's tick (the box's across) a column before it at the open's row and the close's a column after it at the close's."
+                "note": "ohlc.style bars: the wick, with the open's tick (the box's across) a column before it at the open's row, and the close's a column after it at the close's row."
             },
             "volumeRise": {
-                "note": "ohlc.volume: a panel of a quarter of the rows (two at least) under the candles, its name in the row over it, its top figure and zero at the start, a bar up a category in its candle's flat tone; the web's 45 percent into the card has no resolved paint, and its own panel keeps it apart. volumeFall likewise."
+                "note": "ohlc.volume: a panel of a quarter of the rows (two at least) under the candles. Its name is in the row over it, and its top figure and zero are at the start. Each category has a bar up in its candle's flat tone. The web's 45 percent into the card has no resolved paint, and the volume's own panel keeps it apart. volumeFall is the same."
             },
             "average": {"note": "A braille line through the bands' middles, in the palette's order."}
         },
@@ -370,26 +375,26 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "Each kind takes the rows its pieces need where the frame leaves the height to it: bars along a row a bar (and the blank rows between categories), a gauge and a heatmap as their panels' cells say (parts/gauge-panel, parts/heatmap-panel), a donut its total, its bar and its legend, a funnel a row a stage; lines, areas, bars up and a waterfall a plot of eight rows over the axis. Scatter, histogram, boxplot, bullet, range, fan, stream, dual, linked and the candlestick read as cells.pieces.plot and the candlestick's pieces say (sokkel-tui's proposals c98 to c101). The zoom of linked and the candlestick (a window of the shared axis, zoom) is a slider of two thumbs in a row under the last panel's categories (sokkel-tui's proposal c101): the whole axis in rule, the window in view in rule-heavy in primary, each of its ends a status-dot in ring, as parts/slider-field's thumb. Each end is a Tab stop after the legend's entries, focus drawing focus-ring-start and focus-ring-end in ring either side of it (reverse video without color). The arrows move the end with focus a category (Left and Down earlier, Right and Up later), never past the other end, at least one category staying in view; PageUp and PageDown move the whole window its own width earlier or later, keeping its width, to the axis's ends at most; Home and End take the end with focus to the first or the last category. Where the terminal reports the pointer (c84), a drag on an end moves it, a drag on the window between them or across a panel moves it whole, and Ctrl and the wheel widen or narrow it about the pointer. While an end has focus, and after a move until the next key, the status line says the window's first and last category joined by words.to (Mon to Fri). The chart draws and says the categories in view alone; it answers each move with the new window, which the app holds and gives back as zoom does. sokkel-ui's zoom answers the pointer alone and binds no key; in cells, where the keyboard is the main input, the keys are the zoom's way. Not read in cells at a panel's size: radar, rose, rings and sunburst (polar: spokes and rings blur at two by four dots a cell, and their labels have no room), treemap and sankey (text inside shapes and curved flows), parallel (an axis and its labels per field). Calendar (the whole months its days fall in, the week starting on Monday as the web's) reads as a heatmap of days: each day's figure a level between the lowest and the highest in shades' four glyphs in colors.value's token (chart-2 unless it names another), lightest lowest, as a one-token heatmap's scale, a day with no figure the missing glyph. One month is a wall calendar: a row of the weekdays' first letters over seven columns of days, weeks running down, a day four columns (its date right-aligned in two in foreground, then two columns of its shade) and a column between days, 34 columns in all. More than one month (or horizontal) runs its weeks across: seven rows of days, Monday at the top, the weekdays' first letters in a column before them, a row of the months' short names over them each at its first week's column, a day two columns of its shade where the plot holds every week at two and one where it does not; the web's lines between months are not drawn, the months' names marking where each starts. The weekdays' and months' names are written by the renderer's locale library, as ECharts writes the web's. The day under the pointer is said in the status line: its date, then the measure's name and figure (2026-03-04  runs 12). A cell is about twice as tall as it is wide, so two columns a day keep a day near square, as the web's cells are. sokkel-ui's BarGauge, a dashboard panel of its own that draws no chart, reads in cells as parts/bar-gauge's cells say. Bar, line and area's stack percent, stacks, gap, quiet, baseline, smooth and a line's fit have no cells reading yet."
+        "note": "Each kind takes the rows that its pieces need, where the frame leaves the height to it. Bars along take a row for each bar (and the blank rows between categories). A gauge and a heatmap take what the cells of their panels say (parts/gauge-panel, parts/heatmap-panel). A donut takes its total, its bar and its legend, and a funnel takes a row for each stage. Lines, areas, bars up and a waterfall take a plot of eight rows over the axis. Scatter, histogram, boxplot, bullet, range, fan, stream, dual, linked and the candlestick are as cells.pieces.plot and the candlestick's pieces say (sokkel-tui's proposals c98 to c101). The zoom of linked and the candlestick (a window of the shared axis, zoom) is a slider of two thumbs in a row under the last panel's categories (sokkel-tui's proposal c101). The whole axis is in rule, and the window in view is rule-heavy in primary. Each of its ends is a status-dot in ring, as parts/slider-field's thumb. Each end is a Tab stop after the legend's entries. Its focus is focus-ring-start and focus-ring-end in ring on either side of it (reverse video without color). The arrows move the end that has the focus by a category (Left and Down earlier, Right and Up later). It never goes past the other end, and at least one category stays in view. PageUp and PageDown move the whole window earlier or later by its own width, to the axis's ends at most, and the window keeps its width. Home and End move the end that has the focus to the first or the last category. Where the terminal reports the pointer (c84), a drag on an end moves it. A drag on the window between the ends or across a panel moves the whole window. Ctrl and the wheel make the window wider or narrower about the pointer. The status line shows the window's first and last category joined by words.to (Mon to Fri). It shows them while an end has the focus, and after a move until the next key. The chart draws only the categories in view, and the status line gives only those. The chart answers each move with the new window, which the app keeps and gives back as zoom. sokkel-ui's zoom answers only the pointer and binds no key. In cells, the keyboard is the main input, so the keys are the way to zoom. Some kinds have no reading in cells at a panel's size. They are radar, rose, rings and sunburst (polar: spokes and rings blur at two by four dots a cell, and their labels have no room), treemap and sankey (text inside shapes and curved flows), and parallel (an axis and its labels for each field). Calendar (the whole months of its days, with the week from Monday as the web's) is a heatmap of days. Each day's figure is a level between the lowest and the highest, in the four glyphs of shades, in the token of colors.value (chart-2 unless it names another). The lightest is the lowest, as in the scale of a one-token heatmap, and a day with no figure is the missing glyph. One month is a wall calendar: a row of the weekdays' first letters over seven columns of days, with the weeks down. A day is four columns (its date right-aligned in two in foreground, then two columns of its shade), with a column between days, 34 columns in all. More than one month (or horizontal) runs its weeks across: seven rows of days, with Monday at the top. The weekdays' first letters are in a column before them. The months' short names are in a row over them, each at its first week's column. A day is two columns of its shade where the plot holds every week at two, and one where it does not. The web's lines between months are not drawn, because the months' names show where each starts. The renderer's locale library writes the names of the weekdays and months, as ECharts writes the web's. The status line shows the day under the pointer: its date, then the measure's name and figure (2026-03-04  runs 12). A cell is about twice as tall as it is wide, so two columns a day keep a day near square, as the web's cells are. sokkel-ui's BarGauge is a dashboard panel of its own that draws no chart, and its cells are in parts/bar-gauge. For bar, line and area, stack percent, stacks, gap, quiet, baseline, smooth and a line's fit have no cells reading yet."
     },
     "states": {
-        "rest": {"means": "The series drawn in their colors, the axes, grid and lines quiet."},
+        "rest": {"means": "The series are drawn in their colors. The axes, grid and lines are quiet."},
         "hover": {
-            "means": "The pointer over the plot: the axis pointer at the hovered category and the tooltip with its figures; over a series, it is emphasized (its points shown) and the others blurred. Over a legend entry: the entry on hover in foreground, its series emphasized.",
+            "means": "The pointer is over the plot: the axis pointer is at the category under the pointer, and the tooltip shows its figures. Over a series, that series is emphasized (its points show) and the others are blurred. Over a legend entry, the entry is on hover in foreground, and its series is emphasized.",
             "reached": "the pointer"
         },
         "blurred": {
-            "means": "Another series is emphasized: a line at 20 percent, an area at 4, a bar or point at 25. It covers the marks a kind draws itself (a waterfall's bars, a bullet's target tick, OHLC bars), which wear a bar's or point's 25 percent, not ECharts' 10.",
+            "means": "Another series is emphasized: a line is at 20 percent, an area at 4, a bar or point at 25. This includes the marks that a kind draws itself (the bars of a waterfall, the target tick of a bullet, OHLC bars). They are at the 25 percent of a bar or point, not at ECharts' 10.",
             "reached": "hover or focus on another series or its legend entry",
             "effect": {"piece": "series", "opacity": 0.25}
         },
         "focus": {
-            "means": "Keyboard focus on a legend entry: the focus outline in ring, focus-ring-width wide, drawn inside the entry; its series emphasized.",
+            "means": "Keyboard focus is on a legend entry: the focus outline is in ring, focus-ring-width wide, drawn inside the entry. Its series is emphasized.",
             "on": "keyboard",
             "reached": "Tab"
         },
         "hidden": {
-            "means": "A series switched off by its legend entry: not drawn, its entry at disabled-opacity with its label struck through and its swatch hollow; in ECharts' own legend, faint.",
+            "means": "The legend entry of a series hides the series, and it is not drawn. The entry is at disabled-opacity, with its label struck through and its swatch hollow. In ECharts' own legend, the entry is faint.",
             "reached": "a press, Enter or Space on its entry; hidden",
             "effect": {"piece": "legendItem", "opacity": "disabled-opacity"}
         }
@@ -416,7 +421,7 @@
         "series": {
             "rest": {
                 "ground": "chart-2",
-                "note": "The first of the theme's order (SERIES_ORDER in look.ts): chart-2, chart-3, chart-4, kind-teal, kind-pink, kind-green, kind-blue, chart-5. A spec's colors, palette or statuses stand over it."
+                "note": "The first of the theme's order (SERIES_ORDER in look.ts): chart-2, chart-3, chart-4, kind-teal, kind-pink, kind-green, kind-blue, chart-5. A spec's colors, palette or statuses have priority over it."
             }
         },
         "stepLine": {
@@ -446,7 +451,7 @@
                 "ink": "popover-foreground",
                 "radius": "radius-surface",
                 "text": "text.xs",
-                "note": "tooltipMarkup in look.ts, the popup's look (lib/popup); elevation-pop under it. ECharts' own container draws nothing and holds it on layer-popover (theme.ts). The category at weight 450."
+                "note": "tooltipMarkup in look.ts, with the popup's look (lib/popup) and elevation-pop under it. ECharts' own container draws nothing and keeps it on layer-popover (theme.ts). The category is at weight 450."
             }
         },
         "tooltipLabel": {"rest": {"ink": "muted-foreground"}},
@@ -471,26 +476,26 @@
             "rest": {
                 "ground": "good",
                 "edge": "good",
-                "note": "A rise's body and wick: tones in kinds/legend-waterfall.ts, rise: good, as a waterfall's rises; colors names another for the Rise word."
+                "note": "The body and wick of a rise: tones in kinds/legend-waterfall.ts, rise: good, as the rises of a waterfall. colors can name another for the Rise word."
             }
         },
         "candleFall": {
             "rest": {
                 "ground": "critical",
                 "edge": "critical",
-                "note": "A fall's body and wick: tones in kinds/legend-waterfall.ts, fall: critical; colors names another for the Fall word."
+                "note": "The body and wick of a fall: tones in kinds/legend-waterfall.ts, fall: critical. colors can name another for the Fall word."
             }
         },
         "volumeRise": {
             "rest": {
                 "ground": "mix-oklab(good 45%, card)",
-                "note": "A rise's volume bar: look.mix(the rise's color, 45) in kinds/candlestick.ts."
+                "note": "The volume bar of a rise: look.mix(the rise's color, 45) in kinds/candlestick.ts."
             }
         },
         "volumeFall": {
             "rest": {
                 "ground": "mix-oklab(critical 45%, card)",
-                "note": "A fall's volume bar: look.mix(the fall's color, 45)."
+                "note": "The volume bar of a fall: look.mix(the fall's color, 45)."
             }
         }
     },
@@ -498,7 +503,7 @@
         {"keys": ["Tab"], "does": "Moves between the legend's entries, each a button.", "when": "a legend is drawn"},
         {
             "keys": ["Enter", "Space"],
-            "does": "Hides or shows the entry's series; focus on an entry emphasizes its series.",
+            "does": "Hides or shows the series of an entry. Focus on an entry emphasizes its series.",
             "when": "a legend entry has focus"
         }
     ],
@@ -556,16 +561,16 @@
     },
     "appText": {
         "label": "What the chart shows, for a screen reader.",
-        "fieldNames": "What each field is called in a tooltip, an axis' name, the legend and the data view.",
+        "fieldNames": "The name of each field in a tooltip, an axis name, the legend and the data view.",
         "marks": "Each mark's label."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "ECharts draws every chart (the library's one chart engine), on its canvas renderer; its core loads with the first chart, each chart type and component the first time an option draws with it, a kind's builder with the first chart of that kind, and the SVG renderer only for an export to SVG.",
-            "ECharts takes no CSS: useChartLook reads the theme the chart sits in (the page's, or a data-theme-scope's) and resolves each token to hex on a one-pixel canvas (readLook in look.ts), again when the scheme, the theme or a token override changes, once fonts have loaded. A server draws the chart's box alone.",
-            "The words are a private default object in kinds/spec.ts (WORDS, ChartWords), merged under the spec's words; the legend's in ChartLegend.tsx (WORDS, LegendWords).",
-            "The legend's table mode is a DataTable, loaded the first time a legend is drawn as a table.",
-            "Figures in the legend are written with en-US grouping until a locale arrives."
+            "ECharts draws every chart (it is the library's one chart engine), on its canvas renderer. Its core loads with the first chart. Each chart type and component loads the first time that an option draws with it. The builder of a kind loads with the first chart of that kind. The SVG renderer loads only for an export to SVG.",
+            "ECharts takes no CSS. Thus useChartLook reads the theme that the chart sits in (the page's, or a data-theme-scope's) and resolves each token to hex on a one-pixel canvas (readLook in look.ts). It does this after the fonts have loaded, and again when the scheme, the theme or a token override changes. A server draws only the chart's box.",
+            "The words are a private default object in kinds/spec.ts (WORDS, ChartWords), merged under the spec's words. The legend's words are in ChartLegend.tsx (WORDS, LegendWords).",
+            "The table mode of the legend is a DataTable. It loads the first time that a legend is drawn as a table.",
+            "Figures in the legend are written with en-US grouping until the legend has a locale."
         ],
         "sokkel-egui": [
             "Draws charts with its painter (principle 15): no second engine.",

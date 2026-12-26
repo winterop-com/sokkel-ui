@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "fe1be36",
-            "note": "As proposal c11 reads it: one row on muted/50 flattened, the edge in its end cells; the copy button glyphs.json's copy; copying and opening are the app's."
+            "note": "It follows proposal c11: one row on muted/50 flattened, with the edge in its end cells. The copy button is glyphs.json's copy. The app does the copying and the opening."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A small chip naming the request behind a screen, its method and path: GET /api/jobs/nightly-export. A press on its copy button copies the method and the path (or the app's own value, such as a curl line); with href the path is a link to the API's reference or the raw response; with open the whole chip is one link that opens the address in a new tab. The method is quiet for a read, in the warning ink for a write and in the critical ink for a delete.",
+    "summary": "A small chip that names the request behind a screen by its method and path: GET /api/jobs/nightly-export. A press on its copy button copies the method and the path, or the app's own value, such as a curl line. With href, the path is a link to the API's reference or the raw response. With open, the whole chip is one link that opens the address in a new tab. The method is quiet for a read, in the warning ink for a write and in the critical ink for a delete.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ApiLink.tsx",
@@ -30,11 +30,11 @@
         ]
     },
     "anatomy": {
-        "chip": "The chip: 24 tall, on a faint muted wash with a border edge, rounded by radius-chip, 8 in at its start; the method, the path, then the copy button at its end, 6 apart. As wide as it needs, at most its room.",
-        "method": "The method in capitals, in the code face at text.xs and 450: muted-foreground for a read (GET and the rest), warning-ink for POST, PUT and PATCH, critical-ink for DELETE.",
-        "path": "The path in the code face at text.xs, cut to its room with its whole text on hover. With href, a link: underlined under the pointer, an arrow after it.",
-        "copy": "parts/button's xs square copy button (CopyButton), naming words.copy and saying words.copied once pressed.",
-        "arrow": "With open, an arrow up and right after the path, 12 square, in muted-foreground, standing for the new tab."
+        "chip": "The chip: 24 tall, on a faint muted wash with a border edge, rounded by radius-chip, and padded 8 at its start. It has the method, the path, then the copy button at its end, 6 apart. It is as wide as it needs, and at most as wide as its room.",
+        "method": "The method in capitals, in the code face at text.xs and 450. It is in muted-foreground for a read (GET and the rest), warning-ink for POST, PUT and PATCH, and critical-ink for DELETE.",
+        "path": "The path in the code face at text.xs, cut to its room, with its whole text on hover. With href, it is a link: underlined under the pointer, with an arrow after it.",
+        "copy": "parts/button's xs square copy button (CopyButton). Its name is words.copy, and after a press it shows words.copied.",
+        "arrow": "With open, an arrow up and right after the path, 12 square, in muted-foreground. It stands for the new tab."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover"]},
@@ -52,7 +52,7 @@
         "open": {
             "type": "boolean",
             "default": false,
-            "does": "The whole chip is one link that opens href (or the path) in a new tab, padded 8 at both ends, in place of the copy button."
+            "does": "The whole chip is one link. It opens href (or the path) in a new tab. The chip is padded 8 at both ends and has no copy button."
         }
     },
     "sizes": {
@@ -60,7 +60,7 @@
             "height": 24,
             "gap": 6,
             "radius": "radius-chip",
-            "note": "8 in at the start (layout.chipStart); with open 8 at the end too, else the copy button ends it."
+            "note": "The padding is 8 at the start (layout.chipStart). With open, it is 8 at the end too. Without open, the copy button is at the end."
         }
     },
     "layout": {"chipStart": {"value": 8, "note": "The chip's padding before the method."}},
@@ -90,18 +90,21 @@
             "delete": {"ink": "critical-ink"}
         },
         "path": {
-            "rest": {"text": "text.xs", "note": "In the code face, in the ink of what it stands on."},
+            "rest": {"text": "text.xs", "note": "In the code face, in the ink of the ground under it."},
             "hover": {"underline": true, "note": "With href."},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}, "note": "With href."}
         },
         "arrow": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the path when it is a link, then the copy button; with open, the chip."},
+        {
+            "keys": ["Tab"],
+            "does": "Reaches the path if it is a link, then the copy button. With open, it reaches the chip."
+        },
         {"keys": ["Enter"], "does": "Opens the address in a new tab.", "when": "the path or the chip (open) has focus"},
         {
             "keys": ["Enter", "Space"],
-            "does": "Copies the request; the button says words.copied a moment.",
+            "does": "Copies the request. The button shows words.copied for a moment.",
             "when": "the copy button has focus"
         }
     ],
@@ -114,12 +117,12 @@
     "appText": {
         "path": "The path.",
         "method": "The method.",
-        "copyValue": "What the copy button copies, when not the method and the path."
+        "copyValue": "What the copy button copies in place of the method and the path."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "A link opens with target _blank; with open, words.opens is said after the path to a screen reader only.",
-            "The copy button is CopyButton, the library's one; it takes the chip's copy and copied."
+            "A link opens with target _blank. With open, only a screen reader reads words.opens, after the path.",
+            "The copy button is the library's CopyButton. It gets the chip's copy and copied."
         ]
     },
     "drift": []

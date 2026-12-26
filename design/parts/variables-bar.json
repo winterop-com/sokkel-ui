@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "61a05d1",
-            "note": "VariablesBar (crates/core/src/variables_bar.rs) as sokkel-tui's proposal c123 reads it in cells: each variable a one-row chip, the label on secondary with edge-start, then a bare select on field (at least 12 columns, chevron-down, edge-end) or a small Switch; chips a column apart and wrapping, the end's controls at the last line's end or on a line of their own where they do not fit; focus the ring inset in the select's first and the chip's last column, or the switch's own; the select's choices under its start. Tab through the variables then out (VariablesEvent::Leave), Enter, Space or Down opening a select, Space or Enter turning a toggle, a press on a chip; Project: harbor said in the status line. Below md the 44 px finger height is one row in cells. On the gallery's variables sheet."
+            "note": "VariablesBar (crates/core/src/variables_bar.rs), as sokkel-tui's proposal c123 reads it in cells. Each variable is a one-row chip: the label on secondary with edge-start, then a bare select on field (at least 12 columns, chevron-down, edge-end) or a small Switch. The chips are a column apart and wrap. The end's controls are at the end of the last line, or on a line of their own where they do not fit. Focus is the ring inset in the select's first column and the chip's last column, or the switch's own. The choices of the select are under its start. Tab goes through the variables, then out (VariablesEvent::Leave). Enter, Space or Down opens a select, Space or Enter turns a toggle on or off, and a chip takes a press. The status line shows Project: harbor. Below md, the 44 px finger height is one row in cells. It is on the gallery's variables sheet."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The bar across a dashboard's top: its variables, which filter every panel, as labeled chips (a dropdown of choices or a toggle), and at its end the app's controls, such as the time range (parts/time-range-picker) and refreshing (parts/refresh-control). Each chip is one control-sm tall box: the variable's name on the secondary ground, a rule, then a bare select or a small switch. The bar wraps on a narrow screen, the end group keeping to the end of its line, and below md a chip grows to a finger's height.",
+    "summary": "The bar across a dashboard's top. Its variables filter every panel. Each variable is a chip with a label, and is a dropdown of choices or a toggle. At the bar's end are the app's controls, such as the time range (parts/time-range-picker) and the refresh control (parts/refresh-control). Each chip is one box, control-sm tall: the variable's name on the secondary ground, a rule, then a bare select or a small switch. The bar wraps on a narrow screen, and the end group stays at the end of its line. Below md a chip becomes as tall as a finger.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/dashboard/VariablesBar.tsx",
@@ -30,22 +30,25 @@
         ]
     },
     "anatomy": {
-        "bar": "A row of the variables, then the end, 6 apart, wrapping onto more lines where it is narrow.",
-        "variable": "One variable as a chip: density.control-sm tall (at least a finger below md, its height then the select's), a 1px border edge at radius-control on field, clipping, text.xs; the label, then its control.",
-        "label": "The variable's name, the control's label: 8 across on secondary, in muted-foreground at weight 450, a 1px border rule at its end.",
-        "select": "A dropdown variable's control: parts/select's trigger at sm, bare (no edge, no ground, no corners), the chip's whole height, at least 96 wide, 8 before the value and 6 after the chevron, text.xs; its focus a 1px ring inside the chip.",
-        "choices": "The select's popup (parts/select's), lined up with the trigger's start rather than over the chosen item, its items in text.xs.",
-        "toggle": "A toggle variable's control: a small switch (switch-width-sm by switch-height-sm), 8 in from either side.",
-        "end": "The app's controls, at the end of the bar's last line (pushed there however short the line), 6 apart, wrapping among themselves."
+        "bar": "A row of the variables, then the end, 6 apart. It wraps to more lines where it is narrow.",
+        "variable": "One variable as a chip: density.control-sm tall (at least a finger below md, where its height is the select's), with a 1px border edge at radius-control on field, in text.xs. It clips what is in it. It has the label, then its control.",
+        "label": "The variable's name, which is the label of the control. It is padded 8 across on secondary, in muted-foreground at weight 450, with a 1px border rule at its end.",
+        "select": "The control of a dropdown variable: parts/select's trigger at sm, bare (no edge, no ground, no corners), in text.xs. It has the whole height of the chip and is at least 96 wide, with 8 before the value and 6 after the chevron. Its focus is a 1px ring inside the chip.",
+        "choices": "The select's popup (parts/select's), aligned with the trigger's start and not over the chosen item. Its items are in text.xs.",
+        "toggle": "The control of a toggle variable: a small switch (switch-width-sm by switch-height-sm), 8 in from either side.",
+        "end": "The app's controls, 6 apart, which wrap among themselves. They are at the end of the bar's last line, also when that line is short."
     },
     "standsOn": {"default": "background"},
     "options": {
         "variables": {
             "type": "rows",
-            "does": "The variables in order, each a select (id, label, value, options of value and label, onValueChange) or a toggle (id, label, checked, onCheckedChange).",
+            "does": "The variables in order. Each is a select (id, label, value, options of value and label, onValueChange) or a toggle (id, label, checked, onCheckedChange).",
             "sokkel-ui": "Variable, VariableOption"
         },
-        "end": {"type": "node", "does": "The controls at the bar's end, such as the range picker and the refresh."}
+        "end": {
+            "type": "node",
+            "does": "The controls at the bar's end, such as the range picker and the refresh control."
+        }
     },
     "sizes": {
         "bar": {"gap": 6},
@@ -69,14 +72,14 @@
         "selectEnd": {"value": 6, "note": "The bare select's padding after its chevron."}
     },
     "states": {
-        "rest": {"means": "Each variable's name and its choice or switch."},
+        "rest": {"means": "The name of each variable, with its choice or switch."},
         "focus": {
-            "means": "Keyboard focus on a select: a 1px ring in ring inside the chip; on a switch, the switch's own focus outline.",
+            "means": "Keyboard focus. On a select, it is a 1px ring in ring inside the chip. On a switch, it is the switch's own focus outline.",
             "on": "keyboard",
             "reached": "Tab"
         },
         "open": {
-            "means": "A select's choices open under it, lined up with its start.",
+            "means": "The choices of a select are open under it, aligned with its start.",
             "reached": "a press on the select, or its keys"
         }
     },
@@ -88,7 +91,7 @@
                 "ink": "muted-foreground",
                 "rule": "border",
                 "weight": 450,
-                "note": "The rule 1 wide at its end.",
+                "note": "The rule at its end is 1 wide.",
                 "text": "text.xs"
             }
         },
@@ -98,21 +101,21 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each variable's select or switch in turn, then the end's controls."},
+        {"keys": ["Tab"], "does": "Reaches the select or switch of each variable in turn, then the end's controls."},
         {
             "keys": ["Enter", "Space", "ArrowDown"],
-            "does": "Opens the select's choices, its keys then parts/select's; a choice filters every panel.",
+            "does": "Opens the choices of the select, which have the keys of parts/select. A choice filters every panel.",
             "when": "a select has focus"
         },
         {"keys": ["Space"], "does": "Turns the toggle on or off.", "when": "a switch has focus"}
     ],
     "words": {},
     "messages": {},
-    "appText": {"variables": "Each variable's label and its choices' labels.", "end": "The end's controls."},
+    "appText": {"variables": "The label of each variable and the labels of its choices.", "end": "The end's controls."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "The label is a label element for the select's trigger or the switch, so a press on the name focuses the control and a screen reader names it.",
-            "The select's popup opens with alignItemWithTrigger off, under the trigger at its start, as a menu does, rather than over the chosen item."
+            "The label is a label element for the select's trigger or the switch. Thus a press on the name focuses the control, and a screen reader reads the name.",
+            "The select's popup opens with alignItemWithTrigger off. It is under the trigger at its start, as a menu is, and not over the chosen item."
         ]
     }
 }

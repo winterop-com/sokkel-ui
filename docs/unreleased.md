@@ -3,6 +3,17 @@
 What changed since 0.46.6, for the next release's notes. A release copies this into its GitHub
 release and empties it.
 
+## Added
+
+- `DataTable`: Shift+F10 or the menu key opens the menu of the active row, in the table, grid and
+  stacked views. It also opens with `actionButton` `none`. The menu opens under the row, at the
+  start of the row. Escape or a choice gives the focus back to the table. Before, only a pointer
+  could open the menu.
+- `DataTable`: the grid now names its active row to a screen reader as the keys move it
+  (`aria-activedescendant`, with an id on each drawn row). In a table with `editing`, it names the
+  active cell. Before, the keys moved the row and a screen reader read nothing.
+- `DataTable`: `label` tells a screen reader what the table is, such as Jobs.
+
 ## Changed
 
 - Six messages are now two short sentences each, with no semicolon: `calendar.changeKeys`,

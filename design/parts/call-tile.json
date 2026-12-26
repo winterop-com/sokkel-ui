@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "e7c2d1e",
-            "note": "CallTile after sokkel-ui's, as wide as its room and 16:9 (call_tile_height), rounded by radius-surface, on terminal-foreground/10, or with color (KindColor) on kind-<color>/25. Without video, the person's PersonAvatar round in the middle, call_tile_picture(width): 16 percent of the tile's width clamped to 64..160, its two initials at 5 percent of the width clamped to text.page..text.display, on the kind's wash (color, else the one the name picks), the image over them once loaded (PersonAvatar gains fit(side, letters) for this). With video (the app's closure painting into the tile's rect, as VideoPlayer::picture), it fills the tile in place of the picture, its square corners cut back to the ground under the tile (CallTile::ground, background by default; a stage passes terminal). While speaking a ring 3 wide in good inside the tile's edge, following its corners, over the video too, said as words.speaking. At the foot, 8 in from its start and foot, a chip on terminal/70 rounded by radius-control, padded 6 across, as tall as a line of text.help: a struck microphone (MicOff, words.muted) while muted and a hand (words.hand_raised) while hand_raised, 14 square, 4 apart, then the name in text.help in terminal-foreground, cut with an ellipsis before the tile's edge. Said to a screen reader: the name, the picture by the name, each mark and the ring by its word. It takes no press or focus and nothing in it is selectable. Every word is a field of CallTileWords. Paints read from tokens(ctx), so the call stage can draw it in the dark scheme with scope(ui, theme, Some(true), ..)."
+            "note": "CallTile follows sokkel-ui's. It is as wide as its room and 16:9 (call_tile_height), and rounded by radius-surface. It is on terminal-foreground/10, or with color (KindColor) on kind-<color>/25. Without video, the person's PersonAvatar is round in the middle. Its size is call_tile_picture(width): 16 percent of the tile's width clamped to 64..160. Its two initials are at 5 percent of the width clamped to text.page..text.display. They are on the kind's wash (color, else the one that the name picks), with the image over them after it loads. PersonAvatar gains fit(side, letters) for this. With video, the app's closure paints into the tile's rect, as VideoPlayer::picture does. The video fills the tile in place of the picture. Its square corners are cut back to the ground under the tile (CallTile::ground, background by default; a stage passes terminal). While speaking, a ring 3 wide in good is inside the tile's edge. It follows the tile's corners, is over the video too, and a screen reader reads it as words.speaking. At the foot, 8 in from its start and foot, is a chip on terminal/70. The chip is rounded by radius-control, padded 6 across, and as tall as a line of text.help. It has a struck microphone (MicOff, words.muted) while muted and a hand (words.hand_raised) while hand_raised, 14 square, 4 apart. Then it has the name in text.help in terminal-foreground, cut with an ellipsis before the tile's edge. A screen reader reads the name, the picture by the name, and each mark and the ring by its word. The tile takes no press or focus, and nothing in it is selectable. Every word is a field of CallTileWords. The paints are read from tokens(ctx), so the call stage can draw it in the dark scheme with scope(ui, theme, Some(true), ..)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "7a57efe",
-            "note": "The six color variants and plain. In sixteen colors the tile stands on terminal and the initials alone carry the color; inks on ansi-black keep their index (onBlack)."
+            "note": "It has the six color variants and plain. In sixteen colors, the tile is on terminal and only the initials show the color. Inks on ansi-black keep their index (onBlack)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One person on a call: a 16:9 tile on the call's dark ground, or on a ground of their own color, their video filling it or their picture centered and sized to the tile, their name at its foot on a dark chip, with a struck microphone while muted and a hand while raised, and a ring inside its edge while they speak. Tiles sit in a grid on the call's picture, the call bar (parts/call-bar) floating over its foot.",
+    "summary": "One person on a call, as a 16:9 tile on the call's dark ground, or on a ground of their own color. Their video fills the tile, or their picture is centered in it and sized to it. Their name is at its foot on a dark chip, with a struck microphone while muted and a hand while raised. While they speak, a ring is inside the tile's edge. Tiles are in a grid on the call's picture, and the call bar (parts/call-bar) floats over the foot of the picture.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/CallTile.tsx", "packages/core/src/components/PersonAvatar.tsx"],
         "sokkel-gpui": [
@@ -26,31 +26,34 @@
         ]
     },
     "anatomy": {
-        "container": "The tile: 16:9, rounded by radius-surface, its content clipped to it, on terminal-foreground at 10 percent; with color, on the person's kind color at 25 percent instead (variants: plain without color, else by color), the color their initials wear too. Nothing in it is selectable: a press, a double press or a drag on a tile never highlights its name.",
-        "picture": "Without video: the person's picture (or their initials on their color, as PersonAvatar draws them), round, centered, 16 percent of the tile's width (28 of its height), never under 64 nor over 160; the initials grow with it, from text.page to text.display.",
+        "container": "The tile: 16:9, rounded by radius-surface, with its content clipped to it, on terminal-foreground at 10 percent. With color, it is on the person's kind color at 25 percent instead, and their initials have the same color. The variants are plain without color, else by color. Nothing in it is selectable: a press, a double press or a drag on a tile never highlights its name.",
+        "picture": "Without video: the person's picture (or their initials on their color, as PersonAvatar draws them), round and centered. It is 16 percent of the tile's width (28 of its height), never under 64 and never over 160. The initials grow with it, from text.page to text.display.",
         "video": "With video (children): it fills the tile, cropped to it, in place of the picture.",
-        "speaking": "While speaking: a ring 3 wide in good inside the tile's edge, following its corners, over the video too, named words.speaking.",
-        "name": "At the tile's foot, 8 in from its start and its foot: the name on a dark chip, rounded by radius-control, padded 6 across, text.help, cut with an ellipsis before the tile's edge; a struck microphone (words.muted) while muted and a hand (words.handRaised) while raised before the name, 14 square, 4 apart."
+        "speaking": "While speaking: a ring 3 wide in good inside the tile's edge, named words.speaking. It follows the tile's corners and is over the video too.",
+        "name": "At the tile's foot, 8 in from its start and its foot: the name on a dark chip, in text.help. The chip is rounded by radius-control and padded 6 across. The name is cut with an ellipsis before the tile's edge. Before the name there is a struck microphone (words.muted) while muted and a hand (words.handRaised) while raised, 14 square, 4 apart."
     },
     "standsOn": {"default": "terminal"},
     "options": {
-        "name": {"type": "text", "does": "The person's name, at the tile's foot and their picture's name."},
-        "image": {"type": "text", "does": "Their picture's address; without one, their initials on their color."},
+        "name": {"type": "text", "does": "The person's name, at the tile's foot. It is also the name of their picture."},
+        "image": {
+            "type": "text",
+            "does": "Their picture's address. Without one, the tile shows their initials on their color."
+        },
         "color": {
             "values": ["blue", "green", "jade", "pink", "teal", "violet"],
-            "does": "Their color: the tile's ground at 25 percent and their initials' wash; without it the call's own ground, the initials' color following from the name.",
+            "does": "Their color: the tile's ground at 25 percent and their initials' wash. Without it, the tile has the call's own ground, and their name picks the initials' color.",
             "sokkel-ui": "KindColor"
         },
         "muted": {"type": "boolean", "default": false, "does": "A struck microphone before the name."},
         "handRaised": {"type": "boolean", "default": false, "does": "A hand before the name."},
         "speaking": {"type": "boolean", "default": false, "does": "A ring inside the tile's edge."},
-        "children": {"type": "node", "does": "Their video, filling the tile in place of the picture."}
+        "children": {"type": "node", "does": "Their video, which fills the tile in place of the picture."}
     },
     "sizes": {
         "picture": {
             "width": 64,
             "height": 64,
-            "note": "The least: 16 percent of the tile's width, never under 64 nor over 160 (clamp(4rem, 16cqw, 10rem))."
+            "note": "This is the least size. The picture is 16 percent of the tile's width, never under 64 and never over 160 (clamp(4rem, 16cqw, 10rem))."
         },
         "name": {
             "padX": 6,
@@ -63,7 +66,7 @@
     },
     "layout": {
         "pictureShare": {"value": 16, "note": "The picture's width in percent of the tile's width, between 64 and 160."},
-        "pictureMax": {"value": 160, "note": "The picture never grows past this."},
+        "pictureMax": {"value": 160, "note": "The picture never becomes larger than this."},
         "nameInset": {"value": 8, "note": "The name chip's distance from the tile's start and foot."}
     },
     "states": {
@@ -88,9 +91,9 @@
     "appText": {"name": "The person's name."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "The picture is sized by a container query on the tile (16cqw), so it follows the tile's own width, never the window's."
+            "The picture is sized by a container query on the tile (16cqw). Thus it follows the tile's own width, never the window's."
         ],
-        "sokkel-gpui": ["Video is an image the app hands in, a new one for each frame."]
+        "sokkel-gpui": ["The video is an image that the app gives, a new one for each frame."]
     },
     "drift": [],
     "variants": {
@@ -103,6 +106,6 @@
         "violet": {"rest": {"ground": "kind-violet/25"}}
     },
     "cells": {
-        "note": "The speaking ring is a box in good round the tile's outermost cells, the picture and the name chip inside it, the chip a row up while it shows. With color, the tile's ground is its variant's flat on terminal. In sixteen colors a variant's ground (a wash) takes no index of its own: the tile stands on the stage's terminal (ansi-black), and the initials alone carry the color, in their kind's index; without color, the initials take the kind their name picks."
+        "note": "The speaking ring is a box in good round the tile's outermost cells, with the picture and the name chip inside it. The chip is one row higher while the ring shows. With color, the tile's ground is its variant's flat on terminal. In sixteen colors, a variant's ground (a wash) has no index of its own. The tile is on the stage's terminal (ansi-black), and only the initials show the color, in their kind's index. Without color, the initials take the kind that their name picks."
     }
 }

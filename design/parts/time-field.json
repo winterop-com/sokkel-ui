@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
-            "note": "TimeField over the typed field (entry.rs): hh:mm on the 24-hour clock, or the 12-hour clock with the words' periods (twelve_hour), and seconds; 930, 9.30 and 9:30 pm read, and what reads written on the field's clock once the field is left; zone written after the input; min and max, a time outside them kept and said with the action that puts the bound in, the list offering none beyond them; the clear button and the pick button control-xs square, 4 apart; the list lined up with the frame's start, 128 wide, padded 6, its times 32 tall in text.sm 2 apart, the chosen one on secondary at 450, at most 256 tall, opening on the chosen time or the first after it; the field's own issue answered each frame in TimeFieldResponse (proposal f20); required with the star or the word, hint, description, help, fallback, error and issues with the issue mark or issues below, issue_open held from outside; mono, read_only, enabled, reason, open held from outside; Alt+ArrowDown opening the list, and its keys taken by the field while the focus stays on the input or the pick button (proposal f22)."
+            "note": "TimeField is over the typed field (entry.rs): hh:mm on the 24-hour clock, or the 12-hour clock with the words' periods (twelve_hour), and seconds. 930, 9.30 and 9:30 pm read. When the user leaves the field, a time that reads is written on the field's clock. zone is written after the input. With min and max, a time outside them is kept, and the field shows the issue with the action that puts the bound in. The list offers no time beyond them. The clear button and the pick button are control-xs square, 4 apart. The list is aligned with the frame's start, 128 wide, padded 6 and at most 256 tall. Its times are 32 tall in text.sm, 2 apart, with the chosen one on secondary at 450. The list opens on the chosen time or the first after it. TimeFieldResponse gives the field's own issue in each frame (proposal f20). It has required with the star or the word, hint, description, help, fallback, and error and issues with the issue mark or issues below. The app can hold issue_open and open from outside. It also has mono, read_only, enabled and reason. Alt+ArrowDown opens the list. The field takes the list's keys while the focus stays on the input or the pick button (proposal f22)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As its cells note says, the zone a column before the buttons; Down opens the list (c12)."
+            "note": "As its cells note gives it, with the zone a column before the buttons. Down opens the list (c12)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The value is a time on the wall clock with no zone, HH:mm (or HH:mm:ss with seconds), on either clock. 930, 9.30 and 9:30 pm all read, and what reads is written again in the field's clock once the field is left; text that is not a time makes the value null and is said by the issue mark once the field is left. A time outside min and max is kept and said at once, with an action that puts in the bound, and the list offers only the times between them, every step minutes. zone names the zone the time is read in after the input. An optional field that holds a time empties with a clear button. The label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
+    "summary": "A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The value is a time on the wall clock with no zone, HH:mm (or HH:mm:ss with seconds), on either clock. 930, 9.30 and 9:30 pm all read. When the user leaves the field, a time that reads is written again on the field's clock. Text that is not a time makes the value null, and the issue mark shows the issue when the user leaves the field. A time outside min and max is kept, and the field shows the issue at once, with an action that puts in the bound. The list offers only the times between them, every step minutes. zone names the zone after the input. An optional field that has a time also has a clear button, which empties it. The label, help and issue mark are parts/text-field's, so the form never changes height (principle 12).",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/TimeField.tsx",
@@ -35,13 +35,13 @@
     },
     "anatomy": {
         "field": "parts/text-field's frame around the control: the label with its hint and required mark, the description, the help and the fallback under it, and the issue mark with its popover.",
-        "control": "The frame: the input, the zone, then the frame's buttons at its end, 4 apart; focusing anywhere in it but a button focuses the input.",
-        "input": "The time written on the field's clock, in tabular figures; hh:mm, hh:mm:ss or h:mm AM (the first period word) as its placeholder unless one is given.",
-        "zone": "With zone: its name after the input in muted-foreground, words only; the value carries no zone.",
-        "clear": "With an optional field that holds text and can be changed: a frame button with an x, named and titled words.clear; it empties the field and puts focus back in the input.",
-        "pick": "While the field can be changed: a frame button with a clock, named and titled words.pick, that opens the list under the frame.",
-        "list": "The popup under the frame, lined up with its start, on the popup's look (parts/select's popup), named words.pick: the times of the day every step minutes from midnight that lie between min and max, scrolled to the chosen time, or the first after it, which takes focus. Where the platform's popup takes no focus, the field may hold the list's place, the time it rings, while the focus stays on the input or the pick button (sokkel-egui's proposal f22).",
-        "time": "One time in the list, written on the field's clock without seconds; the chosen one on secondary at 450."
+        "control": "The frame: the input, the zone, then the frame's buttons at its end, 4 apart. A press anywhere in it, except on a button, moves the focus to the input.",
+        "input": "The time written on the field's clock, in tabular figures. Its placeholder is hh:mm, hh:mm:ss or h:mm AM (the first period word), unless the app gives one.",
+        "zone": "With zone: its name after the input in muted-foreground, as words only. The value has no zone.",
+        "clear": "With an optional field that has text and that the user can change: a frame button with an x, named and titled words.clear. It empties the field, and the input gets the focus again.",
+        "pick": "While the user can change the field: a frame button with a clock, named and titled words.pick. It opens the list under the frame.",
+        "list": "The popup under the frame, lined up with its start, on the popup's look (parts/select's popup), named words.pick. It has the times of the day, every step minutes from midnight, that are between min and max. It is scrolled to the chosen time, or to the first after it, which gets the focus. Where the platform's popup does not get the focus, the field can keep the list's place, the time with the ring. The focus then stays on the input or the pick button (sokkel-egui's proposal f22).",
+        "time": "One time in the list, written on the field's clock without seconds. The chosen one is on secondary at 450."
     },
     "standsOn": {
         "default": "background",
@@ -55,63 +55,66 @@
     "options": {
         "value": {
             "type": "text",
-            "does": "The time, as HH:mm (HH:mm:ss with seconds), or null for none, or for text that does not read, so a form never sends a value the field shows as wrong; held from outside with onValueChange, or started at defaultValue.",
+            "does": "The time, as HH:mm (HH:mm:ss with seconds), or null for none, or for text that does not read. Thus a form never sends a value that the field shows as wrong. The app keeps it, with onValueChange, or it starts at defaultValue.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "clock": {
             "values": ["12", "24"],
             "default": "24",
-            "does": "How the time is written: 14:30 on the 24-hour clock, 2:30 PM on the 12-hour one with words.periods. The value is the same on either."
+            "does": "How the time is written: 14:30 on the 24-hour clock, 2:30 PM on the 12-hour one with words.periods. The value is the same on both."
         },
-        "seconds": {"type": "boolean", "default": false, "does": "The time takes seconds: HH:mm:ss, read and written."},
-        "step": {"type": "number", "default": 30, "does": "The minutes between the times the list offers."},
+        "seconds": {"type": "boolean", "default": false, "does": "The time has seconds: HH:mm:ss, read and written."},
+        "step": {"type": "number", "default": 30, "does": "The minutes between the times that the list offers."},
         "zone": {
             "type": "text",
-            "does": "The zone the time is read in, written after the input (UTC); words only, the value carries no zone."
+            "does": "The zone of the time, written after the input (UTC). It is words only, and the value has no zone."
         },
         "min": {
             "type": "text",
-            "does": "The earliest time allowed: a time before it is kept and said, with an action that puts it in, and the list offers none before it."
+            "does": "The earliest time allowed. A time before it is kept, and the field shows the issue, with an action that puts in the bound. The list offers no time before it."
         },
-        "max": {"type": "text", "does": "The latest time allowed, as min is the earliest."},
+        "max": {"type": "text", "does": "The latest time allowed. It works as min does."},
         "open": {
             "type": "boolean",
-            "does": "Whether the list is open, held from outside with onOpenChange; it starts at defaultOpen otherwise.",
+            "does": "Whether the list is open. The app keeps it, with onOpenChange. Otherwise it starts at defaultOpen.",
             "sokkel-ui": "open, defaultOpen, onOpenChange"
         },
-        "placeholder": {"type": "text", "does": "The input's placeholder; the clock's pattern when not given."},
+        "placeholder": {
+            "type": "text",
+            "does": "The input's placeholder. When it is not given, it is the clock's pattern."
+        },
         "required": {
             "type": "boolean",
             "default": false,
-            "does": "Marks the label (parts/text-field) and takes away the clear button."
+            "does": "Marks the label (parts/text-field) and removes the clear button."
         },
         "disabled": {"type": "boolean", "default": false, "does": "Cannot be used: faded, no buttons."},
         "reason": {
             "type": "text",
-            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "does": "Why it cannot be used now, in the app's words. The field is disabled, but stays in the tab order as one group named by its label. It shows the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
             "sokkel-ui": "reason, on Field and every field built on it"
         },
         "readOnly": {
             "type": "boolean",
             "default": false,
-            "does": "Shows the time with no buttons; focusable and selectable."
+            "does": "Shows the time with no buttons. The user can focus and select it."
         },
         "error": {
             "type": "text",
-            "does": "Why the value is refused, as one critical issue beside the field's own (parts/text-field's issues)."
+            "does": "Why the value is refused. It is one critical issue beside the field's own (parts/text-field's issues)."
         },
         "issues": {
             "type": "rows",
-            "does": "The app's issues, with the field's own: parts/text-field's issue mark says the worst."
+            "does": "The app's issues, together with the field's own. The issue mark of parts/text-field shows the worst."
         },
         "issuePlacement": {
             "values": ["mark", "below"],
             "default": "mark",
-            "does": "Where the issues are said: mark, the issue mark at the control's end with its popover, so a form never changes height; below, each issue a line under the control, its icon and text in the tone's ink (critical-ink, warning-ink) at text.help, its detail and actions after it, for a narrow place where the mark has no room."
+            "does": "Where the issues show. With mark, the issue mark is at the control's end with its popover, so a form never changes height. With below, each issue is a line under the control, for a narrow place where the mark has no room. Its icon and text are in the tone's ink (critical-ink, warning-ink) at text.help, with its detail and actions after it."
         },
         "onIssueChange": {
             "type": "callback",
-            "does": "Hears the field's own issue (a time it cannot read, a time out of bounds) each time it changes, and null once it is gone. Where a renderer's parts hold no callbacks, the field gives its own issue out each frame it holds it, and none once it is gone (sokkel-egui's proposal f20)."
+            "does": "Tells the app the field's own issue (a time that it cannot read, a time out of bounds) each time that it changes, and null when it is gone. In some renderers, the parts hold no callbacks. There, the field gives its own issue in each frame while it has it, and none when the issue is gone (sokkel-egui's proposal f20)."
         },
         "mono": {"type": "boolean", "default": false, "does": "The time in the code face."},
         "words": {"type": "node", "does": "The words below, with parts/text-field's."}
@@ -123,7 +126,7 @@
             "gap": 4,
             "radius": "radius-control",
             "phoneMinHeight": "spacing-finger",
-            "note": "parts/date-field's control: density.control (32 regular, 28 compact); the end padding 4 while it holds buttons. The text 16 below 768 and text.sm from it."
+            "note": "parts/date-field's control: density.control (32 regular, 28 compact). The end padding is 4 while it holds buttons. The text is 16 below 768 and text.sm from it."
         },
         "frameButton": {
             "height": "density.control-xs",
@@ -141,37 +144,37 @@
         },
         "time": {"height": 32, "padX": 8, "text": "text.sm", "radius": "radius-md"}
     },
-    "layout": {"listMaxHeight": {"value": 256, "note": "The list's most height before it scrolls."}},
+    "layout": {"listMaxHeight": {"value": 256, "note": "The largest height of the list. Past it, the list scrolls."}},
     "states": {
-        "rest": {"means": "Empty with its placeholder, or holding a time written on the field's clock."},
+        "rest": {"means": "Empty with its placeholder, or with a time written on the field's clock."},
         "hover": {
-            "means": "The pointer is over a frame button (washed hover, its icon in foreground) or a time in the list (washed hover). The control itself has no hover look.",
+            "means": "The pointer is over a frame button (on hover, its icon in foreground) or a time in the list (on hover). The control itself has no hover look.",
             "reached": "pointer over"
         },
         "focus": {
-            "means": "Focus anywhere in the frame: the ring edge and a 1px ring, however the focus came.",
+            "means": "The focus is anywhere in the frame, from any cause: the ring edge and a 1px ring.",
             "reached": "Tab, or a press anywhere in the frame",
             "on": "any",
             "sokkel-ui": "focus-within:border-ring focus-within:ring-1 focus-within:ring-ring on the frame",
             "effect": {"piece": "control", "ring": {"color": "ring", "width": 1}}
         },
         "keyFocus": {
-            "means": "Keyboard focus on a frame button: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the button, as the filter chip's remove draws it, so the frame around it neither crowds nor clips it.",
+            "means": "Keyboard focus is on a frame button: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the button, as on the remove button of the filter chip. Thus the outline does not touch the frame around it, and the frame does not clip it.",
             "reached": "Tab",
             "on": "keyboard"
         },
         "disabled": {
-            "means": "Cannot be used: faded, no buttons, the cursor not-allowed.",
+            "means": "It cannot be used: faded, no buttons, the cursor not-allowed.",
             "reached": "disabled",
             "effect": {"piece": "control", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         },
         "readOnly": {
-            "means": "The time shown with no buttons; focusable and selectable. No look of its own.",
+            "means": "The time shows with no buttons. The user can focus and select it. It has no look of its own.",
             "reached": "readOnly"
         },
         "invalid": {
-            "means": "The worst issue is critical: a time it cannot read (once the field is left), a time outside the bounds, or the app's error. The edge alone at rest.",
-            "reached": "an unreadable time left, a time out of bounds, error, or a critical issue"
+            "means": "The worst issue is critical: a time that it cannot read (when the user leaves the field), a time outside the bounds, or the app's error. At rest, only the edge shows it.",
+            "reached": "the user leaves a time that cannot be read, a time out of bounds, error, or a critical issue"
         },
         "invalid+focus": {
             "means": "An invalid field with focus: the critical edge and the invalid ring.",
@@ -181,19 +184,19 @@
         },
         "warning": {"means": "The worst issue is a warning.", "reached": "a warning issue"},
         "warning+focus": {
-            "means": "A field with a warning, focused: the warning edge and a 1px ring in warning at a quarter.",
+            "means": "A field with a warning, with focus: the warning edge and a 1px ring in warning at a quarter.",
             "reached": "focus in a field with a warning",
             "on": "any",
             "effect": {"piece": "control", "ring": {"color": "warning/25", "width": 1}}
         },
         "open": {
-            "means": "The list is open: its button washed hover.",
+            "means": "The list is open, and its button is on hover.",
             "reached": "a press on the pick button, Alt+ArrowDown in the input, or open"
         },
-        "chosen": {"means": "The chosen time in the list: on secondary at 450.", "reached": "the field's value"},
+        "chosen": {"means": "The chosen time in the list is on secondary at 450.", "reached": "the field's value"},
         "timeFocus": {
-            "means": "The list's focused time: the focus outline in ring, focus-ring-width.",
-            "reached": "the arrows, Home and End in the list, or the list opening on its time",
+            "means": "The time in the list that has the focus: the focus outline in ring, focus-ring-width.",
+            "reached": "the arrows, Home and End in the list, or when the list opens on its time",
             "on": "keyboard"
         }
     },
@@ -204,7 +207,7 @@
                 "edge": "input",
                 "ink": "inherit",
                 "radius": "radius-control",
-                "note": "The page's ink: neither the frame nor its bare input sets one."
+                "note": "The page's ink, because the frame and its bare input set none."
             },
             "focus": {"edge": "ring"},
             "disabled": {"ground": "input/50", "opacity": "disabled-opacity"},
@@ -235,7 +238,7 @@
                 "edge": "border-strong",
                 "ink": "popover-foreground",
                 "radius": "radius-surface",
-                "note": "The popup's look (lib/popup), elevation-pop under it."
+                "note": "The popup's look (lib/popup), with elevation-pop under it."
             }
         },
         "time": {
@@ -248,12 +251,12 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Focuses the input, then the clear and the pick buttons, then the issue mark when there is one."
+            "does": "Reaches the input, then the clear and the pick buttons, then the issue mark if there is one."
         },
         {
             "keys": ["Alt+ArrowDown"],
             "does": "Opens the list.",
-            "when": "the input has focus and the field can be changed"
+            "when": "the input has focus and the user can change the field"
         },
         {
             "keys": ["Enter", "Space"],
@@ -262,16 +265,20 @@
         },
         {
             "keys": ["ArrowUp", "ArrowDown"],
-            "does": "Moves to the time before or after, stopping at the first and the last.",
+            "does": "Moves to the time before or after, and stops at the first and the last.",
             "when": "the list is open"
         },
         {"keys": ["Home", "End"], "does": "Moves to the first or the last time.", "when": "the list is open"},
         {
             "keys": ["Enter", "Space"],
-            "does": "Picks the focused time (with :00 when the field takes seconds) and closes the list.",
+            "does": "Picks the time that has the focus (with :00 when the field takes seconds) and closes the list.",
             "when": "the list is open"
         },
-        {"keys": ["Escape"], "does": "Closes the list, focus back on the pick button.", "when": "the list is open"}
+        {
+            "keys": ["Escape"],
+            "does": "Closes the list, and the focus goes back to the pick button.",
+            "when": "the list is open"
+        }
     ],
     "words": {
         "required": "required",
@@ -326,28 +333,28 @@
     "cells": {
         "rows": 2,
         "padX": 1,
-        "width": "The width its column gives it; else 280 px by the rule (33 columns), as parts/text-field.",
-        "density": "Nothing changes: the label, the control and the help are one row each, as parts/text-field.",
+        "width": "The width that its column gives it, else 280 px by the rule (33 columns), as parts/text-field.",
+        "density": "Nothing changes. The label, the control and the help are one row each, as parts/text-field.",
         "pieces": {
             "control": {
                 "rows": 1,
                 "padX": 1,
-                "note": "parts/text-field's control: edge-start and edge-end at its ends in the edge's flat color for its state."
+                "note": "parts/text-field's control, with edge-start and edge-end at its ends in the edge's flat color for its state."
             },
             "zone": {"note": "After the input and a gap of 1, in muted-foreground."},
             "clear": {
-                "width": "1 column, x, a gap of 1 before it. An icon alone: words.clear is said in the status line while it has focus (principle 23)."
+                "width": "1 column, x, with a gap of 1 before it. It is only an icon, so the status line shows words.clear while it has the focus (principle 23)."
             },
             "pick": {
-                "width": "1 column, the clock icon, a gap of 1 before it; words.pick is said in the status line while it has focus."
+                "width": "1 column, the clock icon, with a gap of 1 before it. The status line shows words.pick while it has the focus."
             },
             "list": {
                 "padX": 1,
-                "note": "A box under the control on the popup's ground, lined up with its start, 16 columns wide (128 px) inside its edge, as many rows as fit up to 256 px of 32 px rows (8), then it scrolls."
+                "note": "A box under the control on the popup's ground, lined up with its start, 16 columns wide (128 px) inside its edge. It has as many rows as fit up to 256 px of 32 px rows (8), then it scrolls."
             },
             "time": {
                 "rows": 1,
-                "note": "One time a row; the chosen one on its flat ground and bold; the focused one takes focus-mark at its start."
+                "note": "One time a row. The chosen one is bold on its flat ground, and the focused one has focus-mark at its start."
             }
         },
         "glyphs": [
@@ -362,13 +369,13 @@
             "focus-ring-end",
             "clock"
         ],
-        "note": "rows counts the label and the control; a description and help add their own lines."
+        "note": "rows counts the label and the control. A description and help add lines of their own."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The list is Base UI's Popover anchored to the frame; it takes Escape and a press outside and puts focus back on its trigger.",
-            "The field and its date siblings share the typed field (entry.tsx, TypedField): reading, writing, bounds and issues.",
-            "min and max are fitted to the field's seconds (fitSeconds) before they are compared; each bound and the example (14:30, or 14:30:00) are written on the field's clock."
+            "The list is Base UI's Popover, anchored to the frame. Escape or a press outside closes it, and its trigger gets the focus again.",
+            "The field and the date fields share the typed field (entry.tsx, TypedField), which reads, writes, and has the bounds and the issues.",
+            "min and max are fitted to the field's seconds (fitSeconds) before they are compared. Each bound and the example (14:30, or 14:30:00) are written on the field's clock."
         ],
         "sokkel-egui": [
             "egui's parts hold no callbacks: TimeField::show_full answers the field's own issue on every frame it holds, and None once it is put right (proposal f20).",

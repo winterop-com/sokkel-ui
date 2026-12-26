@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "c350c86",
-            "note": "Drawn from the spec in cells. The server among the facts (c58): a dot in its state's color and the name, the state's words after it only while it is wrong."
+            "note": "Drawn from the spec in cells. The server is among the facts (c58): a dot in the color of its state and the name. The words of the state come after the name only while something is wrong with the server."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The foot strip across the window's bottom edge: a short note at its start in its tone, short facts at its end, on one row of fixed height that never grows. Level with the rail's foot cell, so the account and the status read as one bar.",
+    "summary": "The strip across the bottom edge of the window. It has a short note at its start, in its tone, and short facts at its end. It is one row of fixed height that never grows. It is level with the foot cell of the rail, so the account and the status look like one bar.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/StatusLine.tsx",
@@ -35,37 +35,37 @@
         ]
     },
     "anatomy": {
-        "strip": "The foot strip, drawn by the status line itself: the foot's ground and a rule above it, across the window under the content and the panel, beside the rail's foot cell. The shell gives it the room and draws no strip of its own.",
-        "note": "A short note at the start, in its tone's ink, on one line; cut short first when the row runs out of room.",
-        "liveDot": "With live: a dot before the note in the note's ink, a second dot pulsing out from it.",
-        "facts": "The facts at the end, each a status item, kept to most of the row and cut short after the note. Each fact keeps its whole width; one with no room left drops out of sight whole, from the end, so only whole facts show, and a fact alone in a strip too narrow for it has its value cut short inside its own box.",
-        "item": "One fact: an optional label, then its value; an identifier in the code face.",
+        "strip": "The foot strip, which the status line itself draws: the foot's ground with a rule above it. It is across the window, under the content and the panel, beside the foot cell of the rail. The shell gives it the room and draws no strip of its own.",
+        "note": "The short note at the start, in the ink of its tone, on one line. It is the first to be cut with an ellipsis when the row has no more room.",
+        "liveDot": "With live: a dot before the note in the note's ink, and a second dot that pulses out from it.",
+        "facts": "The facts at the end, each a status item, kept to most of the row and cut after the note. Each fact keeps its whole width. If there is no room for a fact, the whole fact is not shown. Facts drop from the end, so only whole facts show. If a fact is alone and the strip is too narrow for it, its value is cut with an ellipsis inside its own box.",
+        "item": "One fact: an optional label, then its value. An identifier is in the code face.",
         "itemLabel": "A fact's label before its value.",
-        "server": "A server as one fact: its state's dot, then its name. While the server is well (its state drawn good or succeeded) or being asked, the dot says the state alone; otherwise the state's words follow the name in the state's ink, as parts/server-menu's quiet face says them.",
-        "serverDot": "The state's dot (index.json statuses), as parts/server-menu's: up in succeeded, down in failed, checking in skipped and pulsing, an app's own state in its color. Named for a screen reader by the state's words while they are not written.",
-        "serverState": "The state's words after the name, in the state's ink at medium weight, while the server is neither well nor being asked."
+        "server": "A server as one fact: the dot of its state, then its name. While the server is well (its state drawn good or succeeded) or the app is asking it, only the dot shows the state. Otherwise, the state's words are after the name in the state's ink, as in parts/server-menu's quiet face.",
+        "serverDot": "The state's dot (index.json statuses), as parts/server-menu's: up in succeeded, down in failed, checking in skipped and pulsing, an app's own state in its color. While the state's words are not written, a screen reader reads them as the dot's name.",
+        "serverState": "The state's words after the name, in the state's ink at medium weight. They show while the server is not well and the app is not asking it."
     },
     "standsOn": {"default": "page-foot-ground", "strip": "background"},
     "options": {
-        "note": {"type": "node", "does": "The short note at the start: never a sentence that wraps."},
+        "note": {"type": "node", "does": "The short note at the start. It is never a sentence that wraps."},
         "tone": {
             "values": ["quiet", "live", "warn", "error"],
             "default": "quiet",
-            "does": "How the note is inked: quiet in the foot's own ink, live (something going now, information rather than a warning), warn, error."
+            "does": "The ink of the note: quiet in the foot's own ink, live (something in progress now, shown as information, not as a warning), warn, error."
         },
         "live": {
             "type": "boolean",
             "default": false,
-            "does": "A pulsing dot before the note, for something happening now."
+            "does": "A pulsing dot before the note, for something in progress now."
         },
         "facts": {
             "type": "rows",
-            "does": "The items at the end: [{ label?, value, code? }]; code draws the value as an identifier.",
+            "does": "The items at the end: [{ label?, value, code? }]. code draws the value as an identifier.",
             "sokkel-ui": "children: StatusItem (label, children, code)"
         },
         "server": {
             "type": "rows",
-            "does": "A server among the facts: { name, state, states?, code? }, state up, down, checking or one the app names in states, with parts/server-menu's words and colors; code draws the name as an identifier.",
+            "does": "A server among the facts: { name, state, states?, code? }. state is up, down, checking or one that the app names in states, with parts/server-menu's words and colors. code draws the name as an identifier.",
             "sokkel-ui": "children: StatusServer (name, state, states, code, words)"
         }
     },
@@ -75,7 +75,7 @@
             "padX": 12,
             "gap": 12,
             "text": "text.help",
-            "note": "One row the strip's height: the note, the room between and the facts, 12 apart."
+            "note": "One row, as tall as the strip: the note, the room between and the facts, 12 apart."
         },
         "note": {"gap": 8, "note": "Between the live dot and the words."},
         "liveDot": {"height": 8, "width": 8},
@@ -88,39 +88,39 @@
         "rows": 1,
         "padX": 1,
         "gap": 2,
-        "width": "The window's width. The facts take at most 70 percent of it, from the end; the note the rest, cut short with an ellipsis.",
-        "density": "The rule over the strip is a row of the rule glyph in page-foot-line at regular; at compact the strip's ground alone sets it apart.",
+        "width": "The window's width. The facts take at most 70 percent of it, from the end. The note takes the rest and is cut with an ellipsis.",
+        "density": "At regular, the rule over the strip is a row of the rule glyph in page-foot-line. At compact, only the strip's ground separates it from the page.",
         "pieces": {
             "note": {
                 "gap": 1,
-                "note": "The live dot, a gap, the words. A tooltip's words and a disabled control's reason take the note's place while their control has focus (principle 23)."
+                "note": "The live dot, a gap, the words. While a control has focus, the words of its tooltip, or its reason if it is disabled, are in the note's place (principle 23)."
             },
             "item": {"gap": 1},
             "server": {
                 "gap": 1,
-                "note": "A fact whose lead is status-dot in the state's color and a column, in place of a label, then the name in the code item's ink (foreground, the code face). While the server is neither well nor being asked, the state's words follow a column after the name in the state's ink. The words and the colors are the server menu's, an app's own states with their tones, read as parts/server-menu's are (sokkel-tui's proposal, c15). The pulse while asked is not drawn, as the server menu's is not. As any fact it keeps its whole width or drops from the end; alone and too wide, its name is cut short while the dot and the state's words stay."
+                "note": "A fact that starts with status-dot in the state's color and a column, in place of a label. Then comes the name in the code item's ink (foreground, the code face). If the server is not well and the app is not asking it, the state's words follow, a column after the name, in the state's ink. The words and the colors are the server menu's. An app's own states have their tones, as in parts/server-menu (sokkel-tui's proposal, c15). The pulse while the app asks is not drawn, as in the server menu. As any fact, it keeps its whole width or drops from the end. If it is alone and too wide, its name is cut, and the dot and the state's words stay."
             },
             "serverState": {
-                "note": "In the help role, not bold: the web's medium weight has no role of its own in the help line, and a cell shows a role's weight only as index.json's textRoles give it."
+                "note": "In the help role, not bold. The web's medium weight has no role of its own in the help line, and a cell shows a role's weight only as index.json's textRoles give it."
             }
         },
         "glyphs": ["status-dot", "rule", "ellipsis"],
-        "note": "The server from sokkel-tui's proposal, section c58."
+        "note": "The server comes from sokkel-tui's proposal, section c58."
     },
     "states": {
-        "rest": {"means": "A quiet note: the foot's own ink."},
+        "rest": {"means": "A quiet note: it is in the foot's own ink."},
         "toneLive": {"means": "Something going now, said as information.", "reached": "tone live"},
         "toneWarn": {"means": "Something to look at.", "reached": "tone warn"},
-        "toneError": {"means": "Something failed, such as the server not answering.", "reached": "tone error"},
+        "toneError": {"means": "Something failed. For example, the server does not answer.", "reached": "tone error"},
         "live": {"means": "The dot before the note pulses.", "reached": "live"},
         "code": {"means": "A fact that is an identifier.", "reached": "an item's code"},
-        "serverUp": {"means": "The server answers: its dot alone, in succeeded.", "reached": "a server's state up"},
+        "serverUp": {"means": "The server answers: only its dot shows, in succeeded.", "reached": "a server's state up"},
         "serverDown": {
-            "means": "The server does not answer: the dot in failed, and words.down after the name in its ink.",
+            "means": "The server does not answer: the dot is in failed, and words.down is after the name in its ink.",
             "reached": "a server's state down"
         },
         "serverChecking": {
-            "means": "The app is asking the server: the dot in skipped, pulsing, still when motion is reduced.",
+            "means": "The app is asking the server: the dot is in skipped and pulses. It does not move with reduced motion.",
             "reached": "a server's state checking"
         }
     },
@@ -143,17 +143,17 @@
             "rest": {"note": "Not drawn."},
             "live": {
                 "ground": "inherit",
-                "note": "Round, in the ink of the note it stands in (inherit: page-foot-ink, or the tone's info, warning or destructive); a second dot of the same size at half opacity pulses out from it (animate-ping), still when motion is reduced."
+                "note": "Round, in the ink of its note (inherit: page-foot-ink, or the tone's info-ink, warning-ink or critical-ink). A second dot of the same size at half opacity pulses out from it (animate-ping). It does not move with reduced motion."
             }
         },
         "facts": {"rest": {"ink": "page-foot-ink"}},
         "item": {
-            "rest": {"ink": "page-foot-ink", "note": "One line, never wrapped; a long value is cut short."},
+            "rest": {"ink": "page-foot-ink", "note": "One line that never wraps. A long value is cut with an ellipsis."},
             "code": {"ink": "foreground", "note": "In the code face."}
         },
         "itemLabel": {"rest": {"ink": "muted-foreground"}},
         "server": {
-            "rest": {"ink": "page-foot-ink", "note": "One line, never wrapped; a long name is cut short."},
+            "rest": {"ink": "page-foot-ink", "note": "One line that never wraps. A long name is cut with an ellipsis."},
             "code": {"ink": "foreground", "note": "The name in the code face."}
         }
     },
@@ -165,14 +165,14 @@
         "checking": {"id": "serverMenu.checking", "en": "Checking"}
     },
     "appText": {
-        "note": "The status note, a short fact rather than a sentence.",
+        "note": "The status note. It is a short fact, not a sentence.",
         "facts": "Every item's label and value.",
         "server": "A server's name, and the words and colors of the app's own states."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "StatusLine draws the strip (its ground, rule, height, pad and ink) and the note and the facts in it; Shell's footer only gives it its room in the frame. A shell with no foot draws no strip, empty or not: the rail's foot cell stays in the rail.",
-            "The live dot's pulse is animate-ping; motion.css stills it when motion is reduced."
+            "StatusLine draws the strip (its ground, rule, height, pad and ink) and the note and the facts in it. Shell's footer only gives it its room in the frame. A shell with no foot draws no strip, not even an empty one. The rail's foot cell stays in the rail.",
+            "The live dot's pulse is animate-ping. motion.css stops it with reduced motion."
         ],
         "sokkel-egui": [
             "StatusLine draws the strip and its contents itself, in the rect the Shell gives its foot.",

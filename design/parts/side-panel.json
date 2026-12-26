@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "SidePanel's head at the top bar's height with its rule, a title for one tab or the pane's own tab strip (PaneTabs): small capitals, the shown one over the primary line, the arrows, Home and End between the tabs and the focus ring, the tabs standing as icons when they do not fit; sole_tab (SoleTab::Title or Tab); the strip's add button, menu and closable tabs, answered in SidePanelResponse; the content scrolling; PanelSection (panel_section_last for the last, which draws no rule under it, and panel_section_actions with actions at its heading's end) and GroupLabel. The shell's column: its start edge drags, takes the arrows by 16, Home, End and Enter, a double press puts back the width, and a 2 primary line shows while it is hovered, focused or dragged; min_size and max_size (280 and 640 by default) hold it, default_size is the width it opens at and goes back to, size(&mut f32) holds it in the app, and resizable(false) draws no resize edge; the panel hands these to the shell each pass, which lays its column out with the last pass's (proposal f55). Below 1024 the panel is a sheet from the window's end on the scrim, its head naming the shown tab; below 768 with the shell's panel_strip its tabs stand in the strip at the window's foot. Outside the shell, side (SidePanelSide::Left or Right) places it beside the page at its own width on the sidebar ground, its edge and resize edge on its inner side, its head keeping 8 at its end."
+            "note": "The head of SidePanel has the height of the top bar and its rule. It has a title for one tab, or the pane's own tab strip (PaneTabs). The tabs are in small capitals, and the shown tab is over the primary line. The arrows, Home and End move between the tabs, and the focus ring shows. The tabs are drawn as icons when they do not fit. There is sole_tab (SoleTab::Title or Tab). The strip has its add button, menu and closable tabs, and SidePanelResponse gives the answers. The content scrolls. PanelSection and GroupLabel are built. panel_section_last is for the last section, which draws no rule under it. panel_section_actions has actions at the end of its heading. In the column of the shell, the start edge drags. It takes the arrows by 16, and Home, End and Enter, and a double press sets the width again. A 2 primary line shows while the pointer is over it, or while it is focused or dragged. min_size and max_size (280 and 640 by default) limit the width. default_size is the width that the panel opens at and returns to. With size(&mut f32), the app keeps the width, and resizable(false) draws no resize edge. The panel gives these to the shell in each pass, and the shell lays out its column with those of the last pass (proposal f55). Below 1024, the panel is a sheet from the end of the window on the scrim, and its head names the shown tab. Below 768 with the shell's panel_strip, its tabs are in the strip at the foot of the window. Outside the shell, side (SidePanelSide::Left or Right) places it beside the page at its own width on the sidebar ground. Its edge and resize edge are then on its inner side, and its head keeps 8 at its end."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "0b8d41c",
-            "note": "The head with its tabs or title, level with the top bar from lg, its end keeping 6 columns for the shell's panel toggle (1 in the sheet); the resize edge with its keys and drag, the sheet over the page below lg, its words by message id (c14, c25). The head's tabs as pane tabs (c60): upper case, the shown one underlined in primary; closable tabs (x, Delete, Backspace); the add and more buttons; a left side. The shell's runtime wires add and more (ShellApp::panel_add and add_panel_tab, panel_menu and panel_menu_row, the menu a dropdown under more), their names said while they have focus; over the page below lg the sheet keeps the tabs, add and more, and only the sheet the panel strip raises below md heads the panel with the shown tab's title alone."
+            "note": "It has the head with its tabs or title, level with the top bar from lg. The end of the head keeps 6 columns for the panel toggle of the shell (1 in the sheet). It has the resize edge with its keys and drag, the sheet over the page below lg, and its words by message id (c14, c25). The tabs of the head are pane tabs (c60): upper case, with the shown tab underlined in primary. It has closable tabs (x, Delete, Backspace), the add and more buttons, and a left side. The runtime of the shell connects add and more (ShellApp::panel_add and add_panel_tab, panel_menu and panel_menu_row, the menu a dropdown under more). The status line shows their names while they have focus. Over the page below lg, the sheet keeps the tabs, add and more. Only the sheet that the panel strip opens below md has the title of the shown tab alone in its head."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The panel beside a page, at the window's end as the shell's panel region holds it (side right, the default) or at its start (side left): a head as tall as the top bar with the panel's tabs, drawn as parts/pane-tabs with its add and more buttons (or its title when it has one tab), the shown tab's content scrolling under it, and an inner edge that drags to resize it. PanelSection is the titled section inside it: a quiet uppercase heading with optional actions at its line's end, over its content, a rule under each section but the last.",
+    "summary": "The panel beside a page. It is at the end of the window, in the panel region of the shell (side right, the default), or at the start (side left). Its head is as tall as the top bar. The head contains the tabs of the panel, drawn as parts/pane-tabs with its add and more buttons. If the panel has one tab, the head contains its title. The content of the shown tab scrolls under the head. A drag on the inner edge of the panel resizes it. PanelSection is the titled section inside it. It is a quiet uppercase heading over its content, with optional actions at the end of the line of the heading. A rule is under each section except the last.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/SidePanel.tsx (SidePanel, SidePanelProps, SidePanelTab, SIDE_PANEL_WORDS; PanelSection, PanelSectionProps)",
@@ -36,113 +36,136 @@
         ]
     },
     "anatomy": {
-        "panel": "The panel's column (an aside): the full height it is given, on the sidebar's ground, a 1px edge in border-strong on its inner side (its start for a right panel, its end for a left one), as wide as it holds (defaultSize 352, or width; held between minSize and maxSize). In the shell's sheet it takes the sheet's width and draws no edge. A renderer that lays out the shell's column before it draws the panel may read the panel's sizing (minSize, maxSize, resizable, defaultSize, size) from the pass before, laying the frame out again when it changes (sokkel-egui's proposal f55).",
-        "edge": "The resize edge along the panel's inner side (ResizeHandle): an 8 wide hit area straddling the edge, in which a 2 wide line in the accent is drawn while it is hovered, focused or dragged, and nothing otherwise. A double click puts back the default width. Not drawn in the shell's sheet, nor with resizable false.",
-        "head": "The bar over the content, as tall as the shell's top bar (spacing-shell-top) and level with it, a rule in border-strong under it: the tabs, or the title. In the shell's panel its end keeps 48 of room for the shell's panel toggle (patterns/shell, panelToggle), which stands in its corner while the panel is a column and open; elsewhere, a left panel, and in the sheet it keeps 8. In a desktop window with its title bar hidden the head drags the window.",
-        "title": "With one tab, soleTab title and neither onAdd nor menu, or in the shell's sheet: an h2 naming the panel by the shown tab's label, cut short on one line. The panel is labelled by it.",
-        "tabs": "With more than one tab, soleTab tab, or an add or a menu: parts/pane-tabs at md, filling the head's height with no rule of its own (the head's rule is under it) and its strip inset taken by the head's padding, its side the panel's. Its tabs take the head's room before the add and more buttons and the toggle's room; the content is their tabpanel, labelled by the shown tab. When the tabs' labels do not fit that room and every tab has an icon, each tab stands as its icon, named by its label, which its tooltip shows below it; when a tab has no icon they keep their labels and scroll sideways. A tab never runs under the toggle.",
-        "tab": "One tab, as parts/pane-tabs draws it: its label on one line in text.xs at 450, uppercase and tracked wide, 10 in at each side and filling the head's height, or as its icon at 16; the shown one in the foreground over a 2 tall line in primary along the head's rule. A closable tab with onRemove draws pane-tabs' close button.",
-        "content": "The shown tab's content, filling the rest of the panel's height and scrolling within it.",
-        "section": "PanelSection, the titled section a panel's tab holds (DetailPane and BoardItemPanel draw theirs with it): padded 16 across and 12 down and up, its pieces 8 apart, a 1px rule in border under it, none under the last. It is a piece of the panel here rather than a part of its own: it has no frame, words or keys of its own, and parts/detail-pane builds on it.",
-        "heading": "The section's title: an h3 in the small group heading's look every group shares (GroupLabel): text.xs at 450, uppercase, tracked wide, in faint.",
-        "headingRow": "With the section's actions: the heading and the actions on one row at least 28 tall, the actions at its end, 4 apart.",
-        "sectionActions": "Small controls at the end of the heading's line that act on the whole section, such as Clear.",
-        "actions": "With onAdd and menu: pane-tabs' add and more buttons at the tabs' end, before the toggle's room; the more button opens the panel's menu."
+        "panel": "The column of the panel (an aside), on the ground of the sidebar, with the full height that it is given. It has a 1px border-strong edge on its inner side (the start of a right panel, the end of a left panel). Its width is the one that it keeps (defaultSize 352, or width), between minSize and maxSize. In the shell's sheet, it takes the width of the sheet and draws no edge. A renderer can lay out the column of the shell before it draws the panel. It can then read the sizing of the panel (minSize, maxSize, resizable, defaultSize, size) from the pass before. It lays out the frame again when the sizing changes (sokkel-egui's proposal f55).",
+        "edge": "The resize edge along the inner side of the panel (ResizeHandle): an 8 wide hit area across the edge. A 2 wide line in the accent shows while the pointer is over it, or while it is focused or dragged, and nothing shows otherwise. A double click sets the default width again. It is not drawn in the shell's sheet, nor with resizable false.",
+        "head": "The bar over the content, as tall as the top bar of the shell (spacing-shell-top) and level with it, with a border-strong rule under it. It contains the tabs, or the title. In the shell's panel, its end keeps 48 of room for the shell's panel toggle (patterns/shell, panelToggle). The toggle is in its corner while the panel is a column and open. In the sheet, on a left panel and elsewhere, the end keeps 8. In a desktop window with its title bar hidden, a drag on the head moves the window.",
+        "title": "With one tab, soleTab title and neither onAdd nor menu, or in the shell's sheet: an h2 with the label of the shown tab, cut on one line. It is the label of the panel.",
+        "tabs": "With more than one tab, soleTab tab, or an add or a menu: parts/pane-tabs at md, which fill the height of the head. They have no rule of their own, because the rule of the head is under them. The padding of the head replaces their strip inset, and their side is the panel's. The tabs are in the room before the add and more buttons and the toggle. The content is their tabpanel, labelled by the shown tab. If the labels do not fit that room and every tab has an icon, each tab is drawn as its icon. Its label is then its name, and a tooltip shows the label below it. If a tab has no icon, the tabs keep their labels and scroll sideways. A tab never goes under the toggle.",
+        "tab": "One tab, as parts/pane-tabs draws it. Its label is on one line in text.xs at 450, uppercase and tracked wide, 10 in at each side, and it is as tall as the head. When it is drawn as its icon, the icon is at 16. The shown tab is in the foreground over a 2 tall line in primary along the rule of the head. A closable tab with onRemove draws the close button of pane-tabs.",
+        "content": "The content of the shown tab. It fills the rest of the height of the panel and scrolls within it.",
+        "section": "PanelSection, the titled section that a tab of the panel contains (DetailPane and BoardItemPanel draw their sections with it). It is padded 16 across and 12 down and up, its pieces 8 apart, with a 1px rule in border under it, and none under the last. It is a piece of the panel here, not a part of its own. It has no frame, words or keys of its own, and parts/detail-pane is made with it.",
+        "heading": "The title of the section: an h3 in the small group heading that every group uses (GroupLabel). It is text.xs at 450, uppercase, tracked wide, in muted-foreground.",
+        "headingRow": "With the actions of the section: the heading and the actions on one row, at least 28 tall. The actions are at its end, 4 apart.",
+        "sectionActions": "Small controls at the end of the line of the heading. They act on the whole section, such as Clear.",
+        "actions": "With onAdd and menu: the add and more buttons of pane-tabs at the end of the tabs, before the room of the toggle. The more button opens the menu of the panel."
     },
     "standsOn": {"default": "sidebar"},
     "options": {
         "tabs": {
             "type": "rows",
-            "does": "The tabs, in order: { id, label, icon?, closable?, content }; the icon is drawn over the label in the shell's tab strip on a phone (patterns/shell, panelStrip) and stands in for it in the head when the labels do not fit; closable draws the close button."
+            "does": "The tabs, in order: { id, label, icon?, closable?, content }. The icon is drawn over the label in the shell's tab strip on a phone (patterns/shell, panelStrip). In the head, it replaces the label when the labels do not fit. closable draws the close button."
         },
         "active": {
             "type": "text",
-            "does": "The shown tab, held from outside with onActiveChange; left to itself the panel holds it, starting at defaultActive or the first tab."
+            "does": "The shown tab, when the app keeps it, with onActiveChange. Without it the panel keeps the shown tab, and starts at defaultActive or the first tab."
         },
         "defaultActive": {"type": "text", "does": "The tab shown at the start when active is not given."},
         "soleTab": {
             "values": ["title", "tab"],
             "default": "title",
-            "does": "How a panel with one tab heads it: title, a heading naming the panel; tab, a tablist of one, for a panel whose tabs come and go, so its head does not change shape with them. A panel with onAdd or menu heads one tab as tabs either way."
+            "does": "What the head of a panel with one tab shows. title is a heading that names the panel. tab is a tablist of one, for a panel whose tabs come and go, so that the shape of its head does not change with them. With onAdd or menu, the head shows one tab as a tab in both cases."
         },
         "side": {
             "values": ["left", "right"],
             "default": "right",
-            "does": "The side of the window the panel stands on: right, its edge and resize edge at its start; left, at its end. Only a right panel in the shell's panel keeps room for the toggle."
+            "does": "The side of the window that the panel is on. right has its edge and resize edge at its start, and left at its end. Only a right panel in the shell's panel keeps room for the toggle."
         },
         "onAdd": {
             "type": "callback",
-            "does": "Draws the add button at the head's end (parts/pane-tabs), which calls it."
+            "does": "Draws the add button at the end of the head (parts/pane-tabs). A press on it calls onAdd."
         },
         "onRemove": {
             "type": "callback",
-            "does": "Closes a closable tab, from its close button, a middle click, or Delete or Backspace on it."
+            "does": "Closes a closable tab. It is called by its close button, a middle click, or Delete or Backspace on it."
         },
         "menu": {
             "type": "node",
-            "does": "Dropdown menu items for the whole panel, behind the more button at the head's end."
+            "does": "Dropdown menu items for the whole panel, under the more button at the end of the head."
         },
-        "resizable": {"type": "boolean", "default": true, "does": "Whether the start edge drags to resize the panel."},
+        "resizable": {"type": "boolean", "default": true, "does": "Whether a drag on the start edge resizes the panel."},
         "defaultSize": {
             "type": "number",
             "default": 352,
-            "does": "The width in px the panel starts at and a double click on the edge (or Enter on it) returns to; 352 unless width is given."
+            "does": "The width in px that the panel starts at. A double click on the edge (or Enter on it) sets it again. It is 352 unless width is given."
         },
         "width": {
             "type": "length",
-            "does": "A CSS width the panel starts at and returns to, when defaultSize is not given."
+            "does": "A CSS width that the panel starts at and returns to, when defaultSize is not given."
         },
         "size": {
             "type": "number",
-            "does": "The width in px, held from outside with onSizeChange; held without a handler, the edge cannot change it."
+            "does": "The width in px, when the app keeps it, with onSizeChange. Without that handler, the edge cannot change the width."
         },
-        "minSize": {"type": "number", "default": 280, "does": "The narrowest the edge drags the panel to."},
-        "maxSize": {"type": "number", "default": 640, "does": "The widest the edge drags the panel to."},
+        "minSize": {
+            "type": "number",
+            "default": 280,
+            "does": "The least width that a drag on the edge gives the panel."
+        },
+        "maxSize": {
+            "type": "number",
+            "default": 640,
+            "does": "The greatest width that a drag on the edge gives the panel."
+        },
         "sectionTitle": {"type": "text", "does": "PanelSection's title."},
-        "sectionActions": {"type": "node", "does": "PanelSection's actions at the end of its heading's line."}
+        "sectionActions": {
+            "type": "node",
+            "does": "The actions of PanelSection, at the end of the line of its heading."
+        }
     },
     "sizes": {
         "head": {
             "height": "spacing-shell-top",
             "gap": 4,
-            "note": "Exactly the top bar's height. Its padding is layout.headStart at the start and layout.headEnd (layout.headEndSheet in the sheet) at the end."
+            "note": "Exactly the height of the top bar. Its padding is layout.headStart at the start and layout.headEnd (layout.headEndSheet in the sheet) at the end."
         },
         "title": {"padX": 6},
         "tabs": {"gap": 2},
-        "tab": {"padX": 10, "note": "As tall as the head; the label in text.xs. Its sizes are parts/pane-tabs' md."},
+        "tab": {
+            "padX": 10,
+            "note": "As tall as the head, with the label in text.xs. Its sizes are those of parts/pane-tabs at md."
+        },
         "edge": {
             "width": 8,
-            "note": "The hit area, straddling the panel's start edge; the line drawn in it is layout.edgeLine wide."
+            "note": "The touch target, across the start edge of the panel. The line drawn in it is layout.edgeLine wide."
         },
         "section": {"padX": 16, "padY": 12, "gap": 8},
-        "headingRow": {"height": 28, "gap": 8, "note": "At least this tall, only with the section's actions."},
+        "headingRow": {"height": 28, "gap": 8, "note": "At least this tall, only with the actions of the section."},
         "sectionActions": {"gap": 4}
     },
     "layout": {
         "defaultSize": {
             "value": 352,
-            "note": "The width the panel starts at unless width or defaultSize says otherwise."
+            "note": "The width that the panel starts at, unless width or defaultSize gives another."
         },
-        "minSize": {"value": 280, "note": "The narrowest the edge drags it to, unless minSize says otherwise."},
-        "maxSize": {"value": 640, "note": "The widest the edge drags it to, unless maxSize says otherwise."},
+        "minSize": {
+            "value": 280,
+            "note": "The least width that a drag on the edge gives, unless minSize gives another."
+        },
+        "maxSize": {
+            "value": 640,
+            "note": "The greatest width that a drag on the edge gives, unless maxSize gives another."
+        },
         "resizeStep": {"value": 16, "note": "How far an arrow on the edge moves it."},
-        "edgeLine": {"value": 2, "note": "The line drawn in the edge's hit area while hovered, focused or dragged."},
+        "edgeLine": {
+            "value": 2,
+            "note": "The line drawn in the touch target of the edge while the pointer is over it, or while it is focused or dragged."
+        },
         "headStart": {"value": 8, "note": "The head's padding at its start."},
         "headEnd": {
             "value": 48,
-            "note": "The head's padding at its end in the shell's panel, room for the shell's panel toggle."
+            "note": "The padding of the head at its end in the shell's panel: the room for the shell's panel toggle."
         },
         "headEndSheet": {
             "value": 8,
-            "note": "The head's padding at its end in the shell's sheet, where the toggle does not stand, and wherever the panel is not the shell's panel (a left panel, a panel in the page)."
+            "note": "The padding of the head at its end in the shell's sheet, where the toggle is not shown. It is also the padding wherever the panel is not the shell's panel (a left panel, a panel in the page)."
         },
         "roomy": {
             "value": 1280,
-            "note": "In a Shell, from breakpoint-lg up to this window width the rail narrows to its icons while the panel is open as a column, unless the app or a screen asks for a rail mode."
+            "note": "In a Shell, from breakpoint-lg up to this window width, the rail narrows to its icons while the panel is open as a column. It does not narrow if the app or a screen asks for a rail mode."
         },
         "columnEase": {
             "value": "motion-base",
-            "note": "The shell's column eases between none and the panel's width over this as it opens and closes."
+            "note": "How long the column of the shell takes to ease between no width and the width of the panel when it opens and closes."
         }
     },
     "breakpoints": {
@@ -150,27 +173,27 @@
             "width": "below breakpoint-lg",
             "formFactors": ["phone 360, 390, 430", "foldable 344, 690", "tablet 768"],
             "does": [
-                "In a Shell, the panel is a sheet from the window's end over the content (patterns/shell, panel and panelSheetGap): full width up to 48 short of the window, on the scrim, closed at the start; a press outside it or Escape closes it.",
-                "The panel takes the sheet's width and draws neither its start edge nor its resize edge; its head keeps 8 at its end and names the shown tab.",
-                "With the shell's panelStrip, below breakpoint-md the tabs stand in the strip at the screen's foot instead (patterns/shell), and the sheet rises from it."
+                "In a Shell, the panel is a sheet over the content, from the end of the window (patterns/shell, panel and panelSheetGap). It is full width up to 48 short of the window, on the scrim, and closed at the start. A press outside it or Escape closes it.",
+                "The panel takes the width of the sheet and draws no start edge and no resize edge. Its head keeps 8 at its end and names the shown tab.",
+                "With the shell's panelStrip, below breakpoint-md the tabs move to the strip at the foot of the screen (patterns/shell), and the sheet rises from the strip."
             ]
         },
         "column": {
             "width": "from breakpoint-lg",
             "formFactors": ["tablet 1024", "desktop 1280, 1440, 1920"],
             "does": [
-                "In a Shell, the panel is the content's end column, its head level with the top bar, open at the start; the shell's toggle stands in the head's end corner while it is open."
+                "In a Shell, the panel is the end column of the content, its head level with the top bar, open at the start. The shell's toggle is in the end corner of the head while the panel is open."
             ]
         }
     },
     "states": {
-        "rest": {"means": "The panel shown: its head, then the shown tab's content."},
-        "hover": {"means": "The pointer over a tab that is not shown, or over the edge.", "reached": "pointer over"},
+        "rest": {"means": "The panel is shown: its head, then the content of the shown tab."},
+        "hover": {"means": "The pointer is over a tab that is not shown, or over the edge.", "reached": "pointer over"},
         "focus": {
-            "means": "Keyboard focus on a tab or on the edge.",
+            "means": "Keyboard focus is on a tab or on the edge.",
             "reached": "Tab, the arrows between the tabs",
             "on": "keyboard",
-            "sokkel-ui": "focus-visible: a tab wears the button's own focus look drawn inside it, as it fills the head's height; the edge shows its line."
+            "sokkel-ui": "focus-visible: a tab has the focus look of the button, drawn inside the tab, because the tab is as tall as the head. The edge shows its line."
         },
         "selected": {
             "means": "The shown tab.",
@@ -178,11 +201,11 @@
         },
         "dragging": {"means": "The edge is being dragged.", "reached": "pointer down on the edge"},
         "titled": {
-            "means": "One tab with soleTab title and neither onAdd nor menu: a heading names the panel in the tabs' place, and the content is not a tabpanel.",
+            "means": "One tab with soleTab title and neither onAdd nor menu. A heading names the panel in the place of the tabs, and the content is not a tabpanel.",
             "reached": "one tab, soleTab title, no onAdd, no menu"
         },
         "sheet": {
-            "means": "In the shell's sheet below breakpoint-lg: the sheet's width, no edge and no resize edge, the head's end padded 8 and naming the shown tab.",
+            "means": "In the shell's sheet below breakpoint-lg: the width of the sheet, no edge and no resize edge. The head is padded 8 at its end and names the shown tab.",
             "reached": "a Shell below breakpoint-lg"
         }
     },
@@ -191,9 +214,9 @@
             "rest": {
                 "ground": "sidebar",
                 "edge": "border-strong",
-                "note": "The edge 1 wide on its inner side only: its start for a right panel, its end for a left one."
+                "note": "The edge is 1 wide, on its inner side only: the start of a right panel, the end of a left panel."
             },
-            "sheet": {"note": "No start edge: the sheet's own shadow and the scrim set it apart."}
+            "sheet": {"note": "No start edge: the shadow of the sheet and the scrim show where the panel ends."}
         },
         "head": {"rest": {"rule": "border-strong", "note": "1 wide under the bar."}},
         "title": {
@@ -201,7 +224,7 @@
                 "ink": "sidebar-foreground",
                 "text": "text.sm",
                 "weight": 450,
-                "note": "The panel sets no ink of its own: the shell's foreground, which the shell's frame sets around it."
+                "note": "The panel sets no ink of its own. It is the foreground of the shell, which the frame of the shell sets around it."
             }
         },
         "tab": {
@@ -215,14 +238,18 @@
             "hover": {"ink": "foreground"},
             "selected": {
                 "ink": "foreground",
-                "note": "Over a 2 tall line in primary along the head's rule, 6 in from each side (parts/pane-tabs' line)."
+                "note": "Over a 2 tall line in primary along the rule of the head, 6 in from each side (the line of parts/pane-tabs)."
             },
             "focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
             }
         },
         "edge": {
-            "rest": {"ground": "primary", "opacity": 0, "note": "A 2 wide line centered on the panel's start edge."},
+            "rest": {
+                "ground": "primary",
+                "opacity": 0,
+                "note": "A 2 wide line centered on the start edge of the panel."
+            },
             "hover": {"opacity": 1},
             "focus": {"opacity": 1},
             "dragging": {"opacity": 1}
@@ -235,7 +262,7 @@
     "keyboard": [
         {
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
-            "does": "Moves focus to the tab before or after, wrapping, or to the first or the last, without showing it.",
+            "does": "Moves the focus to the tab before or after (wrapping), or to the first or the last. It does not show the tab.",
             "when": "a tab has focus"
         },
         {"keys": ["Enter", "Space"], "does": "Shows the focused tab.", "when": "a tab has focus"},
@@ -246,7 +273,7 @@
         },
         {
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End", "Enter"],
-            "does": "On the edge: 16 wider or narrower a press (ArrowLeft widens a right panel and ArrowRight a left one), the narrowest or the widest, and Enter (or a double click) puts back defaultSize.",
+            "does": "On the edge. ArrowLeft makes a right panel 16 wider and ArrowRight 16 narrower, and on a left panel these two do the opposite. Home and End go to minSize and maxSize. Enter (or a double click) sets defaultSize again.",
             "when": "the edge has focus"
         }
     ],
@@ -254,50 +281,50 @@
     "messages": {"resize": {"id": "sidePanel.resize", "en": "Resize the side panel"}},
     "appText": {
         "tabs": "Each tab's label and its content.",
-        "sections": "Each PanelSection's title, its actions and its content.",
+        "sections": "The title, the actions and the content of each PanelSection.",
         "menu": "The panel's menu items."
     },
     "cells": {
-        "width": "As wide as it holds: 352 px by the rule (42 columns), held between 280 and 640 (33 and 76). A column at the content's end from lg (120 columns, index.json cells.breakpoints); below lg it is drawn over the page from the window's end, the window's width less 6 columns at most (the 48 px the shell's sheet stops short).",
-        "density": "The head is one row at both levels. A section's blank row at its top and bottom is there at regular and gone at compact; its side padding stays 2 columns.",
+        "width": "As wide as the width that it keeps: 352 px by the rule (42 columns), between 280 and 640 (33 and 76). From lg (120 columns, index.json cells.breakpoints), it is a column at the end of the content. Below lg, it is drawn over the page from the end of the window. It is then at most the width of the window less 6 columns (the 48 px that the shell's sheet stops short).",
+        "density": "The head is one row at both levels. A section has a blank row at its top and bottom at regular and none at compact. Its side padding stays 2 columns.",
         "pieces": {
             "panel": {
-                "note": "On sidebar, behind its edge: a column of the box glyphs' down in border-strong at its start. Over the page below lg it keeps that column as its edge, since a cell grid draws no shadow, and the page under it is flattened under the scrim (principle 20)."
+                "note": "On sidebar, behind its edge: a column of the box glyphs' down in border-strong at its start. Over the page below lg, it keeps that column as its edge, because a cell grid draws no shadow. The page under it is flattened under the scrim (principle 20)."
             },
             "edge": {
-                "note": "The panel's edge column is the resize edge: drawn in primary while it has focus or is dragged (or hovered, where a pointer reaches it). Not a resize edge over the page below lg. With side left the edge is the panel's end column, the head's rule meeting it in the box glyphs' teeEnd."
+                "note": "The edge column of the panel is the resize edge. It is drawn in primary while it has focus or is dragged (or while the pointer is over it, where there is a pointer). Over the page below lg, it is not a resize edge. With side left, the edge is the end column of the panel, and the rule of the head meets it in the box glyphs' teeEnd."
             },
             "head": {
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "One row whatever spacing-shell-top is, then its rule, a row of the box glyphs' across in border-strong meeting the edge in a tee. Its end keeps 6 columns for the shell's panel toggle (48 px), 1 over the page below lg. A left panel keeps 1 column at its end, the shell's toggle standing at the window's other end."
+                "note": "One row, whatever spacing-shell-top is, then its rule. The rule is a row of the box glyphs' across in border-strong, which meets the edge in a tee. The end of the head keeps 6 columns for the shell's panel toggle (48 px), and 1 over the page below lg. A left panel keeps 1 column at its end, because the shell's toggle is at the other end of the window."
             },
             "title": {
                 "rows": 1,
                 "padX": 1,
-                "note": "In foreground, cut short with an ellipsis. With onAdd or menu, one tab heads the panel as tabs whatever soleTab says."
+                "note": "In foreground, cut with an ellipsis. With onAdd or menu, the head shows one tab as a tab, whatever soleTab is."
             },
             "tab": {
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "The label in muted-foreground, uppercase; the shown tab in foreground, underlined in primary. Keyboard focus is focus-ring-start and focus-ring-end in ring in the gap column beside each end. A closable tab keeps x a column after its label, inside the tab's end pad, in pane-tabs.base.rest.close's ink and on its hover ground under the pointer; a press on it, or Delete or Backspace on the tab, is onRemove (parts/pane-tabs' cells, c49)."
+                "note": "The label is in muted-foreground, uppercase. The shown tab is in foreground, underlined in primary. Keyboard focus is focus-ring-start and focus-ring-end in ring in the gap column beside each end. A closable tab has x a column after its label, inside its end pad, in the ink of pane-tabs.base.rest.close. Under the pointer, the x is on its hover ground. A press on it, or Delete or Backspace on the tab, is onRemove (the cells of parts/pane-tabs, c49)."
             },
             "section": {
                 "padX": 2,
                 "padY": {"regular": 1, "compact": 0},
-                "note": "A rule row in border under each section but the last."
+                "note": "A rule row in border under each section except the last."
             },
             "heading": {
                 "rows": 1,
                 "gap": 1,
-                "note": "PanelSection's title, one row in faint, uppercase; the section's actions at the row's end, 1 column apart."
+                "note": "The title of PanelSection, one row in muted-foreground, uppercase. The actions of the section are at the end of the row, 1 column apart."
             },
             "actions": {
                 "gap": 1,
                 "width": "Three columns each, a column apart: parts/button's ghost icon buttons.",
-                "note": "With onAdd, add (plus); with menu, more (ellipsis): at the head's end before the toggle's 6 columns, in pane-tabs.base.rest.<add|more>'s ink. The app's menu opens under the more button as parts/dropdown-menu's popup. Drawn over the page below lg they stay, as the tabs do: sokkel-ui's SidePanel keeps its pane tabs there, and only the shell's panel strip's sheet (panelStrip, below md) heads the panel with the shown tab's title alone, without them."
+                "note": "With onAdd, add (plus); with menu, more (ellipsis). They are at the end of the head before the 6 columns of the toggle, in the ink of pane-tabs.base.rest.<add|more>. The menu of the app opens under the more button as the popup of parts/dropdown-menu. In the panel that is drawn over the page below lg, they stay, and so do the tabs: sokkel-ui's SidePanel keeps its pane tabs there. Only the sheet of the shell's panel strip (panelStrip, below md) has the title of the shown tab alone in its head, without them."
             }
         },
         "glyphs": ["box", "rule", "ellipsis", "focus-ring-start", "focus-ring-end", "plus", "x"],
@@ -305,11 +332,11 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The tabs are Base UI's Tabs: a tablist with roving focus, activateOnFocus off and loopFocus on, the content their tabpanel labelled by the shown tab.",
-            "In a Shell with panelStrip, the panel hands its tabs up to the shell's strip (ShellPanelStrip) and on a phone draws its content as the tabpanel of the strip's tab.",
-            "The width is the aside's style, held by usePanelSize; the edge is ResizeHandle with grows -1, marked so that inside an element marked data-overlay (the shell's sheet) it is not drawn.",
-            "In a desktop window with its title bar hidden, the head is marked data-window-drag, so a press on it drags the window.",
-            "className lays the panel out in its container."
+            "The tabs are Base UI's Tabs: a tablist with roving focus, activateOnFocus off and loopFocus on. The content is their tabpanel, labelled by the shown tab.",
+            "In a Shell with panelStrip, the panel gives its tabs to the strip of the shell (ShellPanelStrip). On a phone, it draws its content as the tabpanel of the strip's tab.",
+            "The width is in the style of the aside, and usePanelSize keeps it. The edge is ResizeHandle with grows -1. It is marked so that it is not drawn inside an element marked data-overlay (the shell's sheet).",
+            "In a desktop window with its title bar hidden, the head is marked data-window-drag, so a drag on it moves the window.",
+            "className places the panel in its container."
         ],
         "sokkel-egui": [
             "The shell lays its column out before the panel in it is drawn: the panel hands its sizing (min_size, max_size, resizable, default_size, size) to the shell on each pass, the shell lays out with the last pass's, and a change has the frame laid out again; a width the app holds, changed by the edge, reaches the app on the next pass (proposal f55)."

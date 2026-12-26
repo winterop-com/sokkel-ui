@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
-            "note": "As its cells note reads it (c67): two columns, the sums against their end in a column as wide as the widest, the labels and their details wrapping 2 columns before it, a sum never wrapped but cut where the labels would have under a third; the total after a rule row, bold; the note wrapping under it; a credit in good-ink with the minus sign. Sums as money writes them (c64)."
+            "note": "It is as its cells note reads it (c67). There are two columns. The sums are against their end, in a column as wide as the widest. The labels and their details wrap 2 columns before it. A sum never wraps, but it is cut where the labels would have under a third. The total is in bold after a rule row, and the note wraps under it. A credit is in good-ink with the minus sign. The sums are as money writes them (c64)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Lines of money with their total, as a bill or a receipt lists them: each line's label and its sum at the right in tabular figures, a negative sum (a credit, a discount) in the good ink with the minus sign, a rule before the total in the strong weight, and a note under it such as the tax the total includes.",
+    "summary": "Lines of money with their total, as a bill or a receipt lists them. Each line has its label, and its sum at the right in tabular figures. A negative sum (a credit, a discount) is in the good ink with the minus sign. A rule is before the total, which is in the strong weight. A note is under the total, such as the tax that the total includes.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/LineItems.tsx",
@@ -30,11 +30,11 @@
         ]
     },
     "anatomy": {
-        "list": "A description list in two columns, the labels taking the room and the sums as wide as the widest, 6 between lines and 16 across; text.sm.",
-        "label": "A line's label, wrapping, in the ink of what holds it.",
-        "detail": "With a line's detail: a line under its label, such as how the sum was made, in text.help and muted-foreground.",
-        "amount": "A line's sum as parts/money writes it, at the column's end in tabular figures, on one line, so the sums line up at their last digit; in the ink of what holds it, a negative one in good-ink.",
-        "total": "After a rule in border, 4 more above it and 10 below it: words.total (or the app's totalLabel) and the total, the lines' sum unless given, both at 500 in the ink of what holds it.",
+        "list": "A description list in two columns, in text.sm. The labels take the room, and the sums' column is as wide as the widest sum. The lines are 6 apart, and the columns 16 apart.",
+        "label": "A line's label, which wraps, in the ink of what holds it.",
+        "detail": "With a line's detail: a line under its label, such as how the sum was calculated, in text.help and muted-foreground.",
+        "amount": "A line's sum as parts/money writes it, on one line at the column's end, in tabular figures, so the sums line up at their last digit. It is in the ink of what holds it. A negative sum is in good-ink.",
+        "total": "After a rule in border (4 more above than between lines, 10 below): words.total (or the app's totalLabel) and the total. The total is the sum of the lines unless the app gives it. Both are at 500 in the ink of what holds them.",
         "note": "With note: a line under the list, 6 below it, in text.help and muted-foreground."
     },
     "standsOn": {"default": "background"},
@@ -44,25 +44,31 @@
             "type": "rows",
             "does": "The lines, in order: { id?, label, detail?, amount } with amount in whole minor units."
         },
-        "currency": {"type": "text", "does": "The currency every line is in, an ISO 4217 code."},
+        "currency": {"type": "text", "does": "The currency of every line, an ISO 4217 code."},
         "total": {
             "type": "number",
-            "does": "The total in minor units: the lines' sum when left out; null draws no total."
+            "does": "The total in minor units. When it is left out, it is the sum of the lines. null draws no total."
         },
-        "totalLabel": {"type": "node", "does": "What the total is called, in words.total's place."},
-        "note": {"type": "node", "does": "A line under the total, such as the tax it includes."},
-        "exponent": {"type": "number", "does": "The digits after the decimal mark: the currency's own when left out."},
+        "totalLabel": {"type": "node", "does": "The name of the total. It replaces words.total."},
+        "note": {"type": "node", "does": "A line under the total, such as the tax that it includes."},
+        "exponent": {
+            "type": "number",
+            "does": "The digits after the decimal mark. When it is left out, it is the currency's own."
+        },
         "display": {
             "values": ["symbol", "narrowSymbol", "code", "name", "none"],
             "default": "symbol",
             "does": "How the currency is named, as parts/money's display."
         },
-        "locale": {"type": "text", "does": "The locale the sums are written in: the app's locale when left out."},
+        "locale": {
+            "type": "text",
+            "does": "The locale that the sums are written in. When it is left out, it is the app's locale."
+        },
         "label": {"type": "text", "does": "The list's accessible name."}
     },
     "sizes": {
         "list": {"gap": 16, "note": "Across; 6 between lines."},
-        "total": {"padY": 10, "note": "10 below the rule; 4 more above the rule than between lines."}
+        "total": {"padY": 10, "note": "10 below the rule. Above the rule, 4 more than between lines."}
     },
     "states": {
         "rest": {"means": "The lines and the total."},
@@ -80,29 +86,29 @@
     "messages": {"total": {"id": "lineItems.total", "en": "Total"}},
     "appText": {
         "label": "Each line's label and detail.",
-        "totalLabel": "The total's name where Total does not fit, such as Due.",
+        "totalLabel": "The total's name where Total is not the correct word, such as Due.",
         "note": "What the total holds."
     },
     "cells": {
-        "width": "The width it is given: the sums' column as wide as the widest sum written (the total's too) at the list's end, the labels the rest, 2 columns (16 px) before it.",
-        "density": "Nothing changes: the 6 px between lines, the 4 px more above the rule, the 10 px under it and the 6 px above the note are no rows.",
+        "width": "The width that it is given. The sums' column is at the end of the list, as wide as the widest sum written, which includes the total. The labels are in the rest, 2 columns (16 px) before it.",
+        "density": "Nothing changes. The 6 px between lines, the 4 px more above the rule, the 10 px under it and the 6 px above the note are no rows.",
         "pieces": {
             "list": {"gap": 2, "note": "Each line starts a row."},
             "label": {"note": "Wraps in its column."},
             "detail": {
-                "note": "Under its label, wrapping in the label's column, in the help role and muted-foreground."
+                "note": "Under its label, in the help role and muted-foreground. It wraps in the label's column."
             },
             "amount": {
                 "rows": 1,
-                "note": "Against the column's end, so the sums line up at their last digit; never wrapped. Where the sums' column would leave the labels under a third of the width, it is cut to leave them a third, and a longer sum is cut at its end with the ellipsis. A credit in good-ink with the minus sign."
+                "note": "Against the end of the column, so the sums line up at their last digit. A sum never wraps. If the sums' column would leave the labels under a third of the width, it is cut to leave them a third. A longer sum is then cut at its end with the ellipsis. A credit is in good-ink with the minus sign."
             },
             "total": {
-                "note": "A rule row across the whole width in the total's rule (border), with no blank row above or under it, then the total's name and the total, both bold. Its 500 is text.sm at the semibold weight, no text role of its own; a cell draws it bold, and whether the head role or the label role carries it changes nothing a cell shows, since index.json's textRoles give both bold in the piece's ink. With total null, no rule and no total."
+                "note": "A rule row across the whole width in the total's rule (border), with no blank row above or under it. Then come the total's name and the total, both bold. Their 500 is text.sm at the semibold weight, which is not a text role of its own. A cell draws it bold, and the head role and the label role show the same there, because index.json's textRoles give both bold in the piece's ink. With total null, there is no rule and no total."
             },
-            "note": {"note": "Under the total, wrapping across the whole width, in the help role and muted-foreground."}
+            "note": {"note": "Under the total, in the help role and muted-foreground. It wraps across the whole width."}
         },
         "glyphs": ["rule", "ellipsis"],
-        "note": "Sums are written as parts/money's cells write them, in the list's locale and display. From sokkel-tui's proposal, section c67."
+        "note": "The sums are written as the cells of parts/money write them, in the list's locale and display. From sokkel-tui's proposal, section c67."
     },
     "rendererSpecific": {
         "sokkel-egui": [

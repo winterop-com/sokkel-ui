@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "0bab1c0",
-            "note": "PaneTabs draws the strip and its rule, small-capital tabs over the primary line, counts, disabled tabs with their hints, tabs standing as their icons (the label in a tooltip) when the labels do not fit, close by the button, a middle click, Delete or Backspace, the arrows (wrapping), Home, End, Enter and Space, the shown tab's actions (PaneAction, xs ghost squares) then the add button or add menu, the more menu and the app's own controls at the end, menus opening up from a bottom pane, the three sizes, and the shown tab's content under the strip (show_with) or the strip alone for a panel the app draws (show). renderTab is each tab's egui Response in PaneTabsResponse::tabs, which the app wraps (a drag, a context menu)."
+            "note": "PaneTabs draws the strip and its rule, small-capital tabs over the primary line, counts, and disabled tabs with their hints. If the labels do not fit, the tabs show as their icons (the label in a tooltip). The button, a middle click, Delete or Backspace closes a tab. It has the arrows (wrapping), Home, End, Enter and Space. At the end are the shown tab's actions (PaneAction, xs ghost squares), then the add button or add menu. The more menu and the app's own controls come after them. Menus open up from a bottom pane. It has the three sizes. It draws the shown tab's content under the strip (show_with), or the strip alone for a panel that the app draws (show). renderTab is each tab's egui Response in PaneTabsResponse::tabs, which the app wraps (a drag, a context menu)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "9a69666",
-            "note": "Strip and heavy rule, counts, close, icons mode, actions, add, more, end columns. As its cells note reads them: a middle click on a closable tab, or its x, closes it where the terminal reports the middle button (c79); renderTab (c80) as render_with, each tab drawn handed to the app with its cells, and a drag that starts on a tab handed out once the pointer leaves the pressed cell (Carry while it moves, Drop where it is let go), the strip keeping it until the release. The drag is the wrapper's to make: parts/dock-layout carries a tab by it (c84)."
+            "note": "It has the strip and heavy rule, counts, close, icons mode, actions, add, more and end columns. It follows its cells note. A middle click on a closable tab, or a press on its x, closes it. The middle click works if the terminal reports the middle button (c79). renderTab (c80) is render_with, which gives the app each drawn tab with its cells. A drag that starts on a tab goes to the app after the pointer leaves the pressed cell (Carry while it moves, Drop where it is let go). The strip keeps the drag until the release. The code that wraps the tabs decides what the drag does: parts/dock-layout moves a tab with it (c84)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A pane's own tab strip, for any side of a workspace: the tabs in small capitals, the shown one in the foreground over a line in the primary ink, then at the strip's end an add button, a more button with the pane's menu, and the app's own end controls. It holds which tab shows, and either draws the shown tab's content under it as their tabpanel or composes with a panel the app draws. side-panel heads its tabs with it, and dock's tabs form is it at the bottom.",
+    "summary": "A pane's own tab strip, for any side of a workspace. The tabs are in small capitals, and the shown one is in the foreground over a line in the primary ink. At the strip's end are an add button, a more button with the pane's menu, and the app's own end controls. The part keeps which tab shows. It draws the shown tab's content under it as their tabpanel, or it works with a panel that the app draws. side-panel has it as the head of its tabs, and dock's tabs form is this part at the bottom.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/PaneTabs.tsx (PaneTabs, PaneTabsProps, PaneTab, PaneSide, PaneTabsSize)",
@@ -35,64 +35,64 @@
         ]
     },
     "anatomy": {
-        "strip": "The row of the tabs and the end, a size's height, a 1px rule in border under it, 4 in at its start and end. It sets no ground of its own: it stands on the pane's.",
-        "tabs": "The tablist, taking the strip's room before the end, the tabs 2 apart and the strip's full height. When the labels do not fit and every tab has an icon, each tab stands as its icon, named by its label, which its tooltip shows (opening toward the workspace's middle); otherwise the tabs keep their labels and scroll sideways with no scroll bar.",
-        "tab": "One tab: its label on one line in the size's text, at 450, uppercase and tracked wide, then its count; as its icon, the icon at 16. The shown tab carries the line. A tab with a hint, or standing as its icon, shows a tooltip on hover and focus, opening toward the workspace's middle: the hint, else the label.",
-        "count": "After a tab's label (or beside its icon), 6 after it: the count in figures, in the mono face at 400, tabular, tracked normally, in the tab's ink at 70 percent, as segmented's count.",
+        "strip": "The row of the tabs and the end, as tall as the size says. It has a 1px rule in border under it and 4 in at its start and end. It has no ground of its own, so the pane's ground shows.",
+        "tabs": "The tablist, which takes the room before the end. The tabs are 2 apart and have the strip's full height. If the labels do not fit and every tab has an icon, each tab shows as its icon. Its label then names it, and its tooltip shows the label (it opens toward the workspace's middle). Otherwise the tabs keep their labels and scroll sideways with no scroll bar.",
+        "tab": "One tab: its label on one line in the size's text, at 450, uppercase and tracked wide, then its count. As its icon, the icon at 16. The shown tab has the line. A tab with a hint, or a tab that shows as its icon, shows a tooltip on hover and focus. The tooltip opens toward the workspace's middle and shows the hint, else the label.",
+        "count": "After a tab's label (or beside its icon), 6 after it: the count in figures. It is in the mono face at 400, tabular, tracked normally, in the tab's ink at 70 percent, as the count of segmented.",
         "line": "Under the shown tab: 2 tall in primary along the strip's bottom edge, 6 in from each side of the tab.",
-        "close": "On a closable tab, with onRemove: a 16 square button 4 from the tab's end, the x at 12, named by the close word; the tab keeps 24 at its end for it. Out of the tab order: Delete or Backspace on the tab does the same.",
-        "end": "At the strip's end, 2 apart: the shown tab's actions (buttons the app gives, such as parts/button's xs ghost squares), the add button (onAdd, or a menu of addMenu), the more button (menu), then the app's end controls.",
+        "close": "On a closable tab, with onRemove: a 16 square button 4 from the tab's end, with the x at 12, named by the close word. The tab keeps 24 at its end for it. It is out of the tab order, and Delete or Backspace on the tab does the same.",
+        "end": "At the strip's end, 2 apart: the shown tab's actions (buttons that the app gives, such as parts/button's xs ghost squares), the add button (onAdd, or a menu of addMenu), the more button (menu), then the app's end controls.",
         "add": "A ghost square button with the plus icon, named by the add word.",
-        "more": "A ghost square button with the more icon, named by the menu word; it opens the pane's menu (parts/dropdown-menu), up from a bottom pane and down from a side one, aligned to the strip's start on a left pane and its end otherwise.",
-        "panel": "With tabs that carry content: the shown tab's content under the strip, filling the rest and scrolling, the tabpanel labelled by the shown tab; it lays its content out as a column, so content that grows fills the pane's height. Without, the app draws the panel and names it with panelId; every tab controls it."
+        "more": "A ghost square button with the more icon, named by the menu word. It opens the pane's menu (parts/dropdown-menu), up from a bottom pane and down from a side one. The menu aligns to the strip's start on a left pane and to its end otherwise.",
+        "panel": "With tabs that have content: the shown tab's content under the strip, which fills the rest and scrolls. It is the tabpanel, labelled by the shown tab. It lays out its content as a column, so content that grows fills the pane's height. Without content, the app draws the panel and names it with panelId, and every tab controls it."
     },
     "standsOn": {"default": "sidebar"},
     "options": {
         "tabs": {
             "type": "rows",
-            "does": "The tabs in order: { id, label, icon?, closable?, count?, disabled?, hint?, content?, actions? }. The icon stands in for the label when the labels do not fit; closable draws the close button; count is drawn after the label in figures; a disabled tab shows but cannot be shown, and its hint says why in a tooltip; content is what the tab shows; actions are buttons that act on it, at the strip's end while it is shown."
+            "does": "The tabs in order: { id, label, icon?, closable?, count?, disabled?, hint?, content?, actions? }. The icon replaces the label when the labels do not fit. closable draws the close button. count is drawn after the label in figures. A disabled tab is in the strip, but the reader cannot show it, and its hint gives the reason in a tooltip. content is what the tab shows. actions are buttons that act on it, at the strip's end while the tab is shown."
         },
-        "value": {"type": "text", "does": "The shown tab, held from outside with onValueChange."},
+        "value": {"type": "text", "does": "The shown tab. The app keeps it, with onValueChange."},
         "defaultValue": {
             "type": "text",
-            "does": "The tab shown at the start when value is not given; the first tab unless it says otherwise."
+            "does": "The tab shown at the start, when value is not given. It is the first tab unless the app gives another."
         },
-        "onValueChange": {"type": "callback", "does": "Hears every change of the shown tab, whoever made it."},
-        "onAdd": {"type": "callback", "does": "Draws the add button, which calls it."},
+        "onValueChange": {"type": "callback", "does": "Tells the app every change of the shown tab, from any cause."},
+        "onAdd": {"type": "callback", "does": "Draws the add button. A press on it calls this."},
         "addMenu": {
             "type": "node",
-            "does": "Dropdown menu items behind the add button, which opens them (up from a bottom pane, down from a side one) in place of calling onAdd, such as the closed panels a person may bring back."
+            "does": "Dropdown menu items for the add button, such as the closed panels that a person can bring back. The button opens them (up from a bottom pane, down from a side one) and does not call onAdd."
         },
         "onRemove": {
             "type": "callback",
-            "does": "Closes a closable tab, from its close button, a middle click, or Delete or Backspace on it."
+            "does": "Closes a closable tab. Its close button, a middle click, or Delete or Backspace on the tab calls it."
         },
         "menu": {
             "type": "node",
-            "does": "Dropdown menu items for the whole pane, behind the more button; no more button without it."
+            "does": "Dropdown menu items for the full pane, which open from the more button. Without them, there is no more button."
         },
         "end": {
             "type": "node",
-            "does": "Controls after the add and more buttons, outside the tabs' scrolling, such as a dock's fold control."
+            "does": "Controls after the add and more buttons, such as a dock's fold control. They do not scroll with the tabs."
         },
         "side": {
             "values": ["left", "right", "bottom"],
             "default": "left",
-            "does": "Which side of the workspace the pane stands on: the menu and the icon tabs' tooltips open toward the workspace's middle, up from a bottom pane and down from a side one, and the menu aligns to the strip's start on a left pane and its end otherwise."
+            "does": "The side of the workspace that the pane is on. The menu and the icon tabs' tooltips open toward the workspace's middle, up from a bottom pane and down from a side one. The menu aligns to the strip's start on a left pane and to its end otherwise."
         },
         "size": {
             "values": ["xs", "sm", "md"],
             "default": "md",
-            "does": "The strip's step on the size scale: its height, the tabs' text and padding, and the end's buttons."
+            "does": "The strip's step on the size scale. It sets the strip's height, the tabs' text and padding, and the end's buttons."
         },
         "label": {"type": "text", "does": "The tablist's name, for a screen reader."},
         "renderTab": {
             "type": "callback",
-            "does": "Draws each tab in what it returns, given the tab and its drawn element (the tab and its close button), such as a wrapper that makes it drag; dock-layout's tabs drag through it."
+            "does": "Draws each tab in what it returns, such as a wrapper that makes the tab drag. It gets the tab and its drawn element (the tab and its close button). dock-layout's tabs drag through it."
         },
         "panelId": {
             "type": "text",
-            "does": "The id of a panel the app draws the shown tab's content in, when the tabs carry none: every tab controls it, and the app labels it by the shown tab, whose id paneTabId(panelId, id) gives."
+            "does": "The id of a panel in which the app draws the shown tab's content, when the tabs have none. Every tab controls the panel. The app labels it by the shown tab, whose id paneTabId(panelId, id) gives."
         }
     },
     "sizes": {
@@ -101,7 +101,7 @@
             "padX": 6,
             "text": "text.2xs",
             "icon": 16,
-            "note": "The strip's height and a tab's padding; the end's buttons are parts/button's xs, square."
+            "note": "The strip's height and a tab's padding. The end's buttons are parts/button's xs, square."
         },
         "sm": {
             "height": 32,
@@ -122,22 +122,22 @@
         "stripInset": {"value": 4, "note": "The strip's padding at its start and its end."},
         "tabGap": {"value": 2, "note": "Between the tabs, and between the end's buttons."},
         "lineHeight": {"value": 2, "note": "The shown tab's line."},
-        "lineInset": {"value": 6, "note": "How far in from each side of the tab the line stops."},
+        "lineInset": {"value": 6, "note": "From each side of the tab to the end of the line."},
         "closeSize": {
             "value": 16,
-            "note": "The close button, 4 from the tab's end; the tab keeps 24 at its end for it."
+            "note": "The close button, 4 from the tab's end. The tab keeps 24 at its end for it."
         }
     },
     "states": {
         "rest": {"means": "A tab not shown."},
-        "hover": {"means": "The pointer over a tab not shown.", "reached": "pointer over"},
+        "hover": {"means": "The pointer is over a tab that is not shown.", "reached": "pointer over"},
         "selected": {
             "means": "The shown tab: the foreground and the line.",
             "reached": "a press, Enter or Space on a tab, value, defaultValue",
             "sokkel-ui": "aria-selected"
         },
         "disabled": {
-            "means": "A tab that shows but cannot be shown: the faint ink, no hover, and the not-allowed pointer. It still takes focus, so its hint can say why.",
+            "means": "A tab that is in the strip, but that the reader cannot show: the faint ink, no hover, and the not-allowed pointer. It still gets the focus, so its hint can give the reason.",
             "reached": "disabled on the tab",
             "sokkel-ui": "Base UI's disabled tab, focusable when disabled: aria-disabled"
         },
@@ -149,10 +149,10 @@
                 "piece": "tab",
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"}
             },
-            "sokkel-ui": "focus-visible: the button's own focus look, drawn inside the tab since the tab fills the strip's height."
+            "sokkel-ui": "focus-visible: the button's own focus look, drawn inside the tab because the tab fills the strip's height."
         },
         "iconOnly": {
-            "means": "The labels do not fit the strip and every tab has an icon: each tab is its icon, with its label in a tooltip.",
+            "means": "The labels do not fit the strip and every tab has an icon. Each tab shows as its icon, with its label in a tooltip.",
             "reached": "the strip narrower than its labels"
         }
     },
@@ -164,7 +164,7 @@
                 "ink": "muted-foreground",
                 "text": "text.xs",
                 "weight": 450,
-                "note": "Uppercase, tracking wide; text.2xs at xs and sm. A count after the label takes the tab's ink at 70 percent, in the mono face at 400 with tabular figures."
+                "note": "Uppercase, tracking wide; text.2xs at xs and sm. A count after the label is in the tab's ink at 70 percent, in the mono face at 400 with tabular figures."
             },
             "hover": {"ink": "foreground"},
             "selected": {"ink": "foreground"},
@@ -184,7 +184,7 @@
     "keyboard": [
         {
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
-            "does": "Moves focus to the tab before or after, wrapping, or to the first or the last, without showing it.",
+            "does": "Moves the focus to the tab before or after (wrapping), or to the first or the last. It does not show the tab.",
             "when": "a tab has focus"
         },
         {"keys": ["Enter", "Space"], "does": "Shows the focused tab.", "when": "a tab has focus"},
@@ -216,45 +216,45 @@
             "strip": {
                 "rows": 2,
                 "padX": 1,
-                "note": "The tabs' row, then a row of rule in the strip's rule color (28 to 36 px is one row). No ground of its own; a column in at each end (4 px)."
+                "note": "The tabs' row, then a row of rule in the strip's rule color (28 to 36 px is one row). It has no ground of its own, and is a column in at each end (4 px)."
             },
             "tabs": {
                 "gap": 1,
-                "note": "Tabs a column apart (2 px). Where the labels do not fit and every tab has an icon, each tab is its icon and its count; otherwise the labels scroll sideways to the focused tab, else the shown one, with no scroll bar."
+                "note": "The tabs are a column apart (2 px). If the labels do not fit and every tab has an icon, each tab is its icon and its count. Otherwise the labels scroll sideways to the focused tab, else to the shown one, with no scroll bar."
             },
             "tab": {
                 "padX": 1,
-                "note": "A column of padding at each end (6 to 10 px), the label in upper case in the help role (450 is not bold in a cell; the wide tracking has no cell form), then a column and the count. Rest muted-foreground, hover and shown foreground, disabled faint. Focus: the ring is inset, so focus-ring-start and focus-ring-end stand in the tab's own end columns, its padding; without color the tab in reverse video. As its icon, its label is said in the status line on focus or under the pointer, a disabled tab's hint after it."
+                "note": "A column of padding at each end (6 to 10 px), the label in upper case in the help role (450 is not bold in a cell; the wide tracking has no cell form), then a column and the count. It is muted-foreground at rest, foreground on hover and when shown, and faint when disabled. Focus: the ring is inset, so focus-ring-start and focus-ring-end are in the tab's own end columns, which are its padding. Without color, the tab is in reverse video. When a tab is its icon, the status line shows its label on focus or under the pointer, then the hint of a disabled tab."
             },
-            "count": {"note": "In the tab's own ink: 70 percent of it has no cell form."},
+            "count": {"note": "In the tab's own ink, because 70 percent of it has no cell form."},
             "line": {
-                "note": "In the rule's row under the shown tab, rule-heavy in the line's primary, a column in from each side (6 px), so it spans the tab's words; in ASCII = beside the rule's -, so it reads without color."
+                "note": "In the rule's row under the shown tab, rule-heavy in the line's primary, a column in from each side (6 px). Thus it is as wide as the tab's words. In ASCII it is = beside the rule's -, so it is clear without color."
             },
             "close": {
-                "width": "3 columns at a closable tab's end (24 px): a column, x in the close ink, its end column.",
-                "note": "The hover ground under the x. Out of the tab order; Delete or Backspace on the tab closes it. A middle click on a closable tab, its words or its x, closes it as Delete does, taking no focus, where the terminal reports the middle button (one that captures the mouse reports every button); where the terminal keeps that button, the keys close the tab. From sokkel-tui's proposal, section c79."
+                "width": "3 columns at the end of a closable tab (24 px): a column, x in the close ink, and the tab's end column.",
+                "note": "The hover ground is under the x. It is out of the tab order, and Delete or Backspace on the tab closes it. A middle click on a closable tab, on its words or its x, closes it as Delete does, and does not move the focus. This works where the terminal reports the middle button (one that captures the mouse reports every button). Where the terminal keeps that button, the keys close the tab. From sokkel-tui's proposal, section c79."
             },
             "end": {
                 "gap": 1,
-                "note": "A column apart: the shown tab's actions, add and more, then the columns the app keeps for its own controls."
+                "note": "A column apart: the shown tab's actions, add and more, then the columns that the app keeps for its own controls."
             },
             "add": {
-                "width": "parts/button's ghost icon button, plus: xs at xs and sm, sm at md, three columns either way."
+                "width": "parts/button's ghost icon button, plus: xs at xs and sm, sm at md. Each is three columns."
             },
             "more": {
-                "width": "parts/button's ghost icon button, ellipsis: xs at xs and sm, sm at md, three columns either way.",
-                "note": "Its menu is parts/dropdown-menu, at least 23 columns (192 px), down from a side pane and up from a bottom one, at the strip's start on a left pane and its end otherwise."
+                "width": "parts/button's ghost icon button, ellipsis: xs at xs and sm, sm at md. Each is three columns.",
+                "note": "Its menu is parts/dropdown-menu, at least 23 columns (192 px). It opens down from a side pane and up from a bottom one, at the strip's start on a left pane and at its end otherwise."
             },
             "panel": {"note": "The rows under the rule."}
         },
         "glyphs": ["rule", "rule-heavy", "x", "plus", "ellipsis", "focus-ring-start", "focus-ring-end"],
-        "note": "No floating tooltip: a disabled tab's hint, an icon tab's label and the close button's words (words.close, with Delete) are said in the status line (principle 23). From sokkel-tui's proposal, section c49. renderTab: a cell has no element to wrap, so what the web's wrapper gets, the tab's place and its pointer, is handed out: each tab drawn with its cells, for the app to draw over (a carried tab's mark), and a drag that starts on a tab, while it moves and where it is let go, the strip keeping the drag until the main button comes up wherever the pointer goes; a press let go without a drag is no drop. The drag is what wraps the tabs' to make, as parts/dock-layout's tabs drag through renderTab on the web: pane tabs only hand it out. From sokkel-tui's proposal, section c80."
+        "note": "There is no floating tooltip. The status line shows a disabled tab's hint, an icon tab's label and the close button's words (words.close, with Delete) (principle 23). From sokkel-tui's proposal, section c49. renderTab: a cell has no element to wrap. Thus the strip gives the app what the web's wrapper gets, which is the tab's place and its pointer. It gives each drawn tab with its cells, for the app to draw over (the mark of a carried tab). It also gives a drag that starts on a tab, while it moves and where it is let go. The strip keeps the drag until the main button is released, at any place of the pointer. A press that is released without a drag is no drop. The code that wraps the tabs decides what the drag does, as parts/dock-layout's tabs drag through renderTab on the web. Pane tabs only give the drag to it. From sokkel-tui's proposal, section c80."
     },
     "rendererSpecific": {
         "sokkel-ui": [
             "The tabs are Base UI's Tabs: a tablist with roving focus, activateOnFocus off and loopFocus on.",
-            "A closable tab and its close button stand in one wrapper, so the close button is not inside the tab's button; a middle click on the wrapper closes the tab.",
-            "className lays the strip out in its container (the root, a column, when the tabs carry content); side-panel sets the strip to its head's height."
+            "A closable tab and its close button are in one wrapper, so the close button is not inside the tab's button. A middle click on the wrapper closes the tab.",
+            "className places the strip in its container (the root, a column, when the tabs have content). side-panel sets the strip to the height of its head."
         ]
     },
     "drift": []

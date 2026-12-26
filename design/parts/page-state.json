@@ -4,11 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {
-            "state": "partial",
-            "as_of": "97f92d8",
-            "note": "What this round adds is built in the same round."
-        },
+        "sokkel-ui": {"state": "built", "as_of": "1c0e458"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "9bb6d83",
@@ -17,7 +13,7 @@
         "sokkel-tui": {"state": "partial", "as_of": "64f4b19"},
         "sokkel-gpui": {"state": "built", "as_of": "2416157"}
     },
-    "summary": "The states a read lands in, kept distinct all the way to the screen: loading, failed, empty, and the content. A failure is headed by what the server answered, with its diagnostic and the problems it named under the heading and Try again; a failed read of secondary data is a warning about part of the page. Drawn in a box of its own, or unframed inside a panel.",
+    "summary": "The states that a read ends in: loading, failed, empty, and the content. They stay distinct all the way to the screen. The heading of a failure is what the server answered. Its diagnostic and the problems that the server named are under the heading, with Try again. A failed read of secondary data is a warning about part of the page. A state is drawn in a box of its own, or unframed inside a panel.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/PageState.tsx",
@@ -34,62 +30,65 @@
         ]
     },
     "anatomy": {
-        "frame": "The row a state is drawn in. By default a box of its own on the card's ground that keeps its height in a column; unframed, the same row with no box, no ground and no edge in any tone, and a panel's padding, for a state inside a panel (a table's, a section's body).",
-        "spinner": "Loading: a turning ring before the word.",
+        "frame": "The row that a state is drawn in. By default, it is a box of its own on the card's ground that keeps its height in a column. Unframed, it is the same row with no box, no ground and no edge in any tone, and with a panel's padding. Use it for a state inside a panel (a table's, a section's body).",
+        "spinner": "Loading: a ring that turns, before the word.",
         "loadingWord": "Loading: words.loading, announced politely.",
-        "mark": "A failed read: an alert mark at the row's start, level with the heading's first line; a triangle in the warning tone.",
-        "heading": "A failed read's heading, by what the server answered: words.unreachable when no answer came, words.missing for a 404 (an absence, not a refusal), words.partRefused in the warning tone, else words.refused. A plain line, or the page's h1 or a part's h2 (headingLevel). Announced as an alert, politely in the warning tone.",
-        "diagnostic": "The server's own words under the heading, or a sentence the app wrote in their place.",
+        "mark": "A failed read: an alert mark at the row's start, level with the heading's first line. In the warning tone, it is a triangle.",
+        "heading": "The heading of a failed read, by what the server answered. It is words.unreachable when no answer came, words.missing for a 404 (an absence, not a refusal), words.partRefused in the warning tone, else words.refused. It is a plain line, or the page's h1 or a part's h2 (headingLevel). It is announced as an alert, and politely in the warning tone.",
+        "diagnostic": "The server's own words under the heading, or a sentence of the app in their place.",
         "code": "A backticked part of a written diagnostic or problem: in the code face on a muted chip.",
-        "problems": "Each failure a refusal named, as a problem document's errors, in a bulleted list under the diagnostic.",
-        "retry": "With onRetry: Try again, an outline button with a turning arrow, under the diagnostic.",
-        "message": "Empty: the one line the app gives (emptyMessage), in the frame.",
-        "emptyContent": "Empty with more than a sentence: the app's own empty state (emptyRender), such as a way to make the first one, drawn in the frame's place as given.",
-        "content": "The read came back with something: the content, drawn as given; the state draws nothing of its own."
+        "problems": "Each failure that a refusal named, such as a problem document's errors, in a bulleted list under the diagnostic.",
+        "retry": "With onRetry: Try again, an outline button with an arrow that turns, under the diagnostic.",
+        "message": "Empty: the one line that the app gives (emptyMessage), in the frame.",
+        "emptyContent": "Empty with more than a sentence: the app's own empty state (emptyRender), such as a way to make the first one. It is drawn as given, in the place of the frame.",
+        "content": "The read returned something: the content, drawn as given. The state draws nothing of its own."
     },
     "standsOn": {"default": "background"},
     "options": {
         "loading": {"type": "boolean", "does": "The read is on its way."},
         "error": {
             "type": "node",
-            "does": "What the server said when it refused, or a sentence the app wrote in its place; written as text, its backticked parts are in the code face."
+            "does": "What the server said when it refused, or a sentence of the app in its place. If it is written as text, its backticked parts are in the code face."
         },
         "problems": {
             "type": "rows",
-            "does": "Each failure a refusal named, listed under the diagnostic, such as a problem document's errors."
+            "does": "Each failure that a refusal named, listed under the diagnostic, such as a problem document's errors."
         },
         "status": {
             "type": "text",
-            "does": "How the read came back: an HTTP status, or unreachable when no answer came. It picks the heading."
+            "does": "The result of the read: an HTTP status, or unreachable when no answer came. It picks the heading."
         },
         "empty": {"type": "boolean", "default": false, "does": "The read came back with nothing."},
-        "emptyMessage": {"type": "node", "does": "The one line an empty read states."},
+        "emptyMessage": {"type": "node", "does": "The one line that an empty read shows."},
         "emptyRender": {
             "type": "node",
-            "does": "An empty state that is more than a sentence, drawn in place of the frame."
+            "does": "An empty state that is more than a sentence, drawn in the place of the frame."
         },
-        "onRetry": {"type": "callback", "does": "Reads again after a failure, from Try again under the diagnostic."},
+        "onRetry": {
+            "type": "callback",
+            "does": "Reads again after a failure. Try again, under the diagnostic, calls it."
+        },
         "tone": {
             "values": ["critical", "warning"],
             "default": "critical",
-            "does": "critical: the page's own read failed. warning: a read of secondary data the page stands without, said in the warning tone, headed as a part of the page that could not be read."
+            "does": "critical: the page's own read failed. warning: a read of secondary data that the page can do without failed. It is shown in the warning tone, and its heading says that a part of the page could not be read."
         },
         "headingLevel": {
             "values": ["h1", "h2", "p"],
             "default": "p",
-            "does": "What a failure's heading is: h1 where the state stands in for a whole page (a detail page whose record failed to load), so the page still has its heading; h2 for a part under the page's own; a plain line otherwise."
+            "does": "The level of a failure's heading. h1 is for a state in the place of a whole page (a detail page whose record failed to load), so the page still has its heading. h2 is for a part under the page's own heading. In all other places, it is a plain line."
         },
         "frame": {
             "type": "boolean",
             "default": true,
-            "does": "Draws the state in a box of its own; false drops the box, for a state that sits in a panel already."
+            "does": "Draws the state in a box of its own. false removes the box, for a state that is in a panel already."
         },
         "line": {
             "type": "boolean",
             "default": false,
-            "does": "No box and no padding: one quiet line where a section's rows would be, under a heading that is there already, such as a panel's list of links with none."
+            "does": "No box and no padding: only one quiet line in the place of a section's rows, under a heading that is already there, such as a panel's list of links with none."
         },
-        "children": {"type": "node", "does": "The content, drawn when the read came back with something."}
+        "children": {"type": "node", "does": "The content, drawn when the read returned something."}
     },
     "sizes": {
         "frame": {
@@ -97,10 +96,10 @@
             "padY": 24,
             "gap": 12,
             "radius": "radius-surface",
-            "note": "Framed. Its pieces set at the top; loading centers them."
+            "note": "Framed. Its pieces are at the top, but loading centers them."
         },
         "unframed": {"padX": "density.panel-pad", "padY": 12, "gap": 12, "note": "As in a panel."},
-        "line": {"padX": 0, "padY": 0, "gap": 12, "note": "The room it stands in pads it."},
+        "line": {"padX": 0, "padY": 0, "gap": 12, "note": "The place around it gives the pad."},
         "spinner": {"icon": 16},
         "mark": {"icon": 16, "note": "layout.markTop down from the row's top, level with the heading's first line."},
         "lines": {"gap": 4, "note": "The heading, the diagnostic and the list of problems."},
@@ -111,23 +110,23 @@
     "layout": {
         "markTop": {
             "value": 2,
-            "note": "The mark's top below the row's: its center at 10, level with the heading's first line."
+            "note": "The mark's top is this far below the row's. Its center is at 10, level with the heading's first line."
         },
         "problemsInset": {
             "value": 16,
-            "note": "The list's start pad: its discs hang in it, so a wrapped line starts under its own text."
+            "note": "The list's start pad. Its discs are in the pad, so a wrapped line starts under its own text."
         }
     },
     "cells": {
         "padX": {"regular": 2, "compact": 1},
         "gap": 1,
-        "width": "The width it is given; its lines wrap to it.",
-        "density": "Framed: one blank row inside the frame at the top and bottom at regular, none at compact. The blank row before Try again stays at both.",
+        "width": "The width that it is given. Its lines wrap to it.",
+        "density": "Framed: one blank row inside the frame at the top and bottom at regular, none at compact. The blank row before Try again stays at both densities.",
         "sizes": {
             "frame": {
                 "padX": 2,
                 "padY": {"regular": 1, "compact": 0},
-                "note": "A box in the tone's edge, its corners by radius-surface; loading centers its line in the box."
+                "note": "A box in the tone's edge, with its corners by radius-surface. Loading centers its line in the box."
             },
             "unframed": {"padX": {"regular": 2, "compact": 1}, "padY": 0, "note": "As in a panel: density.panel-pad."}
         },
@@ -136,7 +135,7 @@
             "spinner": {"width": "1 column and a gap of 1 before the loading word."},
             "problems": {
                 "padX": 2,
-                "note": "Each problem after a bullet and a space, a wrapped line under its own text."
+                "note": "Each problem is after a bullet and a space. A wrapped line is under its own text."
             },
             "retry": {"rows": 1, "note": "parts/button, after one blank row."}
         },
@@ -144,34 +143,34 @@
     },
     "states": {
         "rest": {
-            "means": "The read came back with something: the content is drawn, and the state draws nothing.",
+            "means": "The read returned something: the content is drawn, and the state draws nothing.",
             "reached": "not loading, no error, not empty"
         },
-        "loading": {"means": "The read is on its way: a spinner and words.loading.", "reached": "loading"},
+        "loading": {"means": "The read is not complete: a spinner and words.loading.", "reached": "loading"},
         "failed": {
-            "means": "The read failed: the mark, the heading by what the server answered, the diagnostic and the problems under it, and Try again with onRetry.",
+            "means": "The read failed: the mark, and the heading by what the server answered. The diagnostic and the problems are under it, with Try again if there is onRetry.",
             "reached": "an error while not loading"
         },
         "empty": {
-            "means": "The read came back with nothing: one line, or the app's own empty state. Never drawn while loading.",
+            "means": "The read returned nothing: one line, or the app's own empty state. It is never drawn while loading.",
             "reached": "empty, with no error, while not loading"
         },
         "warning": {
-            "means": "A failed read of secondary data the page stands without: the warning's mark, and in a box its wash and edge, headed as a part of the page that could not be read.",
+            "means": "A failed read of secondary data that the page can do without. It has the warning's mark, and in a box its wash and edge. Its heading says that a part of the page could not be read.",
             "reached": "tone warning, with an error"
         },
         "unframed": {
-            "means": "No box of its own, and no ground or edge in any tone: the row padded as a panel's, for a state inside a panel.",
+            "means": "No box of its own, and no ground or edge in any tone. The row is padded as a panel's, for a state inside a panel.",
             "reached": "frame false"
         },
         "line": {
-            "means": "Unframed, and without the panel's padding too: a quiet line where rows would be.",
+            "means": "Unframed, and without the panel's padding too: one quiet line in the place of rows.",
             "reached": "line"
         }
     },
     "pieces": {
         "frame": {
-            "rest": {"note": "Not drawn: the content stands in its place."},
+            "rest": {"note": "Not drawn: the content is in its place."},
             "loading": {
                 "ground": "card",
                 "edge": "border-strong",
@@ -192,12 +191,12 @@
             "failed+warning+unframed": {
                 "ground": "none",
                 "edge": "none",
-                "note": "Unframed means no ground and no edge in every tone: the mark and the heading say the warning."
+                "note": "Unframed means no ground and no edge in every tone. The mark and the heading show the warning."
             }
         },
         "spinner": {
             "rest": {"note": "Drawn only while loading."},
-            "loading": {"ink": "muted-foreground", "note": "It turns, and keeps turning when motion is reduced."}
+            "loading": {"ink": "muted-foreground", "note": "It turns, and continues to turn with reduced motion."}
         },
         "mark": {
             "rest": {"note": "Drawn only for a failed read."},
@@ -209,7 +208,7 @@
             "failed": {
                 "ink": "foreground",
                 "text": "text.action",
-                "note": "The page's ink, on the page and on a card or a panel alike."
+                "note": "The page's ink, on the page and also on a card or a panel."
             }
         },
         "diagnostic": {
@@ -225,7 +224,7 @@
             "failed": {
                 "ink": "muted-foreground",
                 "text": "text.help",
-                "note": "A disc before each, the list padded 16 at its start."
+                "note": "A disc is before each problem. The list is padded 16 at its start."
             }
         },
         "retry": {
@@ -254,16 +253,16 @@
         "retry": {"id": "pageState.retry", "en": "Try again"}
     },
     "appText": {
-        "error": "What the server said, or the app's sentence in its place.",
+        "error": "What the server said, or a sentence of the app in its place.",
         "problems": "Each failure the refusal named.",
-        "empty": "The one line an empty read states, or the app's own empty state."
+        "empty": "The one line that an empty read shows, or the app's own empty state."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Loading is role=status; a failure is role=alert, or role=status in the warning tone.",
-            "pageStateHeading picks the heading from status and tone; DataTable says its own failed read with it too, as an unframed PageState under its heads (parts/table).",
-            "A string diagnostic or problem is drawn by ProseText, its backticked parts as code.",
-            "The spinner is animate-spin, which motion.css leaves turning when motion is reduced.",
+            "Loading is role=status. A failure is role=alert, or role=status in the warning tone.",
+            "pageStateHeading picks the heading from status and tone. DataTable also uses it for its own failed read, an unframed PageState under its heads (parts/table).",
+            "ProseText draws a string diagnostic or problem, with its backticked parts as code.",
+            "The spinner is animate-spin, which motion.css does not stop with reduced motion.",
             "emptyRender and children are drawn as given, with no frame."
         ],
         "sokkel-egui": [

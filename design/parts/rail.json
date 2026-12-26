@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "partial",
             "as_of": "b0432de",
-            "note": "The pressed state (RailEntry::press) expanded, collapsed and in the strip: the expanded icon from entryIcon.pressed, the collapsed and strip icons in sidebar-primary, the label in foreground at 450, no wash or bar; folds never follow a pressed entry. The strip's active label takes the label role. The strip without labels (Rail::labels(false)) at the collapsed rail's 7 columns and the labeled strip at 9, two rows an entry, the last column the edge taking no focus, the tile three columns; the account's compact face in either strip's foot; the link home (Rail::home, markHref), the rail's first stop: all as the cells note holds them (open questions, C29). Built with the pin at 2d7584f: reordering (RailGroup::reorder, onReorder), , and . moving the focused entry a place up and down in its group, a parent with its children, focus staying on it, the app applying the RailMove and the status line saying sortable-grid's moved until the next key; and the foot's items besides the account (Rail::foot_items), one row each stacked up from the foot row under the foot cell's rule, an icon alone centered collapsed and in a strip, named in the status line, focused as an icon entry, each a stop before the account. Built with the pin at 1b8d8e7 (as of 7f5db81), the app's own list's four options as the cells note reads them: a group's titleStyle sentence (RailTitleStyle::Sentence), the title as written in the label role and muted-foreground from the entries' icon column, the rule in its place collapsed; a parent's openIcon (RailEntry::open_icon) in its icon's column while unfolded with no chevron, and on a parent with a page of its own (RailEntry::own_page) that column the fold button, a stop after the row, Enter, Space or a press folding it (ShellApp::fold), focus-mark at the row's start; an entry's menu (RailEntry::actions, the tree's row actions' items): the more button, the ellipsis over the row's last three columns (three before a chevron), shown on hover, focus within the row or its menu open, the label cut before it and the count or dot hidden, always a stop after the entry named by words.actions (rail.actions), Enter, Space, Down or a press opening it under the row, its end at the row's end, focus on the first item (ShellApp::rail_action), Escape closing it with focus back on the button, and no right-click; and activeStyle wash (RailActiveStyle::Wash), the active row on its washEntry ground with no bar glyph in the hover, focus, active, holding and pressed states. With them, the expanded rows' hover ground under the pointer, a parent unfolded over the place shown drawn holding, and ArrowRight and ArrowLeft folding a parent from its row or one of its entries. The sentence title stands in the entries' icon column, as the cells note now says (c116). The fold button's state in words (with the pin at dc8852e): while it has focus the status line says the parent's label and what Enter does, foldingRail.unfold (Unfold) while folded or foldingRail.fold (Fold) while open (RailWords::unfold, fold). ribbon (Rail::ribbon, as of b0432de): a press while active wears the active paints of its form, the expanded row's wash and bar or the icon entry's and strip tile's wash, in place of the pressed accent on its icon; no place, nor a parent holding it, is marked as shown, so with nothing pressed nothing is marked (the tui's flyout marks no active child). What is left is in drift."
+            "note": "The pressed state (RailEntry::press) is built expanded, collapsed and in the strip. The expanded icon is from entryIcon.pressed, and the collapsed and strip icons are in sidebar-primary. The label is in foreground at 450, with no wash or bar. Folds never follow a pressed entry. The strip's active label takes the label role. The strip without labels (Rail::labels(false)) has the collapsed rail's 7 columns, and the labeled strip has 9, with two rows for each entry. The last column is the edge, which does not get the focus, and the tile is three columns. The account's compact face is in either strip's foot. The link home (Rail::home, markHref) is the rail's first stop. All of this is as the cells note gives it (open questions, C29). Built with the pin at 2d7584f: reordering (RailGroup::reorder, onReorder) and the foot's items. In reordering, , and . move the focused entry one place up and down in its group, a parent with its children, and the focus stays on it. The app applies the RailMove, and the status line shows sortable-grid's moved until the next key. The foot's items besides the account (Rail::foot_items) are one row each, stacked up from the foot row under the foot cell's rule. When collapsed and in a strip, an item is an icon alone, centered. The status line names it, it shows focus as an icon entry does, and each is a stop before the account. Built with the pin at 1b8d8e7 (as of 7f5db81): the four options of the app's own list, as the cells note reads them. First is a group's titleStyle sentence (RailTitleStyle::Sentence). The title is as written in the label role and muted-foreground, from the entries' icon column, and collapsed the rule is in its place. Second is a parent's openIcon (RailEntry::open_icon), in its icon's column while unfolded, with no chevron. On a parent with a page of its own (RailEntry::own_page), that column is the fold button, a stop after the row. Enter, Space or a press folds it (ShellApp::fold), with focus-mark at the row's start. Third is an entry's menu (RailEntry::actions, the tree's row actions' items). Its more button is the ellipsis over the row's last three columns (three before a chevron). It shows on hover, on focus in the row or while its menu is open. The label is then cut before it, and the count or dot is hidden. It is always a stop after the entry, named by words.actions (rail.actions). Enter, Space, Down or a press opens the menu under the row, its end at the row's end, with the focus on the first item (ShellApp::rail_action). Escape closes it, and the focus goes back to the button. There is no right-click. Fourth is activeStyle wash (RailActiveStyle::Wash): the active row is on its washEntry ground with no bar glyph. This is so in the hover, focus, active, holding and pressed states. With these came the expanded rows' hover ground under the pointer, and a parent unfolded over the place shown, drawn holding. ArrowRight and ArrowLeft fold a parent from its row or one of its entries. The sentence title is in the entries' icon column, as the cells note now says (c116). The fold button's state is in words (with the pin at dc8852e). While it has the focus, the status line shows the parent's label and what Enter does. This is foldingRail.unfold (Unfold) while folded, or foldingRail.fold (Fold) while open (RailWords::unfold, fold). With ribbon (Rail::ribbon, as of b0432de), a press while active shows the active paints of its form, in place of the pressed accent on its icon. These are the expanded row's wash and bar, or the icon entry's and strip tile's wash. No place, and no parent that holds it, is marked as shown, so with nothing pressed nothing is marked (the tui's flyout marks no active child). What is left is in drift."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The app's places down the window's start: a head with the mark and the name, groups of entries, and a foot cell for the account. Expanded, collapsed to its icons, or a strip of labeled icons; its end edge resizes it, and pulled outward expands a collapsed rail. It also lists an app's own things (pinned items, projects as folders that open), with titles as written, a parent's open icon in place of its chevron, a menu on each entry and the place shown on its wash alone. As an editor's ribbon (ribbon), its presses that switch a sidebar beside it carry the selection, and no place is marked.",
+    "summary": "The app's places, down the start of the window: a head with the mark and the name, groups of entries, and a foot cell for the account. It is expanded, collapsed to its icons, or a strip of labeled icons. Its end edge resizes it, and expands a collapsed rail when the reader pulls it outward. It also lists an app's own things (pinned items, projects as folders that open). It then has titles as written, a parent's open icon in place of its chevron, a menu on each entry, and the place shown on its wash alone. As an editor's ribbon (ribbon), the presses that switch a sidebar beside it show the selection, and no place is marked.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Rail.tsx",
@@ -40,157 +40,157 @@
         ]
     },
     "anatomy": {
-        "frame": "The rail's column, the window's full height: the sidebar ground and a 1px edge at its end.",
-        "head": "As tall as the top bar, so the top bar's rule ends level with it; it draws no rule of its own, in the frame or in the drawer. Expanded: the mark and the name (a link home with markHref), and at its end the collapse control, or in the shell's drawer the control that closes the drawer. With trafficLights the head holds the window's buttons alone; the mark, the toggle in both states, and the name, the link home, stand in a row just below it. With collapseWith mark, the mark collapses the rail instead, the name alone is the link home, and the control at the end is gone (in the drawer, and with no mark, the head is as without it). Collapsed: the mark alone, which is the control that expands the rail.",
-        "mark": "The app's mark on a square tile. Collapsed, under the pointer the expand icon shows in the mark's place; with collapseWith mark or trafficLights, expanded, the collapse icon does. As a toggle it has a tooltip beside it with its name, the rail.collapse or rail.expand word. In a strip without labels it is the head's tile, 32 square.",
-        "name": "The app's name beside the mark, cut short with an ellipsis.",
-        "home": "The mark and the name as one link to the app's home, given markHref; with collapseWith mark, the name alone.",
-        "collapse": "The control at the expanded head's end: narrows the rail to its icons, or in the drawer closes the drawer.",
-        "groupTitle": "A group's title over its entries: upper case, small and tracked (titleStyle caps), or as written at the size of an entry's label (titleStyle sentence, the sentenceTitle). A group without a title stands at the top.",
-        "sentenceTitle": "A group's title with titleStyle sentence: as written (sentence case, as the app gives it), at the size of an entry's label, in the muted ink, lined up with the entries' marks; for a list of the app's own things (pinned items, projects) rather than its sections. Collapsed, the same rule as a caps title.",
-        "groupRule": "A collapsed rail's rule in a group title's place; a strip without labels draws it before each group after the first, and in a titled group's place.",
-        "entry": "One place in the expanded rail: its mark (an icon, a color dot, or nothing for a rail of text), its label, an optional description under the label, and at its end a count, an unread dot or a parent's chevron. The active one wears a bar at its start over a wash, or with activeStyle wash the wash alone (the washEntry). An entry that is a press (onSelect, no href) draws the same face as a button, pressed while active, in the strip and the collapsed and expanded rail alike. With actions giving it items, it has a menu (the actions button and a right-click). In a ribbon a press while active is marked as the place shown would be, and no place is marked (ribbon).",
-        "entryIcon": "An expanded entry's mark: its icon, color dot or nothing, in the row's ink; in the accent alone while the entry is a press that is on. An unfolded parent with an openIcon draws that in its icon's place.",
-        "description": "An entry's second line, under its label, saying what the place holds; it wraps.",
+        "frame": "The rail's column, as tall as the window: the sidebar ground and a 1px edge at its end.",
+        "head": "As tall as the top bar, so the rule of the top bar ends level with it. It draws no rule of its own, in the frame or in the drawer. Expanded: the mark and the name (a link home with markHref), then the collapse control at its end. In the shell's drawer, that control is the one that closes the drawer. With trafficLights, the head has only the window's buttons. The mark (the toggle in both states) and the name (the link home) are in a row just below it. With collapseWith mark, the mark collapses the rail instead. The name alone is then the link home, and the control at the end is not there. In the drawer, and with no mark, the head is as it is without collapseWith mark. Collapsed: the mark alone, which is the control that expands the rail.",
+        "mark": "The app's mark on a square tile. Collapsed, it shows the expand icon under the pointer. Expanded, with collapseWith mark or trafficLights, it shows the collapse icon. When it is a toggle, a tooltip beside it shows its name, the rail.collapse or rail.expand word. In a strip without labels it is the head's tile, 32 square.",
+        "name": "The app's name beside the mark, cut with an ellipsis.",
+        "home": "With markHref: the mark and the name as one link to the app's home. With collapseWith mark, it is the name alone.",
+        "collapse": "The control at the expanded head's end. It narrows the rail to its icons, or in the drawer closes the drawer.",
+        "groupTitle": "A group's title over its entries. It is upper case, small and tracked (titleStyle caps), or as written at the size of an entry's label (titleStyle sentence, the sentenceTitle). A group without a title is at the top.",
+        "sentenceTitle": "A group's title with titleStyle sentence: as written (sentence case, as the app gives it), at the size of an entry's label, in the muted ink. It lines up with the entries' marks. It is for a list of the app's own things (pinned items, projects), not for its sections. Collapsed, it is the same rule as for a caps title.",
+        "groupRule": "A collapsed rail's rule in the place of a group title. A strip without labels draws it before each group after the first, and in the place of a titled group.",
+        "entry": "One place in the expanded rail: its mark (an icon, a color dot, or nothing in a rail of text), its label and an optional description under the label. At its end is a count, an unread dot or a parent's chevron. The active one has a bar at its start over a wash, or with activeStyle wash the wash alone (the washEntry). An entry that is a press (onSelect, no href) looks the same but is a button, pressed while active. This is the same in the strip and in the collapsed and expanded rail. When actions gives it items, it has a menu (the actions button and a right-click). In a ribbon, a press while active is marked as the place shown would be, and no place is marked (ribbon).",
+        "entryIcon": "The mark of an expanded entry: its icon, color dot or nothing, in the row's ink. It is in the accent only while the entry is a press that is on. An unfolded parent with an openIcon draws that in the place of its icon.",
+        "description": "An entry's second line, under its label, which tells what the place has. It wraps.",
         "count": "How many wait at a place, at the expanded row's end.",
-        "cornerCount": "A count at an icon's upper corner, in a collapsed rail and a strip, cut out of the rail's ground.",
-        "unreadDot": "Something new at a place without a number: a dot where a count would stand.",
-        "chevron": "A parent's fold mark at its row's end, turned while its entries are unfolded under it. A parent with an openIcon draws none: its icon is the fold mark.",
-        "chevronButton": "The chevron's own button, for a parent that has a page of its own; a parent without one folds on a press anywhere on its row.",
-        "openIcon": "A parent's icon while its entries are unfolded, given openIcon (a folder that opens): drawn in its icon's place, in the row's ink, in place of the chevron, which is not drawn. Folded, its icon. Collapsed, in a strip and in a flyout, its icon alone.",
-        "foldButton": "On a parent with an openIcon and a page of its own: its icon (or open icon) as a button of its own over the room the row's link keeps for it, folding and unfolding the parent, named by the parent's label and saying whether it is open; the link beside it leads to the parent's page. A parent with an openIcon and no page folds on a press anywhere on its row, as without one.",
-        "children": "A parent's entries, unfolded under it in the expanded rail, their labels lined up under the parent's label.",
-        "washEntry": "An expanded entry in a rail with activeStyle wash: the entry's face, the place shown on its wash alone with no bar at its start (the bar's room kept, so nothing moves), its corners radius-md all round, in every state.",
-        "actions": "An entry's more button, with actions giving it items: parts/button's ghost xs square button with the ellipsis icon, at the row's end (before a chevron where one stands there), named words.actions with the entry's label. It shows while the row is pointed at, holds keyboard focus or its menu is open; while it shows, the row's count or dot hides under it and the row's words fade out under it. It is a Tab stop after the entry either way, and opens the entry's menu.",
-        "entryMenu": "An entry's menu: the items actions gives (rename, move, delete, as the app has them, a destructive one in critical, separators between), in parts/dropdown-menu's popup, 192 wide, under the more button and aligned to its end; or, on a right-click anywhere on the row, the same items at the pointer. Only the expanded rail's entries and their children have it: a collapsed rail, a strip and a flyout draw none.",
-        "iconEntry": "One place in the collapsed rail, or in a strip without labels: a tile with its icon alone, named in a tooltip beside it.",
-        "tooltip": "A collapsed entry's label (or that of an entry in a strip without labels), then its description, beside it at the rail's end, in the library's one tooltip (parts/tooltip).",
-        "flyout": "A parent's entries in a popover beside a collapsed rail or a strip, under the parent's label as a group title; a link chosen there closes it. A strip without labels opens the collapsed rail's flyout.",
-        "edge": "The resize handle along the rail's end edge: a line in the accent while hovered, focused or dragged, nothing otherwise.",
-        "footCell": "The account control's cell at the rail's foot, as tall as the status line and level with it.",
-        "back": "With a body whose places are behind it: the row at the top that shows the places again (words.places), under the head. With places above, there is no such row.",
-        "body": "App content the expanded rail holds in place of its groups, such as a tree with its search, or under them with places above; kept as it was while the places or the icons show.",
-        "strip": "The strip variant's column: the workspace's tile at the top, each entry a tile over its short label, the foot's items stacked at the bottom, the account among them in its compact face (stripAccount). With labels false it is the collapsed rail's size: its tile the head's 32, each entry an iconEntry named in a tooltip, the groups divided by the groupRule, and still its tile as the link home and its foot's items stacked at the bottom, 4 apart.",
-        "scrollFade": "The places' column while it is narrow, collapsed or a strip (with or without labels), when its places are taller than it: it scrolls by wheel, touch and keyboard with no scroll bar taking its width and never sideways, each entry keeping its width; its top edge fades out while more waits above and its bottom edge while more waits below, each fade growing in over the first scrollFadeReveal of travel from that end. A place reached by keyboard scrolls clear of the fades (scrollPadding). The fade is a mask on the column, with no color of its own. The expanded rail keeps the platform's scroll bar.",
-        "stripEntry": "One place in the strip: a tile with its icon, a count or dot at the tile's corner, and its short label under it. With labels false, an iconEntry in its place.",
-        "stripTile": "A strip entry's tile, washed while its place is shown.",
-        "stripAccount": "The account control (sokkel-ui's AccountMenu) in a strip's foot, with or without labels: its compact face, the avatar alone centered on a square tile as large as the strip's other foot controls, named by the account word and showing the person's name in the library's tooltip beside it; a press opens the account's menu beside the strip, level with its foot. It takes this face from the strip it stands in, whatever collapsed says."
+        "cornerCount": "A count at an icon's upper corner, in a collapsed rail and a strip, with a ring in the rail's ground around it.",
+        "unreadDot": "Something new at a place, without a number: a dot in the place of a count.",
+        "chevron": "A parent's fold mark at its row's end, turned while its entries are unfolded under it. A parent with an openIcon draws none, because its icon is the fold mark.",
+        "chevronButton": "The chevron's own button, for a parent that has a page of its own. A parent without one folds on a press anywhere on its row.",
+        "openIcon": "A parent's icon while its entries are unfolded, when openIcon is given (a folder that opens). It is drawn in the place of its icon, in the row's ink, and no chevron is drawn. Folded, the parent shows its icon. Collapsed, in a strip and in a flyout, it shows its icon alone.",
+        "foldButton": "On a parent with an openIcon and a page of its own: its icon (or open icon) is a button of its own, over the room that the row's link keeps for it. It folds and unfolds the parent. The parent's label names it, and a screen reader reads whether it is open. The link beside it leads to the parent's page. A parent with an openIcon and no page folds on a press anywhere on its row, as without an openIcon.",
+        "children": "A parent's entries, unfolded under it in the expanded rail. Their labels line up under the parent's label.",
+        "washEntry": "An expanded entry in a rail with activeStyle wash. The place shown is on its wash alone, with no bar at its start (the room for the bar is kept, so nothing moves). Every corner is radius-md, in every state.",
+        "actions": "An entry's more button, when actions gives the entry items. It is parts/button's ghost xs square button with the ellipsis icon, at the row's end (before a chevron, if there is one). It is named words.actions with the entry's label. It shows while the pointer is over the row, while the row has keyboard focus or while its menu is open. The row's count or dot is then hidden under it, and the row's words fade out under it. It is always a Tab stop after the entry, and it opens the entry's menu.",
+        "entryMenu": "An entry's menu: the items that actions gives (rename, move, delete, as the app has them, a destructive one in critical, separators between). It opens in parts/dropdown-menu's popup, 192 wide, under the more button and aligned to its end. A right-click anywhere on the row opens the same items at the pointer. Only the expanded rail's entries and their children have it: a collapsed rail, a strip and a flyout draw none.",
+        "iconEntry": "One place in the collapsed rail, or in a strip without labels: a tile with its icon alone. A tooltip beside it names it.",
+        "tooltip": "The label of a collapsed entry (or of an entry in a strip without labels), then its description. It is beside the entry at the rail's end, in the library's one tooltip (parts/tooltip).",
+        "flyout": "A parent's entries in a popover beside a collapsed rail or a strip, under the parent's label as a group title. A press on a link in it closes it. A strip without labels opens the collapsed rail's flyout.",
+        "edge": "The resize handle along the rail's end edge. It shows a line in the accent while the pointer is over it, while it has the focus or while it is dragged, and nothing otherwise.",
+        "footCell": "The cell of the account control at the rail's foot, as tall as the status line and level with it.",
+        "back": "With a body whose places are behind it: the row at the top, under the head, that shows the places again (words.places). With places above, there is no such row.",
+        "body": "App content that the expanded rail shows in place of its groups, such as a tree with its search, or under them with places above. It keeps its state while the places or the icons show.",
+        "strip": "The strip variant's column: the workspace's tile at the top, then each entry as a tile over its short label. The foot's items are stacked at the bottom, with the account among them in its compact face (stripAccount). With labels false, it is the collapsed rail's size. Its tile is then the head's 32, each entry is an iconEntry that a tooltip names, and the groupRule divides the groups. Its tile is still the link home, and its foot's items are still stacked at the bottom, 4 apart.",
+        "scrollFade": "The places' column while it is narrow (collapsed, or a strip with or without labels) and its places are taller than it. It scrolls by wheel, touch and keyboard, never sideways. No scroll bar takes its width, and each entry keeps its width. Its top edge fades out while there is more above, and its bottom edge while there is more below. Each fade grows in over the first scrollFadeReveal of scroll from that end. A place reached by keyboard scrolls clear of the fades (scrollPadding). The fade is a mask on the column, with no color of its own. The expanded rail keeps the platform's scroll bar.",
+        "stripEntry": "One place in the strip: a tile with its icon, a count or dot at the tile's corner, and its short label under it. With labels false, an iconEntry is in its place.",
+        "stripTile": "A strip entry's tile, which has a wash while its place is shown.",
+        "stripAccount": "The account control (sokkel-ui's AccountMenu) in a strip's foot, with or without labels. It has its compact face: only the avatar, centered on a square tile as large as the strip's other foot controls. The account word names it, and the library's tooltip beside it shows the person's name. A press opens the account's menu beside the strip, level with its foot. It takes this face from the strip that it is in, whatever collapsed says."
     },
     "standsOn": {"default": "sidebar", "tooltip": "background"},
     "options": {
         "groups": {
             "type": "rows",
-            "does": "The places: [{ id, title?, titleStyle?, entries, onReorder? }], each entry { id, label, description?, icon?, openIcon?, href?, onSelect?, active?, count?, unread?, dot?, keywords?, entries?, drop? }. Data, the same on every target; the palette lists them too. An entry with onSelect in place of href is a press, not a place: a button that changes no address. openIcon is a parent's icon while unfolded (titleStyle and openIcon are their own options below).",
+            "does": "The places: [{ id, title?, titleStyle?, entries, onReorder? }], each entry { id, label, description?, icon?, openIcon?, href?, onSelect?, active?, count?, unread?, dot?, keywords?, entries?, drop? }. They are data, the same on every target, and the palette lists them too. An entry with onSelect in place of href is a press, not a place: a button that changes no address. openIcon is a parent's icon while unfolded (titleStyle and openIcon are their own options below).",
             "sokkel-ui": "Rail groups (RailGroup, RailEntry)"
         },
         "titleStyle": {
             "values": ["caps", "sentence"],
             "default": "caps",
-            "does": "On a group: how its title is drawn. caps: small, upper case and tracked, over the app's sections (the groupTitle). sentence: as written at the size of an entry's label, over a list of the app's own things such as pinned items or projects (the sentenceTitle). Collapsed, either is the same rule.",
+            "does": "On a group: how its title is drawn. caps is small, upper case and tracked, over the app's sections (the groupTitle). sentence is as written at the size of an entry's label, over a list of the app's own things such as pinned items or projects (the sentenceTitle). Collapsed, both are the same rule.",
             "sokkel-ui": "RailGroup titleStyle"
         },
         "openIcon": {
             "type": "node",
-            "does": "On a parent entry: the icon it shows while its entries are unfolded, such as an open folder. Given, the parent draws no chevron; its icon is the fold mark, and on a parent with a page of its own (href) the icon is the button that folds it (foldButton). Collapsed, in a strip and in a flyout, its icon stands.",
+            "does": "On a parent entry: the icon that it shows while its entries are unfolded, such as an open folder. When it is given, the parent draws no chevron, because its icon is the fold mark. On a parent with a page of its own (href), the icon is the button that folds it (foldButton). Collapsed, in a strip and in a flyout, its icon shows.",
             "sokkel-ui": "RailEntry openIcon"
         },
         "variant": {
             "values": ["nav", "strip"],
             "default": "nav",
-            "does": "nav: the app's navigation, expanded or collapsed. strip: a narrow column of labeled icons, which neither collapses nor resizes."
+            "does": "nav is the app's navigation, expanded or collapsed. strip is a narrow column of labeled icons, which does not collapse or resize."
         },
         "labels": {
             "type": "boolean",
             "default": true,
-            "does": "In a strip, whether each entry draws its short label under its tile. Without, the strip is the collapsed rail's size (57 wide, each entry an iconEntry with a 16 icon and its label in the tooltip, a parent's flyout as the collapsed rail opens it), keeping its foot's items stacked at its bottom and its tile as the link to markHref; it still neither collapses nor resizes. A nav rail ignores it. For an icon strip beside a sidebar of the app's own."
+            "does": "In a strip, whether each entry draws its short label under its tile. Without labels, the strip is the collapsed rail's size, 57 wide. Each entry is then an iconEntry with a 16 icon and its label in the tooltip, and a parent's flyout opens as in the collapsed rail. The strip keeps its foot's items stacked at its bottom and its tile as the link to markHref. It still does not collapse or resize. A nav rail ignores this option. It is for an icon strip beside a sidebar of the app's own."
         },
         "collapsed": {
             "type": "boolean",
             "default": false,
-            "does": "Narrowed to its icons; kept by the app, which hears the reader's change in onCollapsedChange. Without onCollapsedChange the rail draws no collapse control."
+            "does": "The rail is narrowed to its icons. The app keeps this, and onCollapsedChange tells the app of the reader's change. Without onCollapsedChange, the rail draws no collapse control."
         },
         "collapseWith": {
             "values": ["button", "mark"],
             "default": "button",
-            "does": "What collapses the expanded rail. button: the control at the head's end. mark: the mark's tile, the toggle in both states, with the name alone the link home and no control at the end. In the drawer, and with no mark, the head keeps its control."
+            "does": "What collapses the expanded rail. button is the control at the head's end. mark makes the mark's tile the toggle in both states, with the name alone as the link home and no control at the end. In the drawer, and with no mark, the head keeps its control."
         },
-        "mark": {"type": "node", "does": "The app's mark on the head's tile; in a strip, the workspace's tile."},
+        "mark": {"type": "node", "does": "The app's mark on the head's tile. In a strip, it is the workspace's tile."},
         "markHref": {
             "type": "text",
-            "does": "Makes the expanded head's mark and name (the name alone with collapseWith mark), and a strip's tile, with or without its labels, a link to the app's home."
+            "does": "Makes the expanded head's mark and name (the name alone with collapseWith mark) a link to the app's home. It does the same for a strip's tile, with or without labels."
         },
         "foot": {
             "type": "node",
-            "does": "What stands in the foot cell, normally the account control; in a strip, the items stacked at its foot, where the account draws its compact face (stripAccount)."
+            "does": "What is in the foot cell, normally the account control. In a strip, it is the items stacked at its foot, where the account draws its compact face (stripAccount)."
         },
         "resizable": {
             "type": "boolean",
             "default": true,
-            "does": "Whether the expanded rail's edge drags to resize it, and a collapsed rail's to expand it."
+            "does": "Whether a drag on the edge resizes the expanded rail, and expands a collapsed rail."
         },
         "size": {
             "type": "length",
             "default": 240,
-            "does": "The expanded width; held by the rail itself from defaultSize unless the app holds it with onSizeChange. minSize 200 and maxSize 360 bound a drag.",
+            "does": "The expanded width. The rail keeps it, from defaultSize, unless the app keeps it with onSizeChange. A drag stops at minSize 200 and maxSize 360.",
             "sokkel-ui": "size, onSizeChange, defaultSize, minSize, maxSize"
         },
         "expanded": {
             "type": "rows",
-            "does": "The ids of the unfolded parents. A parent that is or holds the active entry starts unfolded, and one the active entry moves to or into later unfolds, the others staying as the reader left them; defaultExpanded adds to those at the start. Held from outside, the change is heard.",
+            "does": "The ids of the unfolded parents. A parent that is or holds the active entry starts unfolded. If the active entry later moves to a parent or into it, that parent unfolds, and the others stay as the reader left them. defaultExpanded adds to those at the start. If the app keeps expanded, onExpandedChange tells the app of the change.",
             "sokkel-ui": "expanded, onExpandedChange, defaultExpanded"
         },
         "defaultFlyout": {
             "type": "text",
-            "does": "The parent whose flyout stands open at the start, in a collapsed rail or a strip."
+            "does": "The parent whose flyout is open at the start, in a collapsed rail or a strip."
         },
         "body": {
             "type": "node",
-            "does": "Content held in place of the groups in the expanded rail: { content, title?, search?, places? }, under the back row. places: behind (the default), the places behind the back row, shown in the body's place; above, the places over the body, both shown at once with no back row, for an app with a few places beside one tree. Collapsed, the rail draws the places' icons."
+            "does": "Content in place of the groups in the expanded rail: { content, title?, search?, places? }, under the back row. With places behind (the default), the places are behind the back row and show in the body's place. With places above, the places are over the body, and both show at once with no back row. This is for an app with a few places beside one tree. Collapsed, the rail draws the places' icons."
         },
         "view": {
             "values": ["places", "body"],
             "default": "body",
-            "does": "With a body, whether the expanded rail shows its places or the body; a place chosen among the places brings the body back.",
+            "does": "With a body, whether the expanded rail shows its places or the body. When the reader chooses one of the places, the body shows again.",
             "sokkel-ui": "view, onViewChange"
         },
         "narrowed": {
             "type": "boolean",
             "default": false,
-            "does": "The shell asks the rail narrowed to its icons (railMode collapsed, useRailMode, or an open panel on a window under 1280): it draws collapsed whatever the app holds, and its mark and edge widen it for the reader until the ask changes.",
+            "does": "The shell asks the rail to narrow to its icons (railMode collapsed, useRailMode, or an open panel on a window under 1280). The rail draws collapsed, whatever the app sets. Its mark and its edge widen it for the reader until this request changes.",
             "context": "ShellRailMode from Shell"
         },
         "inDrawer": {
             "type": "boolean",
             "default": false,
-            "does": "Drawn in the shell's drawer below 768: expanded whatever the app holds, without its edge, the head's end control closing the drawer (the shell's words.close).",
+            "does": "Drawn in the shell's drawer below 768: expanded, whatever the app sets, without its edge. The control at the head's end closes the drawer (the shell's words.close).",
             "context": "ShellDrawer from Shell"
         },
         "docked": {
             "type": "boolean",
             "default": false,
-            "does": "In a shell with a foot: the foot cell stands in the shell's foot row under the rail's column, level with the status line, on the foot's ground.",
+            "does": "In a shell with a foot: the foot cell is in the shell's foot row under the rail's column, level with the status line, on the foot's ground.",
             "context": "ShellFootCell from Shell"
         },
         "trafficLights": {
             "type": "boolean",
             "default": false,
-            "does": "In a desktop window with its title bar hidden: the head is the window's drag region and leaves spacing-traffic-lights at its start for the window's buttons. The mark and the name stand in a row just below the head, at the rail's full width, so a long name is not cut beside the buttons. In a rail that collapses, the mark is the toggle in both states, as with collapseWith mark, whatever collapseWith says; the name alone is the link home, and no control stands beside the buttons. With no mark, the toggle's icon stands in the mark's tile. What such a rail holds stands 12 further in (layout.underLights), and collapsed it is 81 wide, so the mark and the icons are centered under the buttons in both states and the rail's edge runs straight up past them. A strip does as it does without the buttons. In the drawer the control that closes it stands at the head's end.",
+            "does": "In a desktop window with its title bar hidden: the head is the window's drag region and leaves spacing-traffic-lights at its start for the window's buttons. The mark and the name are in a row just below the head, at the rail's full width, so a long name is not cut beside the buttons. In a rail that collapses, the mark is the toggle in both states, as with collapseWith mark, whatever collapseWith says. The name alone is the link home, and no control is beside the buttons. With no mark, the toggle's icon is in the mark's tile. The content of such a rail is 12 further in (layout.underLights), and collapsed the rail is 81 wide. Thus the mark and the icons are centered under the buttons in both states, and the rail's edge runs straight up past them. A strip is the same as without the buttons. In the drawer, the control that closes it is at the head's end.",
             "context": "ShellDesktop from Shell"
         },
         "activeStyle": {
             "values": ["bar", "wash"],
             "default": "bar",
-            "does": "How the expanded rail marks the place shown: bar, a 2 wide accent bar at the entry's start over a wash; wash, the wash alone with every corner radius-md (washEntry), for a list of the app's own things. The bar's room is kept either way, so nothing moves. The collapsed rail and a strip mark it as they do."
+            "does": "How the expanded rail marks the place shown. bar is a 2 wide accent bar at the entry's start over a wash. wash is the wash alone with every corner radius-md (washEntry), for a list of the app's own things. The room for the bar is kept in both, so nothing moves. The collapsed rail and a strip do not change their mark."
         },
         "ribbon": {
             "type": "boolean",
             "default": false,
-            "does": "An editor's ribbon: a strip, most often without labels, whose presses (onSelect with active) switch a sidebar beside it, such as Pages, Search and Tags, with a place or two among them, such as Home. The presses carry the selection: a press while active wears the active paints of its piece (an icon entry's or strip tile's wash, an expanded row's wash and bar) in place of the pressed ones, with aria-pressed. No place is marked as shown, whatever its active says, nor a parent or flyout holding it, so with the sidebar folded nothing is marked; the place shown keeps aria-current, as a reader that hears it hears no press beside it as the place. Off, a place shown wears the wash and a press the accent on its icon alone, both at once. For a rail whose presses fold a column beside it; a rail of places, or one with a press or two beside its places, keeps it off. Any variant takes it.",
+            "does": "An editor's ribbon: a strip, most often without labels, whose presses (onSelect with active) switch a sidebar beside it, such as Pages, Search and Tags. A place or two can be among them, such as Home. The presses show the selection. A press while active has the active paints of its piece in place of the pressed ones, with aria-pressed. These are an icon entry's or strip tile's wash, or an expanded row's wash and bar. No place is marked as shown, whatever its active says, and no parent or flyout that holds it is marked. Thus with the sidebar folded, nothing is marked. The place shown keeps aria-current, because a person who uses a screen reader does not confuse a press beside it with the place. When ribbon is off, a place shown has the wash, and a press has the accent on its icon alone, both at once. Use it for a rail whose presses fold a column beside it. Do not use it for a rail of places, or one with a press or two beside its places. Any variant takes it.",
             "sokkel-ui": "RailProps ribbon"
         },
         "actions": {
             "type": "callback",
-            "does": "An entry's menu items (rename, move, delete, as the app gives), given the entry: drawn behind the entry's more button (actions) and on a right-click on its row, in the expanded rail. An entry it gives nothing for, or only separators, has no menu.",
+            "does": "The menu items of an entry (rename, move, delete, as the app gives), from a function that gets the entry. In the expanded rail, the entry's more button (actions) and a right-click on its row open them. An entry that gets nothing, or only separators, has no menu.",
             "sokkel-ui": "actions(entry) => DataAction[] | undefined"
         }
     },
@@ -200,7 +200,7 @@
             "height": 32,
             "width": 32,
             "radius": "radius-md",
-            "note": "In a strip the workspace's tile is 36 square; in a strip without labels, 32 as here."
+            "note": "In a strip, the workspace's tile is 36 square. In a strip without labels, it is 32 as here."
         },
         "collapse": {"height": 32, "width": 32, "icon": 16, "radius": "radius-md"},
         "entry": {
@@ -210,7 +210,7 @@
             "icon": 16,
             "text": "text.body",
             "phoneMinHeight": "spacing-finger",
-            "note": "The start pad holds the active bar: 2, then 10 to the icon. A finger tall below 768. A row with a chevron button pads its end 36."
+            "note": "The start pad has the active bar in it: 2, then 10 to the icon. The entry is a finger tall below 768. A row with a chevron button pads its end 36."
         },
         "describedEntry": {
             "height": "density.row",
@@ -220,34 +220,34 @@
             "icon": 16,
             "text": "text.body",
             "phoneMinHeight": "spacing-finger",
-            "note": "At least density.row, growing to hold the description (text.help) under the label; the icon, the count and the dot stand level with the label's line."
+            "note": "At least density.row. It grows with the description (text.help) under the label. The icon, the count and the dot are level with the label's line."
         },
         "iconEntry": {
             "height": "density.row",
             "width": 36,
             "icon": 16,
             "radius": "radius-md",
-            "note": "A collapsed rail's entry, and a strip's without labels."
+            "note": "An entry of a collapsed rail, and of a strip without labels."
         },
         "groupTitle": {
             "padX": 8,
             "text": "text.badge",
-            "note": "Inside the group's own 8: 16 from the rail's start. Upper case, tracked 0.025em."
+            "note": "Inside the group's own 8, so 16 from the rail's start. Upper case, tracked 0.025em."
         },
         "sentenceTitle": {
             "padX": 12,
             "text": "text.label",
-            "note": "Inside the group's own 8: 20 from the rail's start, level with an entry's mark. As written, neither upper case nor tracked; its line 20, 16 above and 6 below, as the caps title's."
+            "note": "Inside the group's own 8, so 20 from the rail's start, level with an entry's mark. It is as written, neither upper case nor tracked. Its line is 20, with 16 above and 6 below, as the caps title's."
         },
         "chevronButton": {"height": 28, "width": 28, "radius": "radius-md", "note": "4 from the row's end."},
         "foldButton": {
             "height": 28,
             "width": 28,
             "radius": "radius-md",
-            "note": "Over the parent's icon and centered on it, 6 from the row's start (layout.foldButtonStart); in a described entry 4 from its top, level with the label. Its icon 16."
+            "note": "Over the parent's icon and centered on it, 6 from the row's start (layout.foldButtonStart). In a described entry, it is 4 from the top, level with the label. Its icon is 16."
         },
         "actions": {
-            "note": "parts/button's xs, square, ghost, with the ellipsis icon: 4 from the row's end (layout.actionsEnd), or 32 where a chevron stands at the end; centered on the row, or in a described entry 8 from its top, level with the label."
+            "note": "parts/button's xs, square, ghost, with the ellipsis icon. It is 4 from the row's end (layout.actionsEnd), or 32 if a chevron is at the end. It is centered on the row. In a described entry, it is 8 from the top, level with the label."
         },
         "tooltip": {
             "padX": 12,
@@ -257,53 +257,59 @@
             "note": "parts/tooltip's box, with its 10 arrow toward the entry."
         },
         "footCell": {"height": "spacing-shell-foot"},
-        "edge": {"width": 8, "note": "The hit area, straddling the rail's end edge; the line drawn in it is 2 wide."},
-        "strip": {"width": 72, "note": "With labels; without, the collapsed rail's 57 (layout.collapsedWidth)."},
+        "edge": {
+            "width": 8,
+            "note": "The area for presses, half on each side of the rail's end edge. The line drawn in it is 2 wide."
+        },
+        "strip": {
+            "width": 72,
+            "note": "With labels. Without labels, it is the collapsed rail's 57 (layout.collapsedWidth)."
+        },
         "stripTile": {
             "height": 36,
             "width": 36,
             "icon": 20,
             "radius": "radius-md",
-            "note": "With labels; without, each entry is an iconEntry."
+            "note": "With labels. Without labels, each entry is an iconEntry."
         },
         "stripAccount": {
             "height": "density.control-lg",
             "width": "density.control-lg",
             "radius": "radius-md",
-            "note": "In a labeled strip; the avatar 32, round, centered."
+            "note": "In a labeled strip. The avatar is 32, round, centered."
         },
         "iconStripAccount": {
             "height": "density.control",
             "width": "density.control",
             "radius": "radius-md",
-            "note": "In a strip without labels; the avatar 24, round, centered, as in the collapsed rail's foot."
+            "note": "In a strip without labels. The avatar is 24, round, centered, as in the collapsed rail's foot."
         }
     },
     "layout": {
         "width": {
             "value": 240,
-            "note": "Expanded, by default (defaultSize, RAIL_SIZE.default); a double click on the edge or Enter puts it back. RAIL_SIZE holds 240, 200 and 360, for an app that keeps the width itself."
+            "note": "The default width when expanded (defaultSize, RAIL_SIZE.default). A double click on the edge or Enter sets it again. RAIL_SIZE has 240, 200 and 360, for an app that keeps the width itself."
         },
         "minWidth": 200,
         "maxWidth": 360,
-        "collapsedWidth": {"value": 57, "note": "3.5rem and its 1px edge; a strip without labels is as wide."},
+        "collapsedWidth": {"value": 57, "note": "3.5rem and its 1px edge. A strip without labels has the same width."},
         "groupPadX": {
             "value": 8,
-            "note": "Each group's own pad, across: an expanded entry runs from 8 to 9 short of the rail's end (8 and the edge)."
+            "note": "Each group's own pad, across. An expanded entry goes from 8 to 9 short of the rail's end (8 and the edge)."
         },
         "entryGap": {"value": 4, "note": "Between entries, and between a group title and its first entry."},
         "groupTitleTop": {
             "value": 16,
-            "note": "Above a group's title; a collapsed rail keeps the same room around its rule."
+            "note": "Above a group's title. A collapsed rail keeps the same room around its rule."
         },
         "groupTitleBottom": 6,
         "groupTitleLine": {
             "value": 20,
-            "note": "The title's line (text.badge); a collapsed rail centers its 1px rule in it."
+            "note": "The title's line (text.badge). A collapsed rail centers its 1px rule in it."
         },
         "untitledTop": {
             "value": 4,
-            "note": "Above the first entry of a group without a title at the top of the places: room inside the scroller for the entry's focus look."
+            "note": "Above the first entry of a group without a title, at the top of the places. It is room inside the scroller for the entry's focus look."
         },
         "placesBottom": {"value": 12, "note": "Under the last group, inside the scroller."},
         "scrollFade": {
@@ -312,11 +318,11 @@
         },
         "scrollFadeReveal": {
             "value": 96,
-            "note": "How far the column scrolls from an end before that end's fade stands at its full length."
+            "note": "How far the column scrolls from an end before that end's fade has its full length."
         },
         "scrollPadding": {
             "value": 40,
-            "note": "The room kept at the top and bottom of a narrow column when a place reached by keyboard scrolls into view, as long as the fade."
+            "note": "The room kept at the top and bottom of a narrow column when a place reached by keyboard scrolls into view. It is as long as the fade."
         },
         "entryCornerStart": {
             "value": "radius-sm",
@@ -326,52 +332,52 @@
         "activeBar": {"value": 2, "note": "The active entry's bar, inside the start of its row."},
         "childInsetIcon": {
             "value": 38,
-            "note": "A child row's start pad under a parent with an icon, so its label stands under the parent's."
+            "note": "A child row's start pad under a parent with an icon, so that its label is under the parent's label."
         },
         "childInsetText": {"value": 22, "note": "A child row's start pad in a rail of text."},
         "cornerCount": {
             "value": 16,
-            "note": "Tall and at least as wide, fully round, 11 text at 500; 4 above the icon's tile and 6 past its end; 99+ above 99."
+            "note": "Its height, and its least width. It is fully round, with 11 text at 500. It is 4 above the icon's tile and 6 past its end. It shows 99+ above 99."
         },
         "unreadDot": {
             "value": 8,
-            "note": "Round. Over an icon's corner it stands 4 in from the tile's corner (2 in a strip)."
+            "note": "Round. Over an icon's corner, it is 4 in from the tile's corner (2 in a strip)."
         },
-        "resizeStep": {"value": 16, "note": "What an arrow on the edge moves it."},
+        "resizeStep": {"value": 16, "note": "How far one press of an arrow moves the edge."},
         "edgeLine": 2,
         "flyoutMinWidth": {"value": 176, "note": "Padded 4, its entries 4 apart."},
         "flyoutGap": {
             "value": 12,
-            "note": "Beside a collapsed rail or a strip without labels; 8 beside a labeled strip."
+            "note": "Beside a collapsed rail or a strip without labels. It is 8 beside a labeled strip."
         },
         "tooltipGap": 8,
         "stripGap": {
             "value": 12,
-            "note": "Between a labeled strip's entries and between its groups, a 32 wide rule between groups. A strip without labels keeps the collapsed rail's groupPadX, entryGap and groupRule."
+            "note": "Between a labeled strip's entries and between its groups, with a 32 wide rule between groups. A strip without labels keeps the collapsed rail's groupPadX, entryGap and groupRule."
         },
         "stripLabel": {
             "value": 11,
-            "note": "A strip entry's label: 11/16 (text-2xs), the one size no text role has; 2 under its tile."
+            "note": "A strip entry's label: 11/16 (text-2xs), the one size that no text role has. It is 2 under its tile."
         },
         "trafficLights": {
             "value": "spacing-traffic-lights",
-            "note": "The head's start pad in a desktop window with its title bar hidden. The row under it that holds the mark and the name is 40 tall and pads 12 across, its gap 8 as the head's."
+            "note": "The head's start pad in a desktop window with its title bar hidden. The mark and the name are in the row under it. That row is 40 tall and pads 12 across, with a gap of 8 as in the head."
         },
         "underLights": {
             "value": 12,
-            "note": "With trafficLights, in a rail that collapses: how much further in the mark, the entries, the group titles and the foot's content stand, in both states. Collapsed, the rail is as much wider at each side of its icons: 81 with its edge."
+            "note": "With trafficLights, in a rail that collapses: how much further in the mark, the entries, the group titles and the foot's content are, in both states. Collapsed, the rail is wider by this at each side of its icons: 81 with its edge."
         },
         "widthEase": {
             "value": "motion-base",
-            "note": "How long the width eases as the rail collapses or expands, as far as motion allows. What the rail holds stands still meanwhile, laid out at the expanded width with the edge passing over it, and gives way to the icons once the rail is as narrow as they are; the mark and each icon stand at the same place in both states."
+            "note": "How long the width eases as the rail collapses or expands, as far as motion allows. Meanwhile, the content of the rail does not move. It is laid out at the expanded width, and the edge passes over it. The icons replace it when the rail is as narrow as they are. The mark and each icon are at the same place in both states."
         },
         "actionsEnd": {
             "value": 4,
-            "note": "The more button from the row's end; 32 where a chevron (or a chevron button) stands at the end, so the two stand side by side."
+            "note": "The more button from the row's end. It is 32 if a chevron (or a chevron button) is at the end, so that the two are side by side."
         },
         "actionsFade": {
             "value": 32,
-            "note": "While the more button shows, the row's words fade out from this far before their end to fully clear 20 before it, and its count or dot hides."
+            "note": "While the more button shows, the row's words fade out. The fade starts this far before their end, and the words are fully clear 20 before it. The count or dot is hidden."
         },
         "foldButtonStart": {
             "value": 6,
@@ -384,61 +390,61 @@
     },
     "cells": {
         "padX": 1,
-        "width": "240 px by the rule (29 columns), held between 200 and 360 (24 and 43); collapsed 57 px (7 columns): each entry its icon alone, centered. A strip neither collapses nor resizes: with its labels its 72 px are 9 columns, each entry its icon over its short label; without them (labels false) it is the collapsed width, 7 columns, drawn as the collapsed rail is. The last column of each is the edge. Below md (90 columns) it is a drawer over the content from the start, drawn expanded.",
-        "density": "Entries are one row at both levels. The blank row above a group's title, or above the rule in its place, and the foot cell's rule are there at regular and gone at compact.",
+        "width": "240 px by the rule (29 columns), held between 200 and 360 (24 and 43). Collapsed, it is 57 px (7 columns), and each entry is its icon alone, centered. A strip does not collapse or resize. With labels, its 72 px are 9 columns, and each entry is its icon over its short label. Without labels (labels false), it is the collapsed width, 7 columns, drawn as the collapsed rail is. The last column of each is the edge. Below md (90 columns), it is a drawer over the content from the start, drawn expanded.",
+        "density": "Entries are one row at both levels. At regular there is a blank row above a group's title, or above the rule in its place, and the foot cell has its rule. At compact, these are gone.",
         "pieces": {
             "head": {
                 "rows": 1,
-                "note": "The mark and the name; the collapse control at its end. The mark's tile is three columns, its letter centered on the mark's ground, whether 32 or 36 px; collapsed, and as a strip's tile with or without its labels, it stands alone, centered in the columns before the edge with an odd column after it."
+                "note": "The mark and the name, with the collapse control at its end. The mark's tile is three columns, with its letter centered on the mark's ground, for both 32 and 36 px. Collapsed, and as a strip's tile with or without labels, it is alone. It is centered in the columns before the edge, with an odd column after it."
             },
             "home": {
                 "rows": 1,
-                "note": "With markHref, the link home: the expanded head's mark and name (the name alone with collapseWith mark), and a strip's tile with or without its labels; a collapsed rail's mark stays the control that expands it. It is the rail's first Tab stop, and while it has keyboard focus focus-mark in ring stands at the head row's start. Enter, Space or a press goes home. In a strip, where the name is not written, the status line says it while the tile has focus (principle 23) (open questions, C29)."
+                "note": "With markHref, the link home. It is the expanded head's mark and name (the name alone with collapseWith mark), or a strip's tile with or without labels. A collapsed rail's mark is still the control that expands it. The link is the rail's first Tab stop. While it has keyboard focus, focus-mark in ring is at the head row's start. Enter, Space or a press goes home. In a strip, where the name is not drawn, the status line shows it while the tile has focus (principle 23) (open questions, C29)."
             },
             "entry": {
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "The active entry's bar is the focus-mark glyph in primary at its first column, then the icon, a gap, the label, and a count or a dot at the end."
+                "note": "The active entry's bar is the focus-mark glyph in primary at its first column. Then come the icon, a gap, the label, and a count or a dot at the end."
             },
             "washEntry": {
                 "rows": 1,
-                "note": "With activeStyle wash: the active row grounded on its flat wash across the row's columns, its label at 450 as the entry's, and no bar: the first column stays blank, where keyboard focus still draws focus-mark in ring."
+                "note": "With activeStyle wash: the active row is on its flat wash across the row's columns, with its label at 450 as the entry's, and no bar. The first column stays blank, and keyboard focus still draws focus-mark in ring there."
             },
             "openIcon": {
-                "note": "An unfolded parent with an openIcon draws the open icon in its icon's column, its icon while folded, and no chevron at the row's end; collapsed and in a strip, its icon."
+                "note": "A parent with an openIcon draws the open icon in its icon's column while unfolded, and its icon while folded, with no chevron at the row's end. Collapsed and in a strip, it draws its icon."
             },
             "foldButton": {
-                "note": "On a parent with an openIcon and an href: the icon's column is a stop of its own, after the row (as the chevron button is), Enter or Space folding or unfolding the parent; focus-mark in ring stands at the row's first column while it has focus, and the status line says the parent's label and, in words, what Enter does to it, which says whether it is open: foldingRail.unfold (Unfold) while it is folded, foldingRail.fold (Fold) while it is open (principle 23). A chevron glyph alone does not say it: a reader hears a symbol, not a state (sokkel-tui's proposal c116). ArrowRight and ArrowLeft on the row fold it as on any parent."
+                "note": "On a parent with an openIcon and an href, the icon's column is a stop of its own, after the row (as the chevron button is). Enter or Space there folds or unfolds the parent. While it has focus, focus-mark in ring is at the row's first column. The status line then shows the parent's label and what Enter does to it, in words, which tells whether it is open (principle 23). These are foldingRail.unfold (Unfold) while it is folded and foldingRail.fold (Fold) while it is open. A chevron glyph alone tells a symbol, not a state (sokkel-tui's proposal c116). ArrowRight and ArrowLeft on the row fold it as on any parent."
             },
             "actions": {
-                "width": "The last 3 columns: ellipsis with a column either side, over the row's end (its count or dot hides); 3 columns before the chevron's where one stands at the end.",
-                "note": "Shown while the row has hover (a terminal that reports motion), keyboard focus or its menu open, over the row's words, cut a column before it. Tab from the entry reaches it, a stop of its own; Enter, Space or Down opens the entry's menu as parts/dropdown-menu's cells draw it, under the row, its end at the row's end, focus on the first item, and Escape closes it, focus back on the button. A terminal has no right-click menu of its own (the right button is the terminal's, parts/button's cells) and no pointer to hover in every terminal, so the button, reached by Tab, is the menu's way, as in parts/tree's cells."
+                "width": "The last 3 columns: ellipsis with a column at each side, over the row's end (its count or dot is hidden). If a chevron is at the end, they are the 3 columns before it.",
+                "note": "It shows while the row has hover (a terminal that reports motion), keyboard focus or its menu open. It is over the row's words, which are cut a column before it. Tab from the entry reaches it, as a stop of its own. Enter, Space or Down opens the entry's menu as parts/dropdown-menu's cells draw it. The menu is under the row, its end at the row's end, with the focus on the first item. Escape closes it, and the focus goes back to the button. A terminal has no right-click menu of its own (the right button is the terminal's, parts/button's cells), and not every terminal has a pointer to hover. Thus the button, reached by Tab, is the way to the menu, as in parts/tree's cells."
             },
             "stripEntry": {
                 "rows": 2,
                 "padX": 1,
-                "note": "In a labeled strip: the icon centered on its first row, the short label centered under it in the help role, cut with an ellipsis to the columns between the padding; the active bar and keyboard focus at the start of each row, as an entry's. No blank row between entries."
+                "note": "In a labeled strip: the icon is centered on its first row. The short label is centered under it in the help role, cut with an ellipsis to the columns between the padding. The active bar and keyboard focus are at the start of each row, as an entry's. There is no blank row between entries."
             },
             "iconEntry": {
                 "rows": 1,
-                "note": "Collapsed, and in a strip without labels: the icon centered, a count or a dot at the row's end, its label (then its count, dot or status word) in the status line while it has focus (principle 23), a parent's entries in the flyout beside the rail. The rule glyph in border-strong stands in a titled group's place and, in a strip without labels, before each group after the first, a blank row before it at regular."
+                "note": "Collapsed, and in a strip without labels: the icon is centered, with a count or a dot at the row's end. While it has focus, the status line shows its label, then its count, dot or status word (principle 23). A parent's entries are in the flyout beside the rail. The rule glyph in border-strong is in the place of a titled group. In a strip without labels, it is also before each group after the first, with a blank row before it at regular."
             },
             "groupTitle": {"rows": 1, "note": "In faint, after a blank row at regular."},
             "sentenceTitle": {
                 "rows": 1,
-                "note": "With titleStyle sentence: the title as written, in muted ink rather than faint, from the entries' icon column, the column a caps title starts in too (sokkel-tui's proposal c116), after a blank row at regular; collapsed, the rule glyph as for a caps title."
+                "note": "With titleStyle sentence: the title as written, in muted ink and not faint, after a blank row at regular. It starts in the entries' icon column, as a caps title does (sokkel-tui's proposal c116). Collapsed, it is the rule glyph, as for a caps title."
             },
             "edge": {
-                "note": "A column of the track glyph in sidebar-border at the rail's end. A strip's edge is drawn the same and takes no focus: there is nothing to drag."
+                "note": "A column of the track glyph in sidebar-border at the rail's end. A strip's edge is drawn the same but does not get the focus, because it cannot be dragged."
             },
             "footCell": {
                 "rows": 1,
-                "note": "Level with the status line, under the rule glyph in border-strong at regular. In a strip the foot's items stand one row each, stacked up from the foot row in the order given, the last on the foot row, with no blank row between (4 px is none) and the rule over the topmost; an item drawn as an icon alone is centered on its row, named in the status line while it has focus, and focus-mark in ring stands at its row's start, as on an icon entry (open questions, C29)."
+                "note": "Level with the status line, under the rule glyph in border-strong at regular. In a strip, the foot's items are one row each, stacked up from the foot row in the order given, with the last on the foot row. There is no blank row between them (4 px is none), and the rule is over the topmost. An item drawn as an icon alone is centered on its row, and the status line names it while it has focus. focus-mark in ring is then at its row's start, as on an icon entry (open questions, C29)."
             },
             "stripAccount": {
                 "rows": 1,
-                "note": "The account's compact face in either strip (36 px with labels, 32 without: one tile in cells): its tile alone, three columns, its letter centered on its color, centered on the foot row as the mark is; never its name. While it has keyboard focus the status line says the name (its tooltip, principle 23) and focus-mark in ring stands at the row's start, as on an entry. Enter, Space or a press opens the account menu beside the strip, from the column after its edge as a flyout opens (the 8 px sideOffset is no column), its last row level with the foot row (align end) (open questions, C29)."
+                "note": "The account's compact face in either strip (36 px with labels, 32 without: one tile in cells). It is its tile alone, three columns, with its letter centered on its color, and never its name. It is centered on the foot row as the mark is. While it has keyboard focus, the status line shows the name (its tooltip, principle 23), and focus-mark in ring is at the row's start, as on an entry. Enter, Space or a press opens the account menu beside the strip, from the column after its edge, as a flyout opens (the 8 px sideOffset is no column). The menu's last row is level with the foot row (align end) (open questions, C29)."
             }
         },
         "glyphs": [
@@ -452,49 +458,49 @@
             "rule",
             "ellipsis"
         ],
-        "note": "Keys in cells (principle 17: no Alt chord): , and . move the focused entry a place up and down in its group in place of Alt with ArrowUp and ArrowDown, focus staying on it, where its group has onReorder (index.json's cell rules). The home link is the first Tab stop, as the keyboard's list has it (open questions, C29). An entry's menu (actions) is reached from the keyboard by its more button, a Tab stop after the entry: a terminal's right button is its own, so there is no right-click menu in cells. In a ribbon a press while active takes the cells of the active entry in its form (the icon entry's or the row's wash) and no place is marked, as the web's ribbon reads."
+        "note": "Keys in cells (principle 17: no Alt chord): in a group with onReorder, , and . move the focused entry one place up and down, in place of Alt with ArrowUp and ArrowDown. The focus stays on it (index.json's cell rules). The home link is the first Tab stop, as in the keyboard's list (open questions, C29). From the keyboard, the way to an entry's menu (actions) is its more button, a Tab stop after the entry. A terminal's right button is its own, so there is no right-click menu in cells. In a ribbon, a press while active takes the cells of the active entry in its form (the icon entry's or the row's wash), and no place is marked, as in the web's ribbon."
     },
     "states": {
-        "rest": {"means": "An entry that is not the place shown, nothing over it."},
+        "rest": {"means": "An entry that is not the place shown, with no pointer over it."},
         "hover": {
-            "means": "The pointer over an entry, a head control, a strip entry, the strip's account or the edge; over an entry with a menu, its more button shows.",
+            "means": "The pointer is over an entry, a head control, a strip entry, the strip's account or the edge. Over an entry with a menu, its more button shows.",
             "reached": "pointer over"
         },
         "focus": {
-            "means": "Keyboard focus on the home link, a head control, an entry, a parent's fold or chevron button, an entry's more button, the strip's account or the edge; with it on an entry with a menu, or on its more button, the button shows.",
+            "means": "Keyboard focus on the home link, a head control, an entry, a parent's fold or chevron button, an entry's more button, the strip's account or the edge. When it is on an entry with a menu, or on its more button, the button shows.",
             "reached": "Tab",
             "on": "keyboard",
-            "sokkel-ui": "focus-visible: every control of the rail (the home link, the head's control, the collapsed mark, an expanded, icon or strip entry, a parent's chevron or fold button, an entry's more button) draws the button's own focus look, a 2px ring outline 2 off; the edge shows its line."
+            "sokkel-ui": "focus-visible: every control of the rail draws the button's own focus look, a 2px ring outline 2 off. The controls are the home link, the head's control, the collapsed mark, an expanded, icon or strip entry, a parent's chevron or fold button, and an entry's more button. The edge shows its line."
         },
         "active": {
-            "means": "The entry of the place shown; a parent folded over the active entry wears it too. In a ribbon, a press while active wears it instead, and no place does.",
+            "means": "The entry of the place shown. A parent folded over the active entry has this state too. In a ribbon, a press while active has it instead, and no place does.",
             "reached": "the route (an entry's active); in a ribbon, a press entry's active, never a place's",
             "sokkel-ui": "aria-current=page"
         },
         "pressed": {
-            "means": "A press entry (onSelect, no href) while active: what it chose is shown (a column beside the strip, a panel), but it is not a place, so it is marked more quietly than the place shown, the accent on its icon alone and no wash, the same in the expanded rail, the collapsed rail and a strip. In a ribbon a press while active is active instead (ribbon).",
+            "means": "A press entry (onSelect, no href) while active. What it chose is shown (a column beside the strip, a panel), but it is not a place, so it is marked more quietly than the place shown. It has the accent on its icon alone and no wash, the same in the expanded rail, the collapsed rail and a strip. In a ribbon, a press while active is active instead (ribbon).",
             "reached": "an entry's active, on a press entry, outside a ribbon",
             "sokkel-ui": "aria-pressed"
         },
         "holding": {
-            "means": "A parent unfolded over the active entry: its label set apart while its child wears the accent.",
+            "means": "A parent unfolded over the active entry: its label is stronger, while its child has the accent.",
             "reached": "the route; never in a ribbon"
         },
         "open": {
-            "means": "A parent's entries shown: unfolded under its row in the expanded rail (the chevron turned 90 degrees, or the openIcon in its icon's place), or in a flyout beside a collapsed rail or a strip; the account's menu, open beside a strip from its compact face; an entry's menu, open from its more button or a right-click, the button showing while it is.",
+            "means": "A parent's entries show. In the expanded rail, they are unfolded under its row (the chevron turned 90 degrees, or the openIcon in the place of its icon). In a collapsed rail or a strip, they are in a flyout beside it. The account's menu is also open beside a strip, from its compact face. An entry's menu is open from its more button or a right-click, and the button shows while it is.",
             "reached": "a press on a parent, its chevron or its fold button, ArrowRight, the active entry moving to or into it, defaultExpanded, defaultFlyout, a press on the strip's account, a press on an entry's more button or a right-click on its row"
         },
         "collapsed": {
-            "means": "The rail narrowed to its icons: icon entries named in tooltips, a rule in each group title's place, the mark the control that expands it.",
+            "means": "The rail is narrowed to its icons. Tooltips name the icon entries, a rule is in the place of each group title, and the mark is the control that expands the rail.",
             "reached": "collapsed, the head's collapse control, narrowed"
         },
         "dragging": {"means": "The edge is being dragged.", "reached": "pointer down on the edge"},
         "docked": {
-            "means": "The foot cell in the shell's foot row, level with the status line, on the foot's ground.",
+            "means": "The foot cell is in the shell's foot row, level with the status line, on the foot's ground.",
             "reached": "a Shell with a foot; a shell with no foot leaves the foot cell in the rail, a bottom strip or not"
         },
         "drawer": {
-            "means": "Below 768, the rail in the shell's drawer: expanded, without its edge, its head's control closing the drawer.",
+            "means": "Below 768, the rail is in the shell's drawer: expanded, without its edge. Its head's control closes the drawer.",
             "reached": "the top bar's menu button"
         }
     },
@@ -510,14 +516,14 @@
         "head": {
             "rest": {
                 "rule": "none",
-                "note": "No rule under it, in the frame or in the drawer: the top bar's rule ends at the rail's edge."
+                "note": "There is no rule under it, in the frame or in the drawer. The top bar's rule ends at the rail's edge."
             }
         },
         "mark": {
             "rest": {"ground": "primary", "ink": "primary-foreground", "radius": "radius-md"},
             "focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"},
-                "note": "Collapsed, the mark is the control that expands the rail; with collapseWith mark, expanded, it collapses it."
+                "note": "Collapsed, the mark is the control that expands the rail. Expanded, with collapseWith mark, it collapses it."
             }
         },
         "name": {
@@ -578,7 +584,7 @@
                 "edge": "none",
                 "ink": "muted-foreground",
                 "radius": "radius-md",
-                "note": "The entry's paints with activeStyle wash: its bar's room kept and never drawn, every corner radius-md."
+                "note": "The entry's paints with activeStyle wash. The room for its bar is kept, but the bar is never drawn, and every corner is radius-md."
             },
             "hover": {"ground": "hover", "ink": "foreground"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
@@ -590,7 +596,7 @@
         },
         "entryIcon": {
             "rest": {
-                "note": "An expanded entry's icon (or dot): the row's ink, which it takes in every state but pressed."
+                "note": "The icon (or dot) of an expanded entry. It is in the row's ink in every state but pressed."
             },
             "pressed": {"ink": "sidebar-primary"}
         },
@@ -602,7 +608,7 @@
             "rest": {
                 "ink": "foreground",
                 "weight": 500,
-                "note": "13/20 (text-xs) at 500 with tabular figures; no text role has that weight."
+                "note": "13/20 (text-xs) at 500 with tabular figures. No text role has that weight."
             }
         },
         "cornerCount": {
@@ -611,13 +617,13 @@
                 "ink": "critical-foreground",
                 "weight": 500,
                 "ring": {"color": "sidebar", "width": 2},
-                "note": "The ring cuts it out of the rail's ground."
+                "note": "The ring in the rail's ground separates it from the icon."
             }
         },
         "unreadDot": {
             "rest": {
                 "ground": "foreground",
-                "note": "Over an icon's corner, ringed 2 in sidebar so it reads as cut out."
+                "note": "Over an icon's corner, it has a ring of 2 in sidebar, which separates it from the icon."
             }
         },
         "chevron": {"rest": {"ink": "muted-foreground", "note": "16; turned 90 degrees while open."}},
@@ -630,7 +636,7 @@
             "rest": {
                 "ink": "muted-foreground",
                 "radius": "radius-md",
-                "note": "The parent's icon or open icon in the row's ink: sidebar-accent-foreground while the parent is active, foreground while it holds the active entry."
+                "note": "The parent's icon or open icon in the row's ink. This is sidebar-accent-foreground while the parent is active, and foreground while it holds the active entry."
             },
             "hover": {"ground": "hover", "ink": "foreground"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
@@ -638,7 +644,7 @@
         "actions": {
             "rest": {
                 "ink": "muted-foreground",
-                "note": "parts/button's ghost variant at xs, square: unseen (opacity 0) until the row is pointed at, holds keyboard focus or its menu is open, and still a Tab stop."
+                "note": "parts/button's ghost variant at xs, square. It is not visible (opacity 0) until the pointer is over the row, the row has keyboard focus or its menu is open. It is a Tab stop all the time."
             },
             "hover": {"ground": "hover", "ink": "foreground"}
         },
@@ -666,12 +672,12 @@
             "dragging": {"opacity": 1}
         },
         "footCell": {
-            "rest": {"rule": "border-strong", "note": "On the rail's own ground, a rule above it."},
+            "rest": {"rule": "border-strong", "note": "On the rail's own ground, with a rule above it."},
             "docked": {
                 "ground": "page-foot-ground",
                 "rule": "page-foot-line",
                 "ink": "sidebar-foreground",
-                "note": "Its end edge in border-strong, continuing the rail's."
+                "note": "Its end edge is in border-strong, in line with the rail's."
             }
         },
         "stripEntry": {
@@ -689,7 +695,7 @@
             "pressed": {"ink": "sidebar-primary"}
         },
         "stripAccount": {
-            "rest": {"radius": "radius-md", "note": "No ground at rest; the avatar's own colors."},
+            "rest": {"radius": "radius-md", "note": "It has no ground at rest. The avatar has its own colors."},
             "hover": {"ground": "hover"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
             "open": {"ground": "hover", "note": "While its menu is open."}
@@ -698,11 +704,11 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches the home link, the head's control, each entry (a parent's row, or its link and its chevron or fold button), each entry's more button after it, and the edge."
+            "does": "Reaches the home link, the head's control, each entry, each entry's more button after it, and the edge. For a parent, it reaches its row, or its link and its chevron or fold button."
         },
         {
             "keys": ["Enter"],
-            "does": "Follows an entry's link; on a parent without a page of its own, folds or unfolds it, and on a parent's fold button too; on a collapsed parent, opens its flyout."
+            "does": "Follows an entry's link. On a parent without a page of its own, and on a parent's fold button, it folds or unfolds the parent. On a collapsed parent, it opens its flyout."
         },
         {
             "keys": ["ArrowRight"],
@@ -711,7 +717,7 @@
         },
         {
             "keys": ["ArrowLeft"],
-            "does": "Folds the parent whose row has focus; from one of its entries, folds it and moves focus to its row.",
+            "does": "Folds the parent whose row has focus. From one of its entries, it folds the parent and moves the focus to its row.",
             "when": "an unfolded parent in the expanded rail, or one of its entries"
         },
         {
@@ -721,22 +727,22 @@
         },
         {
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End", "Enter"],
-            "does": "On the expanded rail's edge: 16 narrower or wider a press, the narrowest or the widest, and Enter (or a double click) puts back defaultSize.",
+            "does": "On the expanded rail's edge: the arrows make the rail 16 narrower or wider for each press. Home and End go to the narrowest and the widest. Enter, or a double click, sets defaultSize again.",
             "when": "the expanded rail's edge has focus"
         },
         {
             "keys": ["Alt+ArrowUp", "Alt+ArrowDown"],
-            "does": "Moves the focused entry a place in its group; focus stays on it.",
+            "does": "Moves the focused entry one place in its group, and the focus stays on it.",
             "when": "a group with onReorder, inside RailDrops"
         },
         {
             "keys": ["Enter", "Space", "ArrowDown"],
-            "does": "Opens the entry's menu, focus on its first item; the arrows move in it and Enter takes an item.",
+            "does": "Opens the entry's menu, with the focus on its first item. The arrows move in the menu, and Enter chooses an item.",
             "when": "an entry's more button has focus"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes an open flyout, focus back on its parent, and an entry's menu, focus back on its more button; in the shell's drawer, closes the drawer."
+            "does": "Closes an open flyout, and the focus goes back to its parent. It also closes an entry's menu, and the focus goes back to its more button. In the shell's drawer, it closes the drawer."
         }
     ],
     "words": {
@@ -758,25 +764,25 @@
     "samples": {"actions": [{"with": {"item": "Runs"}, "says": "Actions for Runs"}]},
     "appText": {
         "name": "The app's name beside its mark; the name of each group without a title.",
-        "places": "Every group's title, every entry's label and description, and the keywords the palette finds a place by.",
+        "places": "Every group's title, every entry's label and description, and the keywords by which the palette finds a place.",
         "body": "A body's title and its content.",
         "actions": "Each entry's menu items, from actions."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Each entry's link and the home link are Link, drawn as the app's LinkProvider says, so a middle click opens a tab; the active entry says aria-current=page.",
-            "In a ribbon the place shown keeps aria-current=page while it is drawn at rest: the attribute is true, a reader hears it as the page it is on and hears a press's aria-pressed as a different thing, so the confusion the ribbon takes away (two marks read as one selection) does not reach it; taking it away would hide where the reader is. A press says aria-pressed as everywhere.",
-            "The collapsed rail's tooltips are the library's (ui/tooltip, waiting 500 ms) and the flyouts Base UI's popover in every popup's look; a flyout opened from the keyboard focuses its first entry.",
+            "Each entry's link and the home link are Link, drawn as the app's LinkProvider says, so a middle click opens a tab. The active entry has aria-current=page.",
+            "In a ribbon, the place shown keeps aria-current=page while it is drawn at rest. The attribute is still true, and a screen reader reads it as the current page, which is different from a press's aria-pressed. The ribbon removes the confusion of two marks that look like one selection, and this confusion does not affect a person who uses a screen reader. Without the attribute, that person would not know where they are. A press has aria-pressed, as in every rail.",
+            "The collapsed rail's tooltips are the library's (ui/tooltip, which waits 500 ms). The flyouts are Base UI's popover in every popup's look. A flyout that the keyboard opens gives the focus to its first entry.",
             "The width eases over motion-base (200 ms, transition-[width]) as far as the document's motion allows.",
-            "Reordering loads the drag engine only inside RailDrops; a press that does not move still follows the link, and a finger holds a moment before it drags.",
-            "A body stays mounted while hidden, so a tree's open levels and its scroll come back as left.",
+            "Only inside RailDrops does reordering load the drag engine. A press that does not move still follows the link, and a finger holds for a moment before it drags.",
+            "A body stays mounted while it is hidden, so a tree keeps its open levels and its scroll.",
             "In a desktop window (Shell desktop) the head is a window drag region (data-window-drag).",
-            "An entry's menu is Base UI's DropdownMenu from its more button and its ContextMenu on a right-click, the same items in both (row-menu, shared with parts/tree); both fetch their engine once the page is drawn."
+            "An entry's menu is Base UI's DropdownMenu from its more button and its ContextMenu on a right-click, with the same items in both (row-menu, shared with parts/tree). Both fetch their engine after the page is drawn."
         ],
         "sokkel-egui": [
             "There are no URLs: a press on an entry sets the app's active place, which the app routes by.",
             "The rail fills the rect the Shell gives it; a width the reader drags is app state the Shell is told.",
-            "A collapsed entry's name shows in the library's tooltip.",
+            "The name of a collapsed entry shows in the library's tooltip.",
             "Keyboard-only focus needs the last input kind tracked, as for every part.",
             "An entry's menu is the library's DropdownMenu from its more button and its context form at the pointer on a secondary click, the same MenuItems in both, as the tree's row menu; the item chosen comes back as a RailAction (the entry's id and the item's index) for the app to apply."
         ]
@@ -785,14 +791,14 @@
         {
             "renderer": "sokkel-egui",
             "what": "scrollFade",
-            "spec": "scrollFade: a narrow column (collapsed or a strip) scrolls with no scroll bar taking its width and never sideways, its top and bottom edges fading where more waits, a place reached by keyboard kept clear of the fades.",
+            "spec": "scrollFade: a narrow column (collapsed or a strip) scrolls, never sideways, and no scroll bar takes its width. Its top and bottom edges fade where there is more, and a place reached by keyboard scrolls clear of the fades.",
             "today": "As of ed5558c: not built; the places scroll in a vertical egui ScrollArea (never sideways), with the scroll bar the app's egui style draws and no edge fade."
         },
         {
             "renderer": "sokkel-tui",
             "what": "scrollFade",
-            "spec": "scrollFade: a narrow column (collapsed or a strip) scrolls with no scroll bar taking its width and never sideways, its top and bottom edges fading where more waits, a place reached by keyboard kept clear of the fades.",
-            "today": "As of ce4d82d: not built; the places do not scroll: rows that reach the foot are not drawn, and nothing shows that more waits below."
+            "spec": "scrollFade: a narrow column (collapsed or a strip) scrolls, never sideways, and no scroll bar takes its width. Its top and bottom edges fade where there is more, and a place reached by keyboard scrolls clear of the fades.",
+            "today": "As of ce4d82d: not built. The places do not scroll. Rows that reach the foot are not drawn, and nothing shows that there is more below."
         }
     ]
 }

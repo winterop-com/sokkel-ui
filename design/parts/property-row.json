@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "fb4d3f3",
-            "note": "PropertyGroup and PropertyRow: shared label column, label cut with ellipsis, required star, scrub handle, press on label focuses the control, hint in the status line."
+            "note": "PropertyGroup and PropertyRow have the shared label column, the label cut with an ellipsis, the required star and the scrub handle. A press on the label focuses the control. The hint is in the status line."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A compact row of an inspector: a property's name in a label column whose width the rows' group sets, so every control starts at the same line, and its control filling the rest.",
+    "summary": "A compact row of an inspector. The name of a property is in a label column, and its control fills the rest. The group of the rows sets the width of the label column, so every control starts at the same line.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/PropertyRow.tsx",
@@ -31,10 +31,10 @@
         ]
     },
     "anatomy": {
-        "group": "PropertyGroup: the rows stacked 4 apart. It sets the label column's width (labelWidth, in steps of the spacing scale, 24 by default, so 96) as a CSS variable, which every row inside it reads, nested or not.",
-        "row": "A grid of two columns 8 apart, its items centered: the label column at the group's width (96 alone), and the control column taking the rest, never less than nothing. At least as tall as a control of its size. Below breakpoint-md a sm row sets its items at the start, its label a finger tall and its control centered in a column at least a finger tall, so a control one line tall (a switch, a check box, a small number field, a select) is centered on the label's line and a taller one (a vector field's stacked axes, a text area) keeps the label beside its first line.",
-        "label": "The property's name in text.xs, muted-foreground, on one line, cut short with an ellipsis. A label element naming the control by htmlFor, or plain text beside a group of controls without it.",
-        "control": "What the app gives, in a row of its own items centered, as wide as the column allows: a number field, a vector field, a slider field, a check box, a select."
+        "group": "PropertyGroup: the rows, stacked 4 apart. It sets the width of the label column (labelWidth, in steps of the spacing scale, 24 by default, so 96) as a CSS variable. Every row inside it reads the variable, nested or not.",
+        "row": "A grid of two columns 8 apart, with its items centered. The label column has the group's width (96 alone), and the control column takes the rest, never less than nothing. The row is at least as tall as a control of its size. Below breakpoint-md, a sm row sets its items at the start. Its label is a finger tall, and its control is centered in a column at least a finger tall. Thus a control one line tall (a switch, a check box, a small number field, a select) is centered on the label's line. A taller control (a vector field's stacked axes, a text area) keeps the label beside its first line.",
+        "label": "The property's name in text.xs, muted-foreground, on one line, cut with an ellipsis. It is a label element that names the control by htmlFor. Without htmlFor, it is plain text beside a group of controls.",
+        "control": "What the app gives, in a row of its own with the items centered, as wide as the column allows. It can be a number field, a vector field, a slider field, a check box or a select."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover"]},
@@ -42,12 +42,12 @@
         "label": {"type": "text", "does": "The property's name."},
         "htmlFor": {
             "type": "text",
-            "does": "The control's id, which the label names; without it the label is text beside a group of controls."
+            "does": "The id of the control that the label names. Without it, the label is text beside a group of controls."
         },
         "size": {
             "values": ["xs", "sm"],
             "default": "sm",
-            "does": "The row's least height: a small control's, or an extra small one's for a denser inspector."
+            "does": "The row's least height: that of a small control, or of an extra small one for a denser inspector."
         },
         "labelWidth": {
             "type": "number",
@@ -57,8 +57,8 @@
         "scrub": {
             "type": "boolean",
             "default": false,
-            "context": "a NumberField with scrub drawn bare in the row",
-            "does": "The label is the field's scrub handle: a drag sideways on it changes the number, a step a pixel and a tenth of one with Shift, within the field's bounds (parts/vector-field's tags scrub the same way). The cursor is a sideways arrow, and the label is underlined dotted in faint at 60 percent, its ink the foreground under the pointer."
+            "context": "a NumberField with scrub that is drawn bare in the row",
+            "does": "The label is the field's scrub handle. A sideways drag on it changes the number, within the field's bounds: a step for each pixel, and a tenth of a step with Shift. The tags of parts/vector-field scrub the same way. The cursor is a sideways arrow. The label has a dotted underline in faint at 60 percent, and its ink is the foreground under the pointer."
         }
     },
     "sizes": {
@@ -71,22 +71,22 @@
             "width": "below breakpoint-md",
             "formFactors": ["phone 360, 390, 430", "foldable 344"],
             "does": [
-                "A sm row's items stand at its start and its label is a finger tall (spacing-finger), its text centered in it.",
-                "A sm row's control column is at least a finger tall, its control centered in it: a control one line tall (a switch, a check box, a small number field, a select) is centered on the label's line, so the label never sits lower than the control.",
-                "A control taller than a finger (a vector field's stacked axes, a text area) stands at the column's top, so its label stays beside its first line.",
-                "A xs row is unchanged."
+                "A sm row's items are at its start. Its label is a finger tall (spacing-finger), with its text centered in it.",
+                "A sm row's control column is at least a finger tall, with its control centered in it. A control one line tall (a switch, a check box, a small number field, a select) is centered on the label's line. Thus the label is never lower than the control.",
+                "A control taller than a finger (a vector field's stacked axes, a text area) is at the top of the column. Thus its label stays beside its first line.",
+                "A xs row does not change."
             ]
         }
     },
     "states": {
-        "rest": {"means": "The name beside its control."},
+        "rest": {"means": "The name is beside its control."},
         "scrub": {
-            "means": "A scrubbing number field is in the row: its label is a handle.",
+            "means": "A scrubbing number field is in the row, and its label is a handle.",
             "reached": "a bare NumberField with scrub in the row"
         },
-        "hover": {"means": "The pointer over a scrubbing row's label.", "reached": "pointing at the label"},
+        "hover": {"means": "The pointer is over the label of a scrubbing row.", "reached": "pointing at the label"},
         "scrubbing": {
-            "means": "A drag on the label under way: each pixel sideways moves the number a step, a tenth with Shift; it starts once the pointer has moved 3 pixels, so a click still focuses the control, and the click that ends a drag does nothing.",
+            "means": "The reader drags the label. Each pixel sideways moves the number a step, or a tenth of a step with Shift. The drag starts when the pointer has moved 3 pixels, so a click still focuses the control. The click that ends a drag does nothing.",
             "reached": "pressing the label and moving sideways"
         }
     },
@@ -104,11 +104,11 @@
             "row": {
                 "rows": 1,
                 "gap": 1,
-                "note": "The label column, a column (8 px), then the control. The finger-tall phone row is not drawn."
+                "note": "The label column, a column (8 px), then the control. The phone row, which is a finger tall, is not drawn."
             },
             "label": {
                 "width": "labelWidth's steps in columns by the rule: 24 (96 px) is 11 columns.",
-                "note": "In the help role and muted-foreground, cut with the ellipsis. Scrub underlines it (a plain underline: a dotted one at 60 percent has no cell form) and inks it foreground under the pointer. The hint is said in the status line."
+                "note": "In the help role and muted-foreground, cut with the ellipsis. Scrub underlines it with a plain underline, because a dotted one at 60 percent has no cell form. Under the pointer it is in foreground. The status line shows the hint."
             }
         },
         "glyphs": ["ellipsis"],

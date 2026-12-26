@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "7532ea1",
-            "note": "SliderField draws the stacked and the inline forms with unit, format and help, editable (a number box for the value) and the sizes; inline, the slider fills its row; the slider's arrows, Page Up, Page Down, Home and End."
+            "note": "SliderField draws the stacked and the inline forms with unit, format and help, editable (a number box for the value) and the sizes. Inline, the slider fills its row. The slider has the arrows, Page Up, Page Down, Home and End."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "fb4d3f3",
-            "note": "SliderField: stacked and inline, the value or an editable box, track and thumb, keys, press and drag on the track, unit and format, sizes, disabled."
+            "note": "SliderField has stacked and inline, the value or an editable box, track and thumb, and keys. It also has press and drag on the track, unit and format, sizes, and disabled."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A number chosen on a slider, its value written out in figures beside it or, with editable, in a number box that can be typed in; stacked under its name, or inline in a row that names it.",
+    "summary": "A number that a person chooses on a slider. Its value is written in figures beside it. With editable, the value is in a number box that a person can type in. The field is stacked under its name, or inline in a row that names it.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/SliderField.tsx",
@@ -30,43 +30,46 @@
         ]
     },
     "anatomy": {
-        "container": "Stacked by default: a line with the name and the value, 8 above the slider, and the help 8 under it. Inline: the slider and the value in one row filling its container's width, 12 apart (8 with editable), the name only said to a screen reader.",
-        "name": "Stacked only: the setting's name in text.sm medium, a label naming the slider.",
-        "slider": "The slider (Base UI's): a track 4 tall in muted, rounded full, filled in primary up to the thumb; the thumb a dot 12 across in on-shade, edged 1 in ring. Inline it takes the rest of the row and never less than 80.",
-        "value": "The value written by format with the unit after it, in text.xs tabular figures in the code face, in muted-foreground; inline 64 wide, aligned to the end.",
-        "box": "With editable, in the value's place: a number field drawn bare at the field's size (parts/number-field), 96 wide at md and 64 at sm and xs, with the unit as its suffix, named by the setting's name. What is typed moves the slider; a number past a bound is taken as the bound.",
-        "help": "Stacked only, with help: a sentence under the slider in text.xs muted-foreground, which describes the slider."
+        "container": "Stacked by default: a line with the name and the value, 8 above the slider, and the help 8 under it. Inline: the slider and the value in one row that fills its container's width, 12 apart (8 with editable). Only a screen reader reads the name then.",
+        "name": "Stacked only: the setting's name in text.sm medium. It is a label that names the slider.",
+        "slider": "The slider (Base UI's). The track is 4 tall in muted, rounded full, filled in primary up to the thumb. The thumb is a dot 12 across in on-shade, edged 1 in ring. Inline, the slider takes the rest of the row and is never less than 80.",
+        "value": "The value as format writes it, with the unit after it, in text.xs tabular figures in the code face, in muted-foreground. Inline, it is 64 wide and aligned to the end.",
+        "box": "With editable, in the value's place: a number field drawn bare at the field's size (parts/number-field), named by the setting's name. It is 96 wide at md and 64 at sm and xs, with the unit as its suffix. A typed number moves the slider. A number past a bound is taken as the bound.",
+        "help": "Stacked only, with help: a sentence under the slider in text.xs muted-foreground. It describes the slider."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover"]},
     "options": {
         "value": {
             "type": "number",
-            "does": "The number, with onValueChange, called with every value dragged, stepped or typed."
+            "does": "The number, with onValueChange, which is called with every value that is dragged, stepped or typed."
         },
         "min": {"type": "number", "default": 0, "does": "The slider's start."},
         "max": {"type": "number", "does": "The slider's end."},
-        "step": {"type": "number", "default": 1, "does": "The slider's steps, and the number box's."},
-        "unit": {"type": "text", "does": "Written after the value: ms, px; the number box's suffix with editable."},
+        "step": {"type": "number", "default": 1, "does": "The steps of the slider and of the number box."},
+        "unit": {
+            "type": "text",
+            "does": "Written after the value: ms, px. With editable, it is the number box's suffix."
+        },
         "format": {
             "type": "text",
-            "does": "How the value is written, such as to one decimal; with editable it writes a plain number, which the box reads back."
+            "does": "How the value is written, such as to one decimal. With editable, it writes a plain number, which the box reads back."
         },
         "help": {"type": "text", "does": "A sentence under the slider, stacked only."},
         "inline": {
             "type": "boolean",
             "default": false,
-            "does": "The value beside the slider, the name dropped, which a settings row or a property row already says; the row fills its container's width."
+            "does": "The value is beside the slider. The name is not drawn, because a settings row or a property row already shows it. The row fills its container's width."
         },
         "editable": {
             "type": "boolean",
             "default": false,
-            "does": "The value is a number box that can be typed in, beside the slider."
+            "does": "The value is a number box beside the slider that a person can type in."
         },
         "size": {
             "values": ["xs", "sm", "md"],
             "default": "md",
-            "does": "The number box's size with editable: md in a form, sm and xs in a dense row such as an inspector's."
+            "does": "The number box's size with editable. Use md in a form, and sm and xs in a dense row such as an inspector's."
         }
     },
     "sizes": {
@@ -78,7 +81,7 @@
     },
     "layout": {"stackGap": 8, "inlineGap": 12, "editableGap": 8, "valueWidth": 64, "sliderMinWidth": 80},
     "states": {
-        "rest": {"means": "The value on the slider and written beside it."},
+        "rest": {"means": "The value is on the slider and is written beside it."},
         "focus": {"means": "Keyboard focus on the thumb: its outline.", "reached": "Tab", "on": "keyboard"}
     },
     "pieces": {
@@ -95,35 +98,40 @@
         {"keys": ["Home", "End"], "does": "Moves the value to min or max.", "when": "the thumb has focus"},
         {
             "keys": ["ArrowUp", "ArrowDown"],
-            "does": "Steps the value by step, ten steps with Shift, as parts/number-field does.",
+            "does": "Steps the value by step, or ten steps with Shift, as parts/number-field does.",
             "when": "the number box has focus"
         },
-        {"keys": ["Tab"], "does": "Focuses the thumb, then the number box with editable."}
+        {"keys": ["Tab"], "does": "Gives the focus to the thumb, then to the number box with editable."}
     ],
     "words": {},
     "appText": {"label": "The setting's name.", "help": "A sentence under the slider."},
     "cells": {
         "padX": 1,
         "width": "The width its container gives it.",
-        "density": "Nothing changes: the name, the slider and the help are one row each.",
+        "density": "Nothing changes. The name, the slider and the help are one row each.",
         "pieces": {
             "container": {
-                "note": "Stacked: the name's row, the slider's row under it (its 8 px is no row), the help under that. Inline, one row: the slider, a column, then the value right aligned in 8 columns (64 px), or with editable the box, 11 columns at md (96 px) and 8 at sm and xs (64 px); the slider at least 10 columns (80 px)."
+                "note": "Stacked: the name's row, the slider's row under it (its 8 px is no row), and the help under that. Inline, there is one row: the slider, a column, then the value aligned to the right in 8 columns (64 px). With editable, the box is in the value's place, 11 columns at md (96 px) and 8 at sm and xs (64 px). The slider is at least 10 columns (80 px)."
             },
-            "name": {"rows": 1, "note": "Stacked only: the name in the label role, the value at the row's end."},
+            "name": {
+                "rows": 1,
+                "note": "Stacked only: the name in the label role, with the value at the end of the row."
+            },
             "slider": {
                 "rows": 1,
-                "note": "A column at each end for the thumb's focus ring; between them rule-heavy in primary up to the thumb and rule after it in the slider's ground drawn as an ink, the thumb status-dot in ring at the value's column, the first column min and the last max. Focus is focus-ring-start and focus-ring-end in ring either side of the thumb, reverse video without color. Disabled draws all three in faint."
+                "note": "The track keeps a column at each end for the thumb's focus ring. Between them, it is rule-heavy in primary up to the thumb, and rule after it in the slider's ground, drawn as an ink. The thumb is status-dot in ring at the value's column. The first column is min and the last is max. Focus is focus-ring-start and focus-ring-end in ring on either side of the thumb, or reverse video without color. When disabled, all three are in faint."
             },
-            "value": {"width": "8 columns (64 px), right aligned, inline; at the name row's end stacked."},
+            "value": {
+                "width": "Inline: 8 columns (64 px), aligned to the right. Stacked: at the end of the name's row."
+            },
             "box": {
                 "width": "11 columns at md (96 px), 8 at sm and xs (64 px).",
-                "note": "A bare parts/number-field with the unit as its suffix; Tab goes from the thumb to the box, a number past a bound taken as the bound."
+                "note": "A bare parts/number-field with the unit as its suffix. Tab goes from the thumb to the box. A number past a bound is taken as the bound."
             },
             "help": {"rows": 1, "note": "Stacked only, under the slider."}
         },
         "glyphs": ["rule", "rule-heavy", "status-dot", "focus-ring-start", "focus-ring-end", "edge-start", "edge-end"],
-        "note": "The thumb is status-dot, and the track filled up to it rule-heavy. From sokkel-tui's proposal, section c44."
+        "note": "The thumb is status-dot, and the track is rule-heavy up to it. From sokkel-tui's proposal, section c44."
     },
     "drift": []
 }

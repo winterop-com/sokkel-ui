@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "fe1be36",
-            "note": "As its cells note reads it (c71): bar, two rows, the label and the time over the meter's track; ring, one row, the ring one cell by the share left; the time in the body role, critical-ink in the last critical seconds, words.ended once over, the bar then all track. The part keeps no clock: the app gives now each frame from its tick, and expired() answers true once for each end (onExpire). The ring's glyphs are glyphs.json's ring-levels."
+            "note": "Countdown follows its cells note (c71). bar is two rows, the label and the time over the meter's track. ring is one row, with the ring in one cell by the share left. The time is in the body role, and in critical-ink in the last critical seconds. When the time is up, the time is words.ended and the bar is all track. The part keeps no clock: the app gives now in each frame from its tick. expired() returns true once for each end (onExpire). The ring's glyphs are glyphs.json's ring-levels."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The time left before a deadline: a bar (or a small ring) that empties by itself from start to end, and the time left as a clock writes it (0:42, 9:05, 1:02:03), in the critical tone for its last critical seconds, and quiet once the time is up, when it says so and calls onExpire once. The app gives the two moments and keeps no clock of its own.",
+    "summary": "The time that is left before a deadline. A bar (or a small ring) empties by itself from start to end. The time left is written as a clock writes it (0:42, 9:05, 1:02:03). It is in the critical tone for its last critical seconds. When the time is up, the part becomes quiet, says that the time is up, and calls onExpire once. The app gives the two moments and keeps no clock of its own.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/Countdown.tsx", "packages/core/src/components/Countdown.shared.ts"],
         "sokkel-gpui": [
@@ -26,28 +26,28 @@
         ]
     },
     "anatomy": {
-        "container": "bar: a column, 6 apart, the label and the time on one baseline row 12 apart, then the bar. ring: one line, 8 apart, the ring, the label and the time.",
-        "label": "What it counts down to, text.sm in muted-foreground, cut to one line.",
-        "time": "The time left as a clock writes it, whole seconds rounded up, text.sm at 450 in tabular figures on one line, at the row's end in bar: foreground; critical-ink in the last critical seconds; words.ended in muted-foreground once the time is up.",
+        "container": "bar: a column, 6 apart. The label and the time are on one baseline row, 12 apart, then comes the bar. ring: one line, 8 apart, with the ring, the label and the time.",
+        "label": "What it counts down to, in text.sm in muted-foreground, cut to one line.",
+        "time": "Whole seconds left, rounded up, as a clock writes them: text.sm at 450 in tabular figures, on one line. In bar it is at the end of the row. It is in foreground, and in critical-ink in the last critical seconds. When the time is up, it is words.ended in muted-foreground.",
         "track": "bar: 4 tall across the width, fully rounded, in muted; ring: a circle 16 square, its stroke 2 in muted.",
-        "fill": "The share of the span still left, from the start: bar, a fully rounded bar over the track; ring, the stroke from the top going round, rounded at its ends. In primary, critical in the last critical seconds. A progressbar for a screen reader, 0 to 100, its value text words.left with the time, or words.ended."
+        "fill": "The share of the span that is left, from the start. bar: a fully rounded bar over the track. ring: the stroke, clockwise from the top, rounded at its ends. It is in primary, and in critical in the last critical seconds. For a screen reader it is a progressbar, 0 to 100, its value text words.left with the time, or words.ended."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover"]},
     "options": {
         "start": {
             "type": "instant",
-            "does": "When the time began, an instant (absolute time, read as each platform holds one: a Date, milliseconds since the epoch or an ISO 8601 instant on the web, milliseconds since the epoch in egui): the bar is full here (sokkel-egui's proposal f15)."
+            "does": "When the time began, an instant (absolute time). The bar is full here. A renderer reads it in the time format of its platform: a Date, milliseconds since the epoch or an ISO 8601 instant on the web, and milliseconds since the epoch in egui (sokkel-egui's proposal f15)."
         },
         "end": {"type": "instant", "does": "The deadline, an instant: the bar is empty here."},
         "now": {
             "type": "instant",
-            "does": "The instant to draw it at, which moves it only as it moves; without it the countdown keeps time itself a few times a second until the end."
+            "does": "The instant that the part is drawn at. The part then changes only when now changes. Without it, the countdown keeps time itself, a few times a second, until the end."
         },
         "critical": {
             "type": "number",
             "default": 10,
-            "does": "The seconds before the end from which it is in the critical tone."
+            "does": "How many seconds before the end the critical tone starts."
         },
         "label": {"type": "node", "does": "What it counts down to, before the time: Offer ends, Code works for."},
         "shape": {
@@ -55,24 +55,24 @@
             "default": "bar",
             "does": "bar, a line under the label and the time; ring, a small ring before them."
         },
-        "onExpire": {
-            "type": "callback",
-            "does": "Called once when the time runs out, or at once when it has run out already."
-        }
+        "onExpire": {"type": "callback", "does": "Called once when the time is up, or at once if it is already up."}
     },
     "sizes": {
         "bar": {
             "height": 4,
             "gap": 6,
             "text": "text.sm",
-            "note": "height the track's; gap between the row and the bar; the label and the time 12 apart."
+            "note": "height is the track's, and gap is between the row and the bar. The label and the time are 12 apart."
         },
         "ring": {"icon": 16, "gap": 8, "text": "text.sm", "note": "icon the ring, its stroke 2."}
     },
     "states": {
-        "rest": {"means": "Time is left, more than critical seconds."},
+        "rest": {"means": "More time is left than the critical seconds."},
         "critical": {"means": "critical seconds or fewer are left.", "reached": "the time left falls to critical"},
-        "ended": {"means": "The time is up: words.ended in place of the time, the bar empty.", "reached": "end passes"}
+        "ended": {
+            "means": "The time is up: words.ended is in place of the time, and the bar is empty.",
+            "reached": "end passes"
+        }
     },
     "pieces": {
         "time": {
@@ -101,27 +101,27 @@
         "sizes": {"bar": {"rows": 2}, "ring": {"rows": 1}},
         "pieces": {
             "container": {
-                "note": "bar: two rows, the label and the time on the first and the bar on the second. ring: one row, the ring in one cell, a column (8 px), the label, a column and the time."
+                "note": "bar: two rows, the label and the time on the first and the bar on the second. ring: one row, with the ring in one cell, a column (8 px), the label, a column and the time."
             },
             "label": {
-                "note": "The body role in muted-foreground at the row's start, cut with the ellipsis; in bar a column at least (12 px) before the time."
+                "note": "The body role in muted-foreground at the start of the row, cut with the ellipsis. In bar it is at least a column (12 px) before the time."
             },
             "time": {
-                "note": "The body role, its 450 not bold in a cell: in foreground, in critical-ink in the last critical seconds, and words.ended in muted-foreground once the time is up."
+                "note": "The body role (450 is not bold in a cell). It is in foreground, and in critical-ink in the last critical seconds. When the time is up, it is words.ended in muted-foreground."
             },
             "track": {
                 "note": "bar: rule-heavy across the width in the track's muted, the light rule without color. ring: the empty ring in muted."
             },
             "fill": {
-                "note": "bar: rule-heavy in the fill's ground from the start as far as the share left; ended, the bar is all track. ring: one cell of ring-levels by the share left (none, a quarter, a half, three quarters, all) in the fill's ground as its ink; a share above none draws a quarter at least and one below all three quarters at most, so the ring is full only at the start and empty only at the end. In sixteen colors the partial rings are marks and keep their index."
+                "note": "bar: rule-heavy in the fill's ground from the start as far as the share left. When the time is up, all of the bar is track. ring: one cell of ring-levels by the share left (none, a quarter, a half, three quarters, all), with the fill's ground as its ink. A share above none shows at least a quarter, and a share below all shows at most three quarters. Thus the ring is full only at the start and empty only at the end. In sixteen colors, the partial rings are marks and keep their index."
             }
         },
         "glyphs": ["rule-heavy", "rule", "ring-levels", "ellipsis"],
-        "note": "A terminal has no progressbar role: the value text (words.left with the time, or words.ended) is the app's to say, in the status line. A renderer in cells keeps no clock of its own: the app gives now each frame from its tick, and onExpire is heard once for each end, at once where the end has passed already. From sokkel-tui's proposal, section c71."
+        "note": "A terminal has no progressbar role, so the app shows the value text (words.left with the time, or words.ended) in the status line. A renderer in cells keeps no clock: the app gives now in each frame from its tick. onExpire is called once for each end, and at once if the end has already passed. From sokkel-tui's proposal, section c71."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Its own clock reads the time every 250 ms (useClock) until the end, then stops; countdownText writes the time and countdownAt the seconds and share."
+            "Its own clock reads the time every 250 ms (useClock) until the end, then stops. countdownText writes the time, and countdownAt gives the seconds and the share."
         ],
         "sokkel-egui": [
             "Countdown::new(id, start, end) takes milliseconds since the epoch (the app parses an instant it holds as text); without now it reads the clock and asks to be drawn again every 250 ms until the end; CountdownResponse::expired is true on the frame the time runs out, or the first frame when it has already, once for each end, in place of onExpire (proposal f15)."

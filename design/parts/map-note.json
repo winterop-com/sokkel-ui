@@ -8,33 +8,33 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "586f905",
-            "note": "MapNote, shown each frame after MapView::show: in its corner (the top left by default) in the corner's stack, on card with elevation-surface and a 1 ring of foreground at 10 percent, radius-control, padded 8 across and 4 down, its words in text.xs in card-foreground wrapping within the corner, the icon 14 in muted-foreground 6 before them; in the scheme a dark basemap wears; a status a screen reader hears as it changes (polite); a press on it does not reach the map."
+            "note": "MapNote is shown each frame after MapView::show. It is in its corner (the top left by default) in the corner's stack, on card with elevation-surface and a 1 ring of foreground at 10 percent. It has radius-control and is padded 8 across and 4 down. Its words are in text.xs in card-foreground and wrap within the corner. The icon is 14 in muted-foreground, 6 before them. It is in the scheme of a dark basemap when the map has one. It is a status that a screen reader reads when it changes (polite). A press on it does not reach the map."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
-            "note": "As its cells note reads it (c73): in its corner, one row a line of its words wrapping at the map's width less two columns, a column of pad across, the app's icon a column before the words, on the note's flat ground with its ring as the one-row edge down every row; no shadow. Its words are said by the app's own means."
+            "note": "It follows its cells note (c73). It is in its corner, one row for each line of its words, which wrap at the map's width less two columns. It has a column of pad across, and the app's icon a column before the words. It is on the note's flat ground, with its ring as the one-row edge down every row, and no shadow. The app announces its words by its own means."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A short instruction or state over a map, in a corner: on the card's ground with the shadow the map's own controls have, so it reads over any basemap, and announced as a status as it changes. A note under the map, out of the way, is the map's own notes.",
+    "summary": "A short instruction or state over a map, in a corner. It is on the card's ground, with the shadow of the map's own controls, so a user can read it over any basemap. It is announced as a status when it changes. A note under the map, out of the way, is one of the map's own notes.",
     "sources": {
         "sokkel-ui": ["packages/maps/src/MapNote.tsx"],
         "sokkel-gpui": ["crates/maps/src/note.rs (MapNote)", "examples/storybook/src/stories/maps/tools.rs (Map tools)"]
     },
     "anatomy": {
-        "note": "A box in its corner, the top left by default: card ground, rounded by radius-control, padded 8 across and 4 down, the surface's elevation and a 1 ring in foreground at 10 percent; the app's words in text.xs in card-foreground, wrapping.",
-        "icon": "The app's mark before the words, 14 square in muted-foreground, 6 apart; hidden from a screen reader."
+        "note": "A box in its corner, the top left by default. It has the card ground, is rounded by radius-control, and is padded 8 across and 4 down. It has the surface's elevation and a 1 ring in foreground at 10 percent. The app's words are in text.xs in card-foreground, wrapping.",
+        "icon": "The app's mark before the words, 14 square in muted-foreground, 6 apart. It is hidden from a screen reader."
     },
     "standsOn": {"default": "card"},
     "options": {
-        "children": {"type": "node", "does": "What the note says: a short instruction or state."},
+        "children": {"type": "node", "does": "The note's words: a short instruction or state."},
         "icon": {"type": "node", "does": "A mark before the words."},
         "corner": {
             "type": "text",
             "values": ["top-left", "top-right", "bottom-left", "bottom-right"],
             "default": "top-left",
-            "does": "Where it stands."
+            "does": "The note's corner."
         }
     },
     "sizes": {"note": {"padX": 8, "padY": 4, "gap": 6, "icon": 14, "text": "text.xs", "radius": "radius-control"}},
@@ -55,21 +55,21 @@
     "words": {},
     "appText": {"children": "What the note says."},
     "cells": {
-        "width": "As wide as its words on one line and its pad, at most the map's width less two columns, where they wrap.",
+        "width": "As wide as its words on one line and its pad, at most the map's width less two columns. At that width, the words wrap.",
         "pieces": {
             "note": {
                 "padX": 1,
                 "padY": 0,
-                "note": "In its corner, a column in from the side and no row from the edge, as the map's controls stand; one row a line of its words (4 px down is under a row). On the note's flat card ground in card-foreground; its 1 px ring is the one-row edge in its pad cells, down every row, in the ring's flat color, as a chip's on the map. The surface's shadow is not drawn."
+                "note": "In its corner, a column in from the side and no row from the edge, as the map's controls are. Each line of its words is one row (4 px down is under a row). It is on the note's flat card ground in card-foreground. Its 1 px ring is the one-row edge in its pad cells, down every row, in the ring's flat color, as a chip's on the map. The surface's shadow is not drawn."
             },
             "icon": {"note": "The app's, one cell in muted-foreground, a column (6 px) before the words."}
         },
         "glyphs": ["edge-start", "edge-end"],
-        "note": "A terminal has no live region: the words are said as a status by the app's own means. From sokkel-tui's proposal, section c73."
+        "note": "A terminal has no live region, so the app announces the words as a status by its own means. From sokkel-tui's proposal, section c73."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "role=status, so a screen reader says the note as it changes; portalled into the corner's stack, under what stands there before it."
+            "role=status, so a screen reader reads the note when it changes. It is portalled into the corner's stack, under what is already there."
         ]
     },
     "drift": []

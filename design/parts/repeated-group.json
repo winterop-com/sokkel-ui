@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d3f6de8",
-            "note": "RepeatedGroup: the head at least control-sm tall, the title in text.action cut short on one line, required with the star (said as words.required) or the word, the issue mark for error and issues (their details and actions, issue_open held from outside, the action pressed answered in RepeatedOutcome::action), and Add, a ghost sm button with a plus, at its end while adds, under max and not read_only; the description 4 under it; each row a 1px border box on radius-surface padded 12, its head pulled 4 into the padding with the row's name and at its end Move up and Move down (shut on the first and the last row, saying words.first and words.last) and Remove (muted ghost sm, while there are more rows than min), each named words.itemAction with the row's name, a move answered in RepeatedOutcome::moved. title_id lets the app put the focus on the title, which Tab passes by (proposal f27). With grip, each row has a grip 4 before its box and 12 down, named sortable.move, that drags the row with SortableRow's engine: the row stands at 40 percent where it will land, the others moving aside, and a copy follows the pointer as the web's drag overlay draws it (a card the row's size on card with the pop shadow, the row's name in a chip along its top), Escape putting it back; a finger lifts the row once it has held the grip still 300 ms within 8, a swipe sooner lifting nothing; the arrows move a focused grip's row a place, the focus following it, and Space or Enter picks the row up to carry with the arrows and puts it down, Escape putting it back where it was picked up; each move said in a live region (proposal f26)."
+            "note": "RepeatedGroup has a head at least control-sm tall, with the title in text.action cut at the end on one line. Required is the star (a screen reader reads words.required) or the word. The issue mark is for error and issues, with their details and actions. The app can keep issue_open, and a pressed action is answered in RepeatedOutcome::action. Add is a ghost sm button with a plus, at the head's end while adds, under max and not read_only. The description is 4 under the head. Each row is a 1px border box on radius-surface, padded 12. Its head is pulled 4 into the padding, with the row's name, and Move up, Move down and Remove at its end. Move up and Move down are shut on the first and the last row, with words.first and words.last as the reason. Remove is a muted ghost sm, and shows while there are more rows than min. Each is named words.itemAction with the row's name. A move is answered in RepeatedOutcome::moved. title_id lets the app put the focus on the title, which Tab passes by (proposal f27). With grip, each row has a grip 4 before its box and 12 down, named sortable.move. It drags the row with SortableRow's engine. The row is at 40 percent where it will land, and the others move aside. A copy follows the pointer as the web's drag overlay draws it. The copy is of the row's size, on card with the pop shadow. The row's name is in a chip along its top. Escape puts the row back. A finger lifts the row when it has held the grip still for 300 ms within 8, and a swipe sooner lifts nothing. The arrows move the row of a focused grip a place, and the focus follows it. Space or Enter picks up the row, the arrows then move it, and Space or Enter puts it down. Escape puts it back where it was picked up. A live region announces each move (proposal f26)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "As its cells note says. Inside a RepeatedDrag (RepeatedGroup::drags) each moving row has its grip, grip-vertical a column before a gap of one before its box, level with its head, a stop before Move up: Up and Down move the row with focus following, Space or Enter picks it up and puts it down, Escape puts it back; a press on the grip picks it up and a drag over another row's box moves it there. As proposal c13 reads the sortable grid: no 40 percent lift, the held row moving through the group with its box edged in ring; the grip's name and each move (Item 2 moved to 1 of 3) said in the status line."
+            "note": "It is as its cells note gives. Inside a RepeatedDrag (RepeatedGroup::drags), each row that can move has its grip. The grip is grip-vertical, one column before a gap of one before its box, level with its head. It is a stop before Move up. Up and Down move the row, and the focus follows. Space or Enter picks it up and puts it down, and Escape puts it back. A press on the grip picks up the row, and a drag over another row's box moves it there. The next points are as proposal c13 reads the sortable grid. There is no 40 percent lift: the held row moves through the group with its box edge in ring. The status line shows the grip's name and each move (Item 2 moved to 1 of 3)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A group of fields asked again for each of several things in a hand-composed form, such as a run's steps: a head with the group's name, its required mark, the issue mark for the group as a whole and Add at its end; a description under it; then each row in a box of its own, headed by its name (its place, counted from 1) with Move up, Move down and Remove at the end, over the row's fields. Add goes at max rows and Remove at min; Move needs more than one row, and Move up is shut on the first row and Move down on the last. readOnly takes away every button. Inside a drag scope (RepeatedDrag) each row of a group that moves gets a grip before its box that drags it and moves it with the arrow keys. What is wrong with the group as a whole is the issue mark beside its name (parts/text-field's), while each row's fields say their own.",
+    "summary": "A group of fields that is asked again for each of several things in a hand-composed form, such as a run's steps. Its head has the group's name, its required mark, the issue mark for the whole group, and Add at its end. A description is under the head. Then each row is in a box of its own, over the row's fields. The row's head has its name (its place, counted from 1), with Move up, Move down and Remove at the end. Add does not show at max rows, and Remove does not show at min. Move shows with more than one row. Move up is shut on the first row and Move down on the last. readOnly removes every button. Inside a drag scope (RepeatedDrag), each row that can move has a grip before its box. The grip drags the row, and moves it with the arrow keys. A problem with the whole group is in the issue mark beside its name (parts/text-field's). The fields of each row show their own problems.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/RepeatedGroup.tsx",
@@ -35,22 +35,22 @@
         ]
     },
     "anatomy": {
-        "group": "The whole: a fieldset named by its title, the head, the description and the rows in a column, 8 apart.",
+        "group": "The whole: a fieldset named by its title. It has the head, the description and the rows in a column, 8 apart.",
         "head": "One row at least density.control-sm tall: the title, the required mark, the issue mark, then Add at the row's end, 8 apart.",
-        "title": "The group's name, cut short on one line; it takes the focus (tabindex -1) so a form's issue count can go to it.",
-        "requiredStar": "With required and requiredMark star: a star after the title, said as words.required to a screen reader.",
-        "requiredWord": "With required and requiredMark word: words.required after the title and outside it, small and quiet.",
-        "issueMark": "With an issue for the group as a whole (error, issues): parts/text-field's issue mark in a box control-sm square beside the title, opening the issues' messages.",
+        "title": "The group's name on one line, cut with an ellipsis. It takes the focus (tabindex -1), so that a form's issue count can go to it.",
+        "requiredStar": "With required and requiredMark star: a star after the title. A screen reader reads words.required.",
+        "requiredWord": "With required and requiredMark word: words.required after the title and outside it, in small, muted text.",
+        "issueMark": "With an issue for the whole group (error, issues): parts/text-field's issue mark in a box control-sm square beside the title. It opens the issues' messages.",
         "add": "With onAdd, below max rows and not readOnly: parts/button's ghost at size sm, a plus then words.add, at the head's end.",
-        "description": "Under the head, 4 under it: what the group asks for, small and quiet.",
-        "row": "One answer: a box with a 1px border edge and corners radius-surface, no ground of its own, padded 12, its row head and its fields in a column 12 apart.",
-        "rowHead": "The row's name, then at its end Move up, Move down and Remove, 4 apart; pulled up and down 4 into the box's padding.",
-        "itemName": "The row's name, words.item of its place: small, medium and quiet.",
-        "moveUp": "With onMove, more than one row and not readOnly: an icon button (parts/button's ghost at size icon, in muted-foreground) with an up arrow, named words.itemAction of words.moveUp and the row's name (\"Move up: Item 2\"); shut on the first row, saying words.first.",
-        "moveDown": "As moveUp with a down arrow and words.moveDown; shut on the last row, saying words.last.",
-        "remove": "With onRemove, more rows than min and not readOnly: parts/button's ghost at size sm in muted-foreground, an x then words.remove, named words.itemAction of words.remove and the row's name (\"Remove: Item 1\").",
-        "fields": "The row's own fields, as the app draws them for the row's key and place; they say their own issues.",
-        "grip": "Inside a RepeatedDrag, with onMove and more than one row: the drag grip before the row's box, 12 down from its top, 4 before the box, named by the row's name. Outside one, no grip and no drag engine."
+        "description": "4 under the head: what the group asks for, in small, muted text.",
+        "row": "One answer: a box with a 1px border edge and corners radius-surface. It has no ground of its own and is padded 12. Its row head and its fields are in a column 12 apart.",
+        "rowHead": "The row's name, then at its end Move up, Move down and Remove, 4 apart. It is pulled up and down 4 into the box's padding.",
+        "itemName": "The row's name, words.item of its place, in small, muted text of medium weight.",
+        "moveUp": "With onMove, more than one row and not readOnly: an icon button (parts/button's ghost at size icon, in muted-foreground) with an up arrow. It is named words.itemAction of words.moveUp and the row's name (\"Move up: Item 2\"). It is shut on the first row, with the reason words.first.",
+        "moveDown": "As moveUp, with a down arrow and words.moveDown. It is shut on the last row, with the reason words.last.",
+        "remove": "With onRemove, more rows than min and not readOnly: parts/button's ghost at size sm in muted-foreground, an x then words.remove. It is named words.itemAction of words.remove and the row's name (\"Remove: Item 1\").",
+        "fields": "The row's own fields, which the app draws for the row's key and place. They show their own issues.",
+        "grip": "Inside a RepeatedDrag, with onMove and more than one row: the drag grip before the row's box. It is 12 down from the box's top and 4 before the box, named by the row's name. Outside a RepeatedDrag, there is no grip and no drag engine."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover"]},
@@ -59,12 +59,12 @@
         "description": {"type": "node", "does": "What the group asks for, under its name."},
         "id": {
             "type": "text",
-            "does": "The title's id, which takes the focus, for a form's issue count to go to it; its own when not given."
+            "does": "The id of the title, which takes the focus, so that a form's issue count can go to it. When it is not given, the group makes its own."
         },
         "required": {
             "type": "boolean",
             "default": false,
-            "does": "Marks the title as a required field's label is marked."
+            "does": "Marks the title in the same way as a required field's label."
         },
         "requiredMark": {
             "values": ["star", "word"],
@@ -73,60 +73,60 @@
         },
         "error": {
             "type": "text",
-            "does": "Why the group as a whole is refused (too few rows, one twice), as one critical issue."
+            "does": "Why the whole group is refused (too few rows, the same row two times), as one critical issue."
         },
         "issues": {
             "type": "rows",
-            "does": "The app's issues with the group as a whole, after error: the issue mark says the worst."
+            "does": "The app's issues with the whole group, after error. The issue mark shows the worst."
         },
         "issueOpen": {
             "type": "boolean",
-            "does": "Whether the issue mark's message is open, held from outside with onIssueOpenChange, for a form's count to open it.",
+            "does": "Whether the issue mark's message is open, kept by the app with onIssueOpenChange, so that a form's count can open it.",
             "sokkel-ui": "issueOpen, onIssueOpenChange"
         },
         "rows": {"type": "rows", "does": "The rows' keys, in order, such as useRepeated's rows."},
-        "children": {"type": "callback", "does": "A row's fields, given its key and its place."},
-        "onAdd": {"type": "callback", "does": "Adds a row; no Add without it."},
-        "onRemove": {"type": "callback", "does": "Takes the row with a key out; no Remove without it."},
+        "children": {"type": "callback", "does": "Gives a row's fields for its key and its place."},
+        "onAdd": {"type": "callback", "does": "Adds a row. Without it, there is no Add."},
+        "onRemove": {"type": "callback", "does": "Removes the row with a key. Without it, there is no Remove."},
         "onMove": {
             "type": "callback",
-            "does": "Moves the row at one place to another: Move up and Move down on each row, and inside a RepeatedDrag the grip. No Move buttons without it."
+            "does": "Moves the row at one place to another. It brings Move up and Move down on each row, and the grip inside a RepeatedDrag. Without it, there are no Move buttons."
         },
         "min": {
             "type": "number",
             "default": 0,
-            "does": "The fewest rows the group keeps: Remove goes once it has this many."
+            "does": "The fewest rows that the group keeps. Remove does not show at this number."
         },
-        "max": {"type": "number", "does": "The most rows it takes: Add goes once it has this many."},
+        "max": {"type": "number", "does": "The most rows that the group takes. Add does not show at this number."},
         "readOnly": {
             "type": "boolean",
             "default": false,
-            "does": "Nothing can be added, removed or moved: no Add, Move or Remove."
+            "does": "A user cannot add, remove or move a row: there is no Add, Move or Remove."
         },
         "words": {"type": "node", "does": "The words below."}
     },
     "sizes": {
         "group": {
             "gap": 8,
-            "note": "The head, the description and the rows, 8 apart; the description pulled 4 up, so 4 under the head."
+            "note": "The head, the description and the rows are 8 apart. The description is pulled 4 up, so it is 4 under the head."
         },
         "head": {
             "height": "density.control-sm",
             "gap": 8,
             "note": "At least density.control-sm tall (28 regular, 24 compact), its pieces centered."
         },
-        "title": {"gap": 4, "text": "text.action", "note": "The name and the star 4 apart, on their baseline."},
+        "title": {"gap": 4, "text": "text.action", "note": "The name and the star are 4 apart, on their baseline."},
         "issueMark": {
             "height": "density.control-sm",
             "width": "density.control-sm",
-            "note": "The box the mark sits in, beside the title."
+            "note": "The box that has the mark in it, beside the title."
         },
         "row": {
             "padX": 12,
             "padY": 12,
             "gap": 12,
             "radius": "radius-surface",
-            "note": "Its row head and fields 12 apart; the row head pulled 4 into the padding above and below it."
+            "note": "Its row head and fields are 12 apart. The row head is pulled 4 into the padding above and below it."
         },
         "rowHead": {"gap": 4, "note": "The row's name, then Move up, Move down and Remove at its end."},
         "move": {
@@ -137,13 +137,13 @@
         "remove": {"note": "parts/button's sm size, as Add is."},
         "grip": {
             "gap": 4,
-            "note": "The grip 4 before the row's box, 12 down from its top, so it sits level with the row head."
+            "note": "The grip is 4 before the row's box and 12 down from its top, level with the row head."
         }
     },
     "layout": {
         "descriptionPull": {
             "value": 4,
-            "note": "The description is pulled up 4 from the group's gap of 8, so it sits 4 under the head."
+            "note": "The description is pulled up 4 from the group's gap of 8, so it is 4 under the head."
         },
         "rowHeadPull": {
             "value": 4,
@@ -152,9 +152,9 @@
         "gripTop": {"value": 12, "note": "The grip's top below the row's top, level with the row head."}
     },
     "states": {
-        "rest": {"means": "The rows as given, each with the buttons it allows."},
+        "rest": {"means": "The rows as given, each with the buttons that it allows."},
         "hover": {
-            "means": "The pointer is over Add, a Move or a Remove: parts/button's ghost hover, washed hover in foreground.",
+            "means": "The pointer is over Add, a Move or a Remove: parts/button's ghost hover, on hover in foreground.",
             "reached": "pointer over"
         },
         "focus": {
@@ -163,7 +163,7 @@
             "on": "keyboard"
         },
         "shut": {
-            "means": "Move up on the first row, Move down on the last: cannot be pressed and faded, but kept in the tab order, its reason (words.first, words.last) said in its tooltip and to a screen reader on hover and keyboard focus (principle 13).",
+            "means": "Move up on the first row, Move down on the last. It is faded and cannot be pressed, but Tab still reaches it. The reason (words.first, words.last) is in its tooltip, and a screen reader reads it, on hover and keyboard focus (principle 13).",
             "reached": "the row's place",
             "effect": {"piece": "moveUp", "opacity": "disabled-opacity", "focusable": true}
         },
@@ -176,14 +176,16 @@
             "means": "The worst issue with the group is a warning: the issue mark in warning-ink.",
             "reached": "a warning issue"
         },
-        "readOnly": {"means": "No Add, Move or Remove; the rows' fields are the app's to lock.", "reached": "readOnly"},
+        "readOnly": {"means": "There is no Add, Move or Remove. The app locks the rows' fields.", "reached": "readOnly"},
         "dragging": {
-            "means": "Inside a RepeatedDrag, a row picked up by its grip: it lifts and the others move aside to show where it lands.",
+            "means": "Inside a RepeatedDrag, a row is picked up by its grip. It lifts, and the others move aside to show where it lands.",
             "reached": "a drag on the grip, or Space or Enter on it"
         }
     },
     "pieces": {
-        "title": {"rest": {"ink": "inherit", "text": "text.action", "note": "The page's ink: the group sets none."}},
+        "title": {
+            "rest": {"ink": "inherit", "text": "text.action", "note": "The page's ink: the group does not set one."}
+        },
         "requiredStar": {"rest": {"ink": "critical-ink"}},
         "requiredWord": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
         "description": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
@@ -214,24 +216,24 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches Add, the issue mark, then each row's grip, Move up, Move down and Remove and its fields; a shut Move is reached too, and says why."
+            "does": "Reaches Add, the issue mark, then each row's grip, Move up, Move down, Remove and fields. It reaches a shut Move too, which shows why it is shut."
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Adds a row, moves the row a place, or takes it out.",
+            "does": "Adds a row, moves the row a place, or removes it.",
             "when": "Add, a Move or a Remove has focus"
         },
         {
             "keys": ["ArrowUp", "ArrowDown"],
-            "does": "Moves the row a place up or down, the focus following it.",
+            "does": "Moves the row a place up or down, and the focus follows it.",
             "when": "a grip has focus, inside a RepeatedDrag"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Picks the row up to move with the arrows, and puts it down.",
+            "does": "Picks the row up, so that the arrows move it, and puts it down.",
             "when": "a grip has focus, inside a RepeatedDrag"
         },
-        {"keys": ["Escape"], "does": "Puts a row being dragged back where it was.", "when": "a row is picked up"}
+        {"keys": ["Escape"], "does": "Puts a dragged row back where it was.", "when": "a row is picked up"}
     ],
     "words": {
         "add": "Add",
@@ -273,28 +275,28 @@
     "appText": {
         "label": "The group's name.",
         "description": "What the group asks for.",
-        "error": "Why the group as a whole is refused.",
+        "error": "Why the whole group is refused.",
         "fields": "Each row's fields, with their own labels and issues."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "words.item takes the row's place counted from 1; a row's controls are named by words.itemAction (the action, then the row's name), one form for Move up, Move down and Remove; Remove shows words.remove as its label.",
-            "A shut Move is an IconButton given a reason (words.first, words.last): aria-disabled and focusable, the reason in its tooltip and its aria-describedby.",
-            "The grip and its drag come from the scope's DragPartsContext (RepeatedDrag, on dnd-kit's sortable), so a group outside one never loads the drag engine; SchemaForm draws its lists of records with this part and the same words.",
-            "Hold the rows with useRepeated, so each keeps its key and its fields' state as rows move."
+            "words.item takes the row's place counted from 1. words.itemAction (the action, then the row's name) names a row's controls, in one form for Move up, Move down and Remove. Remove shows words.remove as its label.",
+            "A shut Move is an IconButton with a reason (words.first, words.last). It is aria-disabled and focusable, with the reason in its tooltip and its aria-describedby.",
+            "The grip and its drag come from the scope's DragPartsContext (RepeatedDrag, on dnd-kit's sortable). Thus a group outside a scope never loads the drag engine. SchemaForm draws its lists of records with this part and the same words.",
+            "Keep the rows with useRepeated, so that each row keeps its key and its fields' state when rows move."
         ],
         "sokkel-egui": [
             "RepeatedGroup::show draws the rows by count and answers with RepeatedOutcome (added, removed, moved, issue_open, action); the app draws each row's fields in a closure.",
             "With grip the rows are SortableRow's: where a dragged row will land is shown at 40 percent, no copy follows the pointer, and a touch drags at once, since egui hears it as a pointer. Whether a renderer may show where the row lands instead of lifting it is open (proposal f26).",
             "The title given title_id senses nothing: egui has no focus that only a script reaches, so while the app's request has put the focus on it, it keeps it as a stop for that frame only, and Tab from it goes on to Add (proposal f27)."
         ],
-        "sokkel-gpui": ["The other rows move aside at once, without a glide."]
+        "sokkel-gpui": ["The other rows move aside at once, with no animation."]
     },
     "drift": [],
     "cells": {
         "gap": 0,
-        "width": "Fills its container; each row's box spans it.",
-        "density": "The head, a row's head and the description are one row each at both levels; the 12 px inside a row's box is a blank row at regular and none at compact, and 1 column across at both.",
+        "width": "It fills its container, and each row's box is as wide as the group.",
+        "density": "The head, a row's head and the description are one row each at both levels. The 12 px inside a row's box is a blank row at regular and none at compact. Across, it is 1 column at both.",
         "pieces": {
             "head": {"rows": 1, "note": "The title, the star or the word, the issue mark, then Add at the row's end."},
             "issueMark": {"width": "1 column, 1 after the title's mark, in the issue's tone."},
@@ -302,13 +304,13 @@
             "row": {
                 "padX": 1,
                 "padY": {"regular": 1, "compact": 0},
-                "note": "A box in border, corners by radius-surface; boxes stand edge to edge, the 8 px between them under a row."
+                "note": "A box in border, corners by radius-surface. The boxes have no row between them, because the 8 px between them is less than a row."
             },
             "rowHead": {
                 "rows": 1,
                 "note": "The row's name in the badge role, then Move up, Move down and Remove at the end, 1 column apart."
             },
-            "moveUp": {"width": "3 columns: the arrow with a column at each side; a shut one faded."},
+            "moveUp": {"width": "3 columns: the arrow with a column at each side. A shut one is faded."},
             "moveDown": {"width": "3 columns, as moveUp."},
             "grip": {"width": "1 column and a gap of 1 before the box, level with the row head."}
         },
@@ -324,6 +326,6 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "Add, Move and Remove are parts/button's ghosts: no edge, and keyboard focus as focus-ring-start and focus-ring-end beside them (principle 21). The issue mark's message is said in the status line while the title has focus (principle 23)."
+        "note": "Add, Move and Remove are parts/button's ghosts. They have no edge, and keyboard focus is focus-ring-start and focus-ring-end beside them (principle 21). The status line shows the issue mark's message while the title has focus (principle 23)."
     }
 }

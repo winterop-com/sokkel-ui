@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c16 reads it: a reaction four columns, pressed its wash with the ring as edge glyphs, more outside the row that scrolls; the chips wrap."
+            "note": "It follows proposal c16. A reaction is four columns, and when pressed it has its wash with the ring as edge glyphs. The more button is outside the row that scrolls, and the chips wrap."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Reactions, in two parts that work together. ReactionBar is a row of quick reactions as round buttons with the emoji large, and a more button at its end that opens the full emoji picker (parts/emoji-picker) in a popover over it; either way the emoji and its English name go to onReact, and the ones the person already gave are drawn pressed. Framed, it floats over a video or a message on a popup's look; unframed, it sits in a toolbar or a popover (ReactionPopover, which closes once a reaction is given). In a narrow room the reactions scroll sideways inside the bar while the more button stays at its end. ReactionChips are the reactions under a message: each emoji with how many gave it, yours marked, a press adding or taking back yours, and a button at the end that opens the bar to give a new one.",
+    "summary": "Reactions, in two parts that work together. ReactionBar is a row of quick reactions as round buttons with a large emoji. A more button at its end opens the full emoji picker (parts/emoji-picker) in a popover over it. In both cases, onReact gets the emoji and its English name. The reactions that the person already gave are drawn pressed. Framed, the bar floats over a video or a message with the popup's look. Unframed, it is in a toolbar or a popover (ReactionPopover, which closes when a reaction is given). In a narrow room, the reactions scroll sideways inside the bar and the more button stays at its end. ReactionChips are the reactions under a message. Each chip has an emoji with its count, and yours are marked. A press adds your reaction or takes it back. A button at the end opens the bar to give a new one.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ReactionBar.tsx",
@@ -33,34 +33,34 @@
         ]
     },
     "anatomy": {
-        "bar": "ReactionBar: a toolbar named words.label, as wide as its buttons and never wider than its container. Framed, on the popup's look (parts/select's popup: popover ground and ink, a 1px border-strong edge, radius-surface, elevation-pop), padded 4.",
-        "reactions": "The quick reactions in a row, 2 apart, scrolling sideways with no scroll bar when the bar is narrower than they are.",
-        "reaction": "One quick reaction: a round button with the emoji, named and titled by its English name, pressed while the person has given it.",
-        "more": "With more: the button at the bar's end, outside the scrolling row, a smile with a plus in muted-foreground, named and titled words.more. Pressed, it opens the full emoji picker in a popover over it, lined up at its end, its pick going to onReact.",
-        "chips": "ReactionChips: the reactions in a row that wraps, 4 apart, and the add button at its end. Nothing is drawn while there are no reactions and no way to add one.",
-        "chip": "One reaction: its icon or emoji, then how many gave it, on a pill a control-xs tall; marked in primary while one of them is yours. Titled by its label and named words.count; a press adds or takes back yours.",
+        "bar": "ReactionBar: a toolbar named words.label, as wide as its buttons and never wider than its container. Framed, it has the popup's look (parts/select's popup: popover ground and ink, a 1px border-strong edge, radius-surface, elevation-pop), padded 4.",
+        "reactions": "The quick reactions in a row, 2 apart. When the bar is narrower than they are, they scroll sideways with no scroll bar.",
+        "reaction": "One quick reaction: a round button with the emoji. Its English name is its name and its title. It is pressed while the person has given it.",
+        "more": "With more: the button at the bar's end, outside the row that scrolls, a smile with a plus in muted-foreground. words.more is its name and its title. A press opens the full emoji picker in a popover over it, lined up at its end. A picked emoji goes to onReact.",
+        "chips": "ReactionChips: the reactions in a row that wraps, 4 apart, and the add button at its end. If there are no reactions and no way to add one, nothing is drawn.",
+        "chip": "One reaction: its icon or emoji, then its count, on a pill as tall as control-xs. It is marked in primary while one of them is yours. Its label is its title, and words.count is its name. A press adds your reaction or takes it back.",
         "chipCount": "The count after the emoji, in the body face with tabular figures.",
-        "add": "With onReaction or onAddReaction: the add button at the chips' end, a pill like a chip holding a smile with a plus, named words.react with a tooltip saying it. With onReaction it opens the bar in a popover over it (ReactionPopover, lined up at its start), the person's own reactions pressed in it; with onAddReaction the app answers it."
+        "add": "With onReaction or onAddReaction: the add button at the chips' end, a pill in the shape of a chip with a smile with a plus. It is named words.react, which its tooltip shows. With onReaction, it opens the bar in a popover over it (ReactionPopover, lined up at its start), with the person's own reactions pressed in it. With onAddReaction, the app acts on the press."
     },
     "standsOn": {"default": "background", "bar": "background", "reaction": "popover", "more": "popover"},
     "options": {
         "onReact": {
             "type": "callback",
-            "does": "ReactionBar: hears the emoji given, from the row or from the full list, and its English name. ReactionChips: hears a chip's id when it is pressed."
+            "does": "ReactionBar: tells the app the emoji given, from the row or from the full list, and its English name. ReactionChips: tells the app a chip's id when it is pressed."
         },
         "reactions": {
             "type": "rows",
-            "does": "ReactionBar: the quick reactions, as emoji or { emoji, name }; QUICK_REACTIONS by default (red heart, thumbs up, party popper, clapping hands, face with tears of joy, face with open mouth, crying face, thinking face, thumbs down). ReactionChips: the reactions given, { id, icon, label, count, mine? }. A renderer that cannot shape emoji sequences (a skin tone's modifier, a joiner, a flag's two letters) leaves them out of what it offers, with no tone button, and an app hands it emoji of one code point (sokkel-egui's proposal f65)."
+            "does": "ReactionBar: the quick reactions, as emoji or { emoji, name }. The default is QUICK_REACTIONS (red heart, thumbs up, party popper, clapping hands, face with tears of joy, face with open mouth, crying face, thinking face, thumbs down). ReactionChips: the reactions given, { id, icon, label, count, mine? }. Some renderers cannot shape emoji sequences (a skin tone's modifier, a joiner, a flag's two letters). Such a renderer leaves them out of what it offers, with no tone button, and an app gives it emoji of one code point (sokkel-egui's proposal f65)."
         },
         "selected": {
             "type": "rows",
             "default": [],
-            "does": "ReactionBar: the emoji the person has already given, drawn pressed."
+            "does": "ReactionBar: the emoji that the person already gave, drawn pressed."
         },
         "more": {"type": "boolean", "default": true, "does": "ReactionBar: offers the more button at the end."},
         "moreOpen": {
             "type": "boolean",
-            "does": "ReactionBar: whether the full list is open, when the app holds it (moreOpen, defaultMoreOpen, onMoreOpenChange)."
+            "does": "ReactionBar: whether the full list is open, when the app keeps this (moreOpen, defaultMoreOpen, onMoreOpenChange)."
         },
         "picker": {
             "type": "node",
@@ -69,21 +69,21 @@
         "size": {
             "values": ["sm", "md"],
             "default": "md",
-            "does": "ReactionBar: md, buttons 36 round with the emoji at text.emoji; sm, 28 with text.base, for a message's hover bar or a tight toolbar.",
+            "does": "ReactionBar: md is round buttons of 36 with the emoji at text.emoji. sm is 28 with text.base, for a message's hover bar or a small toolbar.",
             "sokkel-ui": "ReactionBarProps size"
         },
         "framed": {
             "type": "boolean",
             "default": true,
-            "does": "ReactionBar: draws the bar on the popup's look, to float over a video or a message; false inside a popover or a toolbar of its own. ReactionPopover sets false."
+            "does": "ReactionBar: draws the bar with the popup's look, to float over a video or a message. Use false inside a popover or a toolbar of its own. ReactionPopover sets false."
         },
         "onReaction": {
             "type": "callback",
-            "does": "ReactionChips: offers the add button, which opens the bar and its full list; hears the emoji given and its name."
+            "does": "ReactionChips: offers the add button, which opens the bar and its full list. It tells the app the emoji given and its name."
         },
         "onAddReaction": {
             "type": "callback",
-            "does": "ReactionChips: offers the add button, which the app answers itself; onReaction opens the bar instead."
+            "does": "ReactionChips: offers the add button, and the app acts on the press itself. With onReaction, the button opens the bar instead."
         },
         "bar": {"type": "node", "does": "ReactionChips: the bar's options: its quick reactions, words and full list."}
     },
@@ -93,13 +93,13 @@
             "padY": 4,
             "gap": 2,
             "radius": "radius-surface",
-            "note": "The pad and the popup's look only when framed."
+            "note": "It has the pad and the popup's look only when framed."
         },
         "reaction": {
             "height": 36,
             "width": 36,
             "text": "text.emoji",
-            "note": "md; a circle. The emoji in the emoji face."
+            "note": "md, a circle. The emoji is in the emoji face."
         },
         "reactionSm": {"height": 28, "width": 28, "text": "text.base", "note": "sm; a circle."},
         "more": {"icon": 20, "note": "As large as the bar's reactions, md or sm."},
@@ -111,7 +111,7 @@
             "icon": 14,
             "radius": "radius-control",
             "text": "text.body",
-            "note": "The emoji in the emoji face on a line as tall as its size; an icon 14."
+            "note": "The emoji is in the emoji face, on a line as tall as its size. An icon is 14."
         },
         "chipCount": {"text": "text.badge"},
         "add": {"height": 24, "padX": 6, "icon": 14, "radius": "radius-control"}
@@ -119,30 +119,30 @@
     "layout": {
         "popoverEdge": {
             "value": 8,
-            "note": "A popover holding the bar or the full list keeps this far from the window's edges, and is never wider than the window less 16."
+            "note": "The popover with the bar or the full list keeps this far from the window's edges. It is never wider than the window less 16."
         }
     },
     "states": {
-        "rest": {"means": "Drawn: the quick reactions, the more button, none given."},
+        "rest": {"means": "As drawn: the quick reactions and the more button, with none given."},
         "hover": {
-            "means": "The pointer is over a reaction or the more button: washed hover, the more button's icon in foreground; over a chip or the add button, edged border-strong, the add button's icon in foreground.",
+            "means": "The pointer is over a reaction or the more button, which has a hover wash. The more button's icon is in foreground. When the pointer is over a chip or the add button, it has a border-strong edge, and the add button's icon is in foreground.",
             "reached": "the pointer"
         },
         "focus": {
-            "means": "Keyboard focus on a reaction or the more button: the frame's focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the circle, so a reaction already given shows it beside its pressed ring. On a chip or the add button: the same outline drawn focus-ring-offset inside it, since the row of chips scrolls sideways and would clip one drawn outside.",
+            "means": "Keyboard focus on a reaction or the more button: the frame's focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the circle. Thus a reaction already given shows it beside its pressed ring. On a chip or the add button, the same outline is drawn focus-ring-offset inside it. The row of quick reactions scrolls sideways and would clip an outline drawn outside.",
             "on": "keyboard",
             "reached": "Tab, the arrows"
         },
         "pressed": {
-            "means": "A quick reaction the person has given: washed primary at 12 percent, a 1 wide ring in primary at 60 percent outside it; with keyboard focus too, the focus outline inside it as well, both read.",
+            "means": "A quick reaction that the person gave: a wash of primary at 12 percent, with a 1 wide ring in primary at 60 percent outside it. With keyboard focus, the focus outline is also inside it, and both show.",
             "reached": "selected"
         },
         "open": {
-            "means": "The more button while the full list is open, the add button while the bar is: the more button washed hover, the add button edged border-strong.",
+            "means": "The more button while the full list is open, and the add button while the bar is open. The more button has a hover wash, and the add button has a border-strong edge.",
             "reached": "a press on it, or moreOpen"
         },
         "mine": {
-            "means": "A chip one of whose givers is the person: edged primary at 60 percent, washed primary at 12 percent, in primary-ink.",
+            "means": "A chip with the person's own reaction: an edge in primary at 60 percent, a wash of primary at 12 percent, and primary-ink.",
             "reached": "mine on a reaction"
         },
         "sm": {"means": "ReactionBar at size sm: buttons 28 with text.base.", "reached": "size sm"}
@@ -154,7 +154,7 @@
                 "edge": "border-strong",
                 "ink": "popover-foreground",
                 "radius": "radius-surface",
-                "note": "Framed: the popup's look, elevation-pop under it. Unframed, no ground, edge or shadow of its own."
+                "note": "Framed, it has the popup's look, with elevation-pop under it. Unframed, it has no ground, edge or shadow of its own."
             }
         },
         "reaction": {
@@ -201,7 +201,7 @@
     "keyboard": [
         {
             "keys": ["ArrowLeft", "ArrowRight"],
-            "does": "Moves to the bar's button before or after, the more button included; it stops at the first and the last, as every list of choices does.",
+            "does": "Moves to the bar's button before or after, and the more button is one of them. It stops at the first and the last, as every list of choices does.",
             "when": "a button of the bar has focus"
         },
         {
@@ -211,12 +211,12 @@
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Adds or takes back the person's reaction, or opens the bar from the add button.",
+            "does": "Adds the person's reaction or takes it back, or opens the bar from the add button.",
             "when": "a chip or the add button has focus"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the full list or ReactionPopover, focus back on the button that opened it; with a query in the list's search, clears it first.",
+            "does": "Closes the full list or ReactionPopover, and the button that opened it gets the focus back. If the list's search has a query, it clears the query first.",
             "when": "a popover of the bar is open"
         }
     ],
@@ -236,13 +236,13 @@
     },
     "appText": {
         "reactions": "Each chip's icon and label; a quick reaction's name when the app gives its own list.",
-        "picker": "The full list's words are parts/emoji-picker's, passed through the bar's words.picker."
+        "picker": "The full list's words are parts/emoji-picker's, given through the bar's words.picker."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The bar's and the add button's popovers are Base UI's Popover, which takes Escape and a press outside and puts focus back on the trigger; the list starts loading as the pointer reaches a trigger or it takes focus (loadEmojiData).",
-            "The quick reactions scroll in a row with scrollbar-width none; the more button sits outside it.",
-            "toggleReaction and mineOf are helpers an app may use to apply a reaction to its list: the count moves by one, a reaction no one gives any more is dropped, a new one is added at the end."
+            "The popovers of the bar and the add button are Base UI's Popover, which handles Escape and a press outside and gives the focus back to the trigger. The list starts to load when the pointer reaches a trigger or it gets the focus (loadEmojiData).",
+            "The quick reactions scroll in a row with scrollbar-width none. The more button is outside it.",
+            "toggleReaction and mineOf are helpers that an app may use to apply a reaction to its list. The count changes by one. A reaction that no one gives any more is removed, and a new one is added at the end."
         ]
     },
     "drift": []

@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
-            "note": "PhoneNumber: the number as given in tabular figures, the phone glyph 14 in muted-foreground 6 before it; a link named words.call, in foreground underlined dotted in muted-foreground 2 under the baseline, in primary-ink with a solid underline under the pointer, its focus ring on radius-mini; a finger tall hit area on a phone; a press or Enter opens href, its tel: address by default (tel_href); plain draws the line without the link; role sets the text of what holds it. As of ff63c38, Enter alone follows the link: while Space is pressed on the focused number it senses no press, as Button::href holds it off."
+            "note": "PhoneNumber draws the number as given in tabular figures, with the phone glyph 14 in muted-foreground 6 before it. It is a link named words.call, in foreground with a dotted underline in muted-foreground 2 under the baseline. Under the pointer, it is in primary-ink with a solid underline. Its focus ring is on radius-mini, and its hit area is a finger tall on a phone. A press or Enter opens href, its tel: address by default (tel_href). plain draws the line without the link. role sets the text of what holds it. As of ff63c38, Enter alone follows the link. While Space is pressed on the focused number, the link senses no press, as with Button::href."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
-            "note": "As its cells note reads it (c69): one row, the glyph, a column and the number, never cut; the number underlined in its ink, in primary-ink under the pointer; plain neither; focus the ring beside its ends, reverse video without color; Enter hands the app the tel: address, the status line saying words.call with the number. Its glyph is its own (☎, ASCII T) until glyphs.json has one."
+            "note": "It follows its cells note (c69): one row with the glyph, a column and the number, never cut. The number is underlined in its ink, and is in primary-ink under the pointer; plain has neither. Focus is the ring beside its ends, or reverse video without color. Enter gives the app the tel: address, and the status line shows words.call with the number. Its glyph is its own (☎, ASCII T) until glyphs.json has one."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A phone number as a value: written as given, in tabular figures and never broken across lines, after a phone glyph, and a tel: link that calls it on a phone, named Call and the number for a screen reader. The value of a description list's fact, a table's cell or a card's line; plain draws it without the link.",
+    "summary": "A phone number as a value: written as it is given, in tabular figures, never broken across lines, after a phone glyph. It is a tel: link that calls the number on a phone. For a screen reader, the link's name is Call and the number. It is the value of a description list's fact, a table's cell or a card's line. plain draws it without the link.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/PhoneNumber.tsx",
@@ -29,7 +29,7 @@
         ]
     },
     "anatomy": {
-        "link": "The number and its glyph as one link, 6 apart on one line: in foreground, underlined dotted in muted-foreground 2 under the baseline; on hover in primary-ink with a solid underline in its own ink. Rounded by radius-mini for its focus outline. On a phone its hit area is a finger tall, the line keeping its height. With plain, the same line without the link, the underline or the hover.",
+        "link": "The glyph and the number as one link, 6 apart on one line, in foreground, with a dotted underline in muted-foreground 2 under the baseline. On hover, it is in primary-ink with a solid underline in its own ink. It is rounded by radius-mini for its focus outline. On a phone, its hit area is a finger tall, and the line keeps its height. With plain, the line is the same without the link, the underline or the hover.",
         "glyph": "A phone glyph before the number, 14 square, in muted-foreground; hidden from a screen reader.",
         "number": "The number as the app writes it (+47 22 33 44 55), in tabular figures."
     },
@@ -39,17 +39,17 @@
         "value": {"type": "text", "does": "The number as it is written for a reader, drawn as given."},
         "href": {
             "type": "text",
-            "does": "Where a press goes: the number's tel: address by default, its leading plus, digits and the dialer's marks (* # , ;) kept and the spaces, dashes, dots and parentheses taken out (tel:+4722334455)."
+            "does": "Where a press goes. By default it is the number's tel: address, which keeps the leading plus, the digits and the dialer's marks (* # , ;). The spaces, dashes, dots and parentheses are removed (tel:+4722334455)."
         },
         "plain": {
             "type": "boolean",
             "default": false,
-            "does": "Drawn as text without the link, for a number that cannot be called from here."
+            "does": "Draws the number as text without the link, for a number that cannot be called from here."
         }
     },
     "sizes": {"link": {"gap": 6, "icon": 14, "phoneHitHeight": "spacing-finger", "radius": "radius-mini"}},
     "states": {
-        "rest": {"means": "The number shown, a link unless plain."},
+        "rest": {"means": "The number is shown. It is a link unless plain."},
         "hover": {"means": "The pointer over the link.", "reached": "pointer over"},
         "focus": {
             "means": "The link has keyboard focus: the focus outline in ring.",
@@ -60,7 +60,7 @@
     "pieces": {
         "link": {
             "rest": {"ink": "foreground", "rule": "muted-foreground", "note": "rule is the dotted underline."},
-            "hover": {"ink": "primary-ink", "rule": "primary-ink", "note": "The underline solid, in the link's ink."},
+            "hover": {"ink": "primary-ink", "rule": "primary-ink", "note": "The underline is solid, in the link's ink."},
             "focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width"},
                 "note": "The focus outline, around the link's rounded box."
@@ -75,13 +75,13 @@
     "appText": {"value": "The number."},
     "cells": {
         "rows": 1,
-        "width": "The glyph, a column (6 px) and the number, never cut: a number cut short calls no one, so where the room is narrower the row keeps its width and what holds it clips it.",
+        "width": "The glyph, a column (6 px) and the number, never cut, because nobody can call a number that is cut. Where the room is narrower, the row keeps its width and its container clips it.",
         "pieces": {
             "link": {
-                "note": "The dotted rule 2 under the baseline is the cell's one underline, in the ink's color, since a terminal draws neither a dotted underline nor one in a color of its own everywhere; under the pointer the number is in primary-ink, still underlined. Keyboard focus is focus-ring-start and focus-ring-end beside the link's ends, as on a one-row control; without color, the link in reverse video. Enter follows it: the app is handed the tel: address, which a terminal cannot dial itself, and the status line says words.call with the number while it has focus. plain draws no underline and is no stop. The finger tall hit area is the web's: a press is a cell."
+                "note": "The dotted rule 2 under the baseline is the cell's one underline, in the ink's color. Not every terminal can draw a dotted underline, or an underline in a color of its own. Under the pointer, the number is in primary-ink, still underlined. Keyboard focus is focus-ring-start and focus-ring-end beside the link's ends, as on a one-row control. Without color, the link is in reverse video. Enter gives the app the tel: address, because a terminal cannot dial it itself. While the link has focus, the status line shows words.call with the number. plain draws no underline and is no stop. The finger tall hit area is the web's: here a press is on a cell."
             },
             "glyph": {
-                "note": "In muted-foreground. glyphs.json holds no phone glyph yet: ☎ is an emoji code point an emoji font may draw two cells wide, as ▶ is, which glyphs.json's play avoids, so until one is chosen the glyph is the renderer's own."
+                "note": "In muted-foreground. glyphs.json has no phone glyph yet: ☎ is an emoji code point that an emoji font can draw two cells wide, as ▶ is, which glyphs.json's play avoids. Thus the glyph is the renderer's own until one is chosen."
             },
             "number": {"note": "In foreground. Tabular figures change nothing in a cell."}
         },
@@ -90,7 +90,7 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The link is the library's Link, so an app's router or LinkProvider draws it; telHref makes the tel: address."
+            "The link is the library's Link, so an app's router or LinkProvider draws it. telHref makes the tel: address."
         ]
     },
     "drift": []

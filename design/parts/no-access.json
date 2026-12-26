@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "missing",
             "as_of": "042d86b",
-            "note": "No no-access screen; an app draws its own outside the shell."
+            "note": "There is no no-access screen. An app draws its own outside the shell."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The full-window screen for an account that is signed in but cannot use the app, drawn outside the shell: the app's bar with its mark and name, and under it, centered in a column 448 wide at most, an icon over the title (No access) and the reason why, a card saying who is signed in, and a row with Sign out and the app's own way on, such as asking for access or a form. The row is the card's width, so an action that takes the full width (a form) is as wide as the card, with Sign out under it.",
+    "summary": "The full-window screen for an account that is signed in but cannot use the app. It is drawn outside the shell. At the top is the app's bar, with its mark and name. Under it is a centered column, 448 wide at most. The column has an icon over the title (No access) and the reason, and a card that shows who is signed in. It also has a row with Sign out and the app's own way on, such as a request for access or a form. The row has the card's width. Thus an action that takes the full width (a form) is as wide as the card, with Sign out under it.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/NoAccess.tsx",
@@ -31,48 +31,48 @@
         ]
     },
     "anatomy": {
-        "screen": "The whole window, at least as tall as it: the bar over the main area, on the page's ground in the page's ink.",
-        "bar": "parts/top-bar as a screen without the shell draws it (AppBar): the app's mark at its start and the app's name as the trail's one crumb, with no palette button. With desktop it is the window's title strip.",
-        "main": "The area under the bar, taking the rest of the window's height, padded 20 across and 40 down; the column stands at its center both ways.",
-        "column": "The content, centered across and set in the center: at most 448 wide (the room left when the window is narrower), its pieces 24 apart and centered, their text centered.",
-        "icon": "A 48 tile on muted with surface corners, the icon in muted-foreground at 24 in its center: icon, or a crossed shield by default. Hidden from a screen reader.",
+        "screen": "The whole window, and at least as tall as the window: the bar over the main area, on the page's ground in the page's ink.",
+        "bar": "parts/top-bar as a screen without the shell draws it (AppBar): the app's mark at its start and the app's name as the trail's one crumb, with no palette button. With desktop, it is the window's title strip.",
+        "main": "The area under the bar. It takes the rest of the window's height, and is padded 20 across and 40 down. The column is at its center in both directions.",
+        "column": "The content, centered: at most 448 wide (the room that is left when the window is narrower). Its pieces are 24 apart and centered, and their text is centered.",
+        "icon": "A 48 tile on muted with surface corners. The icon is in its center, in muted-foreground at 24: icon, or a crossed shield by default. A screen reader does not read it.",
         "heading": "The title over the reason, 8 apart.",
         "title": "words.title, the screen's h1, in the page title role and the page's ink.",
-        "reason": "Why this account cannot use the app: reason, or words.reason when the app gives none; in the body role at text.sm in muted-foreground, its lines balanced.",
-        "account": "A card as wide as the column: card ground, a border edge, surface corners, padded 16 across and 12 down, the avatar then the account's lines 12 after it, its text set from the start. Shrinks to the column, so a long name is cut short, never wider.",
-        "avatar": "36 round, on primary: the account's initial (initialOf, its first letter by code point, upper case) in primary-foreground at text.sm, weight 500; with image the picture is drawn over the initial, cut round, once it has loaded. Hidden from a screen reader (an empty alt).",
+        "reason": "Why this account cannot use the app: reason, or words.reason when the app gives none. It is in the body role at text.sm in muted-foreground, its lines balanced.",
+        "account": "A card as wide as the column: card ground, a border edge, surface corners, padded 16 across and 12 down. It has the avatar, then the account's lines 12 after it, aligned to the start. The card shrinks to the column, so a long name is cut and never makes the card wider.",
+        "avatar": "36 round, on primary: the account's initial in primary-foreground at text.sm, weight 500. The initial (initialOf) is the account's first letter by code point, in upper case. With image, the picture is drawn over the initial, cut round, when it is loaded. A screen reader does not read the avatar (an empty alt).",
         "signedInAs": "words.signedInAs over the account's name, in the help role in muted-foreground.",
-        "name": "account, at weight 450 in the page's ink, cut short with an ellipsis on one line.",
-        "detail": "With detail: a line under the name, such as the address or the role the account holds, at text.xs in muted-foreground, cut short on one line.",
-        "actions": "The row of ways on, as wide as the column (the card's width), its items 8 apart, wrapping and centered: the app's action first, then Sign out. An action that takes the full width (a form) fills the row, and Sign out wraps under it, centered.",
-        "action": "With action: the app's own way on, drawn as given, such as a button that asks for access or a form that picks where to continue.",
-        "signOut": "parts/button, outline at md, with a log-out icon at its start and words.signOut: calls onSignOut. While busy it waits, as a busy button does."
+        "name": "account, at weight 450 in the page's ink, cut with an ellipsis on one line.",
+        "detail": "With detail: a line under the name, such as the account's address or role. It is at text.xs in muted-foreground, cut with an ellipsis on one line.",
+        "actions": "The row of ways on, as wide as the column (the card's width), its items 8 apart. It wraps and is centered: the app's action first, then Sign out. An action that takes the full width (a form) fills the row, and Sign out wraps under it, centered.",
+        "action": "With action: the app's own way on, drawn as the app gives it, such as a button that requests access or a form that selects where to continue.",
+        "signOut": "parts/button, outline at md, with a log-out icon at its start and words.signOut. It calls onSignOut. While busy, it waits as a busy button does."
     },
     "standsOn": {"default": "background", "account": "card", "avatar": "primary"},
     "options": {
         "mark": {"type": "node", "does": "The app's mark, at the start of its bar."},
         "name": {"type": "text", "does": "The app's name, in its bar after the mark, as the trail's one crumb."},
-        "account": {"type": "text", "does": "Who is signed in; its initial is the avatar's."},
-        "detail": {"type": "node", "does": "A line under the account's name, such as the address or the role it holds."},
-        "image": {"type": "text", "does": "The account's picture, drawn over its initial once it has loaded."},
+        "account": {"type": "text", "does": "Who is signed in. The avatar shows its initial."},
+        "detail": {"type": "node", "does": "A line under the account's name, such as its address or its role."},
+        "image": {"type": "text", "does": "The account's picture, drawn over its initial when it is loaded."},
         "reason": {
             "type": "node",
-            "does": "Why this account cannot use the app, such as the role it lacks; words.reason when not given."
+            "does": "Why this account cannot use the app, such as a role that it does not have. When it is not given, words.reason shows."
         },
-        "onSignOut": {"type": "callback", "does": "Signs the account out, so another can sign in."},
+        "onSignOut": {"type": "callback", "does": "Signs the account out, so that another account can sign in."},
         "busy": {
             "type": "boolean",
             "default": false,
-            "does": "A sign-out under way: Sign out waits, as a busy button does."
+            "does": "A sign-out is in progress: Sign out waits, as a busy button does."
         },
         "action": {
             "type": "node",
-            "does": "Another way on beside Sign out, such as a button that asks for access. The row is the card's width, so an action that takes the full width (a form) is as wide as the card, with Sign out under it."
+            "does": "Another way on beside Sign out, such as a button that requests access. The row has the card's width. Thus an action that takes the full width (a form) is as wide as the card, with Sign out under it."
         },
         "icon": {"type": "node", "does": "The icon over the title; a crossed shield by default."},
         "desktop": {
             "type": "text",
-            "does": "The desktop window the screen stands in, when its native title bar is hidden: the bar is the window's title strip. Left off in a browser.",
+            "does": "The desktop window that has the screen, when its native title bar is hidden: the bar is the window's title strip. Do not give it in a browser.",
             "sokkel-ui": "NoAccessProps desktop, a DesktopWindow, passed to AppBar"
         },
         "words": {"type": "node", "does": "The screen's words over the catalog's."}
@@ -85,7 +85,11 @@
         "reason": {"text": "text.sm"},
         "title": {"text": "text.page-title"},
         "account": {"padX": 16, "padY": 12, "gap": 12, "radius": "radius-surface"},
-        "avatar": {"height": 36, "width": 36, "note": "Round; its initial in text.sm at weight 500, as its paint says."},
+        "avatar": {
+            "height": 36,
+            "width": 36,
+            "note": "Round. Its initial is in text.sm at weight 500, as its paint gives."
+        },
         "signedInAs": {"text": "text.help"},
         "detail": {"text": "text.xs"},
         "actions": {"gap": 8, "note": "Across and down, between wrapped lines."},
@@ -94,13 +98,13 @@
     "layout": {
         "columnMaxWidth": {
             "value": 448,
-            "note": "The column's greatest width; the account card and the row of ways on are as wide as the column."
+            "note": "The column's greatest width. The account card and the row of ways on are as wide as the column."
         }
     },
     "states": {
-        "rest": {"means": "Signed in without access: Sign out ready to press.", "reached": "not busy"},
+        "rest": {"means": "Signed in without access: Sign out is ready to press.", "reached": "not busy"},
         "busy": {
-            "means": "A sign-out under way: Sign out waits, as parts/button's busy state draws it.",
+            "means": "A sign-out is in progress: Sign out waits, as parts/button's busy state draws it.",
             "reached": "busy",
             "sokkel-ui": "Button busy"
         }
@@ -145,36 +149,36 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The screen is min-h-svh: at least the window's height as a phone's browser draws it with its bars shown.",
-            "The avatar is Base UI's Avatar: its image is drawn once it has loaded, over the fallback initial, alt empty.",
-            "The icon and the log-out icon are aria-hidden; the title is the page's h1, in main.",
-            "AppBar draws the bar with palette false and the name as a trail of one crumb; with desktop it is a window drag region."
+            "The screen is min-h-svh. This is at least the height of the window as a phone's browser draws it with its bars shown.",
+            "The avatar is Base UI's Avatar. When its image is loaded, it is drawn over the fallback initial. Its alt is empty.",
+            "The icon and the log-out icon are aria-hidden. The title is the page's h1, in main.",
+            "AppBar draws the bar with palette false and the name as a trail of one crumb. With desktop, it is a window drag region."
         ]
     },
     "drift": [],
     "cells": {
         "padX": 2,
         "gap": 1,
-        "width": "The window: the bar across it, and under it the column centered, at most 54 columns wide (448 px), the room left when the window is narrower.",
-        "density": "Nothing changes: one blank row between the column's pieces at both densities.",
+        "width": "The window. The bar is across it, and the column is centered under the bar. The column is at most 54 columns wide (448 px), or the room that is left when the window is narrower.",
+        "density": "Nothing changes: there is one blank row between the column's pieces at both densities.",
         "pieces": {
             "bar": {"rows": 1, "note": "parts/top-bar as a screen without the shell draws it: the mark and the name."},
-            "icon": {"rows": 1, "note": "Left out until glyphs.json has a crossed shield: the title stands first."},
+            "icon": {"rows": 1, "note": "Left out until glyphs.json has a crossed shield. Thus the title is first."},
             "title": {"rows": 1, "note": "words.title, bold, centered."},
             "reason": {"note": "The reason, centered, wrapped to the column, in muted-foreground."},
             "account": {
                 "rows": 5,
                 "padX": 1,
-                "note": "A box in border across the column, 4 rows without detail; inside it words.signedInAs over the name over the detail, from the start, each cut short with an ellipsis; the avatar is left out."
+                "note": "A box in border across the column, 4 rows without detail. In it are words.signedInAs, the name and the detail, one under the other from the start. Each is cut with an ellipsis. The avatar is left out."
             },
             "actions": {
                 "rows": 1,
                 "gap": 2,
-                "note": "The action then Sign out on one row, centered; an action that takes the full width fills the row and Sign out takes the next, centered."
+                "note": "The action, then Sign out, on one row, centered. An action that takes the full width fills the row, and Sign out is on the next row, centered."
             },
             "signOut": {
                 "rows": 1,
-                "note": "parts/button, outline; its icon left out until glyphs.json has a log-out icon; the spinner while busy."
+                "note": "parts/button, outline. Its icon is left out until glyphs.json has a log-out icon. While busy, it shows the spinner."
             }
         },
         "glyphs": ["box", "ellipsis", "spinner"]

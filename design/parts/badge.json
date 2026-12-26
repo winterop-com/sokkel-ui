@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c11 reads it: one row, the edge in the pad cells, a link badge a stop. kindOf is a 32-bit FNV-1a hash of the name modulo six (blue, green, jade, pink, teal, violet), a hash the spec does not name."
+            "note": "It follows proposal c11: one row, with the edge in the pad cells, and a link badge is a tab stop. kindOf is a 32-bit FNV-1a hash of the name modulo six (blue, green, jade, pink, teal, violet). The spec does not name this hash."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A short value as a chip: a state, a version, a count, a tag. Its variants say how loud it is; kind draws it in one of the six kind colors, a wash edged faintly in the color with its ink, for a categorical value a reader learns to tell apart at a glance (what sort of form a card is, which domain a code belongs to). The same value wears the same color wherever it is shown.",
+    "summary": "A short value as a chip: a state, a version, a count, a tag. Its variants set how strong it looks. With kind, it is in one of the six kind colors: a wash with a faint edge in the color, and the color's ink. Use kind for a categorical value that a reader learns to recognize quickly (what sort of form a card is, or which domain a code belongs to). The same value has the same color in every place.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/ui/badge.tsx", "packages/core/src/lib/kind.ts (KIND_CHIP, kindOf)"],
         "sokkel-gpui": [
@@ -26,7 +26,7 @@
         ]
     },
     "anatomy": {
-        "container": "The chip: 20 tall, padded 6 across and 2 down, rounded by radius-chip, a 1px edge (none but where a variant or kind draws one), text.badge, on one line; an icon, 12, before or after the words, 4 apart. As wide as its words."
+        "container": "The chip: 20 tall, padded 6 across and 2 down, rounded by radius-chip, text.badge, on one line. It has a 1px edge (none, except where a variant or kind draws one). An icon, 12, is before or after the words, 4 apart. The chip is as wide as its words."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover", "sidebar"]},
@@ -34,11 +34,11 @@
         "variant": {
             "values": ["default", "secondary", "destructive", "outline", "ghost", "link"],
             "default": "default",
-            "does": "How loud it is: default on primary, secondary on secondary, destructive on a destructive wash, outline only edged, ghost bare, link in primary."
+            "does": "How strong it looks: default on primary, secondary on secondary, destructive on a destructive wash, outline with only an edge, ghost bare, link in primary."
         },
         "kind": {
             "values": ["blue", "green", "jade", "pink", "teal", "violet"],
-            "does": "One of the kind colors, laid over the variant: the color's wash at 12 percent, its edge at 30, its ink. kindOf(name) picks one steadily from a name, so the same value always wears the same color. The same paints as a chip's kind hue (KIND_CHIP, parts/chip); a badge is not a chip."
+            "does": "One of the kind colors, laid over the variant: the color's wash at 12 percent, its edge at 30, its ink. kindOf(name) always picks the same color for a name, so the same value always has the same color. The paints are the same as those of a chip's kind hue (KIND_CHIP, parts/chip), but a badge is not a chip."
         },
         "children": {"type": "node", "does": "The words, with an icon before or after them."}
     },
@@ -54,9 +54,9 @@
         }
     },
     "states": {
-        "rest": {"means": "The chip drawn."},
+        "rest": {"means": "The chip as drawn."},
         "hover": {
-            "means": "The pointer is over it: only ghost and link answer, and a badge drawn as a link (default, secondary, destructive and outline then wash too).",
+            "means": "The pointer is over it. Only ghost and link change, and a badge drawn as a link (then default, secondary, destructive and outline show a wash too).",
             "reached": "pointer over"
         },
         "focus": {
@@ -87,14 +87,16 @@
         "kind-teal": {"rest": {"ground": "kind-teal/12", "edge": "kind-teal/30", "ink": "kind-teal-ink"}},
         "kind-violet": {"rest": {"ground": "kind-violet/12", "edge": "kind-violet/30", "ink": "kind-violet-ink"}}
     },
-    "keyboard": [{"keys": ["Tab"], "does": "Reaches a badge drawn as a link (render); a plain badge takes no focus."}],
+    "keyboard": [
+        {"keys": ["Tab"], "does": "Reaches a badge drawn as a link (render). A plain badge does not get the focus."}
+    ],
     "words": {},
     "messages": {},
     "appText": {"children": "The value it says."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "Base UI's useRender: render draws it as another element, such as a link, whose hover then washes default, secondary, destructive and outline ([a]:hover).",
-            "An aria-invalid badge wears the shared issue edge (INVALID_EDGE)."
+            "Base UI's useRender: render draws the badge as another element, such as a link. Its hover then shows a wash on default, secondary, destructive and outline ([a]:hover).",
+            "An aria-invalid badge shows the shared issue edge (INVALID_EDGE)."
         ]
     },
     "drift": []

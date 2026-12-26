@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "9a69666",
-            "note": "Panes with tab strips, resize edges, folded strips, the add and pane menus, maximize, a tab carried from the keyboard, drop edges, the phone's form, the layout as data with reduce. As its cells note reads them (c84): a tab dragged by the pointer from its strip (pane tabs' Carry and Drop) to a tab, an open pane, a strip or a drop edge, back where it was over none or on Escape, the status line its copy (its title alone over none); a double click on a tab maximizing its pane or giving it back, and on an edge giving the pane its side's default size; the layout kept under an id where the app keeps its look (app::read_dock_layout and write_dock_layout: dock-layout.<id> in layout.json, DockValue::to_json and from_json in the web's shape)."
+            "note": "It has panes with tab strips, resize edges, folded strips, the add and pane menus, and maximize. It has a tab carried from the keyboard, drop edges, the phone's form, and the layout as data with reduce. The rest follows its cells note (c84). The pointer drags a tab from its strip (pane tabs' Carry and Drop) to a tab, an open pane, a strip or a drop edge. Over none of these, or on Escape, the tab goes back to its place. The status line is the tab's copy (only its title over none). A double click on a tab maximizes its pane or restores it. A double click on an edge gives the pane its side's default size. The layout is kept under an id where the app keeps its look (app::read_dock_layout and write_dock_layout: dock-layout.<id> in layout.json, DockValue::to_json and from_json in the web's shape)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "An editor's workspace: panes on the left, the right and the bottom around the documents, each a pane-tabs strip of panels. A person folds a pane to a strip of its panels' icons at its edge, drags a tab onto another pane or onto an empty pane's edge, double-clicks a tab to give its pane the whole workspace until Escape, drags a pane's edge to resize it, and closes a panel and brings it back through the add button; the pane menu does every move without dragging. The layout is plain data the app may hold or the part may remember by id. Floating windows and splitting a pane into new panes are not part of it.",
+    "summary": "The workspace of an editor: panes on the left, the right and the bottom around the documents. Each pane is a pane-tabs strip of panels. A person can fold a pane to a strip of its panels' icons at its edge, and can drag a pane's edge to resize it. A person can drag a tab onto another pane or onto an empty pane's edge. A double click on a tab gives its pane the whole workspace until Escape. A person can close a panel, and the add button brings it back. The pane menu does every move without a drag. The layout is plain data that the app can keep, or that the part can remember by id. The part has no floating windows, and it does not split a pane into new panes.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/DockLayout.tsx (DockLayout, DockLayoutProps, DockPanel, DockPane, DockLayoutValue, DockLayoutInput, DockAction, DockSide, DockBottomSpan)",
@@ -31,41 +31,44 @@
         ]
     },
     "anatomy": {
-        "workspace": "Fills the box it is given and never scrolls. With bottomSpan documents (the default): the left pane, then a column of the documents over the bottom pane, then the right pane. With bottomSpan full: a row of the left pane, the documents and the right pane, over the bottom pane, which spans the whole workspace under the side panes too, as a video or 3D editor's timeline or console. It stands on background.",
-        "documents": "The app's children, between the side panes and over the bottom pane, taking the rest of the room and scrolling what does not fit; kept mounted while a pane is maximized.",
-        "pane": "An open pane: a pane-tabs strip (parts/pane-tabs, size sm, its side) over the shown panel's content, on sidebar, with a 1px rule in border on its edge toward the documents. A side pane is its size wide, the bottom pane its size tall, each held so the documents keep at least 160.",
-        "end": "At the strip's end, from pane-tabs: the shown panel's actions, the add button, which opens a menu of the closed panels (the noneClosed word, disabled, when none is), the more button with the pane menu, and the fold button (restore while the pane is maximized).",
-        "menu": "The pane menu (parts/dropdown-menu): fold and maximize (restore while maximized), a separator, a move entry for each other side naming the shown panel, a separator, and close naming it.",
-        "edge": "Between an open pane and the documents (parts/resize-handle): drags the pane's size between its least and the room the documents leave, moves by the arrows and goes back to the side's default on a double click or Enter. Not drawn while the pane is maximized or on a phone.",
-        "strip": "A folded pane: a toolbar at its edge, 4 in, on sidebar with the pane's rule, holding the open button, then a button for each panel, its icon with its title in a tooltip toward the documents, or its title in small capitals on its side where it has no icon. A side strip stands up, the bottom one across.",
-        "stripButton": "One of a strip's buttons: parts/button's xs, ghost, square with the panel's icon, or as tall as its title in small capitals on its side. A press opens the pane at the panel; it drags as the panel's tab does, by pointer or finger.",
-        "dropEdge": "While a tab is dragged, a pane with no panels shows as an edge 32 wide (32 tall at the bottom) on sidebar, saying the drop word in muted-foreground on its side, where a tab can be dropped to start the pane again. Nothing is drawn for an empty pane otherwise.",
-        "insert": "While a dragged tab is over a tab, a 2 wide line in primary at that tab's start, 4 in from its top and bottom, where it lands.",
-        "overlay": "On a phone, the side pane opened from its strip, standing over the documents from its edge (with bottomSpan full, over the row above the bottom pane, which stays in view) at its size, up to 48 short of the workspace's width, with the pop shadow; the strip stays beside it, and a press beside it folds it again."
+        "workspace": "Fills the box that it is given and never scrolls. With bottomSpan documents (the default): the left pane, then a column of the documents over the bottom pane, then the right pane. With bottomSpan full: a row of the left pane, the documents and the right pane, over the bottom pane. The bottom pane then spans the whole workspace, under the side panes too, as the timeline or console of a video or 3D editor. The workspace is on background.",
+        "documents": "The app's children, between the side panes and over the bottom pane. They take the remaining room, and what does not fit scrolls. They stay mounted while a pane is maximized.",
+        "pane": "An open pane: a pane-tabs strip (parts/pane-tabs, size sm, its side) over the shown panel's content, on sidebar. It has a 1px rule in border on its edge toward the documents. A side pane is its size wide, and the bottom pane is its size tall. Each is limited so that the documents keep at least 160.",
+        "end": "At the strip's end, from pane-tabs: the shown panel's actions, the add button, the more button with the pane menu, and the fold button (restore while the pane is maximized). The add button opens a menu of the closed panels (the noneClosed word, disabled, when no panel is closed).",
+        "menu": "The pane menu (parts/dropdown-menu): fold and maximize (restore while maximized), a separator, a move entry for each other side that names the shown panel, a separator, and close, which names the shown panel.",
+        "edge": "Between an open pane and the documents (parts/resize-handle). A drag on it changes the pane's size between its least and the room that the documents leave. The arrows move it, and a double click or Enter gives back the side's default. It is not drawn while the pane is maximized or on a phone.",
+        "strip": "A folded pane: a toolbar at its edge, 4 in, on sidebar with the pane's rule. It has the open button, then a button for each panel: its icon, with its title in a tooltip toward the documents. A panel without an icon shows its title in small capitals on its side. A side strip is vertical, and the bottom strip is horizontal.",
+        "stripButton": "One of a strip's buttons: parts/button's xs, ghost, square with the panel's icon, or as tall as its title in small capitals on its side. A press opens the pane at the panel. It can be dragged as the panel's tab can, by pointer or finger.",
+        "dropEdge": "While a tab is dragged, a pane with no panels shows as an edge 32 wide (32 tall at the bottom) on sidebar. It shows the drop word in muted-foreground on its side. A tab that is dropped there starts the pane again. At other times, nothing is drawn for an empty pane.",
+        "insert": "While a dragged tab is over a tab, a 2 wide line in primary at that tab's start, 4 in from its top and bottom. The dragged tab lands there.",
+        "overlay": "On a phone, the side pane that is opened from its strip. It is over the documents from its edge at its size, up to 48 short of the workspace's width, with the pop shadow. With bottomSpan full, it is over the row above the bottom pane, which stays in view. The strip stays beside it, and a press beside it folds it again."
     },
     "standsOn": {"default": "background"},
     "options": {
         "panels": {
             "type": "rows",
-            "does": "Every panel the layout can hold: { id, title, icon?, content, actions? }. The title names its tab, its strip button and its menu entries; the icon stands for it in a folded strip and on its tab when the titles do not fit; actions are buttons that act on the panel, drawn in its pane's header while it is shown."
+            "does": "Every panel that the layout can have: { id, title, icon?, content, actions? }. The title names its tab, its strip button and its menu entries. The icon is its button in a folded strip, and is on its tab when the titles do not fit. actions are buttons that act on the panel. They are drawn in its pane's header while the panel is shown."
         },
         "value": {
             "type": "rows",
-            "does": "The layout, held from outside with onValueChange: { left, right, bottom, maximized, closed }, each pane { panels, active, size, folded }. Any pane or field left out takes its default; panels it does not name join the left pane's end."
+            "does": "The layout, kept by the app with onValueChange: { left, right, bottom, maximized, closed }, each pane { panels, active, size, folded }. Any pane or field that is left out takes its default. Panels that it does not name go to the left pane's end."
         },
         "defaultValue": {
             "type": "rows",
-            "does": "The layout at the start when value is not given and nothing is remembered under id; every panel in the left pane without it."
+            "does": "The layout at the start, when value is not given and nothing is remembered under id. Without it, every panel is in the left pane."
         },
-        "onValueChange": {"type": "callback", "does": "Hears every change of the layout, whoever made it, made whole."},
+        "onValueChange": {
+            "type": "callback",
+            "does": "Called with every change of the layout, from any source, as a complete layout."
+        },
         "id": {
             "type": "text",
-            "does": "Remembers the layout under this name in the browser's storage (the app's prefix, then dock-layout. and the id), so it outlasts a reload and follows another tab; unused while value holds it. A native renderer keeps it where its toolkit keeps an app's state between runs (egui's persisted memory), and the app's other windows that draw it follow it; two running copies of a native app are not a browser's two tabs, and each reads what the other saved at its next start (sokkel-egui's proposal f90)."
+            "does": "Remembers the layout under this name in the browser's storage (the app's prefix, then dock-layout. and the id). Thus the layout stays after a reload and follows another tab. It is not used while value has the layout. A native renderer keeps it where its toolkit keeps an app's state between runs (egui's persisted memory), and the app's other windows that draw it follow it. Two running copies of a native app are not a browser's two tabs: each reads what the other saved at its next start (sokkel-egui's proposal f90)."
         },
         "bottomSpan": {
             "values": ["documents", "full"],
             "default": "documents",
-            "does": "How wide the bottom pane is: under the documents alone, between the side panes (documents), or across the whole workspace, under the side panes too (full). The side panes then stand beside the documents alone, the same height as they. Not part of the layout's value: the app sets it."
+            "does": "How wide the bottom pane is: under only the documents, between the side panes (documents), or across the whole workspace, under the side panes too (full). With full, the side panes are beside only the documents, at the same height. It is not part of the layout's value: the app sets it."
         },
         "children": {"type": "node", "does": "The documents the panes stand around."},
         "words": {"type": "node", "does": "The words below, each with its English default."}
@@ -73,51 +76,54 @@
     "layout": {
         "paneLeft": {
             "value": 280,
-            "note": "A left pane's width when the layout gives none, and where a double click on its edge returns it."
+            "note": "A left pane's width when the layout gives none. A double click on its edge gives this width back."
         },
         "paneRight": {"value": 300, "note": "A right pane's width by default."},
         "paneBottom": {"value": 200, "note": "The bottom pane's height by default."},
-        "sideMin": {"value": 160, "note": "The least width a side pane drags to."},
-        "bottomMin": {"value": 80, "note": "The least height the bottom pane drags to."},
+        "sideMin": {"value": 160, "note": "The least width that a drag can give a side pane."},
+        "bottomMin": {"value": 80, "note": "The least height that a drag can give the bottom pane."},
         "documentsMin": {
             "value": 160,
-            "note": "The room a pane leaves the documents: a side pane is held to half the workspace's width less 80, the bottom pane to its height less 160."
+            "note": "The room that a pane leaves for the documents. A side pane is limited to half the workspace's width less 80, and the bottom pane to its height less 160."
         },
         "stripInset": {
             "value": 4,
-            "note": "A folded strip's padding; its buttons are parts/button's xs, ghost, square, 2 apart."
+            "note": "A folded strip's padding. Its buttons are parts/button's xs, ghost, square, 2 apart."
         },
         "dropEdge": {"value": 32, "note": "An empty pane's edge while a tab is dragged."},
         "insertWidth": {"value": 2, "note": "The line where a dragged tab lands."},
-        "overlayGap": {"value": 48, "note": "How far short of the workspace's width an overlaid pane stops at most."}
+        "overlayGap": {
+            "value": 48,
+            "note": "How far short of the workspace's width a pane over the documents stops at most."
+        }
     },
     "breakpoints": {
         "phone": {
             "width": "below breakpoint-md",
             "formFactors": ["phone 360, 390, 430", "foldable 344"],
             "does": [
-                "The side panes stand as their strips whatever the layout's folded says, and the layout keeps its own value: a press on a strip's button opens the pane over the documents at that panel (anatomy overlay), and its fold button, Escape or a press beside it folds it again.",
-                "No pane draws a resize edge; the bottom pane stays at its size, under the documents or, with bottomSpan full, under the whole row, the side strips included.",
-                "So the page never scrolls sideways at 344 or 390."
+                "The side panes show as their strips, whatever the layout's folded says, and the layout keeps its own value. A press on a strip's button opens the pane over the documents at that panel (anatomy overlay). Its fold button, Escape or a press beside it folds it again.",
+                "No pane draws a resize edge. The bottom pane stays at its size, under the documents. With bottomSpan full, it is under the whole row, with the side strips.",
+                "Thus the page never scrolls sideways at 344 or 390."
             ]
         }
     },
     "states": {
-        "rest": {"means": "The panes open at their sizes around the documents."},
+        "rest": {"means": "The panes are open at their sizes around the documents."},
         "folded": {
-            "means": "A pane folded to its strip at its edge.",
+            "means": "A pane is folded to its strip at its edge.",
             "reached": "the fold button, the pane menu's fold, folded in the layout"
         },
         "maximized": {
-            "means": "One pane given the whole workspace: the other panes and the documents are hidden (the documents kept mounted), and the fold button stands as restore, pressed.",
+            "means": "One pane has the whole workspace. The other panes and the documents are hidden (the documents stay mounted), and the fold button shows as restore, pressed.",
             "reached": "a double click on a tab, the pane menu's maximize, maximized in the layout"
         },
         "dragging": {
-            "means": "A tab is being dragged: a copy of its title follows the pointer on a card, the tab itself is drawn at half opacity, and every empty pane shows its drop edge.",
-            "reached": "a press that moves on a tab or a strip button, a finger held still on one (where the drag engine starts a drag only on a move, the tab lifts with the finger's first move after the hold, and a move sooner drags nothing: sokkel-egui's proposal f90), Space or Enter on the shown tab"
+            "means": "A tab is dragged. A copy of its title follows the pointer on a card, the tab itself is drawn at half opacity, and every empty pane shows its drop edge.",
+            "reached": "a press that moves on a tab or a strip button, a finger held on one without a move, Space or Enter on the shown tab. Some drag engines start a drag only on a move. There, the tab lifts with the finger's first move after the hold, and an earlier move drags nothing (sokkel-egui's proposal f90)"
         },
         "dropOver": {
-            "means": "A dragged tab is over a pane, a strip or a drop edge, which it would join at its end: the place takes hover with a 2 wide ring inside it in ring.",
+            "means": "A dragged tab is over a pane, a strip or a drop edge. If it is dropped, it goes to the end of that place. The place shows hover with a 2 wide ring inside it in ring.",
             "reached": "dragging over it"
         },
         "insertOver": {
@@ -125,7 +131,7 @@
             "reached": "dragging over a tab"
         },
         "overlay": {
-            "means": "On a phone, a side pane open over the documents.",
+            "means": "On a phone, a side pane is open over the documents.",
             "reached": "a press on a side strip's button, below breakpoint-md"
         }
     },
@@ -142,7 +148,7 @@
         "stripButton": {
             "rest": {
                 "ink": "muted-foreground",
-                "note": "parts/button's ghost variant; a title without an icon in text.2xs at 500, uppercase and tracked wide."
+                "note": "parts/button's ghost variant. A title without an icon is in text.2xs at 500, uppercase and tracked wide."
             }
         },
         "dropEdge": {
@@ -157,39 +163,42 @@
         },
         "insert": {"rest": {"ground": "primary", "note": "Drawn only while a dragged tab is over a tab."}},
         "overlay": {
-            "rest": {"ground": "sidebar", "note": "With the pop shadow, over the documents; drawn only on a phone."}
+            "rest": {
+                "ground": "sidebar",
+                "note": "With the pop shadow, over the documents. It is drawn only on a phone."
+            }
         }
     },
     "keyboard": [
         {
             "keys": ["Escape"],
-            "does": "Gives the room back from a maximized pane, wherever the focus is outside a menu or a dialog.",
+            "does": "Restores a maximized pane, wherever the focus is outside a menu or a dialog.",
             "when": "a pane is maximized"
         },
         {
             "keys": ["Escape"],
-            "does": "Folds a side pane open over the documents again.",
+            "does": "Folds a side pane that is open over the documents.",
             "when": "a side pane is open over the documents"
         },
         {
             "keys": ["Space", "Enter"],
-            "does": "Picks the tab up to move it, the focus going to the workspace while it is carried; on a tab not shown they show it, as pane-tabs does.",
+            "does": "Picks the tab up to move it. The focus goes to the workspace while the tab is carried. On a tab that is not shown, these keys show it, as in pane-tabs.",
             "when": "the shown tab has focus"
         },
         {
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
-            "does": "Carries the tab to the nearest tab, pane, strip or drop edge that way.",
+            "does": "Carries the tab to the nearest tab, pane, strip or drop edge in that direction.",
             "when": "a tab is picked up"
         },
         {
             "keys": ["Space", "Enter"],
-            "does": "Lets the tab go where it is, before the tab it is over or at the end of the pane, and gives the focus back to it.",
+            "does": "Drops the tab where it is, before the tab that it is over or at the end of the pane. The tab gets the focus again.",
             "when": "a tab is picked up"
         },
         {"keys": ["Escape"], "does": "Puts the tab back.", "when": "a tab is picked up"},
         {
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter"],
-            "does": "Resizes the pane 16 a press, to its least or its most, or back to its default (parts/resize-handle).",
+            "does": "Resizes the pane 16 for each press, to its least or its most, or back to its default (parts/resize-handle).",
             "when": "a pane's edge has focus"
         }
     ],
@@ -239,37 +248,37 @@
     },
     "appText": {"panels": "Each panel's title, its icon and its content.", "children": "The documents."},
     "cells": {
-        "width": "The box it is given, whole: the panes in columns and rows, the documents the rest.",
+        "width": "All of the box that it is given: the panes in columns and rows, and the documents in the remaining cells.",
         "density": "Nothing changes: the panes keep their sizes in columns and rows.",
         "pieces": {
             "pane": {
-                "width": "A side pane its size in columns (280 and 300 px: 33 and 36), the bottom pane its size in rows (200 px: 12).",
-                "note": "On sidebar. Its last column toward the documents (the bottom's first row) is the 1 px rule in the pane's rule, the box's down or rule, and that cell line is also its resize edge: a cell cannot hold a rule and a handle beside it. Inside, parts/pane-tabs at sm (two rows), its end three columns for the fold button, then the shown panel's rows, the app's. A side pane is held to half the workspace less 10 columns (80 px), the bottom pane to its height less 10 rows (160 px); a pane too short for its strip draws its ground alone. dropOver: its flat ground with focus-ring-start and focus-ring-end in ring in its first and last columns, round the whole pane."
+                "width": "A side pane has its size in columns (280 and 300 px: 33 and 36). The bottom pane has its size in rows (200 px: 12).",
+                "note": "On sidebar. Its last column toward the documents (the bottom's first row) is the 1 px rule in the pane's rule, the box's down or rule. That line of cells is also its resize edge, because a cell cannot have a rule and a handle beside it. Inside is parts/pane-tabs at sm (two rows), with three columns at its end for the fold button. Then there are the shown panel's rows, which are the app's. A side pane is limited to half the workspace less 10 columns (80 px), and the bottom pane to its height less 10 rows (160 px). A pane too short for its strip draws only its ground. dropOver: its flat ground, with focus-ring-start and focus-ring-end in ring in its first and last columns, around the whole pane."
             },
             "end": {
                 "width": "parts/button's ghost xs icon buttons, three columns each.",
-                "note": "Fold is panel-left-close, panel-right-close or panel-bottom-close by the side; restore minimize-2, pressed."
+                "note": "Fold is panel-left-close, panel-right-close or panel-bottom-close, by the side. Restore is minimize-2, pressed."
             },
             "menu": {
-                "note": "Maximize and restore are the pane menu's, and a double click on a tab maximizes its pane or gives it back, read by the renderer's clock (index.json's pointer rule). From sokkel-tui's proposal, section c84."
+                "note": "The pane menu has maximize and restore. A double click on a tab also maximizes its pane or restores it, read by the renderer's clock (index.json's pointer rule). From sokkel-tui's proposal, section c84."
             },
             "edge": {
-                "note": "Focused, hovered or dragged: scroll-thumb in primary down a side's edge, rule-heavy across the bottom's, as the rail's edge is drawn; without color the focus ring's glyph. The arrows step 16 px: 2 columns at a side, a row at the bottom (16 px is less than a row, 17); Home and End go to the least and the most, Enter or a double click back to the side's default; a drag on it resizes by whole cells. Not drawn on a phone."
+                "note": "With the focus, under the pointer or dragged: scroll-thumb in primary down a side's edge, and rule-heavy across the bottom's, as the rail's edge is drawn. Without color, it is the focus ring's glyph. The arrows step 16 px: 2 columns at a side, a row at the bottom (16 px is less than a row, 17). Home and End go to the least and the most. Enter or a double click goes back to the side's default. A drag on it resizes by whole cells. It is not drawn on a phone."
             },
             "strip": {
-                "note": "At its edge on sidebar with the pane's rule. At a side three columns and the rule (4 px of inset is no cell): the open button at its top (panel-left-open or panel-right-open), then a button a row for each panel (2 px apart is no row). At the bottom a row under the rule: the open button (panel-bottom-open), then the buttons across a column apart. dropOver as a pane's."
+                "note": "At its edge on sidebar with the pane's rule. At a side, it is three columns and the rule (4 px of inset is no cell). The open button is at its top (panel-left-open or panel-right-open), then each panel has a button on a row (2 px apart is no row). At the bottom, it is a row under the rule: the open button (panel-bottom-open), then the buttons across, a column apart. dropOver is as a pane's."
             },
             "stripButton": {
-                "note": "Its panel's icon in three columns, or its title in upper case: down the column a letter a row at a side (a cell has no rotated text), across at the bottom. The small capitals' size and tracking have no cell form. Its title is said in the status line."
+                "note": "Its panel's icon in three columns, or its title in upper case. At a side, the title goes down the column, a letter on each row (a cell has no rotated text). At the bottom, it goes across. The small capitals' size and tracking have no cell form. The status line shows its title."
             },
             "dropEdge": {
-                "note": "While a tab is carried an empty pane shows it: 4 columns at a side (32 px), 2 rows at the bottom, on sidebar with its rule, the drop word in upper case in muted-foreground, a letter a row down a side. dropOver as a pane's."
+                "note": "While a tab is carried, an empty pane shows it: 4 columns at a side (32 px), 2 rows at the bottom, on sidebar with its rule. The drop word is in upper case in muted-foreground, a letter on each row down a side. dropOver is as a pane's."
             },
             "insert": {
-                "note": "focus-mark in primary in the cell before the tab it lands in front of (2 px is a column at most)."
+                "note": "focus-mark in primary, in the cell before the tab that the carried tab lands in front of (2 px is a column at most)."
             },
             "overlay": {
-                "note": "Below 90 columns (breakpoint-md) the side panes stand as their strips; a strip's button opens its pane over the documents from its edge at its size, at most the workspace less 6 columns (48 px), the strip beside it; Escape, its fold button or a press beside it folds it. No edge is drawn. The pop shadow has no cell form: the pane's own ground and rule mark it."
+                "note": "Below 90 columns (breakpoint-md), the side panes show as their strips. A strip's button opens its pane over the documents from its edge at its size, at most the workspace less 6 columns (48 px), with the strip beside it. Escape, its fold button or a press beside it folds it. No edge is drawn. The pop shadow has no cell form: the pane's own ground and rule mark it."
             }
         },
         "glyphs": [
@@ -288,14 +297,14 @@
             "panel-bottom-open",
             "minimize-2"
         ],
-        "note": "Carrying a tab: Space or Enter on the shown tab picks it up; the arrows go to the nearest place that way (a tab, a pane's end, a strip or a drop edge, by the cells' centers), Space or Enter lets it go, Escape puts it back. A pane's end is the strip's room after its last tab. The carried tab is drawn in faint (half opacity has no cell form); the copy that follows the pointer is the status line's words (Move Runs to the bottom, Console: Drop here). A tab dragged by the pointer off its cell (parts/pane-tabs hands out the drag) is carried the same way to the place under the pointer: a tab, an open pane anywhere else (its end), a folded strip or an empty pane's drop edge; over none the status line says its title alone and it would go back; let go, it lands, and Escape puts it back. Remembering the layout under id is the app's where a renderer has no browser storage: a terminal app keeps it where it keeps the look, under dock-layout.<id> in the web's shape (each side's panels, shown panel, size and folded, the maximized side and the closed panels). From sokkel-tui's proposal, sections c53 and c84."
+        "note": "To carry a tab: Space or Enter on the shown tab picks it up. The arrows go to the nearest place in that direction (a tab, a pane's end, a strip or a drop edge, by the cells' centers). Space or Enter drops it, and Escape puts it back. A pane's end is the strip's room after its last tab. The carried tab is drawn in faint (half opacity has no cell form). The status line's words are the copy that follows the pointer (Move Runs to the bottom, Console: Drop here). The pointer can also drag a tab off its cell (parts/pane-tabs gives the drag). The tab is then carried in the same way to the place under the pointer: a tab, an open pane anywhere else (its end), a folded strip or an empty pane's drop edge. Over none of these, the status line shows only its title, and the tab would go back. When the pointer releases it, it lands, and Escape puts it back. Where a renderer has no browser storage, the app remembers the layout under id. A terminal app keeps it where it keeps the look, under dock-layout.<id> in the web's shape. That is each side's panels, shown panel, size and folded, the maximized side and the closed panels. From sokkel-tui's proposal, sections c53 and c84."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Tabs drag on the library's drag engine (DragDrop, dnd-kit): each tab is a thing that drags and a place that takes one, drawn through PaneTabs' renderTab; each pane, strip and drop edge is a place too, the smallest under the pointer winning.",
-            "Resizing uses ResizeHandle on each pane, as every other panel's edge does, rather than nested resizable panel groups: the panes are boxes of their own size around a flexible middle, so each needs one edge.",
-            "dockLayoutReduce is the layout's steps as a pure function (show, move, reopen, fold, open, maximize, close, resize), which an app may take itself; dockLayout makes a given layout whole for the panels it has.",
-            "While a tab is carried from the keyboard the focus rests on the workspace, since Base UI's tablist would otherwise take the arrows."
+            "Tabs drag on the library's drag engine (DragDrop, dnd-kit). Each tab can be dragged and is also a place that takes a tab. It is drawn through PaneTabs' renderTab. Each pane, strip and drop edge is a place too, and the smallest place under the pointer is used.",
+            "ResizeHandle on each pane resizes it, as on every other panel's edge. Nested resizable panel groups are not used: the panes are boxes of their own size around a flexible middle, so each needs one edge.",
+            "dockLayoutReduce is the layout's steps as a pure function (show, move, reopen, fold, open, maximize, close, resize), which an app can also use. dockLayout makes a given layout complete for the panels that it has.",
+            "While a tab is carried from the keyboard, the workspace has the focus, because Base UI's tablist would otherwise take the arrows."
         ],
         "sokkel-egui": [
             "DockLayout lives in the add-on crate sokkel-egui-dock, on egui_dock, not in core, so core carries no third-party engine (one engine per job); an app adds the crate to have it. egui_dock draws the tabs, their dragging, the edges and the drop highlight in tokens; the crate draws each pane's end buttons, the folded strips and the phone's pane over the documents.",
@@ -303,8 +312,8 @@
             "The layout remembered under an id is kept in egui's persisted memory under dock-layout.<id>, which eframe saves with the app's storage: every window of the app that draws it reads it again as it draws and is asked to draw again on a change, and a second running copy of the app reads it at its next start."
         ],
         "sokkel-gpui": [
-            "A finger does not pick a tab up by holding it; the pane's menu moves the panel.",
-            "gpui has no live region: where a carried panel stands is on an element of the status role that draws nothing."
+            "A finger that holds a tab does not pick it up. The pane's menu moves the panel.",
+            "gpui has no live region. The place of a carried panel is on an element of the status role that draws nothing."
         ]
     },
     "drift": []

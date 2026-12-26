@@ -72,6 +72,7 @@ import {
 } from '@winterop-com/sokkel-ui/ClipTimeline'
 import { SCHEMA_FORM_WORDS, SchemaForm, useSchemaForm } from '@winterop-com/sokkel-ui/schema/SchemaForm'
 import { DataTable, DATA_TABLE_WORDS, headEntered, headStep, type DataColumn, type DataTableProps } from '@winterop-com/sokkel-ui/DataTable'
+import { opensRowMenu } from '@winterop-com/sokkel-ui/DataTable.shared'
 import {
     DASHBOARD_PANEL_WORDS,
     DashboardGrid,
@@ -1624,6 +1625,18 @@ const TABLE_ADAPTER: Adapter = {
         'Home, End': () => moves(['Home', 'End']),
         'Space (selectable, or onOpen)': () => moves(["' '"]),
         Enter: () => moves(['Enter']),
+        // A row menu opened in the page fetches Base UI's context menu, and its parts then draw in the server drawings with
+        // no root around them. Thus the keys are read here, and `DataTable.row-menu.dom.test.tsx` checks the open menu.
+        'Shift+F10, ContextMenu (rowActions)': () => {
+            const none = { shiftKey: false, altKey: false, ctrlKey: false, metaKey: false }
+            const keys =
+                opensRowMenu({ ...none, key: 'F10', shiftKey: true }) &&
+                opensRowMenu({ ...none, key: 'ContextMenu' }) &&
+                !opensRowMenu({ ...none, key: 'F10' })
+            return keys && /if \(opensRowMenu\(event\)\) \{[^}]*askMenu\(entry\.key\)/.test(DATA_TABLE)
+                ? true
+                : 'the grid does not ask for the menu of the active row on Shift+F10 and on the menu key'
+        },
         ArrowRight: () => moves(['ArrowRight']),
         ArrowLeft: () => moves(['ArrowLeft']),
         'Alt+ArrowUp, Alt+ArrowDown (onReorder, rows drawn as given)': () =>
@@ -1640,7 +1653,7 @@ const TABLE_ADAPTER: Adapter = {
             handleHears('ArrowRight') === '216' && handleHears('ArrowLeft') === '184' && handleHears('Enter') === 'reset'
                 ? true
                 : 'the handle misses a key',
-        'ArrowUp (the table view, a sortable head drawn)': () =>
+        'ArrowUp (the table view, with a sortable head drawn)': () =>
             headEntered(['name', 'state'], 'state') === 'state' &&
             headEntered(['name', 'state'], undefined) === 'name' &&
             inHeads(undefined, ['ArrowUp']).focus === 'name' &&
@@ -2590,7 +2603,7 @@ const TOP_BAR_ADAPTER: Adapter = {
                 ? true
                 : `drawn in another order: ${order.join(', ')}`
         },
-        '/ (a search field that binds it, focus outside a field)': () =>
+        '/ (a search field that binds it, with the focus outside a field)': () =>
             live(createElement(SearchField, { value: '', onValueChange: noop }), (box) => {
                 press(document.body, '/')
                 return document.activeElement === box.querySelector('input')
@@ -3750,20 +3763,21 @@ const DIALOG_ADAPTER: Adapter = {
             })) === 'held, then closes'
                 ? true
                 : 'Escape is not held while the dialog cannot be dismissed, or while busy before the wait',
-        'Enter (the confirm has focus (initialFocus confirm opens on it), not shut or busy)': async () =>
-            firstButton(button())?.tag === 'button' &&
-            (await liveWaiting(
-                createElement(DialogShell, {
-                    open: true,
-                    onOpenChange: noop,
-                    title: 'Rename',
-                    initialFocus: 'confirm',
-                    confirm: { label: 'Save', onConfirm: noop },
-                }),
-                () => until(() => document.activeElement?.textContent === 'Save'),
-            ))
-                ? true
-                : 'the confirm is not a native button, or initialFocus confirm does not focus it',
+        'Enter (the confirm has focus (with initialFocus confirm, the dialog opens with the focus on it), and is not shut or busy)':
+            async () =>
+                firstButton(button())?.tag === 'button' &&
+                (await liveWaiting(
+                    createElement(DialogShell, {
+                        open: true,
+                        onOpenChange: noop,
+                        title: 'Rename',
+                        initialFocus: 'confirm',
+                        confirm: { label: 'Save', onConfirm: noop },
+                    }),
+                    () => until(() => document.activeElement?.textContent === 'Save'),
+                ))
+                    ? true
+                    : 'the confirm is not a native button, or initialFocus confirm does not focus it',
     },
     more: () => {
         const close = cornerClose().layers[1]
@@ -4616,7 +4630,7 @@ const COMMAND_PALETTE_ADAPTER: Adapter = {
             })) === 'run nightly-export open false'
                 ? true
                 : 'a choice made while a command runs is not ignored, or Stop waiting does not close',
-        'Escape (the palette is open, and no command is running or it has run busy-release)': async () =>
+        'Escape (the palette is open, and no command is running or it has run for busy-release)': async () =>
             (await livePalette((page) => {
                 page.key('Escape')
                 return page.said.join(' ')
@@ -4779,7 +4793,7 @@ const SHELL_ADAPTER: Adapter = {
     },
     effect: () => skip('the shell states no effects'),
     keys: {
-        "Mod+K (nothing but the top bar's search results stands over the page)": () =>
+        "Mod+K (nothing is over the page, except the top bar's search results)": () =>
             shellHears('k', { ctrlKey: true }) === 'palette' &&
             onApple(() => shellHears('k', { metaKey: true }) === 'palette' && shellHears('k', { ctrlKey: true }) === 'palette')
                 ? true
@@ -5563,12 +5577,12 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'disabled' ? pieceWhere(emojiTab(emojiPicker(), false), ['disabled']) : skip(`no effect of ${state}`)),
     keys: {
-        'ArrowDown (the search has focus and the grid holds emoji)': () =>
+        'ArrowDown (the search has focus and the grid has emoji)': () =>
             livePicker({}, (box) => {
                 press(box.querySelector('input'), 'ArrowDown')
                 return document.activeElement === emojiCell(box, 0)
             }).then((entered) => (entered ? true : 'Down from the search does not enter the grid')),
-        'Enter (the search has focus and holds a query that found any)': () => {
+        'Enter (the search has focus and has a query that found any)': () => {
             const picked: string[] = []
             return livePicker({ defaultQuery: 'thumbs', onSelect: (_, name) => picked.push(name) }, (box) => {
                 press(box.querySelector('input'), 'Enter')
@@ -5987,7 +6001,7 @@ const COMPOSER_ADAPTER: Adapter = {
         'Enter (the text has focus on a touch screen)': () =>
             readsTouchOnce(COMPOSER) && touchScreen() ? true : 'a touch screen is not read once from a coarse pointer with no hover',
         ...MENTION_PROBES,
-        'Escape (a dictation hears, transcribes or has failed)': () => {
+        'Escape (a dictation listens, transcribes or has failed)': () => {
             const cancels = (state: 'idle' | 'recording' | 'transcribing' | 'error') => {
                 const props = {
                     value: '',
@@ -8951,7 +8965,7 @@ const DATE_FIELD_ADAPTER: Adapter = {
                 ? true
                 : 'the input, the clear or the pick button is out of the tab order'
         },
-        'Alt+ArrowDown (the input has focus and the field can be changed)': () =>
+        'Alt+ArrowDown (the input has focus and the user can change the field)': () =>
             opensOnAltDown(DateField, { id: 'first-run', label: 'First run', value: '2026-11-09', onValueChange: noop })
                 ? true
                 : 'Alt+ArrowDown does not open the calendar',
@@ -10147,7 +10161,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
             })
                 ? true
                 : 'Replace does not open the input and move focus into it',
-        'Escape (the input of a sealed field that can be changed has focus)': () => {
+        'Escape (the input of a sealed field that a user can change has focus)': () => {
             // What Escape in the input does: the values the field hears, then `sealed` once Replace is back with the focus.
             const escape = (props: Partial<SecretFieldProps>) => {
                 const said: string[] = []
@@ -10437,7 +10451,7 @@ const TIME_FIELD_ADAPTER: Adapter = {
                 ? true
                 : 'the input, the clear or the pick button is out of the tab order'
         },
-        'Alt+ArrowDown (the input has focus and the field can be changed)': () =>
+        'Alt+ArrowDown (the input has focus and the user can change the field)': () =>
             opensOnAltDown(TimeField, { id: 'starts', label: 'Starts', value: '14:30', onValueChange: noop })
                 ? true
                 : 'Alt+ArrowDown does not open the list',
@@ -11544,7 +11558,7 @@ const PROMPT_ADAPTER: Adapter = {
     paint: () => undefined,
     effect: () => undefined,
     keys: {
-        'Enter (the field has focus, and Submit is not shut or busy)': () =>
+        'Enter (the field has focus, and Submit is not disabled or busy)': () =>
             promptSubmits({ defaultValue: 'harbor' }) === 'harbor' &&
             promptSubmits({}) === '' &&
             promptSubmits({ defaultValue: 'harbor', busy: true }) === '' &&
@@ -12944,24 +12958,19 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
  * and must, or the entry is stale. A function instead says whether the difference is still there,
  * for a drift no class or word shows.
  */
-const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {}
-
-/** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
-const PENDING: Record<string, Record<string, string>> = {
-    'period-picker': {
-        'words.otherType': 'spec change pending',
-        'words.otherType with {"id":"2026W45","its":"weekly","wanted":"monthly","example":"202611"}': 'spec change pending',
-        'words.otherType with {"id":"2026Q4","its":"quarterly","wanted":"yearly","example":"2026"}': 'spec change pending',
-        'messages.otherType': 'spec change pending',
-        'messages.otherType with {"id":"2026W45","its":"weekly","wanted":"monthly","example":"202611"}': 'spec change pending',
-        'messages.otherType with {"id":"2026Q4","its":"quarterly","wanted":"yearly","example":"2026"}': 'spec change pending',
-    },
-    'picture-zones': {
-        'words.drawing': 'spec change pending',
-        'messages.drawing': 'spec change pending',
-        'messages.drawing says': 'spec change pending',
+const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {
+    'street-map': {
+        // The light and the dark base map are styles of a tile host, read by their address.
+        'a look made of tokens': () =>
+            ['positron', 'dark'].every((style) =>
+                MAPS_SOURCE('basemap.ts').includes(`style: 'https://tiles.openfreemap.org/styles/${style}'`),
+            ),
+        'streets from the app': () => !/^\s+streets\??:/m.test(MAPS_SOURCE('MapView.tsx')),
     },
 }
+
+/** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
+const PENDING: Record<string, Record<string, string>> = {}
 
 // Markdown view
 
@@ -14148,6 +14157,25 @@ const ZONE_LAYER_ADAPTER: Adapter = {
             }),
         ]
     },
+}
+
+// Street map
+
+/**
+ * The street map is a preview part that sokkel-ui does not have as a part of its own. `MapView` draws a
+ * base map in its place, and the spec's drift entries say what differs (see `DRIFT`).
+ */
+const STREET_MAP_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: {
+        scheme: skip('MapView has no scheme: SCHEME_BASEMAPS is the base map for page, and DARK_BASEMAP is the base map for dark'),
+    },
+    size: () => skip('a preview part: its sizes may still move'),
+    paint: () => skip('a preview part: its paints may still move'),
+    effect: () => skip('the street map states no effects'),
+    keys: {},
 }
 
 // Coverage layer
@@ -20103,6 +20131,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'map-area': MAP_AREA_ADAPTER,
     'map-search': MAP_SEARCH_ADAPTER,
     'zone-layer': ZONE_LAYER_ADAPTER,
+    'street-map': STREET_MAP_ADAPTER,
     'coverage-layer': COVERAGE_LAYER_ADAPTER,
     'link-layer': LINK_LAYER_ADAPTER,
     'track-glyph': TRACK_GLYPH_ADAPTER,

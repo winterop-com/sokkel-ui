@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "6bfea0d",
-            "note": "TransformTools is in the add-on crate sokkel-egui-scene: the five tools (select, move, rotate, scale, box) as Lucide icon toggles in a column or a row (orientation), the pressed one in primary at 15 percent with the primary ink, a tooltip naming each with its key (Q, W, E, R) in a key cap, tools to give fewer, the sm and md sizes (finger-sized on a phone), value, defaultValue and onValueChange, and the canvas's tool when drawn over a SceneCanvas. One Tab stop, the focused tool or else the pressed one; the arrows move the focus along it, wrapping, Enter or Space picks."
+            "note": "TransformTools is in the add-on crate sokkel-egui-scene. It has the five tools (select, move, rotate, scale, box) as Lucide icon toggles in a column or a row (orientation). The pressed one is in primary at 15 percent with the primary ink. A tooltip names each with its key (Q, W, E, R) in a key cap. It has tools to give fewer, the sm and md sizes (touch targets on a phone), value, defaultValue and onValueChange. When it is drawn over a SceneCanvas, it has the canvas's tool. It is one Tab stop: the focused tool, or else the pressed one. The arrows move the focus along it and wrap. Enter or Space picks."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "In the scene crate: three-column toggles down or across, keys Q W E R."
+            "note": "In the scene crate: three-column toggles down or across, with keys Q W E R."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The tool bar of a 3D viewport: select, move, rotate, scale and rect as icon buttons, one pressed. Each is named in a tooltip with the key that picks it in a scene-canvas (Q, W, E, R). tools offers fewer. Inside a scene-canvas and without value it shows and sets the canvas's own tool, so the keys and the bar agree; elsewhere it holds the tool itself or follows value. sokkel-ui's TransformTools, in the scene add-on, on the core's toggle group.",
+    "summary": "The tool bar of a 3D viewport: select, move, rotate, scale and rect as icon buttons, with one pressed. A tooltip names each with the key that picks it in a scene-canvas (Q, W, E, R). With tools, it offers fewer. Inside a scene-canvas and without value, it shows and sets the canvas's own tool, so the keys and the bar agree. Elsewhere, it keeps the tool itself or follows value. This is sokkel-ui's TransformTools, in the scene add-on, on the core's toggle group.",
     "sources": {
         "sokkel-ui": [
             "packages/scene/src/TransformTools.tsx (TransformTools, TransformToolsProps)",
@@ -31,26 +31,26 @@
         ]
     },
     "anatomy": {
-        "group": "The buttons in a toggle group named by the label word, 2 apart, down by default or the way its viewport-overlay runs.",
-        "tool": "One tool: its icon at 14 (16 at md), at least square at a size's control height, 10 in at its sides; pressed, washed in primary at 15 percent with its icon in primary-ink. Named by its word.",
-        "tooltip": "On hover and focus: the tool's word and its key in a kbd (none for rect), opening into the viewport (to the right of a bar down the left, and so on)."
+        "group": "The buttons in a toggle group named by the label word, 2 apart. They run down by default, or in the direction of the viewport-overlay that they are in.",
+        "tool": "One tool: its icon at 14 (16 at md), at least square at a size's control height, 10 in at its sides. When pressed, it has a wash in primary at 15 percent, with its icon in primary-ink. It is named by its word.",
+        "tooltip": "On hover and focus: the tool's word and its key in a kbd (none for rect). It opens into the viewport (to the right of a bar down the left, and so on)."
     },
     "standsOn": {"default": "popover"},
     "options": {
         "value": {
             "values": ["select", "move", "rotate", "scale", "rect"],
-            "does": "The tool in use, held from outside with onValueChange. Inside a scene-canvas and without it, the canvas's tool."
+            "does": "The tool in use, kept by the app with onValueChange. Inside a scene-canvas and without value, it is the canvas's tool."
         },
         "defaultValue": {
             "values": ["select", "move", "rotate", "scale", "rect"],
             "default": "move",
-            "does": "The tool at the start when value is not given and it stands outside a scene-canvas."
+            "does": "The tool at the start, when value is not given and the bar is outside a scene-canvas."
         },
-        "onValueChange": {"type": "callback", "does": "Hears the tool picked by a press."},
-        "tools": {"type": "rows", "does": "The tools offered, in this order; all five by default."},
+        "onValueChange": {"type": "callback", "does": "Tells the app the tool that a press picks."},
+        "tools": {"type": "rows", "does": "The tools that the bar offers, in this order. By default, all five."},
         "orientation": {
             "values": ["horizontal", "vertical"],
-            "does": "The way the buttons run; the bar's way inside a viewport-overlay, else down."
+            "does": "The direction in which the buttons run. Inside a viewport-overlay, it is the bar's direction, else down."
         },
         "size": {
             "values": ["sm", "md"],
@@ -66,7 +66,7 @@
             "icon": 14,
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "Each button at least square."
+            "note": "Each button is at least square."
         },
         "md": {
             "height": "density.control",
@@ -80,7 +80,7 @@
     "layout": {"gap": 2},
     "states": {
         "rest": {"means": "A tool not in use."},
-        "hover": {"means": "The pointer over a tool.", "reached": "pointer over"},
+        "hover": {"means": "The pointer is over a tool.", "reached": "pointer over"},
         "pressed": {
             "means": "The tool in use.",
             "reached": "a press, value, the canvas's tool",
@@ -102,19 +102,19 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the pressed tool; Tab again leaves the group."},
+        {"keys": ["Tab"], "does": "Reaches the pressed tool. A second Tab leaves the group."},
         {
             "keys": ["ArrowDown", "ArrowRight"],
-            "does": "Moves focus to the next tool, wrapping.",
+            "does": "Moves the focus to the next tool, and wraps.",
             "when": "a tool has focus"
         },
         {
             "keys": ["ArrowUp", "ArrowLeft"],
-            "does": "Moves focus to the tool before, wrapping.",
+            "does": "Moves the focus to the tool before, and wraps.",
             "when": "a tool has focus"
         },
         {"keys": ["Enter", "Space"], "does": "Picks the focused tool.", "when": "a tool has focus"},
-        {"keys": ["Click"], "does": "Picks the tool; pressing the tool in use keeps it."}
+        {"keys": ["Click"], "does": "Picks the tool. A press on the tool in use keeps it."}
     ],
     "words": {
         "label": "Tools",
@@ -136,21 +136,21 @@
     "cells": {
         "rows": 1,
         "padX": 1,
-        "width": "Three columns a tool across, or three columns down.",
+        "width": "Across, three columns for each tool. Down, three columns.",
         "density": "Nothing changes: a tool is one row.",
         "sizes": {"sm": {"rows": 1, "padX": 1}, "md": {"rows": 1, "padX": 1}},
         "pieces": {
             "group": {
-                "note": "Down by default, a tool a row with no row between them (2 px); across, a column between tools (2 px). The viewport overlay it stands in is the app's (its popover box)."
+                "note": "Down by default: each tool is a row, with no row between (2 px). Across, there is a column between tools (2 px). The viewport overlay that it is in is the app's (its popover box)."
             },
             "tool": {
                 "rows": 1,
                 "padX": 1,
-                "width": "3 columns: a column of padding each side (10 px) and the icon, at least square.",
-                "note": "Rest has no ground of its own (it stands on the bar's popover); hover on its flat hover ground; pressed on its flat primary/15 with primary-ink, and bold without color, the icon being all a cell can mark. Focus: the ring has an offset, so focus-ring-start and focus-ring-end in ring stand in the cell beside each end of the tool, outside it (the overlay's padding holds them down the bar, the gap across it); without color the tool in reverse video."
+                "width": "3 columns: a column of padding on each side (10 px) and the icon, at least square.",
+                "note": "At rest it has no ground of its own (it is on the bar's popover). Hover is on its flat hover ground. Pressed is on its flat primary/15 with primary-ink. Without color it is bold, because the icon is all that a cell can mark. Focus: the ring has an offset, so focus-ring-start and focus-ring-end in ring are in the cell beside each end of the tool, outside it. Down the bar they are in the overlay's padding, and across they are in the gap. Without color, the tool is in reverse video."
             },
             "tooltip": {
-                "note": "No floating box: the status line says a tool's word and its key (Scale, R; rect has none), as a tooltip with a key cap would (principle 23)."
+                "note": "There is no floating box. The status line shows a tool's word and its key (Scale, R; rect has none), as a tooltip with a key cap does (principle 23)."
             }
         },
         "glyphs": [
@@ -162,12 +162,12 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "A renderer without a scene canvas holds the tool in the app: the bar holds no canvas's tool, the app keeps it and gives it as the value. Q, W, E and R are matched by the character typed, in either case, for an app whose viewport takes them. From sokkel-tui's proposal, section c51."
+        "note": "In a renderer without a scene canvas, the app keeps the tool. The bar has no canvas's tool, so the app gives the tool as the value. Q, W, E and R are matched by the typed character, in either case, for an app whose viewport takes them. From sokkel-tui's proposal, section c51."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Base UI's toggle group with one value; a press on the pressed tool does not unpress it.",
-            "The keys Q, W, E and R belong to the scene-canvas, which this bar follows; the bar shows them in its tooltips."
+            "Base UI's toggle group with one value. A press on the pressed tool does not clear it.",
+            "The keys Q, W, E and R belong to the scene-canvas, which this bar follows. The bar shows them in its tooltips."
         ],
         "sokkel-egui": [
             "TransformTools lives in the add-on crate sokkel-egui-scene; the key cap in its tooltips is core's tooltip_keys."

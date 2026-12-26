@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "6bfea0d",
-            "note": "CameraControl: the pad, the home button, the zoom and the wrapping presets, a group named by words.presets, the pressed one marked. The keys as the spec reads them: the pad is one stop, its direction buttons out of the Tab order; an arrow held on it turns the camera that way, two held together on the diagonal between them, opposite arrows cancelling, every arrow let go stopping it, a key's repeats not counted; Home on the pad sends the camera home, as the home button does (off without home); Enter or Space held on a zoom button zooms until it is let go."
+            "note": "CameraControl has the pad, the home button, the zoom and the wrapping presets. The presets are a group named by words.presets, with the pressed one marked. The keys are as the spec reads them. The pad is one stop, and its direction buttons are out of the Tab order. An arrow held on it turns the camera that way, and two held together turn it on the diagonal between them. Opposite arrows cancel, the release of every arrow stops the camera, and a key's repeats do not count. Home on the pad sends the camera home, as the home button does (off without home). Enter or Space held on a zoom button zooms until it is released."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6e84d0f",
-            "note": "Drawn as its cells note says: the pad, the zoom and the wrapping presets. Held from the keyboard until 500 ms after the last press, or at a reported release (kitty); by the pointer until its release, the keys waiting for it as the web's do. As proposal c107 reads the keys: Home on the focused pad sends the camera home, as the home button does, each press of it (a terminal's repeats among them, which nothing tells apart); without onHome (home(false)) the home button is off and no stop, and Home does nothing; Enter or Space on a zoom button zooms while its presses keep coming. A held button is drawn in its hover paint; without color the held state does not show."
+            "note": "The pad, the zoom and the wrapping presets are drawn as its cells note gives. A key holds a control until 500 ms after the last press, or until a reported release (kitty). The pointer holds a control until its release, and the keys wait for it as the web's do. The next points are as proposal c107 reads the keys. Home on the focused pad sends the camera home, as the home button does, on each press. A terminal's repeats count as presses, because nothing tells them apart. Without onHome (home(false)), the home button is off and is not a stop, and Home does nothing. Enter or Space on a zoom button zooms while its presses continue to come. A held button is drawn in its hover paint; without color, the held state does not show."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The controls of a camera that turns and zooms: a pad of eight directions around a home button, a zoom in and out beside it, and the camera's presets under them. A direction or a zoom acts for as long as it is held.",
+    "summary": "The controls of a camera that turns and zooms. A pad has eight directions around a home button, with a zoom in and out beside it and the camera's presets under them. A direction or a zoom acts for as long as it is held.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/CameraControl.tsx"],
         "sokkel-gpui": [
@@ -27,23 +27,26 @@
     },
     "anatomy": {
         "container": "A column 12 apart: the pad and the zoom in a row 12 apart, then the presets.",
-        "pad": "A grid of three by three icon buttons (parts' button, secondary, square at md) 4 apart on muted/60, padded 6, rounded by radius-surface: up and left, up, up and right; left, home (ghost), right; down and left, down, down and right, each an arrow pointing its way and named by its word.",
+        "pad": "A grid of three by three icon buttons (parts' button, secondary, square at md) 4 apart on muted/60, padded 6, rounded by radius-surface. The rows are: up and left, up, up and right; left, home (ghost), right; down and left, down, down and right. Each direction is an arrow that points its way, and is named by its word.",
         "zoom": "With onZoom: a column of two icon buttons (secondary) 4 apart, zoom in over zoom out.",
-        "presets": "With presets: a row of small buttons (outline; the one the camera stands at secondary) 4 apart, wrapping, each the preset's name."
+        "presets": "With presets: a row of small buttons 4 apart, which wraps. Each button is the preset's name, in outline. The preset that the camera is at is in secondary."
     },
     "standsOn": {"default": "background"},
     "options": {
         "onMove": {
             "type": "callback",
-            "does": "Called with a direction (pan and tilt, each -1, 0 or 1) while one is held, and nothing once it is let go."
+            "does": "Called with a direction (pan and tilt, each -1, 0 or 1) while one is held, and with nothing when it is released."
         },
-        "onZoom": {"type": "callback", "does": "Called with 1 or -1 while a zoom is held, and 0 once it is let go."},
+        "onZoom": {
+            "type": "callback",
+            "does": "Called with 1 or -1 while a zoom is held, and with 0 when it is released."
+        },
         "onHome": {
             "type": "callback",
-            "does": "Called by the home button, and by Home while the pad has focus: sends the camera to its home place, zoomed out to the start."
+            "does": "Called by the home button, and by Home while the pad has focus. It sends the camera to its home place, zoomed out to the start."
         },
         "presets": {"type": "rows", "does": "The places the camera keeps, each with its id and name."},
-        "preset": {"type": "text", "does": "The preset the camera stands at."},
+        "preset": {"type": "text", "does": "The preset that the camera is at."},
         "onPreset": {"type": "callback", "does": "Called with a preset's id when it is pressed."},
         "disabled": {"type": "boolean", "default": false, "does": "Turns every control off."}
     },
@@ -51,12 +54,12 @@
     "states": {
         "rest": {"means": "Every control ready."},
         "held": {
-            "means": "A direction or a zoom held: the camera told to turn or zoom until it is let go.",
+            "means": "A direction or a zoom is held. The camera gets the order to turn or zoom until it is released.",
             "reached": "pointer down on it, an arrow key down on the pad, or Enter or Space down on a zoom button"
         },
         "disabled": {"means": "Every control off.", "reached": "disabled"},
         "focus": {
-            "means": "Keyboard focus on the pad or a button: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside it.",
+            "means": "Keyboard focus on the pad or a button. The focus outline is in ring, focus-ring-width wide, focus-ring-offset outside it.",
             "reached": "Tab",
             "on": "keyboard"
         }
@@ -71,7 +74,7 @@
         {"keys": ["Tab"], "does": "Reaches the pad, the home button, the zoom and each preset in turn."},
         {
             "keys": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
-            "does": "Turns the camera that way while held, and stops it when every arrow is let go. Two arrows held together turn it on the diagonal between them (ArrowUp with ArrowLeft is up and left); opposite arrows cancel each other.",
+            "does": "Turns the camera that way while held, and stops it when every arrow is released. Two arrows held together turn it on the diagonal between them (ArrowUp with ArrowLeft is up and left). Opposite arrows cancel each other.",
             "when": "the pad has focus"
         },
         {
@@ -81,7 +84,7 @@
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Zooms that way while held, and stops when let go, as a press does.",
+            "does": "Zooms that way while held, and stops when released, as a press does.",
             "when": "a zoom button has focus"
         }
     ],
@@ -118,25 +121,25 @@
     "appText": {"preset": "Each preset's name."},
     "cells": {
         "gap": 1,
-        "width": "The pad's 13 columns (three buttons of 3, a column apart, padded a column across), a column, then the zoom's 3.",
-        "density": "The pad and the zoom keep their rows. The blank row between them and the presets (12 px) is there at regular and gone at compact.",
+        "width": "The pad's 13 columns (three buttons of 3, a column apart, padded a column across), a column, then the 3 columns of the zoom.",
+        "density": "The pad and the zoom keep their rows. The blank row between them and the presets (12 px) is there at regular, and is not there at compact.",
         "pieces": {
             "pad": {
                 "rows": 3,
                 "padX": 1,
                 "padY": 0,
                 "gap": 1,
-                "note": "Three rows of three icon buttons (parts/button's secondary, 3 columns: the glyph padded a column each side), a column apart (4 px), on the pad's flat ground padded a column across and no row down (6 px): diagonal-up-left, arrow-up, diagonal-up-right; arrow-left, house (ghost), arrow-right; diagonal-down-left, arrow-down, diagonal-down-right."
+                "note": "Three rows of three icon buttons (parts/button's secondary, 3 columns: the glyph with a column of padding on each side), a column apart (4 px). They are on the pad's flat ground, padded a column across and no row down (6 px). The rows are: diagonal-up-left, arrow-up, diagonal-up-right; arrow-left, house (ghost), arrow-right; diagonal-down-left, arrow-down, diagonal-down-right."
             },
             "zoom": {
                 "rows": 2,
                 "gap": 0,
-                "note": "A column of two icon buttons a column right of the pad (12 px), zoom-in over zoom-out, in the pad's first two rows."
+                "note": "A column of two icon buttons, a column after the pad (12 px), zoom-in over zoom-out, in the pad's first two rows."
             },
             "presets": {
                 "rows": 1,
                 "gap": 1,
-                "note": "A row of small outline buttons under the pad, a column apart, wrapping to more rows; the one the camera stands at secondary."
+                "note": "A row of small outline buttons under the pad, a column apart, which wraps to more rows. The preset that the camera is at is in secondary."
             }
         },
         "glyphs": [
@@ -156,6 +159,6 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "Held, where the terminal reports no key's release (index.json's cell rules): a direction or a zoom from the keyboard moves while presses keep coming, the terminal's own repeat, and stops 500 ms after the last; under the kitty keyboard protocol with release events the release stops it at once. A pointer press holds until its release, which mouse reporting carries. The arrows on the pad move it; a diagonal only by the pad's buttons, since two arrows held at once never arrive. Keyboard focus on a button is as on any one-row control."
+        "note": "How a control is held where the terminal does not report a key's release (index.json's cell rules): a direction or a zoom from the keyboard acts while its presses continue to come from the terminal's own repeat. It stops 500 ms after the last press. Under the kitty keyboard protocol with release events, the release stops it at once. A pointer press holds the control until its release, which the terminal's mouse reports give. The arrows on the pad move the camera. A diagonal comes only from the pad's buttons, because two arrows held together never arrive. Keyboard focus on a button is as on any one-row control."
     }
 }

@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "6bfea0d",
-            "note": "PictureZones: the zones over the app's picture in their tones with their names. The names are a list (with onSelect) of one Tab stop, the focused name or the picked one or the first, the arrows moving along it and stopping at the ends, Home and End to the first and the last, Enter or Space picking or letting go. While drawing, the layer is an application named by words.drawing; the arrows move a cursor ringed in the picture a hundredth of it (Shift, five), its place said (words.cursor); Enter places a point at it and says so (words.placed), or finishes the zone on its last point; Escape gives it up; said in a polite live region."
+            "note": "PictureZones draws the zones over the app's picture in their tones with their names. The names are a list (with onSelect) with one Tab stop: the focused name, or the picked one, or the first. The arrows move along the list and stop at the ends. Home and End go to the first and the last. Enter or Space picks the zone or clears the pick. During a drawing, the layer is an application named by words.drawing. The arrows move a cursor, which has a ring, by a hundredth of the picture (Shift, five), and its place is announced (words.cursor). Enter places a point at the cursor and announces it (words.placed). On the zone's last point, Enter finishes the zone. Escape cancels it. A polite live region makes these announcements."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "As its cells note says (c28): regions and lines over the app's picture stepped through cells in the box's across and down and glyphs.json's line-rising and line-falling, in the tone's edge (picture-zones.<tone>.rest.container), picked in the heavy box's across and down, a line dashed two cells of three; a region's fill its tone's flat ground, rest.container at rest and selected.container picked, only where no picture is drawn and not in sixteen colors; each name a one-row chip above its first point that no line crosses; the picked zone's handles (one cell, status-dot on terminal), Tab, an arrow to the next cell's middle or a hundredth, the larger step (five hundredths or the fifth cell's middle) on Shift with an arrow where the terminal reports it and on PageUp, PageDown, Home and End, a press and a drag; drawing point by point with the hint and the ring round the layer, a press on the last point's cell or Enter finishing; presses picking a zone. As proposal c107 reads the keys: with selects (onSelect), while not drawing, the names a list of one tab stop before the handles, on the zone the arrows last reached, else the picked one, else the first; the arrows move along the zones in the order given, stopping at the ends, Home and End to the first and the last, Enter or Space picking or letting go; a focused name focus-ring-start and focus-ring-end in the focus ring's flat color in the columns beside its chip, the chip in reverse video without color, none on a name left out for want of room; the status line says words.zones and the zone's name. The drawing cursor a cell in reverse video, in the middle cell at the start, moved a cell by an arrow (five with Shift, or PageUp, PageDown, Home and End; a hundredth before the picture is drawn), kept inside the picture, standing on each point a press adds; Enter placing a point at its cell's middle, and on the last point's cell finishing; the status line says words.cursor as it moves and words.placed as Enter places a point, the hint's words until then. As of 6c966a1, a draw other than the one the state last met starts the drawing afresh, as sokkel-ui's does: the points drawn so far set aside and the cursor back in the middle cell. The crosshair pointer is not asked for (no OSC 22). On the video sheet."
+            "note": "It follows its cells note (c28). Regions and lines are over the app's picture. They are stepped through cells in the box's across and down and glyphs.json's line-rising and line-falling, in the tone's edge (picture-zones.<tone>.rest.container). When picked, they are in the heavy box's across and down. A line is dashed two cells of three. A region's fill is its tone's flat ground, rest.container at rest and selected.container when picked. The fill is drawn only where no picture is drawn, and not in sixteen colors. Each name is a one-row chip above its first point, and no line crosses it. The picked zone has handles (one cell, status-dot on terminal). Tab reaches them, and an arrow moves one to the next cell's middle or a hundredth. The larger step (five hundredths or the fifth cell's middle) is on Shift with an arrow where the terminal reports it, and on PageUp, PageDown, Home and End. A press and a drag move a handle too. A zone is drawn point by point, with the hint and the ring round the layer. A press on the last point's cell or Enter finishes it. Presses pick a zone. The keys follow proposal c107. With selects (onSelect), while nothing is drawn, the names are a list with one tab stop before the handles. The stop is on the zone that the arrows last reached, else the picked one, else the first. The arrows move along the zones in the given order and stop at the ends. Home and End go to the first and the last. Enter or Space picks the zone or clears the pick. A focused name has focus-ring-start and focus-ring-end in the focus ring's flat color in the columns beside its chip. Without color, the chip is in reverse video. A name that is not drawn, because there is no room, has no focus mark. The status line shows words.zones and the zone's name. The drawing cursor is a cell in reverse video, in the middle cell at the start. An arrow moves it a cell (five with Shift, or PageUp, PageDown, Home and End; a hundredth before the picture is drawn). It stays inside the picture and goes to each point that a press adds. Enter places a point at its cell's middle, and finishes on the last point's cell. The status line shows the hint's words at first. Then it shows words.cursor as the cursor moves and words.placed when Enter places a point. As of 6c966a1, if draw is not the one that the state last met, the drawing starts again, as sokkel-ui's does. The points drawn so far are set aside, and the cursor goes back to the middle cell. The part does not ask for the crosshair pointer (no OSC 22). It is on the video sheet."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The parts of a picture a finder watches, drawn over it: regions as tinted shapes and tripwires as lines, each in its tone and named; a viewer picks one, reshapes it by its corners, or draws a new one point by point.",
+    "summary": "The parts of a picture that a finder watches, drawn over it. Regions are tinted shapes and tripwires are lines, each in its tone and with its name. A viewer picks a zone, changes its shape by its corners, or draws a new one point by point.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/PictureZones.tsx"],
         "sokkel-gpui": [
@@ -26,13 +26,13 @@
         ]
     },
     "anatomy": {
-        "container": "A layer over the picture, taking no presses itself; inside a video player's picture it moves with the view.",
-        "region": "A closed shape through its points (in shares of the picture), filled in its tone at 12 percent and stroked 2 wide in it; picked, filled at 25 percent and stroked 3 wide.",
-        "line": "A line through its points, 2 wide in its tone, dashed 6 on and 4 off; picked, solid and 3 wide.",
-        "name": "The zone's name over its first point, 4 above it: text.2xs 450 in terminal-foreground on terminal/80, padded 4 across, rounded by radius-mini. With onSelect, and while nothing is drawn, the names are the options of a list of one tab stop (a listbox named by the zones word, each option chosen while its zone is picked), the tab stop on the zone the arrows last reached, else the picked one, else the first; a press on a name picks as a press on its zone does.",
-        "handle": "With onZonesChange, on each corner of the picked zone: a dot 12 across in terminal-foreground ringed 2 wide in terminal, centered on the corner.",
-        "draw": "With draw: a layer over the whole picture taking presses, a crosshair pointer, the hint at its bottom start (as the name's chip), each point added a dot 8 across in primary, the path so far dashed 4 on and 3 off in primary, and the cursor.",
-        "cursor": "With draw: a ring 16 across, 2 wide in primary and ringed 2 wide outside in terminal, centered on the point Enter places: in the middle of the picture at the start, moved by the arrows, and standing on each point a press adds."
+        "container": "A layer over the picture, which takes no presses itself. Inside a video player's picture, it moves with the view.",
+        "region": "A closed shape through its points (in shares of the picture), filled in its tone at 12 percent and stroked 2 wide in it. When picked, it is filled at 25 percent and stroked 3 wide.",
+        "line": "A line through its points, 2 wide in its tone, dashed 6 on and 4 off. When picked, it is solid and 3 wide.",
+        "name": "The zone's name over its first point, 4 above it: text.2xs 450 in terminal-foreground on terminal/80, padded 4 across, rounded by radius-mini. With onSelect, and while nothing is drawn, the names are the options of a list with one tab stop. This is a listbox named by the zones word, and each option is chosen while its zone is picked. The tab stop is on the zone that the arrows last reached, else the picked one, else the first. A press on a name picks as a press on its zone does.",
+        "handle": "With onZonesChange, on each corner of the picked zone: a dot 12 across in terminal-foreground, with a ring 2 wide in terminal. It is centered on the corner.",
+        "draw": "With draw: a layer over the whole picture that takes presses, with a crosshair pointer. The hint is at its bottom start (as the name's chip). Each added point is a dot 8 across in primary. The path so far is dashed 4 on and 3 off in primary. The layer also has the cursor.",
+        "cursor": "With draw: a ring 16 across, 2 wide in primary, with a ring 2 wide outside it in terminal. It is centered on the point that Enter places. It is in the middle of the picture at the start. The arrows move it, and it goes to each point that a press adds."
     },
     "standsOn": {"default": "terminal"},
     "options": {
@@ -40,38 +40,44 @@
         "selected": {"type": "text", "does": "The zone picked."},
         "onSelect": {
             "type": "callback",
-            "does": "Makes each zone pressable: a press picks it, or lets the picked one go. The zones' names become a list of one tab stop: the arrows move between them and Enter picks, as a list's rows."
+            "does": "Makes it possible to press each zone. A press picks the zone, or clears the pick if the zone is picked. The zones' names become a list with one tab stop: the arrows move between them and Enter picks, as in a list's rows."
         },
         "onZonesChange": {
             "type": "callback",
-            "does": "Hears the zones with a corner moved, and makes the picked zone's corners handles to drag or move with the arrow keys."
+            "does": "Tells the app the zones after a corner moves. It makes the picked zone's corners handles, to drag or to move with the arrow keys."
         },
         "draw": {
             "values": ["region", "line"],
-            "does": "Draws a new zone of this kind, point by point: by presses, or by Enter at the cursor the arrows move."
+            "does": "Draws a new zone of this kind, point by point: by presses, or by Enter at the cursor that the arrows move."
         },
         "onDrawn": {
             "type": "callback",
-            "does": "Called with a drawn zone's points once it has enough: three for a region, two for a line."
+            "does": "Called with a drawn zone's points when it has enough: three for a region, two for a line."
         },
-        "onDrawCancel": {"type": "callback", "does": "Called when drawing is given up."}
+        "onDrawCancel": {"type": "callback", "does": "Called when the drawing is canceled."}
     },
     "sizes": {
         "handle": {
             "width": 12,
             "height": 12,
             "phoneHitArea": "spacing-finger",
-            "note": "Below md a finger-square hit area centered on the handle (FINGER_AREA in lib/finger), drawn no larger. The corners stand where the zone puts them, so where two stand closer than a finger their areas cross and the one drawn later takes the press."
+            "note": "Below md, a finger-square hit area is centered on the handle (FINGER_AREA in lib/finger), and the handle is not drawn larger. The corners are where the zone puts them. If two corners are closer than a finger, their areas cross, and the one that is drawn later takes the press."
         },
-        "name": {"padX": 4, "radius": "radius-mini", "note": "text.2xs at weight 450, as its paint says."},
+        "name": {"padX": 4, "radius": "radius-mini", "note": "text.2xs at weight 450, as its paint gives."},
         "cursor": {"width": 16, "height": 16}
     },
     "states": {
         "rest": {"means": "Each zone in its tone."},
-        "selected": {"means": "The zone picked: heavier, its handles shown with onZonesChange.", "reached": "selected"},
-        "drawing": {"means": "A new zone being drawn: presses, or Enter at the cursor, add points.", "reached": "draw"},
+        "selected": {
+            "means": "The picked zone: heavier, and its handles show with onZonesChange.",
+            "reached": "selected"
+        },
+        "drawing": {
+            "means": "A new zone is being drawn: presses, or Enter at the cursor, add points.",
+            "reached": "draw"
+        },
         "focus": {
-            "means": "Keyboard focus on a zone's name, a handle or the drawing layer: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside a name or a handle and inside the drawing layer, which fills the picture.",
+            "means": "Keyboard focus on a zone's name, a handle or the drawing layer. The focus outline is in ring, focus-ring-width wide. It is focus-ring-offset outside a name or a handle, and focus-ring-offset inside the drawing layer, which fills the picture.",
             "reached": "Tab",
             "on": "keyboard"
         }
@@ -81,7 +87,7 @@
             "rest": {
                 "ground": "primary/12",
                 "edge": "primary",
-                "note": "A zone's tone: its region's fill and edge, its line's stroke. Picked, the fill at 25 percent."
+                "note": "The tone of a zone: its region's fill and edge, and its line's stroke. When picked, the fill is at 25 percent."
             },
             "selected": {"ground": "primary/25"}
         },
@@ -90,7 +96,7 @@
     },
     "pieces": {
         "region": {
-            "rest": {"note": "The fill and edge are the zone's tone's (variants): primary, warning or critical."}
+            "rest": {"note": "The fill and the edge are in the zone's tone (variants): primary, warning or critical."}
         },
         "name": {
             "rest": {
@@ -109,7 +115,7 @@
         "cursor": {
             "rest": {
                 "edge": "primary",
-                "note": "A ring 2 wide, ringed 2 wide outside in terminal so it shows on any picture."
+                "note": "A ring 2 wide, with a ring 2 wide outside it in terminal, so that it shows on any picture."
             }
         }
     },
@@ -120,7 +126,7 @@
         },
         {
             "keys": ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"],
-            "does": "Moves to the next zone's name (ArrowDown, ArrowRight) or the one before (ArrowUp, ArrowLeft), in the order the zones are given, stopping at the ends.",
+            "does": "Moves to the next zone's name (ArrowDown, ArrowRight) or the one before (ArrowUp, ArrowLeft). The order is the order in which the zones are given, and the move stops at the ends.",
             "when": "the zones' list has focus"
         },
         {
@@ -130,7 +136,7 @@
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Picks the zone, or lets the picked one go, as a press does.",
+            "does": "Picks the zone, or clears the pick if the zone is picked, as a press does.",
             "when": "the zones' list has focus"
         },
         {
@@ -140,20 +146,20 @@
         },
         {
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
-            "does": "Moves the cursor a hundredth of the picture; with Shift, five. The cursor's place is said.",
+            "does": "Moves the cursor a hundredth of the picture; with Shift, five. A screen reader reads the cursor's place.",
             "when": "drawing"
         },
         {
             "keys": ["Enter"],
-            "does": "Places a point at the cursor, and says it; where the last point stands, finishes the zone, as a double press does.",
+            "does": "Places a point at the cursor, and a screen reader reads it. If the cursor is on the last point, Enter finishes the zone, as a double press does.",
             "when": "drawing"
         },
-        {"keys": ["Escape"], "does": "Gives up the zone being drawn.", "when": "drawing"}
+        {"keys": ["Escape"], "does": "Cancels the zone that is being drawn.", "when": "drawing"}
     ],
     "words": {
         "zones": "Zones",
         "point": "Point {place} of {zone}",
-        "drawing": "Click or press Enter to add points; Enter on the last point finishes",
+        "drawing": "Click or press Enter to add points. Enter on the last point finishes",
         "cursor": "Cursor at {across}% across, {down}% down",
         "placed": "Point {place} placed"
     },
@@ -162,7 +168,7 @@
         "point": {"id": "pictureZones.point", "en": "Point {place, number} of {zone}"},
         "drawing": {
             "id": "pictureZones.drawing",
-            "en": "Click or press Enter to add points; Enter on the last point finishes"
+            "en": "Click or press Enter to add points. Enter on the last point finishes"
         },
         "cursor": {"id": "pictureZones.cursor", "en": "Cursor at {across, number}% across, {down, number}% down"},
         "placed": {"id": "pictureZones.placed", "en": "Point {place, number} placed"}
@@ -177,30 +183,30 @@
     },
     "appText": {"name": "The zone's name."},
     "cells": {
-        "width": "The picture's cells: the zones draw over the cells the app's picture takes and keep their grounds (index.json's cell rules). A point in shares of the picture is the cell it falls in, columns across and rows down; inside a followed view the points move with the view, as detection-overlay's marks do. With no picture the area is terminal's ground.",
+        "width": "The picture's cells. The zones are drawn over the cells of the app's picture and keep the grounds of those cells (index.json's cell rules). A point in shares of the picture is in the cell at that place, columns across and rows down. Inside a followed view, the points move with the view, as the marks of detection-overlay do. With no picture, the area is terminal's ground.",
         "density": "Nothing changes.",
         "pieces": {
             "region": {
-                "note": "Its outline stepped through cells from point to point and back to the first, a row counted twice as tall as a column (pxPerRow): a run mostly across in the box's across, mostly down in its down, rising in line-rising and falling in line-falling, in its tone's edge (picture-zones.<tone>.rest.container). Picked (3 px), the heavy box's across and down; the diagonals have no heavier form and stay as at rest. The fill is its tone's flat ground, picture-zones.<tone>.rest.container at rest and picture-zones.<tone>.selected.container picked (the tone at 12 and 25 percent over terminal), on the inside cells where no picture is drawn: over the picture's cells a fill would be a blend with the app's picture, so there the edge carries the region, as detection-overlay's selected wash is laid. In sixteen colors no fill, the edge carrying it (colorDepth.ansi16.mapWash's reading) (open questions, C28)."
+                "note": "Its outline is stepped through cells from point to point and back to the first, in its tone's edge (picture-zones.<tone>.rest.container). A row counts as twice as tall as a column (pxPerRow). A run that is mostly across is in the box's across, and one mostly down is in its down. A rising run is in line-rising, and a falling run in line-falling. When picked (3 px), it is in the heavy box's across and down. The diagonals have no heavier form, and stay as at rest. The fill is its tone's flat ground: picture-zones.<tone>.rest.container at rest and picture-zones.<tone>.selected.container when picked (the tone at 12 and 25 percent over terminal). The fill is on the inside cells where no picture is drawn. Over the picture's cells, a fill would be a blend with the app's picture, so there only the edge shows the region. The selected wash of detection-overlay is drawn in the same way. In sixteen colors there is no fill, and the edge shows the region (as colorDepth.ansi16.mapWash) (open questions, C28)."
             },
             "line": {
-                "note": "Stepped as a region's outline, in its tone's edge, dashed two cells of three (6 on and 4 off); picked, solid in the heavy box's across and down."
+                "note": "Stepped as a region's outline, in its tone's edge, dashed two cells of three (6 on and 4 off). When picked, it is solid, in the heavy box's across and down."
             },
             "name": {
                 "rows": 1,
                 "padX": 1,
-                "note": "One row on the row above its first point's cell (4 px above is the row above), from the point's column, padded a column each side (4 px), on name's flat ground in its ink and the help role (450 is not bold in a cell), cut with an ellipsis and kept inside the picture; at the picture's top row it goes under the point. Words over lines: names are placed before the lines, and no line, drawing path or the drawing layer's ring takes a cell that holds a name's words, the cells beside them or the gaps between (the map's rule), so no line crosses a name. A name keeps off the handles (with the ring's column each side), the drawn points and the other names, the picked zone's placed first, then the later given; one with no room above or under its point is left out. Keyboard focus on a name (with onSelect, the names a list of one tab stop) is focus-ring-start and focus-ring-end in the focus ring's flat color (picture-zones.base.focus.handle) in the columns beside its chip, the columns the names keep apart, as a ring round a one-row control reads in cells (T4); without color the chip in reverse video. A name left out for want of room shows no focus, and the status line still says it. Open (sokkel-tui's proposal c107): whether that is the focused name's look, and whether the focused name is placed first so it is never left out; sokkel-ui draws every name, the ring round the focused one's chip."
+                "note": "One row, on the row above its first point's cell (4 px above is the row above), from the point's column. It is padded a column on each side (4 px), on name's flat ground, in its ink and the help role (450 is not bold in a cell). It is cut with an ellipsis and kept inside the picture. At the picture's top row, it goes under the point. Words go over lines: names are placed before the lines. No line, drawing path or ring of the drawing layer takes a cell of a name's words, the cells beside them or the gaps between them (the map's rule). Thus no line crosses a name. A name does not cover the handles (with the ring's column on each side), the drawn points or the other names. The names of the picked zone are placed first, then the zones that are given later. A name with no room above or under its point is not drawn. Keyboard focus on a name (with onSelect, the names are a list of one tab stop) is focus-ring-start and focus-ring-end in the focus ring's flat color (picture-zones.base.focus.handle). They are in the columns beside its chip, which are the columns that the names keep apart. This is how a ring round a one-row control is drawn in cells (T4). Without color, the chip is in reverse video. A name that is not drawn, because there is no room, shows no focus, but the status line still shows it. Two questions are open (sokkel-tui's proposal c107): whether that is the focused name's look, and whether the focused name is placed first so that it is always drawn. sokkel-ui draws every name, with the ring round the focused one's chip."
             },
             "handle": {
                 "width": "1 column",
-                "note": "One cell: status-dot in the handle's ground, on the handle's edge as the cell's ground (the 2 px ring). Keyboard focus is focus-ring-start and focus-ring-end in the focus ring's flat color (picture-zones.base.focus.handle) in the cells beside it."
+                "note": "One cell: status-dot in the handle's ground, with the handle's edge as the cell's ground (the 2 px ring). Keyboard focus is focus-ring-start and focus-ring-end in the focus ring's flat color (picture-zones.base.focus.handle), in the cells beside it."
             },
             "draw": {
-                "note": "Each point added is status-dot in primary (8 px is one cell); the path so far is stepped as a line in primary, dashed two cells of three (4 on and 3 off reads as the line's 6 and 4). The hint is the name's chip on the row above the picture's foot, a column in (8 px), or on the row under the top where points stand on that row. Keyboard focus on the layer is an inset ring: a square box in the focus ring's flat color round the picture's outermost cells. The crosshair pointer has no cell form a renderer must draw: where the terminal takes a pointer shape (OSC 22) it may ask for one, else the hint says the layer draws. A press adds a point at its cell's middle, and points in one cell are one; a press on the last point's cell finishes the zone, as the web's double press at one point does. The cursor is a cell in reverse video, in the middle cell at the start, moved a cell by an arrow (five with Shift, or PageUp, PageDown, Home and End) and standing on each point a press adds; Enter places a point at its cell, and on the last point's cell finishes (open questions, C28)."
+                "note": "Each added point is status-dot in primary (8 px is one cell). The path so far is stepped as a line in primary, dashed two cells of three (4 on and 3 off is the same in cells as the line's 6 and 4). The hint is the name's chip on the row above the picture's foot, a column in (8 px). If there are points on that row, the hint is on the row under the top. Keyboard focus on the layer is an inset ring: a square box in the focus ring's flat color round the picture's outermost cells. The crosshair pointer has no cell form that a renderer must draw. Where the terminal takes a pointer shape (OSC 22), the renderer can ask for one. Elsewhere, the hint tells the reader that the layer draws. A press adds a point at its cell's middle, and points in one cell are one point. A press on the last point's cell finishes the zone, as the web's double press at one point does. The cursor is a cell in reverse video, in the middle cell at the start. An arrow moves it a cell (five with Shift, or PageUp, PageDown, Home and End), and it goes to each point that a press adds. Enter places a point at its cell, and finishes the zone on the last point's cell (open questions, C28)."
             }
         },
         "glyphs": ["box", "line-rising", "line-falling", "status-dot", "ellipsis", "focus-ring-start", "focus-ring-end"],
-        "note": "Keys in cells: Tab reaches the zones' list (with onSelect), each handle of the picked zone, or the drawing layer; the list is one stop, on the zone the arrows last reached, else the picked one, else the first, as sokkel-ui's one tab stop stands; in it the arrows move between the names in the order given, stopping at the ends, Home and End to the first and last, and Enter or Space picks the zone or lets the picked one go. An arrow moves a corner to the middle of the next cell that way, or a hundredth of the picture where that is farther: below 100 columns, or in a picture a few rows tall, a hundredth would often move nothing a reader sees. The larger step, Shift's five hundredths, is five hundredths or the middle of the fifth cell that way where that is farther, reached by Shift with an arrow where the terminal reports it, and by PageUp and PageDown up and down and Home and End left and right, which reach every terminal unmodified (index.json's cell rules). While drawing the arrows move the cursor, Enter places a point at it (finishing on the last point) and Escape gives it up. The status line says the list's name and the focused zone's, a focused handle's point words, and the layer's drawing words until the cursor moves or a point is placed, then where the cursor stands (cursor) and each point Enter places (placed), where the web's live region says them (sokkel-tui's proposal c107). The pointer: with onSelect a press picks a zone, or lets the picked one go, a line by the cells it passes and a region by its inside or its edge, the later given on top; while drawing, presses add points. A press on a handle holds it, a drag moves its corner to the middle of the cell under the pointer, and the release lets it go (open questions, C28)."
+        "note": "Keys in cells: Tab reaches the zones' list (with onSelect), each handle of the picked zone, or the drawing layer. The list is one stop. It is on the zone that the arrows last reached, else the picked one, else the first, as sokkel-ui's one tab stop is. In the list, the arrows move between the names in the given order and stop at the ends. Home and End go to the first and the last. Enter or Space picks the zone, or clears the pick if the zone is picked. An arrow moves a corner to the middle of the next cell in that direction, or a hundredth of the picture where that is farther. The reason is that below 100 columns, or in a picture a few rows tall, a hundredth would often move nothing that a reader sees. The larger step (Shift's five hundredths) is five hundredths, or the middle of the fifth cell in that direction where that is farther. It is on Shift with an arrow where the terminal reports it. It is also on PageUp and PageDown for up and down, and on Home and End for left and right, which reach every terminal without a modifier (index.json's cell rules). During a drawing, the arrows move the cursor, Enter places a point at it (and finishes on the last point), and Escape cancels the drawing. The status line shows the list's name and the focused zone's name, or the point words of a focused handle. During a drawing, it shows the layer's drawing words until the cursor moves or a point is placed. Then it shows the cursor's place (cursor) and each point that Enter places (placed), where the web's live region says them (sokkel-tui's proposal c107). The pointer: with onSelect, a press picks a zone, or clears the pick if the zone is picked. A press finds a line by the cells that it passes, and a region by its inside or its edge. The zone that is given later is on top. During a drawing, presses add points. A press on a handle holds it, a drag moves its corner to the middle of the cell under the pointer, and the release ends the move (open questions, C28)."
     },
     "drift": []
 }

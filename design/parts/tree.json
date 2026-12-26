@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "Tree draws one choice, none, or several (boxes with a dash on a branch, or replace with Cmd and Shift), rename in place with its refusal, row toggles reached by Tab from the focused row alone, the tree one tab stop, a query with its match marked, icons, meta, lazy levels (loadChildren as Tree::lazy: the loading, failed with Try again, and empty rows; childrenVersion), the app's search over the whole hierarchy with each answer's trail, its searching, failed and empty notes, trails, unavailable rows with their reason, openOnChoose, cut at the end or before the tail, the row menu from its button and a right-click, drag moves with order's bands and a closed branch opening after 600 ms held, moves from the keyboard with Alt and the arrows said in words.moved, onDrop with accepts and nodeOf (a DragData from egui's drag and drop, or carried from the keyboard by another part's grip). Built since (to d501ba6): the first choice, and one changed from outside, opens the levels above it and is scrolled to and made the tree's stop, the focus left where it is, a choice not loaded yet opened to when it arrives; while the actions button shows, the row's words fade out under it (toggles moved 24 over for it); only the rows in view and a few round them are drawn, the rest holding their place, save the stop and a row being renamed or dragged. A screen reader focuses the tree's one stop and reaches the other rows with the arrows (proposal f61)."
+            "note": "Tree draws one choice, none, or several (boxes with a dash on a branch, or replace with Cmd and Shift). It has rename in place with its refusal. Tab moves to the row toggles from the focused row only, and the tree is one tab stop. It has a query with its match marked, icons and meta. It has lazy levels (loadChildren as Tree::lazy: the loading, failed with Try again, and empty rows; childrenVersion). The search of the app goes over the whole hierarchy, with the trail of each answer and its searching, failed and empty notes. It has trails, unavailable rows with their reason, openOnChoose, and a cut at the end or before the tail. The row menu opens from its button and from a right-click. Drag moves follow the bands of order, and a closed branch opens after 600 ms held. Alt and the arrows move a row from the keyboard, and words.moved tells the new place. It has onDrop with accepts and nodeOf (a DragData from egui's drag and drop, or carried from the keyboard by the grip of another part). These were added later (to d501ba6). The first choice, and a choice changed from outside, opens the levels above it. The tree scrolls to that row and makes it the stop of the tree, and the focus stays where it is. If the choice is not loaded yet, the tree opens to it when it arrives. While the actions button shows, the words of the row fade out under it (toggles moved 24 over for it). Only the rows in view and a few around them are drawn, and the other rows keep their place. The stop, and a row that is renamed or dragged, are always drawn. A screen reader focuses the one stop of the tree and gets to the other rows with the arrows (proposal f61)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "0b8d41c",
-            "note": "One, several or no choices; query, search and lazy levels; row toggles and the row menu; rename (F2); moves by , . < >. As its cells note reads them (c84, c85): a row dragged off its cell carried inside a branch, after a leaf, before a row (over its indent and toggle) or to the top level's end below the rows, never into itself, the dragged row faint, the drop line as the underline in the drop line's color (the row above's before a row), the ring's box round a branch's row or its glyphs down the tree's sides, a closed branch held open after 600 ms of the app's ticks (Tree::tick); order's bands and sorted for drags and keys alike (TreeOrder); things from another part handed over by the app (Tree::drag_over, drop_on, drag_leave, DragData) with onDrop (drops, TreeViewEvent::Drop), accepts and nodeOf (node_of); a double click renaming, the right button opening the row menu, Ctrl and Shift with a press adding one or a run; its visible rows the places a thing carried by the keyboard from another part reaches (Tree::carry_targets, c94)."
+            "note": "It has one, several or no choices; query, search and lazy levels; row toggles and the row menu; rename (F2); moves by , . < >. It follows its cells note (c84, c85). A row that is dragged off its cell is carried inside a branch, after a leaf, before a row (over its indent and toggle), or to the end of the top level below the rows. It never goes into itself, and the dragged row is faint. The drop line is the underline in the color of the drop line (that of the row above for a drop before a row). The box of the ring is around the row of a branch, or its glyphs go down the sides of the tree. A closed branch under a held drag opens after 600 ms of the ticks of the app (Tree::tick). Drags and keys both use the bands and sorted of order (TreeOrder). The app gives the tree things from another part (Tree::drag_over, drop_on, drag_leave, DragData), with onDrop (drops, TreeViewEvent::Drop), accepts and nodeOf (node_of). A double click renames, and the right button opens the row menu. Ctrl with a press adds one row, and Shift with a press adds a run. A thing that the keyboard carries from another part can go to the visible rows of the tree (Tree::carry_targets, c94)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A hierarchy a reader opens a level at a time (regions, folders, teams, a scene's objects): one row per visible node, indented by its level, with a toggle on each branch, the node's icon, its label and a short fact at its end. It chooses one row, several (with checkboxes, or as an editor's hierarchy does, with Shift and Cmd), or none. A query keeps the matches under their ancestors, marked; a large hierarchy loads a level when it is first opened and answers a search over the whole of it. As a file tree a row carries a menu, toggles such as show and lock at its end, renames in place (a refused name keeps the field open and says why under it), and moves by drag or from the keyboard. tree-select draws it in its popup.",
+    "summary": "A hierarchy that a reader opens one level at a time (regions, folders, teams, the objects of a scene). It has one row for each visible node, indented by its level. A row has a toggle if it is a branch, the icon of the node, its label and a short fact at its end. The reader selects one row, several rows, or none. For several rows, the tree uses checkboxes, or Shift and Cmd as the hierarchy of an editor does. A query keeps the matches under their ancestors, and marks them. A large hierarchy loads a level when the reader first opens it, and answers a search over the whole hierarchy. As a file tree, a row has a menu, and toggles such as show and lock at its end. The reader renames it in place (after a refused name, the field stays open and shows the reason under it), and moves it by drag or from the keyboard. tree-select draws the tree in its popup.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Tree.tsx (Tree, TreeProps, TreeNode, TreeTrail, TreeRow, TreeWords, TreeRowToggle, TreeRowControl, TreeRenameAnswer, TreeOrder, TreeTarget, TreeLoad)",
@@ -32,35 +32,35 @@
         ]
     },
     "anatomy": {
-        "tree": "The list of visible rows, top to bottom in the body text; past 200 visible rows only those in view of the nearest scrolling box (and 12 above and under) are drawn, the list keeping the whole height.",
-        "row": "One node, 32 tall, corners radius-md, indented 16 a level from 4 at the top, 8 at its end: the toggle, its icon, its checkbox (multiple choice with toggle), its label, then its reason when shut and its meta, 6 apart; then its row toggles and its actions button. A renderer with no focus that Tab passes by and a screen reader still reaches may make the tree's one stop the only focusable node, the arrows moving the focus row by row, each row named as a tree item with its chosen state (sokkel-egui's proposal f61).",
-        "toggle": "Before a branch's label: a 20 square button with a chevron at 14 that points right while closed and turns down while open; a leaf keeps the room empty. A branch is a node given a list of children, even an empty one, or marked hasChildren; a leaf has neither. Out of the tab order.",
-        "icon": "The node's icon before its label, 16, in the muted ink; an open branch shows its openIcon.",
-        "checkbox": "In multiple choice with selectionBehavior toggle: a 16 checkbox before the label, ticked when chosen, a dash when the branch holds choices below it but is not chosen; shut with the row. A press on it flips it as Cmd does.",
-        "label": "The node's label on one line, cut short at its end with an ellipsis, or with cut middle before its tail (the part from its last separator, ': ', ' - ', ' / ', ', ', or its last words) so a series stays told apart; a row too narrow to keep the tail beside 4 characters of the head cuts at its end. Cut short, its whole text (and a search result's trail) shows in a tooltip on hover and while the row has keyboard focus. The part a query matched is marked.",
-        "match": "The part of a label a query matched: a wash of primary under the primary ink, corners radius-mini.",
-        "trailPath": "On a search result from the app's search: its ancestors joined by ' / ' after its label, small and quiet.",
-        "reason": "On a shut row: why it cannot be chosen, small and quiet, at most half the row, all of it in its title.",
-        "meta": "A short fact at the row's end, a count or a code, small, quiet and in tabular figures.",
-        "rowToggles": "With rowToggles: a quiet xs square button per toggle at the row's end, in its icon while set and its iconOff while not, named by its label and pressed while set. An unset one shows only while the row is pointed at or has keyboard focus (always on a coarse pointer); a set one stays. They step 24 left while the actions button shows.",
-        "actions": "With actions giving a menu for the row: a ghost xs square button with the more icon, 4 from the row's end, named words.actions, shown while the row is pointed at, has keyboard focus or its menu is open; it opens the row's menu (parts/dropdown-menu), aligned to its end, 192 wide. A right-click on the row opens the same menu at the pointer. While it shows, the row's words fade out under it.",
-        "renameField": "While a row is renamed: its label becomes a field 24 tall in the label's place, padded 4 across, on the field ground with a primary edge, corners radius-sm, its text chosen; named words.rename with the label. A refused name keeps it open with the critical edge.",
-        "refusal": "Under a renamed row whose name was refused: the reason onRename gave, from the row's indent to 4 before its end, over the rows below, on the popover ground with a critical edge, in the critical ink, small, padded 6 by 4, corners radius-sm, elevation-pop under it; announced as an alert and describing the field.",
-        "dropLine": "While a row is dragged before or after another: a line 2 tall in primary, rounded, along that row's top or bottom edge from its indent to its end.",
+        "tree": "The list of visible rows, top to bottom in the body text. Past 200 visible rows, only those in view of the nearest scrolling box (and 12 above and under) are drawn. The list keeps its whole height.",
+        "row": "One node, 32 tall, corners radius-md, indented 16 a level from 4 at the top, 8 at its end. It has the toggle, its icon, its checkbox (multiple choice with toggle), its label, then its reason when it is off and its meta, 6 apart. Then it has its row toggles and its actions button. In some renderers, Tab cannot pass by a focusable node that a screen reader still gets to. Such a renderer may make the tree's one stop the only focusable node. The arrows then move the focus row by row, and each row is named as a tree item with its selected state (sokkel-egui's proposal f61).",
+        "toggle": "Before a branch's label: a 20 square button with a chevron at 14. The chevron points right while the branch is closed, and turns down while it is open. A leaf keeps the room empty. A branch is a node with a list of children, also an empty one, or a node marked hasChildren. A leaf has neither. The toggle is not in the tab order.",
+        "icon": "The node's icon before its label, 16, in the muted ink. An open branch shows its openIcon.",
+        "checkbox": "In multiple choice with selectionBehavior toggle: a 16 checkbox before the label. It has a tick when the row is selected, and a dash when the branch is not selected but has selected rows below it. It is disabled when the row is off. A press on it changes it as Cmd does.",
+        "label": "The node's label on one line, cut with an ellipsis at its end. With cut middle, it is cut before its tail, so that the labels of a series stay different. The tail is the part from its last separator (': ', ' - ', ' / ', ', ') or its last words. A row too narrow for the tail beside 4 characters of the head cuts at its end. If the label is cut, a tooltip shows its whole text (and a search result's trail) on hover and while the row has keyboard focus. The part that a query matched is marked.",
+        "match": "The part of a label that a query matched: a wash of primary under the primary ink, corners radius-mini.",
+        "trailPath": "On a search result from the app's search: its ancestors, joined by ' / ', after its label, small and quiet.",
+        "reason": "On a row that is off: why it cannot be selected, small and quiet, at most half the row. Its title has all of it.",
+        "meta": "A short fact at the row's end, such as a count or a code, small, quiet and in tabular figures.",
+        "rowToggles": "With rowToggles: a quiet xs square button for each toggle at the row's end. It has its icon while set and its iconOff while not set. It is named by its label, and is pressed while set. A toggle that is not set shows only while the pointer is over the row or the row has keyboard focus (always on a coarse pointer). A set toggle always shows. The toggles move 24 left while the actions button shows.",
+        "actions": "When actions gives a menu for the row: a ghost xs square button with the more icon, 4 from the row's end, named words.actions. It shows while the pointer is over the row, while the row has keyboard focus, or while its menu is open. It opens the row's menu (parts/dropdown-menu), aligned to its end, 192 wide. A right-click on the row opens the same menu at the pointer. While the button shows, the words of the row fade out under it.",
+        "renameField": "While a row is renamed: its label becomes a field 24 tall in the label's place, padded 4 across, on the field ground with a primary edge, corners radius-sm. Its text is selected, and its name is words.rename with the label. After a refused name, it stays open with the critical edge.",
+        "refusal": "Under a renamed row whose name was refused: the reason that onRename gave. It goes from the row's indent to 4 before its end, over the rows below. It is on the popover ground with a critical edge, in the critical ink, small, padded 6 by 4, corners radius-sm, with elevation-pop under it. It is an alert that describes the field.",
+        "dropLine": "While a row is dragged before or after another: a line 2 tall in primary, rounded. It is along that row's top or bottom edge, from its indent to its end.",
         "dropInside": "While a row is dragged inside a branch, or onto the top level: a 2 ring in ring inside the branch's row, or the whole tree's box.",
         "loadingRow": "Under a branch whose level is loading: a spinner at 14 in the toggle's place and words.loading, quiet.",
         "failedRow": "Under a branch whose level did not load: words.failed in critical, then the retry at its end.",
-        "emptyRow": "Under an open branch with nothing in it: words.emptyBranch, quiet, where its first child would stand.",
-        "retry": "A small text button with a turning arrow at 14 and words.retry, in foreground, underlined on hover.",
-        "note": "Under the tree in place of rows: words.searching with a spinner while the app's search answers, words.searchFailed with the retry when it did not, or words.empty centered when nothing matches.",
-        "announcer": "With onMove: a polite live region, unseen, that says words.moved once a row is moved from the keyboard."
+        "emptyRow": "Under an open branch with nothing in it: words.emptyBranch, quiet, in the place of its first child.",
+        "retry": "A small text button with an arrow that turns, at 14, and words.retry. It is in foreground, and underlined on hover.",
+        "note": "Under the tree in the place of rows: words.searching with a spinner while the app's search has not answered, words.searchFailed with the retry when the search failed, or words.empty centered when nothing matches.",
+        "announcer": "With onMove: a polite live region that is not seen. It gives words.moved when the keyboard has moved a row."
     },
     "standsOn": {"default": "background", "refusal": "popover"},
     "alsoStandsOn": {"default": ["popover", "sidebar"]},
     "options": {
         "nodes": {
             "type": "rows",
-            "does": "The top level, each node { id, label, meta?, children?, hasChildren?, icon?, openIcon?, renamable? }: children, even empty, makes a branch; hasChildren marks one whose children loadChildren brings; renamable false keeps a row from being renamed."
+            "does": "The top level, each node { id, label, meta?, children?, hasChildren?, icon?, openIcon?, renamable? }. A node with children, also an empty list, is a branch. hasChildren marks a branch whose children loadChildren brings. renamable false prevents a rename of the row."
         },
         "label": {"type": "text", "does": "What the tree is, for a screen reader."},
         "selectionMode": {
@@ -70,85 +70,85 @@
         },
         "selected": {
             "type": "rows",
-            "does": "The chosen nodes' ids, held from outside with onSelectedChange; a single choice outside the tree opens the tree down to it and scrolls to it.",
+            "does": "The ids of the selected nodes, kept by the app with onSelectedChange. When a single choice is made outside the tree, the tree opens down to it and scrolls to it.",
             "sokkel-ui": "selected, onSelectedChange"
         },
         "selectionBehavior": {
             "values": ["toggle", "replace"],
             "default": "toggle",
-            "does": "How a plain press chooses in multiple choice: toggle draws a checkbox on each row and a press adds or takes away its row; replace draws none, the chosen rows take the single choice's wash, and a press or Enter chooses its row alone. Either way Shift chooses the run from the last row pressed and Cmd (Ctrl) adds or takes away one row."
+            "does": "How a plain press selects in multiple choice. toggle draws a checkbox on each row, and a press adds or removes its row. replace draws no checkbox: the selected rows have the wash of the single choice, and a press or Enter selects its row alone. With both, Shift selects the run from the last row pressed, and Cmd (Ctrl) adds or removes one row."
         },
         "query": {
             "type": "text",
-            "does": "Shows every match under its ancestors, open, the match marked; the app's search answers it over the whole hierarchy where given, else it searches the loaded nodes."
+            "does": "Shows every match under its ancestors, which are open, with the match marked. If the app gives search, that answers the query over the whole hierarchy. If not, the tree searches the loaded nodes."
         },
         "defaultExpanded": {"type": "rows", "does": "The branches open at the start."},
         "loadChildren": {
             "type": "callback",
-            "does": "Brings the children of a node marked hasChildren when it is first opened, with the loading row meanwhile; a refusal shows the failed row with its retry."
+            "does": "Brings the children of a node marked hasChildren when the reader first opens it. The loading row shows until they come. A refusal shows the failed row with its retry."
         },
         "childrenVersion": {
             "type": "callback",
-            "does": "Which version of a node's children the tree holds (a count, a time): once it is another, the loaded children are dropped and load again."
+            "does": "The version of a node's children that the tree has (a count, a time). When it changes, the loaded children are dropped and load again."
         },
         "search": {
             "type": "callback",
-            "does": "Answers a query over the whole hierarchy with each match and its ancestors; each is listed with its trail, and choosing one opens the tree down to it."
+            "does": "Answers a query over the whole hierarchy with each match and its ancestors. Each match is listed with its trail. When the reader selects one, the tree opens down to it."
         },
         "trails": {
             "type": "rows",
-            "does": "Where chosen nodes not loaded yet sit, so the branches above them show that they hold a choice."
+            "does": "Where the selected nodes that are not loaded yet are, so the branches above them show that they have a selected row."
         },
         "unavailable": {
             "type": "callback",
-            "does": "Why a node cannot be chosen, or nothing when it can: its row is shut with that reason, and its branch still opens."
+            "does": "Why a node cannot be selected, or nothing when it can. Its row is off and shows that reason, and its branch still opens."
         },
         "openOnChoose": {
             "type": "boolean",
             "default": false,
-            "does": "Choosing a closed branch opens it, by a press or Enter, as a file tree opens the folder it shows; its toggle still closes it."
+            "does": "When the reader selects a closed branch, by a press or Enter, the branch opens, as a file tree opens the folder that it shows. Its toggle still closes it."
         },
         "cut": {
             "values": ["end", "middle"],
             "default": "end",
-            "does": "Where a label too long for its row is cut: at its end, or before its tail."
+            "does": "Where a label that is too long for its row is cut: at its end, or before its tail."
         },
         "actions": {
             "type": "callback",
-            "does": "A row's menu items (rename, move, delete), given the node and its row control, whose rename opens the label as a field as F2 does; drawn behind the actions button and on a right-click."
+            "does": "A row's menu items (rename, move, delete). The function gets the node and its row control. The control's rename opens the label as a field, as F2 does. The actions button and a right-click open the menu."
         },
         "onRename": {
             "type": "callback",
-            "does": "Lets a row be renamed in place, by a double-click, F2 or a menu item calling rename: Enter or leaving keeps the name, Escape drops it, and an unchanged or empty name is dropped. It hears the id and the trimmed name, and gives back nothing to keep it, or a reason (at once, from a promise, or as a rejection's message) to refuse it: the field then stays open with the name, marked critical, the reason under it, until the name is changed and kept again or dropped.",
+            "does": "Renames a row in place, by a double-click, F2 or a menu item that calls rename. Enter, or a move out of the field, keeps the name. Escape drops it, and an unchanged or empty name is dropped. onRename gets the id and the trimmed name. It returns nothing to keep the name, or a reason to refuse it (immediately, from a promise, or as the message of a rejection). After a refusal, the field stays open with the name, marked critical, with the reason under it. It stays until the reader changes the name and keeps it again, or drops it.",
             "sokkel-ui": "onRename(id, name) => TreeRenameAnswer | Promise<TreeRenameAnswer>"
         },
         "rowToggles": {
             "type": "rows",
-            "does": "Toggles at each row's end { id, icon, iconOff?, label, value(node), onValueChange(node, value) }, such as show and lock: in view on hover and while set; Tab from the focused row reaches them."
+            "does": "Toggles at each row's end { id, icon, iconOff?, label, value(node), onValueChange(node, value) }, such as show and lock. They show on hover and while set. Tab from the focused row reaches them."
         },
         "onMove": {
             "type": "callback",
-            "does": "Lets a row be moved: dragged into a branch (its middle half) or beside a row (its upper or lower quarter; a leaf splits at its middle), a closed branch opening after 600 ms held over it, or moved with Alt and the arrows. It hears the node, the branch it goes into (null for the top level) and its place among the children it joins, counted without it. Nothing goes into itself or below itself."
+            "does": "Makes it possible to move a row. The reader drags it into a branch (its middle half) or beside a row (its upper or lower quarter; a leaf divides at its middle). A closed branch opens after a drag is held over it for 600 ms. Alt and the arrows also move a row. onMove gets the node, the branch that it goes into (null for the top level) and its place among the children that it joins, counted without it. A node cannot go into itself or below itself."
         },
         "canMove": {
             "type": "callback",
-            "does": "Whether a node may go into a branch or the top level, beyond the tree's own rule."
+            "does": "Whether a node can go into a branch or the top level, in addition to the tree's own rule."
         },
         "order": {
             "type": "node",
-            "does": "The order the app keeps each level in: band, the run of rows a node keeps to (folders before notes), and sorted, a level the app sorts itself; places are counted among the node's band, and a place the order would undo is never offered."
+            "does": "The order that the app keeps each level in. band is the run of rows that a node stays in (folders before notes). sorted is a level that the app sorts itself. Places are counted in the node's band. The tree never offers a place that the order would undo."
         },
         "onDrop": {
             "type": "callback",
-            "does": "Takes things dragged from another part inside the same drag area, dropped into a branch or beside a row: the thing, the branch and the place."
+            "does": "Takes things dragged from another part inside the same drag area and dropped into a branch or beside a row. It gets the thing, the branch and the place."
         },
         "accepts": {
             "type": "callback",
-            "does": "Which things from outside the tree onDrop and nodeOf take; every one without it."
+            "does": "Which things from outside the tree onDrop and nodeOf take. Without it, they take every one."
         },
         "nodeOf": {
             "type": "callback",
-            "does": "Which of the tree's own nodes a thing dragged from another part is: let go on the tree, it moves that node through onMove."
+            "does": "Which of the tree's own nodes a thing dragged from another part is. When the thing is dropped on the tree, the tree moves that node through onMove."
         },
         "words": {"type": "node", "does": "The words below."}
     },
@@ -170,7 +170,7 @@
         "statusRow": {
             "height": 32,
             "gap": 6,
-            "note": "The loading, failed and empty rows, indented as a child of the branch they stand under."
+            "note": "The loading, failed and empty rows, indented as a child of the branch that they are under."
         },
         "retry": {"gap": 4, "icon": 14, "text": "text.help", "radius": "radius-sm"},
         "note": {
@@ -185,68 +185,71 @@
         "indent": {"value": 16, "note": "A row's start per level below the top."},
         "indentStart": {"value": 4, "note": "A top-level row's start."},
         "dropLine": {"value": 2, "note": "The drop line's thickness, and the drop ring's width."},
-        "openAfter": {"value": 600, "note": "Milliseconds a closed branch is held over before it opens during a drag."},
-        "virtualFrom": {"value": 200, "note": "Visible rows past which only those in view are drawn."},
+        "openAfter": {
+            "value": 600,
+            "note": "The milliseconds that a drag is held over a closed branch before it opens."
+        },
+        "virtualFrom": {"value": 200, "note": "The number of visible rows past which only those in view are drawn."},
         "overscan": {"value": 12, "note": "Rows drawn above and under the view."},
         "menuWidth": {"value": 192, "note": "The row menu's width, from the button or a right-click."}
     },
     "states": {
-        "rest": {"means": "A row neither chosen nor pointed at."},
+        "rest": {"means": "A row that is not selected and that the pointer is not over."},
         "hover": {
-            "means": "The pointer over a row: washed hover, its unset toggles and its actions button shown; a toggle or the toggle's chevron in foreground.",
+            "means": "The pointer is over a row: it has the hover wash, and shows its toggles that are not set and its actions button. A row toggle, or the chevron of the branch's toggle, is in foreground under the pointer.",
             "reached": "pointer over"
         },
         "rowFocus": {
-            "means": "Keyboard focus on a row: a focus-ring-width ring in ring inside its box; its unset toggles and its actions button shown.",
+            "means": "Keyboard focus is on a row: a focus-ring-width ring in ring is inside its box. It shows its toggles that are not set and its actions button.",
             "reached": "the arrows, Home, End, or Tab into the tree's one stop (the focused row, else the first drawn)",
             "on": "keyboard"
         },
         "chosen": {
-            "means": "In single choice, or multiple with replace: the chosen row washed primary at 12 in primary-ink, its label medium; 18 under the pointer.",
+            "means": "In single choice, or multiple with replace: the selected row has a wash of primary at 12, in primary-ink, with its label medium. The wash is 18 under the pointer.",
             "reached": "selected"
         },
         "chosen+hover": {"means": "The chosen row under the pointer.", "reached": "pointer over the chosen row"},
         "expanded": {
-            "means": "An open branch: its chevron points down and its children follow, indented a level.",
-            "reached": "the toggle, ArrowRight, defaultExpanded, a choice made outside under it, a query, or with openOnChoose choosing it"
+            "means": "An open branch: its chevron points down, and its children follow, indented a level.",
+            "reached": "the toggle, ArrowRight, defaultExpanded, a selection made outside under it, a query, or with openOnChoose a selection of the branch"
         },
         "checked": {
-            "means": "Multiple choice with toggle: a chosen row's checkbox ticked, on primary.",
+            "means": "Multiple choice with toggle: a selected row's checkbox has a tick, on primary.",
             "reached": "selected"
         },
         "mixed": {
-            "means": "Multiple choice with toggle: a branch not chosen that holds choices below it, its checkbox a dash on primary.",
+            "means": "Multiple choice with toggle: a branch that is not selected but has selected rows below it. Its checkbox has a dash on primary.",
             "reached": "a choice under the branch, or trails"
         },
         "shut": {
-            "means": "A row that may not be chosen: quiet, with its reason at its end, its checkbox shut; never chosen by a press or a run. A shut row already chosen stays as chosen and can be unchosen.",
+            "means": "A row that cannot be selected: quiet, with its reason at its end and its checkbox disabled. A press or a run never selects it. If such a row is already selected, it stays as selected, and the reader can remove it from the selection.",
             "reached": "unavailable gives a reason",
             "sokkel-ui": "aria-disabled"
         },
         "renaming": {
-            "means": "The row's label is a field with its text chosen, in the primary edge.",
-            "reached": "a double-click on the row, F2, or a menu item calling rename, with onRename and the node not renamable false"
+            "means": "The row's label is a field with its text selected, in the primary edge.",
+            "reached": "a double-click on the row, F2, or a menu item that calls rename, with onRename and the node not renamable false"
         },
         "refused": {
-            "means": "The name given was refused: the field stays open with it, in the critical edge, the reason under it; changing the name clears the refusal.",
-            "reached": "onRename gives back a reason, or rejects",
+            "means": "The name was refused: the field stays open with it, in the critical edge, with the reason under it. A change of the name clears the refusal.",
+            "reached": "onRename returns a reason, or rejects",
             "sokkel-ui": "aria-invalid, aria-describedby"
         },
         "dragging": {
-            "means": "The row being dragged, faded to 40 percent; the drop line or ring shows where it lands.",
+            "means": "The row that is dragged, faded to 40 percent. The drop line or ring shows where it lands.",
             "reached": "a drag on a row, with onMove"
         },
         "dropInside": {
-            "means": "A branch a row is held inside: the 2 ring in ring inside its box.",
+            "means": "A branch that a row is held inside: the 2 ring in ring is inside its box.",
             "reached": "a drag held over a branch's middle half"
         },
         "searching": {
-            "means": "The app's search is answering: the note with a spinner.",
+            "means": "The app's search has not answered: the note with a spinner.",
             "reached": "a query with search"
         },
         "loading": {
-            "means": "A level is loading under its branch: the loading row.",
-            "reached": "opening a node marked hasChildren the first time, or after its childrenVersion moved"
+            "means": "A level loads under its branch: the loading row.",
+            "reached": "a node marked hasChildren opened the first time, or after its childrenVersion changed"
         },
         "failed": {
             "means": "A level or the app's search did not answer: words.failed or words.searchFailed in critical, with the retry.",
@@ -283,7 +286,7 @@
         "rowToggles": {
             "rest": {
                 "ink": "muted-foreground",
-                "note": "parts/button's ghost variant; an unset one hidden until hover or focus."
+                "note": "parts/button's ghost variant. A toggle that is not set is hidden until hover or focus."
             },
             "hover": {"ink": "foreground"}
         },
@@ -310,7 +313,9 @@
         },
         "dropLine": {"rest": {"ground": "primary"}},
         "loadingRow": {"rest": {"ink": "muted-foreground"}},
-        "failedRow": {"rest": {"ink": "critical", "note": "words.failed's ink; the row around it muted-foreground."}},
+        "failedRow": {
+            "rest": {"ink": "critical", "note": "words.failed's ink. The row around it is in muted-foreground."}
+        },
         "emptyRow": {"rest": {"ink": "muted-foreground"}},
         "retry": {
             "rest": {"ink": "foreground", "radius": "radius-sm", "text": "text.help"},
@@ -322,7 +327,7 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches the tree's one stop: the focused row while it is drawn, else the first row drawn; from there, the row's toggles, then out.",
+            "does": "Moves to the tree's one stop: the focused row while it is drawn, else the first drawn row. From there, it moves to the row's toggles, then out.",
             "when": "a row has focus"
         },
         {
@@ -333,32 +338,32 @@
         {"keys": ["Home", "End"], "does": "Moves to the first or the last visible row.", "when": "a row has focus"},
         {
             "keys": ["ArrowRight"],
-            "does": "Opens a closed branch; on an open one, moves to its first child.",
+            "does": "Opens a closed branch. On an open one, it moves to its first child.",
             "when": "a row has focus"
         },
         {
             "keys": ["ArrowLeft"],
-            "does": "Closes an open branch (not while a query is set); otherwise moves to the row's parent.",
+            "does": "Closes an open branch (not while a query is set). In all other conditions, it moves to the row's parent.",
             "when": "a row has focus"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Chooses the row; in multiple choice Space adds or takes it away, and Enter chooses it as a press does. A shut row is not chosen. With openOnChoose a closed branch opens.",
+            "does": "Selects the row. In multiple choice, Space adds or removes it, and Enter selects it as a press does. A row that is off is not selected. With openOnChoose, a closed branch opens.",
             "when": "a row has focus"
         },
         {
             "keys": ["Shift+ArrowDown", "Shift+ArrowUp"],
-            "does": "In multiple choice: moves to the next or the previous visible row and chooses the run from the last row pressed to it, in the order shown, passing over shut rows.",
+            "does": "In multiple choice: moves to the next or the previous visible row. It selects the run from the last row pressed to that row, in the order shown, and passes over rows that are off.",
             "when": "a row has focus"
         },
         {
             "keys": ["Shift+Click"],
-            "does": "In multiple choice: chooses the run from the last row pressed to the row, in the order shown.",
+            "does": "In multiple choice: selects the run from the last row pressed to the row, in the order shown.",
             "when": "a row has focus"
         },
         {
             "keys": ["Mod+Click"],
-            "does": "In multiple choice: adds the row to the choice or takes it away.",
+            "does": "In multiple choice: adds the row to the selection or removes it.",
             "when": "a row has focus"
         },
         {
@@ -368,22 +373,22 @@
         },
         {
             "keys": ["Enter"],
-            "does": "Keeps the name: an unchanged or empty one closes the field; else onRename hears it, and the field closes unless it gives back a reason, which is said under it.",
+            "does": "Keeps the name. An unchanged or empty name closes the field. If the name is different, onRename gets it, and the field closes unless onRename returns a reason. The reason then shows under the field.",
             "when": "the rename field has focus"
         },
         {
             "keys": ["Escape"],
-            "does": "Drops the name and closes the field, the focus back on the row.",
+            "does": "Drops the name and closes the field. The row gets the focus again.",
             "when": "the rename field has focus"
         },
         {
             "keys": ["Alt+ArrowUp", "Alt+ArrowDown"],
-            "does": "Moves the row a place up or down its level (among its band), the focus staying on it; words.moved says where.",
+            "does": "Moves the row a place up or down its level (in its band), and the focus stays on it. words.moved tells the new place.",
             "when": "a row has focus, with onMove, no query"
         },
         {
             "keys": ["Alt+ArrowRight", "Alt+ArrowLeft"],
-            "does": "Moves the row into the branch above it (opening it), or out beside its parent; words.moved says where.",
+            "does": "Moves the row into the branch above it (and opens the branch), or out beside its parent. words.moved tells the new place.",
             "when": "a row has focus, with onMove, no query"
         },
         {"keys": ["Space", "Enter"], "does": "Flips the row toggle.", "when": "a row toggle has focus"}
@@ -430,7 +435,7 @@
     "appText": {
         "nodes": "Each node's label, meta and icons.",
         "label": "The tree's name.",
-        "reason": "Why a node cannot be chosen, from unavailable.",
+        "reason": "Why a node cannot be selected, from unavailable.",
         "refusal": "Why a name was refused, from onRename.",
         "actions": "The row menu's items.",
         "rowToggles": "Each toggle's label and icons."
@@ -438,56 +443,56 @@
     "cells": {
         "rows": 1,
         "width": "The width its container gives it.",
-        "density": "Nothing changes: every row is one row whatever its 32 px.",
+        "density": "Nothing changes: every row is one row, whatever its 32 px.",
         "pieces": {
             "tree": {
-                "note": "Only the rows in view are drawn, as a terminal always does; virtualFrom and overscan have no cells meaning."
+                "note": "Only the rows in view are drawn, as a terminal always does. virtualFrom and overscan have no meaning in cells."
             },
             "row": {
                 "rows": 1,
                 "gap": 1,
-                "note": "One row. The first column is indentStart's 4 px and holds focus-mark in ring on the row with keyboard focus, the tree's form of the rowFocus ring (an inset ring needs two rows); a column at the end (8 px). Two columns of indent a level (16 px), then the toggle, the icon and a column (the 6 px gap), the checkbox and a column in multiple choice with toggle, the label, then the shut row's reason and the meta at the end, a column apart. Hover and the chosen wash ground the whole row; the chosen row in reverse video without color, as 450 is not bold in a cell. A press on the toggle opens or closes, on the checkbox adds or takes away (as Cmd does), on the row chooses; Mod (Ctrl) with a press adds or takes one away and Shift the run, where the terminal sends them, and Shift with the arrows and Space do the same where it does not (index.json's pointer rule)."
+                "note": "One row. The first column is indentStart's 4 px. It has focus-mark in ring on the row with keyboard focus, which is the tree's form of the rowFocus ring (an inset ring needs two rows). There is a column at the end (8 px). There are two columns of indent for each level (16 px), then the toggle, the icon and a column (the 6 px gap). In multiple choice with toggle, the checkbox and a column follow. Then comes the label. The reason of a row that is off and the meta are at the end, a column apart. The hover wash and the selected wash are the ground of the whole row. Without color, the selected row is in reverse video, because 450 is not bold in a cell. A press on the toggle opens or closes, a press on the checkbox adds or removes (as Cmd does), and a press on the row selects. Where the terminal sends them, Mod (Ctrl) with a press adds or removes one row and Shift with a press selects the run. Where it does not, Shift with the arrows and Space do the same (index.json's pointer rule)."
             },
-            "toggle": {"width": "2 columns: chevron-right closed, chevron-down open, blank on a leaf."},
+            "toggle": {"width": "2 columns: chevron-right while closed, chevron-down while open, blank on a leaf."},
             "icon": {"width": "1 column, and a column after it."},
             "checkbox": {"width": "1 column (checkbox-on, checkbox-off, checkbox-mixed), and a column after it."},
             "label": {
-                "note": "Cut at its end with the ellipsis, or with cut middle before the tail labelTail finds, keeping at least four characters of the head (else the end cut), the cells head minimum as the web's. The whole label, the trail, the reason and the meta are said in the status line while the row has focus (principle 23): no floating tooltip."
+                "note": "Cut at its end with the ellipsis. With cut middle, it is cut before the tail that labelTail finds, with at least four characters of the head kept (else it is cut at its end). This minimum of the head in cells is the same as the web's. While the row has the focus, the status line shows the whole label, the trail, the reason and the meta (principle 23). There is no floating tooltip."
             },
             "match": {
-                "note": "On the match's flat wash; in sixteen colors and without color underlined too, since the wash can fall to the row's own ground there."
+                "note": "On the match's flat wash. In sixteen colors and without color, it is underlined too, because the wash can be the same as the row's own ground there."
             },
-            "reason": {"width": "At most half the room left, a column before the meta."},
+            "reason": {"width": "At most half the room that is left, a column before the meta."},
             "rowToggles": {
                 "width": "3 columns each, an xs quiet square button: a column, the glyph, a column.",
-                "note": "The focus ring in its two side columns. Every toggle keeps its room so the meta lines up; a set one always shows, an unset one on hover or focus. They step four columns left (24 px) while the actions button shows."
+                "note": "The focus ring is in its two side columns. Every toggle keeps its room, so the meta is aligned. A set toggle always shows, and one that is not set shows on hover or focus. They move four columns left (24 px) while the actions button shows."
             },
             "actions": {
-                "width": "The last 3 columns: ellipsis with a column either side.",
-                "note": "Shown while the row has hover, focus or its menu open, over the row's words (the web's fade). Tab from the focused row reaches the toggles, then the actions button, then leaves: it is a stop of its own, as a terminal has no context-menu key, so the button is the menu's keyboard way. The right button opens the row's menu where the terminal captures the mouse, as the web's right click does (index.json's pointer rule)."
+                "width": "The last 3 columns: ellipsis with a column on each side.",
+                "note": "Shown while the row has hover, the focus or its menu open, over the row's words (the web's fade). Tab from the focused row reaches the toggles, then the actions button, then leaves the tree. The button is a stop of its own because a terminal has no context-menu key, so the button is how the keyboard gets to the menu. Where the terminal captures the mouse, the right button opens the row's menu, as the web's right click does (index.json's pointer rule)."
             },
             "renameField": {
                 "rows": 1,
-                "note": "The label's room up to the meta becomes parts/text-field's one-row control on the renameField ground, edge-start and edge-end in its edge (primary, critical once refused). A double click on the row opens it, by the renderer's clock (index.json's pointer rule), as F2 and the menu's Rename do."
+                "note": "The label's room up to the meta becomes parts/text-field's one-row control on the renameField ground, with edge-start and edge-end in its edge (primary, or critical after a refusal). A double click on the row opens it, by the renderer's clock (index.json's pointer rule), as F2 and the menu's Rename do."
             },
             "refusal": {
-                "note": "A box (radius-sm's rounded corners) under the row in the refusal's paints, from the row's indent to the tree's end, over the rows below, or above the row where there is no room under it."
+                "note": "A box (radius-sm's rounded corners) under the row in the refusal's paints, from the row's indent to the tree's end, over the rows below. If there is no room under the row, it is above the row."
             },
             "dropLine": {
-                "note": "The row's underline in the drop line's color (primary) from its indent to its end: under the row for a drop after it, and under the row above for a drop before it, as a cell draws no overline."
+                "note": "The row's underline in the drop line's color (primary), from its indent to its end. For a drop after a row, it is under that row. For a drop before a row, it is under the row above, because a cell draws no overline."
             },
             "dropInside": {
-                "note": "A box in ring round the branch's row (over the rows above and under it), or for the top level's end the ring's glyphs (focus-ring-start and focus-ring-end) down the tree's sides."
+                "note": "A box in ring around the branch's row (over the rows above and under it). For the end of the top level, the ring's glyphs (focus-ring-start and focus-ring-end) go down the tree's sides."
             },
             "loadingRow": {"note": "The spinner in the toggle's place, then words.loading."},
             "failedRow": {
-                "note": "words.failed in the failed ink, rotate-cw and words.retry at its end: a stop of its own that the arrows reach and Enter retries, as the retry button is focusable on the web."
+                "note": "words.failed in the failed ink, with rotate-cw and words.retry at its end. It is a stop of its own that the arrows reach, and Enter on it tries again, because the retry button can get the focus on the web."
             },
             "emptyRow": {"note": "words.emptyBranch at the first child's label."},
             "note": {
-                "note": "In place of the rows: words.searching after the spinner, words.searchFailed with the retry, or words.empty centered with a blank row above and under at regular, as parts/tree-select's note."
+                "note": "In the place of the rows: words.searching after the spinner, words.searchFailed with the retry, or words.empty centered with a blank row above and under at regular, as parts/tree-select's note."
             },
-            "announcer": {"note": "words.moved is said once in the status line, the live region's place."}
+            "announcer": {"note": "The status line shows words.moved once, in place of the live region."}
         },
         "glyphs": [
             "focus-mark",
@@ -505,23 +510,23 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "Moves from the keyboard: , and . move the row a place in its level (index.json's cell rules); > moves it into the branch above and < out beside its parent, the cells keys for Alt with Right and Left (index.json's cell rules). A drag (with movable): a row is one cell high, so the pointer is always at its middle, and the web's quarters have no cell form. Over a branch's row a row goes inside (at its children's end), over a leaf's after it, over a row's indent and toggle (the columns before its icon) before it, and below the rows to the top level's end; a place it is already in, inside itself or below itself is no place. The dragged row is drawn in faint (40 percent has no cell form), and the status line says what is carried, the web's drag copy. A pointer event carries no time, so a closed branch a drag is held inside opens after openAfter by the app's clock, ticked between frames. order's bands and sorted count a drag's place and a key's move alike. A thing another part carries is handed to the tree by the app while it moves, where it is let go and when it leaves (index.json's pointer rule); accepts decides what it takes, and nodeOf turns a thing into the node it stands for and moves it. From sokkel-tui's proposal, sections c48 and c85."
+        "note": "Moves from the keyboard: , and . move the row a place in its level (index.json's cell rules). > moves it into the branch above and < out beside its parent. These are the cells keys for Alt with Right and Left (index.json's cell rules). A drag (with movable): a row is one cell high, so the pointer is always at its middle, and the web's quarters have no cell form. Over a branch's row, a row goes inside (at its children's end). Over a leaf's row, it goes after the leaf. Over a row's indent and toggle (the columns before its icon), it goes before the row. Below the rows, it goes to the end of the top level. A place that it is already in, inside itself or below itself is no place. The dragged row is drawn in faint (40 percent has no cell form). The status line shows what is carried, as the web's drag copy does. A pointer event has no time. Thus a closed branch that a drag is held inside opens after openAfter by the app's clock, ticked between frames. order's bands and sorted count a drag's place and a key's move in the same way. The app gives the tree a thing that another part carries: while it moves, where it is released and when it leaves (index.json's pointer rule). accepts decides what the tree takes. nodeOf gives the node that a thing is, and the tree moves that node. From sokkel-tui's proposal, sections c48 and c85."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The rows are a role=tree list of role=treeitem items with aria-level, aria-expanded, aria-selected and aria-disabled; multiple choice sets aria-multiselectable, and the app's search aria-busy.",
-            "The row menu is Base UI's DropdownMenu from the button and its ContextMenu on a right-click, the same items in both.",
-            "The drag layer (tree-drag, on dnd-kit) is fetched the first time a tree with onMove, onDrop or nodeOf is drawn, so a tree that only chooses never carries it; inside a DragDrop it takes other parts' things.",
-            "The rename field closes on blur only while no refusal shows; the focus handed back to the row, as a menu that opened the rename closes, keeps it open.",
-            "moveTreeNode applies an onMove to a tree held whole."
+            "The rows are a role=tree list of role=treeitem items with aria-level, aria-expanded, aria-selected and aria-disabled. Multiple choice sets aria-multiselectable, and the app's search sets aria-busy.",
+            "The row menu is Base UI's DropdownMenu from the button and its ContextMenu on a right-click. Both have the same items.",
+            "The drag layer (tree-drag, on dnd-kit) is fetched the first time that a tree with onMove, onDrop or nodeOf is drawn. Thus a tree that only selects never loads it. Inside a DragDrop, it takes other parts' things.",
+            "The rename field closes on blur only while no refusal shows. When a menu that opened the rename closes, it gives the focus back to the row, and the field stays open.",
+            "moveTreeNode applies an onMove to a tree that is kept whole."
         ],
         "sokkel-egui": [
             "Tree::show draws the rows and gives back a TreeResponse: the node chosen, a node moved by dragging and a menu entry pressed; movable(can_move), actions, order, choosing(false) and query are its options.",
             "egui has no widget a screen reader focuses that Tab passes by, so only the tree's stop is focusable: a reader hears the stop and moves with the arrows, which move the focus row by row, each named as a tree item with its chosen state (proposal f61)."
         ],
         "sokkel-gpui": [
-            "A row's words are cut before its actions, not faded, as gpui has no mask.",
-            "The app holds the levels loaded."
+            "A row's words are cut before its actions, not faded, because gpui has no mask.",
+            "The app keeps the levels that are loaded."
         ]
     },
     "drift": []

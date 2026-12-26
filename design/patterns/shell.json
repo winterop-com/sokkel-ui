@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "0d60e20",
-            "note": "The frame: the rail, the top bar, the status line level with the rail's foot cell, the banner slot, the bottom strip, the side panel as a column with its toggles (each the density's control square, 8 from the window's end), the drawer below 768, the desktop title bar, the palette on Mod+K, settings over the page. railMode as Shell::rail_mode(RailMode): App (as the app holds it, Shell::collapsed), Collapsed (narrowed to its icons at every width it stands in the frame, its mark widening it for the reader until the mode changes, narrowed again once it comes back), Hidden (out of the frame, the top bar's menu button, the density's control square 12 from its start, opening it as the drawer at every width) and None (no rail, no drawer and no menu button at any width; Shell::rail(false) is None). Below 1024 the open panel is a sheet from the window's end on the scrim; below 768 with Shell::panel_strip the side panel's tabs stand at the window's foot under the status line, each a Tab stop with its icon and label, a tab raising the panel as a sheet across the window under the top bar and the open tab lowering it (proposal f54). A page's stated trail reaches the top bar from the frame before, the frame drawn again when it changes (proposal f4). The keys: Shell::keys takes the app's bindings (KeyBinding) and hands back the ids pressed this pass, heard after the page has drawn (proposal f53): a symbol such as ? or / by the character typed, a letter by its key, a sequence (then) waiting a second for its second press, Escape dropping the wait, quiet in a field and under a dialog, popup, sheet or drawer unless the binding says otherwise (in_fields, in_dialogs); Shell::shortcuts opens the keyboard shortcuts dialog (ShortcutsDialog) on ?, every labelled binding grouped, the ungrouped under General, a sequence's presses with then between, then the app's own groups. The foot is optional (Shell::foot(false), since 0d60e20): with none there is no strip and no foot row, the rail's foot cell (ShellPart::RailFoot) at the rail's own foot, the content or the bottom strip reaching the window's bottom edge and ShellPart::Foot not asked for; each part is drawn under an id of its own, so the page keeps its place (its scroll offset) as the foot comes and goes. phoneNav as Shell::phone_nav(PhoneNav::Tabs) with Shell::phone_tabs (4): below 768 the rail's first places that have an icon (a parent that is no place of its own left out) stand as a tab bar along the window's foot, under the status line and the panel's strip: a rule on sidebar, then the tabs spacing-shell-tabs tall, 8 in and 4 apart, each its icon (20) in a 48 by 28 tile over its label in text-xs, the place shown (or a parent holding it) on sidebar-accent in sidebar-accent-foreground with its label medium in foreground, a pressed press's icon in sidebar-primary, a count or the unread dot at the icon's corner, the bar a navigation named by ShellWords::places (shell.places). The Rail drawn in ShellPart::Rail hands the shell its places (drawn unseen while the drawer is shut) and takes the tab pressed on its next draw, its place or a press handed to Rail::presses, so the app names its places once; the whole rail, the account with it, stays in the drawer."
+            "note": "The frame has the rail, the top bar, the status line level with the rail's foot cell, the banner slot and the bottom strip. It has the side panel as a column with its toggles (each the density's control square, 8 from the window's end). It also has the drawer below 768, the desktop title bar, the palette on Mod+K, and settings over the page. railMode is Shell::rail_mode(RailMode). App is as the app keeps it (Shell::collapsed). Collapsed is narrowed to its icons at every width at which it is in the frame. Its mark widens it for the reader until the mode changes, and it is narrowed again when the mode comes back. Hidden is out of the frame. The top bar's menu button, the density's control square 12 from its start, opens it as the drawer at every width. None has no rail, no drawer and no menu button at any width; Shell::rail(false) is None. Below 1024, the open panel is a sheet from the window's end on the scrim. Below 768 with Shell::panel_strip, the side panel's tabs are at the window's foot under the status line. Each is a Tab stop with its icon and label. A tab raises the panel as a sheet across the window under the top bar, and the open tab lowers it (proposal f54). A page's stated trail reaches the top bar from the frame before, and the frame is drawn again when it changes (proposal f4). The keys: Shell::keys takes the app's bindings (KeyBinding) and gives back the ids pressed in this pass, after the page has drawn (proposal f53). A symbol such as ? or / goes by the character typed, and a letter by its key. A sequence (then) waits a second for its second press, and Escape ends the wait. Keys are quiet in a field and under a dialog, popup, sheet or drawer unless the binding says otherwise (in_fields, in_dialogs). Shell::shortcuts opens the keyboard shortcuts dialog (ShortcutsDialog) on ?. It has every labelled binding in groups, with the ungrouped under General, and a sequence's presses with then between. After these it has the app's own groups. The foot is optional (Shell::foot(false), since 0d60e20). With none, there is no strip and no foot row. The rail's foot cell (ShellPart::RailFoot) is at the rail's own foot, the content or the bottom strip reaches the window's bottom edge, and ShellPart::Foot is not asked for. Each part is drawn under an id of its own, so the page keeps its place (its scroll offset) when the foot shows or hides. phoneNav is Shell::phone_nav(PhoneNav::Tabs) with Shell::phone_tabs (4). Below 768, the rail's first places that have an icon are a tab bar along the window's foot, under the status line and the panel's strip. A parent that is no place of its own is left out. The bar is a rule on sidebar, then the tabs spacing-shell-tabs tall, 8 in and 4 apart. Each tab has its icon (20) in a 48 by 28 tile over its label in text-xs. The place shown (or a parent that has it) is on sidebar-accent in sidebar-accent-foreground, with its label medium in foreground. A pressed press's icon is in sidebar-primary, and a count or the unread dot is at the icon's corner. The bar is a navigation named by ShellWords::places (shell.places). The Rail drawn in ShellPart::Rail gives the shell its places (drawn unseen while the drawer is shut). It takes the pressed tab on its next draw: the tab's place, or a press given to Rail::presses. Thus the app names its places once. The whole rail, with the account, stays in the drawer."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "b241950",
-            "note": "The frame on its runtime (app::run_shell): the rail with its drawer below md under the scrim, the top bar, the status line where the app reports live state (Chrome::foot; with none, no strip and no foot row: the content to the window's bottom edge, the rail's foot cell at the rail's own foot, the page kept in place as the foot comes and goes, and what the status line would say (a focused control's tip, the runtime's note: a key sequence waiting, what a move said) said in a status line over the content's foot rows while there is something to say, Shell::render_tip, as the cells note reads it, proposal c117), the banner's slot, the side panel as a column level with the top bar from lg and below it a sheet under the top bar, as the cells note says (open questions, decision 14), the panel toggle in the window's top-right corner (over the top bar's end while the panel is closed or a sheet, in the panel head's corner while it is an open column; a stop after the top bar's, Enter or Space; its name by message id in ShellWords; its glyph glyphs.json's panel-right, proposal c25), below md with panelStrip the panel's tabs in a strip at the window's foot under the status line in the toggle's place (each its icon over its label, the open tab on secondary; a tab raising the panel as a sheet across the window from the strip, switching it, or lowering it; one stop, the arrows along the tabs; cells.pieces.panelStrip, side-panel's panel and tab paints, proposal c26), the rail narrowed to its collapsed icons from lg up to xl (150 columns) while the panel is open as a column, its mark widening it again until the narrowing ends (proposal c26), full screen, the palette on Ctrl+K, settings over the page with its back stack, the account menu as principle 9 has it (Appearance opens Settings there, no scheme of its own; 9d2862c), the shortcuts dialog (?), the search (/), one focus through the frame and the page, a route change moving the focus to the page's first stop, a page taller than its view scrolling; below md the menu button a stop that opens the drawer, Tab kept inside the open drawer with the account a stop in it, Escape back to the menu button (7d37124, ab44f08); words by message id and the status vocabulary; railMode (Shell::rail_mode, RailMode, ShellApp::rail_mode): app, collapsed (the rail narrowed to its icons at every width it stands in the frame, its mark widening it until the mode changes), hidden (out of the frame, the top bar's menu button opening it as the drawer at every width) and none (no rail, no drawer and no menu button at any width)."
+            "note": "The frame is on its runtime (app::run_shell). It has the rail with its drawer below md under the scrim, the top bar, and the banner's slot. The status line is there where the app reports live state (Chrome::foot). With none, there is no strip and no foot row. The content reaches the window's bottom edge, and the rail's foot cell is at the rail's own foot. The page keeps its place when the foot shows or hides. While there are words to show, the status line's words then show in a status line over the content's foot rows (Shell::render_tip), as the cells note says (proposal c117). These are a focused control's tip and the runtime's note: a key sequence that waits, and the words for a move. The side panel is a column level with the top bar from lg. Below lg, it is a sheet under the top bar, as the cells note says (open questions, decision 14). The panel toggle is in the window's top-right corner. It is over the top bar's end while the panel is closed or a sheet, and in the panel head's corner while the panel is an open column. It is a stop after the top bar's, and Enter or Space presses it. Its name is by message id in ShellWords, and its glyph is glyphs.json's panel-right (proposal c25). Below md with panelStrip, the panel's tabs are in a strip at the window's foot under the status line, in the toggle's place. Each has its icon over its label, and the open tab is on secondary. A tab raises the panel as a sheet across the window from the strip, switches it, or lowers it. The strip is one stop, and the arrows move along the tabs (cells.pieces.panelStrip, side-panel's panel and tab paints, proposal c26). From lg up to xl (150 columns), the rail is narrowed to its collapsed icons while the panel is open as a column. Its mark widens it again until the narrowing ends (proposal c26). It has full screen, the palette on Ctrl+K, and settings over the page with its back stack. The account menu follows principle 9: Appearance opens Settings there, and the menu has no scheme of its own (9d2862c). It has the shortcuts dialog (?) and the search (/). One focus goes through the frame and the page. A route change moves the focus to the page's first stop. A page taller than its view scrolls. Below md, the menu button is a stop that opens the drawer. Tab stays inside the open drawer, with the account a stop in it, and Escape goes back to the menu button (7d37124, ab44f08). It has words by message id and the status vocabulary. railMode (Shell::rail_mode, RailMode, ShellApp::rail_mode) has four modes. They are app, collapsed, hidden and none. With collapsed, the rail is narrowed to its icons at every width at which it is in the frame, and its mark widens it until the mode changes. With hidden, it is out of the frame, and the top bar's menu button opens it as the drawer at every width. With none, there is no rail, no drawer and no menu button at any width."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The frame every sokkel app has, on every target: the rail of places on the left, a thin top bar with the trail, search and palette, the page with its header as the one thing that scrolls, the settings dialog on its own route over the page, the status foot, and the states a page's read lands in.",
+    "summary": "The frame that every sokkel app has, on every target. It has the rail of places on the left, and a thin top bar with the trail, search and palette. The page with its header is the one thing that scrolls. It also has the settings dialog on its own route over the page, the status foot, and the distinct states that a page shows for its read.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Shell.tsx",
@@ -36,73 +36,73 @@
         ]
     },
     "anatomy": {
-        "rail": "The app's places at the window's start: the rail (parts/rail). Its foot cell stands level with the foot, or at the rail's own foot when the frame has none. Below 768 it leaves the frame for the drawer. With railMode none there is no rail, no drawer and no menu button.",
-        "topBar": "Over the content: the top bar (parts/top-bar), as tall as the rail's head, so the two read as one strip across the window. Its rule ends at the rail's edge: the rail's head draws none, in the frame or in the drawer.",
-        "banner": "Between the top bar and the content, not scrolling: a state that holds, such as the server not answering.",
-        "content": "The one scroller. A thin track (contentScrollbar) that keeps its room whether or not it scrolls.",
-        "contentScrollbar": "The content's scroll bar: a solid track whose room is kept.",
-        "shellHead": "A page header and tabs held above the scroller while the content scrolls.",
-        "pageHeader": "The page's head (parts/page-header): its title, what is known about it, and its actions. Held above the scroller with ShellHead. No trail: in the frame the page header states its trail for the top bar (trailInTop, its default there).",
-        "page": "The page's content at the page inset, its sections (parts/section) a page gap apart.",
-        "pageState": "What the page's read landed in, in the content's place: loading, failed, empty, or the content (parts/page-state).",
-        "panel": "An optional side panel (parts/side-panel), or a screen's own handed to the shell while it is mounted (parts/shell-panel): a column at the content's end from 1024, a sheet below it, or tabs in a strip at the foot. From 1024 up to 1280 the rail narrows to its icons while the panel is open, so the page keeps its room. A side panel's head keeps room for the panel toggle only here; a panel placed in the page (a left one, or a second right one) keeps none.",
-        "panelToggle": "A side panel's toggle in the window's top-right corner: over the top bar's end while the panel is closed or a sheet, in the panel header's corner while it is a column and open.",
-        "panelStrip": "Below 768, with panelStrip, the side panel's tabs in a strip at the window's foot under the status line, in the panel toggle's place: a tab raises the panel as a sheet over the window, switches it, or lowers it. It wears side-panel's paints. Its tabs are the side panel's tab data (parts/side-panel's tabs): a renderer may learn them from the panel drawn unseen where the sheet would stand, and one with no roving tab index makes each tab a Tab stop, the arrows, Home and End still moving between them (sokkel-egui's proposal f54).",
-        "foot": "Optional: the status line (parts/status-line), one row of fixed height, level with the rail's foot cell so the account and the status read as one bar. It draws the strip itself; the shell gives it the room and draws no strip of its own. An app gives one only when it reports live state the reader needs (parts/status-line, When to use); otherwise the frame has no foot: no strip and no foot row, the rail's foot cell at the rail's own foot and the content (or a bottom strip) reaching the window's bottom edge. Showing or hiding the foot keeps the page as it is: a renderer that mounts the page does not mount it again.",
+        "rail": "The app's places at the window's start: the rail (parts/rail). Its foot cell is level with the foot, or at the rail's own foot when the frame has none. Below 768, it is not in the frame but in the drawer. With railMode none, there is no rail, no drawer and no menu button.",
+        "topBar": "Over the content: the top bar (parts/top-bar). It is as tall as the rail's head, so the two look like one strip across the window. Its rule ends at the rail's edge: the rail's head draws none, in the frame or in the drawer.",
+        "banner": "A state that lasts, such as a server that does not answer, between the top bar and the content. It does not scroll.",
+        "content": "The one scroller. It has a thin track (contentScrollbar) that always keeps its room, also when the content does not scroll.",
+        "contentScrollbar": "The content's scroll bar: a solid track that always keeps its room.",
+        "shellHead": "A page header and tabs that stay above the scroller while the content scrolls.",
+        "pageHeader": "The page's head (parts/page-header): its title, the known facts about it, and its actions. ShellHead keeps it above the scroller. It has no trail: in the frame, the page header states its trail for the top bar (trailInTop, its default there).",
+        "page": "The page's content at the page inset, with its sections (parts/section) a page gap apart.",
+        "pageState": "The state of the page's read, in the content's place: loading, failed, empty, or the content (parts/page-state).",
+        "panel": "An optional side panel (parts/side-panel), or a screen's own that it gives to the shell while it is mounted (parts/shell-panel). It is a column at the content's end from 1024, a sheet below it, or tabs in a strip at the foot. From 1024 up to 1280, the rail narrows to its icons while the panel is open, so that the page keeps its room. A side panel's head keeps room for the panel toggle only here. A panel in the page (a left one, or a second right one) keeps none.",
+        "panelToggle": "A side panel's toggle in the window's top-right corner. While the panel is closed or a sheet, the toggle is over the top bar's end. While the panel is a column and open, the toggle is in the panel header's corner.",
+        "panelStrip": "Below 768, with panelStrip: the side panel's tabs in a strip at the window's foot under the status line, in the panel toggle's place. A tab raises the panel as a sheet over the window, switches it, or lowers it. The strip has side-panel's paints. Its tabs are the side panel's tab data (parts/side-panel's tabs). A renderer may get them from the panel, drawn unseen where the sheet would be. A renderer with no roving tab index makes each tab a Tab stop, and the arrows, Home and End still move between them (sokkel-egui's proposal f54).",
+        "foot": "Optional: the status line (parts/status-line), one row of fixed height. It is level with the rail's foot cell, so the account and the status look like one bar. The part draws the strip itself. The shell gives it the room and draws no strip of its own. An app gives a foot only when it reports live state that the reader needs (parts/status-line, When to use). Otherwise the frame has no foot: there is no strip and no foot row. The rail's foot cell is then at the rail's own foot, and the content (or a bottom strip) reaches the window's bottom edge. When the foot shows or hides, the page stays as it is: a renderer that mounts the page does not mount it again.",
         "palette": "The command palette over the page on Mod+K (parts/command-palette): places, the screen's commands and the app's search.",
-        "settings": "The settings dialog over the page it was opened from, on its own route (parts/settings-dialog).",
-        "appearance": "Light and dark (the scheme) are chosen in two places only: Settings › Appearance (with the theme, the density and the text size) and the command palette's appearance commands. The account menu's Appearance entry opens Settings at Appearance; it holds no scheme rows of its own. Never a scheme toggle in the top bar or in the account menu.",
-        "dialog": "Every dialog over the page, the settings and shortcuts dialogs among them (parts/dialog).",
-        "shortcuts": "The keyboard shortcuts dialog, on ?. The bindings are data: where nothing is mounted (an immediate-mode or cell renderer) the app hands the shell its bindings each pass and hears back the ids of those that ran, heard once the page has drawn, so a control that takes a key for itself keeps it (sokkel-egui's proposal f53).",
-        "drawer": "Below 768 the rail as a drawer from the top bar's menu button, drawn expanded, with the account."
+        "settings": "The settings dialog, on its own route, over the page from which it was opened (parts/settings-dialog).",
+        "appearance": "The reader selects the scheme, light or dark, in two places only. One is Settings › Appearance (with the theme, the density and the text size). The other is the command palette's appearance commands. The account menu's Appearance entry opens Settings at Appearance. The menu has no scheme rows of its own. There is never a scheme toggle in the top bar or in the account menu.",
+        "dialog": "Every dialog over the page, with the settings and shortcuts dialogs among them (parts/dialog).",
+        "shortcuts": "The keyboard shortcuts dialog, on ?. The bindings are data. In a renderer that mounts nothing (an immediate-mode or cell renderer), the app gives the shell its bindings in each pass. The shell gives back the ids of those that ran, after the page has drawn. Thus a control that takes a key for itself keeps it (sokkel-egui's proposal f53).",
+        "drawer": "Below 768: the rail as a drawer from the top bar's menu button. It is drawn expanded, with the account."
     },
     "standsOn": {"default": "background"},
     "options": {
         "rail": {
             "type": "node",
-            "does": "The rail (parts/rail): its groups are the app's places, data the same on every target, which the palette repeats.",
+            "does": "The rail (parts/rail). Its groups are the app's places. They are data, the same on every target, and the palette repeats them.",
             "sokkel-ui": "Shell rail"
         },
         "railMode": {
             "values": ["app", "collapsed", "hidden", "none"],
             "default": "app",
-            "does": "A work page with list and detail panes asks for the rail narrowed or hidden while it is shown; hidden opens it as the drawer from the top bar's menu button at every width. none draws no rail, no drawer and no menu button at any width, for a frame with no places to go, such as an editor's.",
+            "does": "A work page with list and detail panes asks for a narrowed or hidden rail while it is shown. hidden opens the rail as the drawer from the top bar's menu button at every width. none draws no rail, no drawer and no menu button at any width. It is for a frame with no places to go, such as an editor's.",
             "sokkel-ui": "railMode, useRailMode"
         },
         "top": {
             "type": "node",
-            "does": "The top bar (parts/top-bar). A screen draws its own while it is mounted (ShellTop), or states only its trail (useShellTrail); the trail may come from the route instead, so a renderer can draw the bar before the page (sokkel-egui's proposal f4).",
+            "does": "The top bar (parts/top-bar). A screen draws its own while it is mounted (ShellTop), or states only its trail (useShellTrail). The trail can come from the route instead, so a renderer can draw the bar before the page (sokkel-egui's proposal f4).",
             "sokkel-ui": "Shell top, ShellTop, useShellTrail"
         },
-        "palette": {"type": "rows", "does": "The command groups; without them no palette."},
+        "palette": {"type": "rows", "does": "The command groups. Without them, there is no palette."},
         "paletteWidth": {
             "values": ["sm", "md", "lg"],
             "default": "sm",
-            "does": "How wide the palette opens (parts/command-palette's width): wider for rows that say more than a command's name."
+            "does": "The width at which the palette opens (parts/command-palette's width). Make it wider for rows that show more than a command's name."
         },
         "panel": {"type": "node", "does": "A side panel."},
         "panelStrip": {
             "type": "boolean",
             "default": false,
-            "does": "Below 768 the panel's tabs stand in a strip at the foot."
+            "does": "Below 768, the panel's tabs are in a strip at the foot."
         },
         "phoneNav": {
             "values": ["drawer", "tabs"],
             "default": "drawer",
-            "does": "How a phone reaches the app's places below 768. drawer: the whole rail behind the top bar's menu button. tabs: the rail's first places with an icon (phoneTabs of them) also stand as a tab bar along the window's foot, each its icon over its label, the place shown marked, the bar's ground running on under the home indicator and its tabs above the safe-area inset; the bar is fed from the rail's own groups, and the whole rail, the account with it, stays in the drawer.",
+            "does": "How a phone reaches the app's places below 768. drawer: the whole rail is behind the top bar's menu button. tabs: the rail's first places with an icon (phoneTabs of them) are also a tab bar along the window's foot. Each tab has its icon over its label, and the place shown is marked. The bar's ground continues under the home indicator, and its tabs are above the safe-area inset. The rail's own groups supply the bar. The whole rail, with the account, stays in the drawer.",
             "sokkel-ui": "Shell phoneNav, RailTabs"
         },
         "phoneTabs": {
             "type": "number",
             "default": 4,
-            "does": "How many of the rail's places the phone's tab bar holds, with phoneNav tabs.",
+            "does": "With phoneNav tabs: how many of the rail's places the phone's tab bar has.",
             "sokkel-ui": "Shell phoneTabs"
         },
         "banner": {"type": "node", "does": "A banner under the top bar."},
         "foot": {"type": "node", "does": "The status line (parts/status-line)."},
         "desktop": {
             "type": "text",
-            "does": "A desktop window with its title bar hidden: the top strip is the title bar and leaves room for the window's buttons.",
+            "does": "A desktop window with its title bar hidden. The top strip is the title bar and leaves room for the window's buttons.",
             "sokkel-ui": "Shell desktop; Electron hiddenInset, Tauri Overlay"
         }
     },
@@ -117,7 +117,7 @@
         "panelStripTab": {"height": "spacing-shell-tabs"},
         "contentScrollbar": {
             "width": "scrollbar-width",
-            "note": "A solid track scrollbar-width wide (10) whose room is kept whether or not the content scrolls, so the page head above ends at the same edge. sokkel-ui draws it with scroller-thin (the scroll bar's own pseudo-elements, scrollbar-gutter: stable); egui's bars float over the content unless its scroll style is set solid at this width."
+            "note": "A solid track scrollbar-width wide (10). It always keeps its room, also when the content does not scroll, so the page head above ends at the same edge. sokkel-ui draws it with scroller-thin (the scroll bar's own pseudo-elements, scrollbar-gutter: stable). egui's bars float over the content unless its scroll style is set solid at this width."
         }
     },
     "layout": {
@@ -132,46 +132,46 @@
         "pageBottom": 40,
         "panelHead": "spacing-panel-head",
         "overlayInset": "density.overlay-inset",
-        "panelSheetGap": {"value": 48, "note": "The panel's sheet stops 48 short of the window's far edge."},
-        "sequenceWait": {"value": 1000, "note": "ms for the second key of a sequence."}
+        "panelSheetGap": {"value": 48, "note": "The panel's sheet ends 48 before the window's far edge."},
+        "sequenceWait": {"value": 1000, "note": "The time in ms for the second key of a sequence."}
     },
     "cells": {
-        "width": "The window. Below md (90 columns) the rail is a drawer and dialogs fill the screen; from lg (120 columns) the side panel is a column; from lg up to xl (150 columns) the rail is drawn collapsed, its icons alone, while the panel is open as a column.",
-        "density": "The blank row at the page's top, and between its sections, are there at regular and gone at compact; the status line's rule row likewise.",
+        "width": "The window. Below md (90 columns), the rail is a drawer and dialogs fill the screen. From lg (120 columns), the side panel is a column. From lg up to xl (150 columns), the rail is drawn collapsed, its icons alone, while the panel is open as a column.",
+        "density": "At regular, there is a blank row at the page's top and between its sections, and the status line has its rule row. At compact, there are none of these.",
         "pieces": {
             "page": {
                 "padX": {"regular": 2, "compact": 1},
                 "padY": {"regular": 1, "compact": 0},
-                "note": "density.page-inset-wide or -narrow by the content's own width (640 px, 76 columns), at most 2 columns; one blank row on top at regular."
+                "note": "density.page-inset-wide or -narrow by the content's own width (640 px, 76 columns), at most 2 columns. There is one blank row on top at regular."
             },
             "drawer": {
-                "note": "The rail's expanded width, at most the window less 4 columns, over the content; what the content under it shows is open (open-questions.md, T2)."
+                "note": "The rail's expanded width, at most the window less 4 columns, over the content. One question is open: what the content under it shows (open-questions.md, T2)."
             },
             "panelToggle": {
                 "rows": 1,
                 "width": "3 columns, density.control square: the glyph a column in from each end.",
-                "note": "The panel-right glyph in the ink of shell.base.<state>.panelToggle, on the hover's flat ground; at rest it has no ground of its own and keeps the top bar's, the panel head's or the scrim's. On the top bar's row a column (8 px) from the window's end: over the bar's end while the panel is closed or a sheet, in the panel head's corner while it is an open column. Keyboard focus is focus-ring-start and focus-ring-end in ring in the column before it and the window's last column, so the toggle and its ring fill five of the six columns the bar or the head keeps for it. Not drawn while the panel's strip stands. From sokkel-tui's proposal, section c25."
+                "note": "The panel-right glyph in the ink of shell.base.<state>.panelToggle, on the hover's flat ground. At rest, it has no ground of its own and keeps the top bar's, the panel head's or the scrim's. It is on the top bar's row, a column (8 px) from the window's end. It is over the bar's end while the panel is closed or a sheet, and in the panel head's corner while the panel is an open column. Keyboard focus is focus-ring-start and focus-ring-end in ring, in the column before it and the window's last column. Thus the toggle and its ring fill five of the six columns that the bar or the head keeps for it. It is not drawn while the panel's strip shows. From sokkel-tui's proposal, section c25."
             },
             "panelStrip": {
                 "padX": 1,
                 "gap": 1,
-                "note": "Below md, with panelStrip and the panel's tabs, the strip stands at the window's foot under the status line, across the window, in the panel toggle's place: a rule row of the box glyphs' across, then the tabs sharing the row less a column at each end, a column apart. A tab with an icon is two rows, its icon over its label in the help role; with none, one row of labels in the label role. Its paints are side-panel's, which sokkel-ui's strip wears: the strip's ground and its rule side-panel.base.rest.panel (sidebar, its edge border-strong drawn as the rule), and each tab side-panel.base.<state>.tab, at rest in muted-foreground, hover on its flat ground in foreground, the open tab selected on secondary in foreground whether hovered or not; with the sheet down none is selected. Keyboard focus is focus-ring-start and focus-ring-end in ring in the column beside each end, on each of its rows. The sheet it raises spans the window from under the top bar (and the banner) to the strip's rule, over the status line, with no start edge and no rounded top; the strip is drawn over the scrim and stays in reach. From sokkel-tui's proposal, section c26."
+                "note": "Below md, with panelStrip and the panel's tabs, the strip is at the window's foot under the status line, across the window, in the panel toggle's place. It is a rule row of the box glyphs' across, then the tabs. The tabs share the row less a column at each end, and are a column apart. A tab with an icon is two rows, its icon over its label in the help role. With no icons, there is one row of labels in the label role. Its paints are side-panel's, as in sokkel-ui's strip. The strip's ground and its rule are side-panel.base.rest.panel (sidebar, its edge border-strong drawn as the rule). Each tab is side-panel.base.<state>.tab: at rest in muted-foreground, and on hover on its flat ground in foreground. The open tab is selected, on secondary in foreground, also under the pointer. While the sheet is down, no tab is selected. Keyboard focus is focus-ring-start and focus-ring-end in ring in the column beside each end, on each of its rows. The sheet that the strip raises is as wide as the window. It goes from under the top bar (and the banner) to the strip's rule, over the status line, with no start edge and no rounded top. The strip is drawn over the scrim, and the reader can still use it. From sokkel-tui's proposal, section c26."
             }
         },
         "glyphs": ["box", "rule", "scroll-thumb", "scroll-track", "panel-right", "focus-ring-start", "focus-ring-end"],
-        "note": "Top bar one row, then the rail and the page side by side, then the status line, and below md the panel's strip under it: parts/top-bar, parts/rail and parts/status-line hold their own cells. With no foot, what the status line would say (a focused control's tip, a disabled control's reason, a field's issues, a key sequence's note while it waits, what a move said) is said in a status line over the content's foot rows while there is something to say: its rows (the rule row at regular, then its row) where the foot would stand, over the page and under the panel's sheet, the drawer and the dialogs. The page keeps its rows and its place, and the rows come back when there is nothing to say (principle 23; sokkel-tui's proposal c117). Below lg the sheet the panel toggle raises stands in the content's rows: under the top bar and the banner, down to the status line (the window's foot where there is none), from the window's end across the window less 6 columns (the 48 px sokkel-ui's sheet stops short), over the rail and the page under the scrim. The top bar's row stays under the scrim with the toggle drawn over its end, in the window's corner as on the web, so the sheet's head keeps 1 column at its end rather than 6. sokkel-ui's sheet runs the window's full height with the toggle over its head's end; in cells the reader sees the same panel, head and toggle in the same corner and reaches them by the same keys, the head's columns going to its tabs, and the sheet the strip raises stands under the top bar on the web too (sokkel-tui's proposal c25, open questions, decision 14)."
+        "note": "The top bar is one row. Then come the rail and the page side by side, then the status line, and below md the panel's strip under it. parts/top-bar, parts/rail and parts/status-line have their own cells. With no foot, a status line shows over the content's foot rows while there are words for it. These are a focused control's tip, a disabled control's reason, a field's issues, a key sequence's note while it waits, and the words for a move. Its rows (the rule row at regular, then its row) are where the foot would be. They are over the page and under the panel's sheet, the drawer and the dialogs. The page keeps its rows and its place, and the rows are back when there are no words to show (principle 23, sokkel-tui's proposal c117). Below lg, the panel toggle raises a sheet in the content's rows, under the top bar and the banner and down to the status line (the window's foot where there is none). The sheet is the window's width less 6 columns, from the window's end (sokkel-ui's sheet ends 48 px before the far edge). It is over the rail and the page, which are under the scrim. The top bar's row stays under the scrim, with the toggle over its end, in the window's corner as on the web. Thus the sheet's head keeps 1 column at its end and not 6. sokkel-ui's sheet has the window's full height, with the toggle over its head's end. In cells, the reader sees the same panel, head and toggle in the same corner and reaches them by the same keys, and the head's columns go to its tabs. The sheet that the strip raises is under the top bar on the web too (sokkel-tui's proposal c25, open questions, decision 14)."
     },
     "breakpoints": {
         "phone": {
             "width": "below breakpoint-md",
             "formFactors": ["foldable folded 344", "phone 360, 390, 430", "foldable open 690"],
             "does": [
-                "The rail leaves the frame: the top bar's menu button opens it as a drawer over the content, drawn expanded whatever the app holds, with the account in it (parts/rail, state drawer).",
-                "A press outside the drawer, a link, Escape or a change of route closes it.",
-                "The top bar keeps only its last crumb, and its search field gives way to the palette's button, an icon a finger square (parts/top-bar, state phone).",
-                "The side panel is a sheet from the right; with panelStrip its tabs stand in a strip at the foot, each a finger tall, raising the panel as a sheet.",
-                "Dialogs fill the screen as sheets, with no edge or shadow (parts/dialog), and settings opens on its list of sections; a section shows its rows with a back button, and the footer stays clear of the home indicator (parts/settings-dialog). A ConfirmDialog stays a box sized to its words.",
-                "Menu, select, command and combobox rows and tabs are a finger tall; the account menu leaves out Keyboard shortcuts.",
+                "The rail is not in the frame. The top bar's menu button opens it as a drawer over the content. It is drawn expanded, whatever state the app keeps, with the account in it (parts/rail, state drawer).",
+                "A press outside the drawer, a link, Escape or a route change closes it.",
+                "The top bar keeps only its last crumb. The palette's button, an icon a finger square, is in place of its search field (parts/top-bar, state phone).",
+                "The side panel is a sheet from the right. With panelStrip, its tabs are in a strip at the foot, each a finger tall, and raise the panel as a sheet.",
+                "Dialogs fill the screen as sheets, with no edge or shadow (parts/dialog). Settings opens on its list of sections. A section shows its rows with a back button, and the footer keeps clear of the home indicator (parts/settings-dialog). A ConfirmDialog stays a box sized to its words.",
+                "Menu, select, command and combobox rows and tabs are a finger tall. The account menu does not have Keyboard shortcuts.",
                 "The frame keeps clear of the notch and home indicator by the safe-area insets."
             ]
         },
@@ -179,7 +179,7 @@
             "width": "from breakpoint-md",
             "formFactors": ["tablet 768"],
             "does": [
-                "The rail stands in the frame, expanded or collapsed as the app holds it.",
+                "The rail is in the frame, expanded or collapsed, in the state that the app keeps.",
                 "The side panel is a sheet from the right, closed at the start."
             ]
         },
@@ -193,20 +193,20 @@
         }
     },
     "routes": {
-        "settings": "#/settings: the settings dialog over the page it was opened from. Back (or Done, or Escape) returns to that page; a link opening the app on #/settings draws the app's home under it.",
-        "page": "#/<place>/...: the page in the content; a change moves focus to the new page's heading and closes the drawer."
+        "settings": "#/settings: the settings dialog over the page from which it was opened. Back (or Done, or Escape) returns to that page. A link that opens the app on #/settings draws the app's home under it.",
+        "page": "#/<place>/...: the page in the content. A change moves the focus to the new page's heading and closes the drawer."
     },
     "states": {
         "rest": {"means": "A page shown in the frame."},
         "hover": {"means": "The pointer over the panel toggle.", "reached": "pointer over"},
         "focus": {"means": "Keyboard focus on the panel toggle.", "reached": "Tab", "on": "keyboard"},
         "drawerOpen": {
-            "means": "Below 768, the rail drawn as a drawer over the page, the page out of reach.",
+            "means": "Below 768, the rail is drawn as a drawer over the page, and the reader cannot reach the page.",
             "reached": "the menu button"
         },
         "settingsOpen": {
             "means": "The settings dialog over the page, on #/settings.",
-            "reached": "an action the app gives it (a row in the account menu, a palette command) or a link to #/settings; the account menu's Appearance opens it at the Appearance section"
+            "reached": "an action that the app gives it (a row in the account menu, a palette command) or a link to #/settings; the account menu's Appearance opens it at the Appearance section"
         },
         "paletteOpen": {"means": "The command palette over the page.", "reached": "Mod+K, the palette button"},
         "panelOpen": {
@@ -226,7 +226,7 @@
             "rest": {"note": "Not drawn."},
             "drawerOpen": {
                 "ground": "sidebar",
-                "note": "elevation-pop under it and the scrim over the page; it slides in over motion-base."
+                "note": "It has elevation-pop under it, and the scrim is over the page. It slides in over motion-base."
             }
         },
         "contentScrollbar": {
@@ -236,19 +236,22 @@
     "keyboard": [
         {
             "keys": ["Mod+K"],
-            "does": "Opens the command palette; a second press closes it, unless a command is running (parts/command-palette). On a Mac Ctrl+K opens it too.",
-            "when": "nothing but the top bar's search results stands over the page"
+            "does": "Opens the command palette. A second press closes it, unless a command is running (parts/command-palette). On a Mac, Ctrl+K opens it too.",
+            "when": "nothing is over the page, except the top bar's search results"
         },
         {"keys": ["?"], "does": "Opens the keyboard shortcuts dialog."},
         {
             "keys": ["Escape"],
-            "does": "Closes the layer on top: palette, dialog, sheet, menu, drawer; focus goes back where it was."
+            "does": "Closes the layer on top: palette, dialog, sheet, menu, drawer. The focus goes back where it was."
         },
         {
             "keys": ["G then a letter"],
-            "does": "Goes to a place, as the app binds it; the second key within a second, never heard in a field."
+            "does": "Goes to a place, as the app binds it. The second key must come within a second. It never works in a field."
         },
-        {"keys": ["Back"], "does": "On #/settings: closes the dialog to the page it was opened from."}
+        {
+            "keys": ["Back"],
+            "does": "On #/settings: closes the dialog and goes back to the page from which it was opened."
+        }
     ],
     "words": {
         "menu": "Open the navigation",
@@ -271,19 +274,19 @@
         "places": {"id": "shell.places", "en": "Places"}
     },
     "appText": {
-        "places": "The app's places are the rail's groups (parts/rail); the palette repeats them.",
-        "pageTitle": "Each page's title; the actions follow their context: on Runs the button is New, not New run.",
+        "places": "The app's places are the rail's groups (parts/rail). The palette repeats them.",
+        "pageTitle": "Each page's title. The actions follow their context: on Runs the button is New, not New run.",
         "settings": "Every section's and setting's title, description and keywords (parts/settings-dialog)."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The window's width decides the frame (media queries at breakpoint-md and breakpoint-lg, 768 and 1024); the page inset decides by the content's own box (a cqi clamp).",
-            "Links are real anchors through LinkProvider, so a middle click opens a tab; routes are hash routes in the examples.",
-            "useOverlayRoute (hooks/use-overlay-route) draws #/settings over the page it was opened from: it reads the app's route and goes back through the history and the hash, or through the app's own back and replace with a client router.",
-            "useOverlay makes the page inert under an overlay; useScrollMemory keeps each page's scroll; the safe-area insets pad the frame.",
+            "The window's width decides the frame (media queries at breakpoint-md and breakpoint-lg, 768 and 1024). The content's own box decides the page inset (a cqi clamp).",
+            "Links are real anchors through LinkProvider, so a middle click opens a tab. Routes are hash routes in the examples.",
+            "useOverlayRoute (hooks/use-overlay-route) draws #/settings over the page from which it was opened. It reads the app's route. It goes back through the history and the hash, or through the app's own back and replace with a client router.",
+            "useOverlay makes the page inert under an overlay. useScrollMemory keeps each page's scroll. The safe-area insets pad the frame.",
             "In a desktop shell (Electron, Tauri) the top strip is the window's title bar.",
-            "Shell's routeKey moves focus to the new page's first visible h1 after a route change, waiting up to 3000 ms while the page loads, until the reader presses a key or the pointer, and until a part of the page moves the focus into it itself (markdown-view opened at a line), which keeps it. The heading shows no focus ring when the reader last pressed the pointer rather than a key, until the focus leaves it.",
-            "Every control of the frame (the rail's entries, its mark, home link and head control, the top bar's menu button, crumbs and palette's button, the panel toggle, the account control) wears the button's own focus look: a 2px ring outline 2 off, on keyboard focus only."
+            "After a route change, Shell's routeKey moves the focus to the new page's first visible h1. While the page loads, it waits up to 3000 ms. It stops the wait when the reader presses a key or the pointer. It also stops when a part of the page moves the focus into the page itself (markdown-view opened at a line), and that part keeps the focus. If the reader last pressed the pointer and not a key, the heading shows no focus ring until it loses the focus.",
+            "Every control of the frame shows the button's own focus look: a 2px ring outline 2 off, on keyboard focus only. These are the rail's entries, its mark, home link and head control, the top bar's menu button, crumbs and palette's button, the panel toggle, and the account control."
         ],
         "sokkel-egui": [
             "The window's width is the available rect; the page inset picks wide or narrow by the content rect, since a cqi clamp is CSS-only.",
@@ -295,9 +298,9 @@
             "The panel strip learns its tabs from the side panel, drawn unseen where the sheet would stand while the sheet is down; the strip first stands the frame after, that frame laid out again, and a tab chosen there reaches the panel's active tab on its next pass. Every tab of the strip is a Tab stop, the arrows, Home and End moving between them (proposal f54)."
         ],
         "sokkel-gpui": [
-            "Shell::panel_held_by takes a PanelHandle of the app's in place of an open flag: the column as the reader left it, kept while the window is narrow, and the sheet, which is shut as the window crosses breakpoint-lg and on a change of route. A command of the app's turns the one that shows and asks whether it is open and whether it is a sheet; the app observes the handle to keep the column between runs. A screen's own panel is not held by it.",
-            "set_window_phone says for one window whether it is drawn as a phone's, over set_phone, which says it for the app: a small window on a desktop is narrow and no phone.",
-            "hangs_open says whether a list, a menu, a popover, a sheet or a dialog is open in a window, so an app that hears Escape before its controls do knows the key is theirs."
+            "Shell::panel_held_by takes a PanelHandle of the app's in place of an open flag. The handle keeps the state of the column and of the sheet. The column is as the reader left it, also while the window is narrow. The sheet closes when the window crosses breakpoint-lg and on a route change. A command of the app's turns the one that shows, and asks whether it is open and whether it is a sheet. The app observes the handle to keep the column between runs. The handle does not keep a screen's own panel.",
+            "set_window_phone says for one window whether it is drawn as a phone's. It has priority over set_phone, which says it for the app. A small window on a desktop is narrow but is not a phone.",
+            "hangs_open says whether a list, a menu, a popover, a sheet or a dialog is open in a window. Thus an app that gets Escape before its controls do knows that the key is theirs."
         ]
     },
     "drift": []

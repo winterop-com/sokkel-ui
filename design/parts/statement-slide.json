@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "62cce70",
-            "note": "StatementSlide::new(statement) with figure, kicker and detail, its lines centered both ways 16 apart: the kicker centered; the figure at 2.5 × text.display at 600, leading none, in tabular figures in statement-slide.base.rest.figure's accent; the statement balanced at most four fifths wide, text.display at 600 alone or text.stat at 500 under a figure; the detail at text.page in terminal-muted at most three quarters wide. A screen reader reads the kicker, the figure, the statement and the detail in that order, inside the stage's group."
+            "note": "StatementSlide::new(statement) has figure, kicker and detail, with its lines centered both ways 16 apart. The kicker is centered. The figure is at 2.5 × text.display at 600, leading none, in tabular figures in statement-slide.base.rest.figure's accent. The statement is balanced at most four fifths wide, text.display at 600 alone or text.stat at 500 under a figure. The detail is at text.page in terminal-muted at most three quarters wide. A screen reader reads the kicker, the figure, the statement and the detail in that order, inside the stage's group."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "As its cells note reads it (c109): StatementSlide, the kicker centered; the figure in block figures three rows tall (glyphs.json's figure-glyphs) in the statistic role and statement-slide.base.rest.figure's ink, its words bold on one row where a character has no block form, it is wider than the frame, or in ASCII; the statement bold, balanced over four fifths of the frame, the detail plain over three quarters, centered both ways 16 px apart."
+            "note": "It follows its cells note (c109). StatementSlide has the kicker centered. The figure is in block figures three rows tall (glyphs.json's figure-glyphs), in the statistic role and statement-slide.base.rest.figure's ink. Its words are bold on one row if a character has no block form, if it is wider than the frame, or in ASCII. The statement is bold, balanced over four fifths of the frame, and the detail is plain over three quarters. The lines are centered both ways, 16 px apart."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One thing said large, centered on the stage: a statement at the display size, or a big number in the accent at two and a half times the display size with the statement under it at the stat size, and a muted detail line.",
+    "summary": "One large statement, centered on the stage. It is a statement at the display size, or a big number in the accent at two and a half times the display size. The number has the statement under it at the stat size. A muted detail line can come last.",
     "sources": {
         "sokkel-ui": ["packages/presentation/src/StatementSlide.tsx", "packages/presentation/src/slide-look.ts"],
         "sokkel-gpui": [
@@ -26,17 +26,20 @@
         ]
     },
     "anatomy": {
-        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. Its lines centered both ways, 16 apart, the text centered.",
-        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "figure": "The big number, the app's, when given: 2.5 × text.display (120) at 600, leading none, tabular figures, in terminal-accent.",
-        "statement": "The words, the app's: text.display (48) at 600 alone, text.stat (32) at 500 under a figure; in terminal-foreground, balanced, at most four fifths wide.",
-        "detail": "Under it, the app's: text.page (24) in terminal-muted, at most three quarters wide."
+        "container": "The slide, which fills the stage, padded 48 on every side, on the terminal ground. Its lines are centered both ways, 16 apart, with the text centered.",
+        "kicker": "The small line over the statement or the figure, which the app gives: a kicker part, in the accent, in capitals.",
+        "figure": "The big number, if the app gives one: 2.5 × text.display (120) at 600, leading none, tabular figures, in terminal-accent.",
+        "statement": "The words, which the app gives: text.display (48) at 600 alone, text.stat (32) at 500 under a figure. They are in terminal-foreground, balanced, at most four fifths wide.",
+        "detail": "Under it, a line that the app gives: text.page (24) in terminal-muted, at most three quarters wide."
     },
     "standsOn": {"default": "terminal"},
     "options": {
-        "statement": {"type": "node", "does": "What the slide says."},
+        "statement": {"type": "node", "does": "The words of the slide."},
         "figure": {"type": "node", "does": "A big number over it, such as 99.8%."},
-        "kicker": {"type": "node", "does": "The small line over the headline, in capitals in the accent."},
+        "kicker": {
+            "type": "node",
+            "does": "The small line over the statement or the figure, in capitals in the accent."
+        },
         "detail": {"type": "node", "does": "A muted line under it."}
     },
     "layout": {"padding": 48, "gap": 16},
@@ -51,14 +54,14 @@
     "words": {},
     "messages": {},
     "cells": {
-        "width": "The stage and its canvas as parts/slide's cells read them.",
+        "width": "The stage and its canvas, as the cells of parts/slide read them.",
         "pieces": {
-            "container": {"note": "Its pieces centered both ways, 16 px apart (a row on most stages)."},
+            "container": {"note": "Its pieces are centered both ways, 16 px apart (a row on most stages)."},
             "figure": {
-                "note": "glyphs.json's figure-glyphs: each character three rows tall and three columns wide, a column between characters, in the statistic role and statement-slide.base.rest.figure's ink, centered. A figure holding a character the font lacks, one wider than the frame, and any figure in ASCII is its words on one row in the same ink, bold."
+                "note": "glyphs.json's figure-glyphs: each character is three rows tall and three columns wide, with a column between characters. It is in the statistic role and the ink of statement-slide.base.rest.figure, centered. If the font does not have one of its characters, or if it is wider than the frame, the figure is its words on one row in the same ink, bold. In ASCII, it is always its words on one row."
             },
             "statement": {
-                "note": "Bold alone (600) and under a figure (500, bold too in a cell), in statement-slide.base.rest.statement, balanced over four fifths of the frame, centered."
+                "note": "Bold alone (600) and under a figure (500, also bold in a cell). It is in statement-slide.base.rest.statement, balanced over four fifths of the frame, centered."
             },
             "detail": {
                 "note": "The page role, plain, in statement-slide.base.rest.detail, wrapped to three quarters of the frame, centered."

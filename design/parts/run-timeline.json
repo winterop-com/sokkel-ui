@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "Built from this spec. Built since (to d501ba6): on the handle, Left and Right shift the upcoming runs a snap and with Shift a tick's step, a shift that would put the first upcoming run at or before now doing nothing, the arrows held by the handle rather than moving egui's focus; a touch holds still 300 ms before it drags, one that moves first let go; Escape during a drag puts the runs back."
+            "note": "Built from this spec. These were added later (to d501ba6). On the handle, Left and Right shift the upcoming runs by one snap, and with Shift by the step of a tick. A shift that would put the first upcoming run at or before now does nothing. The handle keeps the arrows, so they do not move egui's focus. A touch must hold for 300 ms without movement before it drags. If a touch moves first, there is no drag. Escape during a drag puts the runs back."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "1b687af",
-            "note": "As proposal c15 reads it and its cells note says: the legend and ruler ruled under, the legend's entries wrapping onto further rows (4 px between lines is no row) with the hint at the end of their last row or on a row of its own, the ruler and lanes under however many rows it takes; runs on the name's row, the handle and its drag by whole columns; Left and Right shift a snap, and a tick's step on Shift with an arrow where the terminal reports it and on PageDown and PageUp (the cell rule). timeZone by its IANA name from the system's zone database (jiff), the system's own when left out; a step of a day lands on the zone's midnight across a change of its clock."
+            "note": "As proposal c15 reads it and its cells note says. The legend and the ruler each have a rule under them. The legend's entries wrap onto further rows (4 px between lines is no row). The hint is at the end of their last row or on a row of its own. The ruler and the lanes are under all of the legend's rows. The runs are on the name's row, and the handle and its drag move by whole columns. Left and Right shift a snap. Shift with an arrow, where the terminal reports it, and PageDown and PageUp shift a tick's step (the cell rule). timeZone is an IANA name from the system's zone database (jiff), and the system's own zone when left out. A step of a day lands on the zone's midnight across a change of its clock."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Jobs and their runs along one time axis, in a box on the card: a legend of the states the runs show, a ruler of ticks that fit the width on the time zone's clock, and a lane per job, its name and a detail line at the start and its runs where they fell, each a mark in its state's color (a bar as long as it took when it has an end), runs still to come hollow, a line at the current time across every lane. A lane is chosen by a press on its name or anywhere in its track, drawn raised; with onShift the chosen lane's upcoming runs drag sideways as one, snapped, a card at the pointer saying how far, and the arrow keys move them from the keyboard. The runs stay where they are until the app moves them. A total lane, such as how many run at once, closes the list.",
+    "summary": "Jobs and their runs along one time axis, in a box on the card. Each job is a lane, with its name and a detail line at the start. Its runs are at the times when they occurred. Each run is a mark in the color of its state. If the run has an end, it is a bar as long as the run took. Runs still to come are hollow, and a line at the current time goes across every lane. A legend names the states that the runs show. It is over a ruler of ticks that fit the width, on the clock of the time zone. A press on the name of a lane, or anywhere in its track, selects the lane, which is then drawn raised. With onShift, a drag moves the upcoming runs of the selected lane sideways as one. They snap, and a card at the pointer shows how far they move. The arrow keys move them from the keyboard. The runs stay where they are until the app moves them. A total lane, such as how many run at once, is the last in the list.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/RunTimeline.tsx",
@@ -33,79 +33,86 @@
         ]
     },
     "anatomy": {
-        "box": "The whole timeline: a box on the card, edged in border, rounded by radius-surface, its text the body role. It fills its container's width and is as tall as its lanes.",
-        "legend": "A strip over the ruler, drawn when the runs show a state, a run is upcoming or a lane can be shifted: an entry per state, words.scheduled after them when a run is upcoming, and words.hint at its end while the chosen lane can be shifted (from 640 wide). Ruled under. legend false leaves it out.",
-        "legendEntry": "One state in the legend: its dot (8, the state's color; Scheduled's hollow in muted-foreground) and the status map's label for it.",
-        "hint": "words.hint at the legend's end while the chosen lane's upcoming runs can be shifted; left out below 640.",
-        "axis": "The ruler: a row as tall as axisHeight, the names' column empty at its start, the ticks' labels along the rest, ruled under.",
-        "tick": "A tick's label, centered on its time: the day (Nov 17) for a tick at the zone's midnight or a step of a day or more, else the time (14:00) on a 24-hour clock. A tick within 2 percent of either end, or within nowRoom of the current time's label, draws no label.",
+        "box": "The whole timeline: a box on the card, edged in border, rounded by radius-surface, its text in the body role. It fills the width of its container and is as tall as its lanes.",
+        "legend": "A strip over the ruler, with a rule under it. It is drawn when the runs show a state, a run is upcoming or a lane can be shifted. It has an entry for each state, then words.scheduled when a run is upcoming. While the selected lane can be shifted, words.hint is at its end (from 640 wide). legend false leaves the strip out.",
+        "legendEntry": "One state in the legend: its dot (8, in the color of the state) and the label of the status map for it. The dot of Scheduled is hollow, in muted-foreground.",
+        "hint": "words.hint at the end of the legend while the upcoming runs of the selected lane can be shifted. It is left out below 640.",
+        "axis": "The ruler: a row as tall as axisHeight, with a rule under it. The names' column is empty at its start, and the labels of the ticks are along the rest.",
+        "tick": "The label of a tick, centered on its time. It is the day (Nov 17) for a tick at the zone's midnight or a step of a day or more, else the time (14:00) on a 24-hour clock. A tick within 2 percent of either end, or within nowRoom of the label of the current time, draws no label.",
         "gridLine": "A tick's line, 1 wide, down every lane.",
-        "nowLine": "The current time's line, 1 wide, down every lane and over the grid lines; drawn while now is within the axis.",
+        "nowLine": "The line of the current time, 1 wide, down every lane and over the grid lines. It is drawn while now is within the axis.",
         "nowLabel": "words.now on the ruler, centered on the current time, in capitals: a small primary tab over the tick labels.",
-        "lane": "One job's row: its name at the start and its track after it, ruled under (the last lane not). The chosen lane is washed accent; a total lane is ruled over in border-strong.",
-        "name": "The lane's name and detail, nameWidth wide (nameWidthNarrow below 640), padded 12 across and 8 down, a 2 wide start edge that the chosen lane draws in primary. With onSelect it is a button that chooses the lane, the keyboard's way to it; a total lane's is not.",
-        "laneName": "The name, in the code face at weight 450, cut short with an ellipsis; a total lane's in the body face at 500.",
-        "laneDetail": "The line under the name (detail): its state or what it holds, cut short.",
-        "track": "The rest of the lane, at least laneMinHeight tall, holding the grid lines, the now line and the runs. A press anywhere in another lane's track chooses that lane, as its name does.",
-        "run": "A run where it fell: a mark at its start (4 wide) or a bar from its start to its end (at least 4), 16 tall, centered in the track, in its state's color; titled with its state and when (Nov 17, 14:00). A run after now is upcoming and drawn hollow. A run wholly outside the axis is not drawn.",
-        "ghost": "While a drag carries the upcoming runs, each one's place before the drag: a dashed outline as large as a mark.",
-        "handle": "The chosen lane's upcoming runs as one thing to drag, drawn only while onShift is given and the chosen lane has upcoming runs: a dashed primary box from the current time (or the first upcoming run) to the last upcoming run and handlePast beyond it, inset 4 from the track's top and bottom, a grip at its start. Named words.upcoming; a tab stop.",
-        "grip": "The handle's grip icon, 14, 2 in from its start, centered down it.",
-        "card": "While a pointer drags the handle: words.by with how far the runs move, on a card that follows the pointer, cardOffset right of and below it."
+        "lane": "The row of a job: its name at the start and its track after it, with a rule under it (the last lane has none). The selected lane is on accent. A total lane has a rule over it in border-strong.",
+        "name": "The name and detail of the lane, nameWidth wide (nameWidthNarrow below 640), padded 12 across and 8 down. It has a 2 wide start edge that the selected lane draws in primary. With onSelect it is a button that selects the lane, which is how the keyboard selects it. The name of a total lane is not a button.",
+        "laneName": "The name, in the code face at weight 450, cut with an ellipsis. The name of a total lane is in the body face at 500.",
+        "laneDetail": "The line under the name (detail): the lane's state or what it contains, cut where it does not fit.",
+        "track": "The rest of the lane, at least laneMinHeight tall, with the grid lines, the now line and the runs. A press anywhere in the track of another lane selects that lane, as its name does.",
+        "run": "A run at the time when it occurred: a mark at its start (4 wide) or a bar from its start to its end (at least 4). It is 16 tall, centered in the track, in the color of its state. Its title is its state and when it was (Nov 17, 14:00). A run after now is upcoming and is drawn hollow. A run fully outside the axis is not drawn.",
+        "ghost": "During a drag, the place of each carried run before the drag: a dashed outline as large as a mark.",
+        "handle": "The upcoming runs of the selected lane as one thing to drag. It is drawn only while onShift is given and the selected lane has upcoming runs. It is a dashed primary box from the current time (or the first upcoming run) to handlePast past the last upcoming run. It is 4 in from the top and bottom of the track. It has a grip at its start. It is named words.upcoming and is a tab stop.",
+        "grip": "The grip icon of the handle, 14, 2 in from its start, centered from top to bottom.",
+        "card": "While a pointer drags the handle: words.by, which shows how far the runs move. It is on a card that follows the pointer, cardOffset right of and below it."
     },
     "standsOn": {"default": "card", "box": "background"},
     "options": {
         "lanes": {
             "type": "rows",
-            "does": "The lanes in order: { id, name, label?, detail?, runs, total? }; label is the name as text for a screen reader and the words, the name itself when that is text.",
+            "does": "The lanes in order: { id, name, label?, detail?, runs, total? }. label is the name as text for a screen reader and the words. When the name is text, label is the name itself.",
             "sokkel-ui": "RunTimelineLane"
         },
         "runs": {
             "type": "rows",
-            "does": "A lane's runs: { id, at, end?, status? }, times as ISO 8601 or ms since the epoch. A run without end is a mark at its start; status is a state the status map knows.",
+            "does": "The runs of a lane: { id, at, end?, status? }, with times as ISO 8601 or ms since the epoch. A run without end is a mark at its start. status is a state that the status map knows.",
             "sokkel-ui": "RunTimelineRun"
         },
         "from": {"type": "text", "does": "Where the axis starts.", "sokkel-ui": "from (RunTimelineTime)"},
         "to": {"type": "text", "does": "Where the axis ends.", "sokkel-ui": "to (RunTimelineTime)"},
         "now": {
             "type": "text",
-            "does": "The current time, drawn as a line; runs after it are upcoming. Left out, nothing is upcoming and nothing shifts.",
+            "does": "The current time, drawn as a line. Runs after it are upcoming. Without it, nothing is upcoming and nothing shifts.",
             "sokkel-ui": "now (RunTimelineTime)"
         },
         "selected": {
             "type": "text",
             "default": null,
-            "does": "The lane chosen, drawn raised; its upcoming runs are what onShift moves. A total lane is never chosen."
+            "does": "The selected lane, drawn raised. onShift moves its upcoming runs. A total lane is never selected."
         },
         "onSelect": {
             "type": "callback",
-            "does": "Hears the lane pressed, by its name or its track. Without it no lane is a button and no track takes a press."
+            "does": "Tells the app which lane was pressed, by its name or its track. Without it, no lane is a button and no track takes a press."
         },
         "onShift": {
             "type": "callback",
-            "does": "Hears { lane, by } once the chosen lane's upcoming runs are dragged sideways, or moved with the arrow keys; by in ms, later above zero, never 0. The runs stay where they are until the app moves them."
+            "does": "Tells the app { lane, by } when the upcoming runs of the selected lane are dragged sideways, or moved with the arrow keys. by is in ms, above zero for later, and never 0. The runs stay where they are until the app moves them."
         },
         "snap": {
             "type": "number",
-            "does": "The step a shift snaps to, in ms; a quarter of the ticks' step when left out."
+            "does": "The step that a shift snaps to, in ms. By default, it is a quarter of the step of the ticks."
         },
         "legend": {
             "type": "rows",
-            "does": "The states the legend names, in order, with Scheduled after them; by default the states the runs up to now show, in the order they first appear. false leaves the legend out."
+            "does": "The states that the legend names, in order, with Scheduled after them. By default, they are the states that the runs up to now show, in the order of their first appearance. false leaves the legend out."
         },
         "timeZone": {
             "type": "text",
-            "does": "The IANA time zone the ticks and times are written in, and whose midnights a step of a day lands on; the system's own when left out."
+            "does": "The IANA time zone that the ticks and times are written in. A step of a day lands on the midnights of this zone. Without it, the zone is the system's own."
         },
-        "locale": {"type": "text", "default": "en-US", "does": "The locale the ticks and times are written in."}
+        "locale": {"type": "text", "default": "en-US", "does": "The locale that the ticks and times are written in."}
     },
     "sizes": {
         "legend": {"padX": 12, "padY": 8, "gap": 16, "text": "text.help", "note": "Its entries wrap, 4 between lines."},
         "legendEntry": {"gap": 6, "icon": 8},
         "axis": {"height": 32},
-        "name": {"padX": 12, "padY": 8, "note": "nameWidth wide, nameWidthNarrow below 640; the start edge 2 wide."},
-        "track": {"height": 48, "note": "At least: a lane is as tall as its name and detail when they need more."},
-        "run": {"height": 16, "width": 4, "note": "A mark's width; a bar is as long as the run took, at least 4."},
+        "name": {
+            "padX": 12,
+            "padY": 8,
+            "note": "nameWidth wide, and nameWidthNarrow below 640. The start edge is 2 wide."
+        },
+        "track": {
+            "height": 48,
+            "note": "At least this tall. A lane is as tall as its name and detail when they need more."
+        },
+        "run": {"height": 16, "width": 4, "note": "The width of a mark. A bar is as long as the run took, at least 4."},
         "ghost": {"height": 16, "width": 4},
         "nowLabel": {"padX": 4, "note": "A 16 line."},
         "grip": {"icon": 14},
@@ -114,56 +121,56 @@
     "layout": {
         "nameWidth": {
             "value": 192,
-            "note": "The names' column from 640 wide, on the ruler's row too, so the ticks line up with the runs."
+            "note": "The names' column from 640 wide. It is on the row of the ruler too, so the ticks are level with the runs."
         },
         "nameWidthNarrow": {"value": 112, "note": "The names' column below 640."},
         "axisHeight": {"value": 32, "note": "The ruler's row."},
         "laneMinHeight": {"value": 48, "note": "A track's least height."},
         "tickRoom": {
             "value": 64,
-            "note": "The least room a tick's label takes: the step is the finest of 15m, 30m, 1h, 2h, 3h, 6h, 12h, 1d, 2d, 3d, 7d and 14d that puts no more than the width / 64 ticks on the axis (at least 2); 640 wide until the axis is measured."
+            "note": "The least room for the label of a tick. The step is one of 15m, 30m, 1h, 2h, 3h, 6h, 12h, 1d, 2d, 3d, 7d and 14d. It is the finest that puts no more ticks on the axis than the width / 64 (at least 2). The width is 640 until the axis is measured."
         },
         "nowRoom": {
             "value": 40,
-            "note": "A tick's label within this many px of the current time's draws none, so the two never overlap."
+            "note": "The label of a tick within this many px of the label of the current time is not drawn, so the two never overlap."
         },
-        "handleInset": {"value": 4, "note": "The handle's room from the track's top and bottom."},
+        "handleInset": {"value": 4, "note": "The room between the handle and the top and bottom of the track."},
         "handlePast": {"value": 8, "note": "How far the handle reaches past the last upcoming run."},
-        "cardOffset": {"value": 12, "note": "How far right of and below the pointer the card stands."},
+        "cardOffset": {"value": 12, "note": "How far right of and below the pointer the card is."},
         "dragFrom": {
             "value": 4,
-            "note": "How far a mouse or pen moves pressed before the handle drags; a touch drags after a 300 ms hold that moves less than 8."
+            "note": "How far a mouse or pen moves while pressed before the handle drags. A touch drags after a 300 ms hold that moves less than 8."
         }
     },
     "states": {
-        "rest": {"means": "Drawn: the legend, the ruler and every lane, no lane chosen."},
+        "rest": {"means": "Drawn: the legend, the ruler and every lane, with no lane selected."},
         "hover": {
-            "means": "The pointer is over another lane's name or track: the name on muted, the track on muted at half strength; the handle on primary at 10 percent.",
-            "reached": "the pointer, where a press would choose the lane or drag the runs"
+            "means": "The pointer is over the name or track of another lane: the name is on muted, and the track on muted at half strength. When it is over the handle, the handle is on primary at 10 percent.",
+            "reached": "the pointer, where a press would select the lane or drag the runs"
         },
         "focus": {
-            "means": "Keyboard focus on a lane's name or the handle: the frame's focus outline, drawn its offset inside the box.",
+            "means": "Keyboard focus is on the name of a lane or the handle: the focus outline of the frame, drawn its offset inside the box.",
             "on": "keyboard",
             "reached": "Tab"
         },
         "selected": {
-            "means": "The chosen lane: washed accent, its name's start edge in primary, its name keeping the accent under the pointer, and no press on its track.",
+            "means": "The selected lane is on accent, with the start edge of its name in primary. Its name keeps the accent under the pointer, and its track takes no press.",
             "reached": "selected"
         },
         "total": {
-            "means": "A lane that adds up the others: ruled over in border-strong, its name in the body face at 500, never a button and never chosen.",
+            "means": "A lane that adds up the others. It has a rule over it in border-strong, and its name is in the body face at 500. It is never a button and never selected.",
             "reached": "total on a lane"
         },
         "upcoming": {
-            "means": "A run after now: hollow, edged in muted-foreground; the ones of the chosen lane are what the handle moves.",
+            "means": "A run after now: hollow, edged in muted-foreground. The handle moves those of the selected lane.",
             "reached": "a run's at after now"
         },
         "dragging": {
-            "means": "A pointer carries the chosen lane's upcoming runs: they and the handle are drawn where the shift puts them, snapped, never before now; a ghost stands at each one's place before the drag, and the card says how far. Let go, onShift hears the shift unless it is 0; Escape or a lost pointer puts them back.",
-            "reached": "a press on the handle moved past dragFrom"
+            "means": "A pointer carries the upcoming runs of the selected lane. The runs and the handle are drawn where the shift puts them, snapped, never before now. A ghost is at the place of each run before the drag, and the card shows how far they move. When the user lets go, onShift tells the app the shift unless it is 0. Escape or a lost pointer puts the runs back.",
+            "reached": "a press on the handle that moves past dragFrom"
         },
         "narrow": {
-            "means": "Below 640 the names' column is nameWidthNarrow and the hint is left out.",
+            "means": "Below 640, the names' column is nameWidthNarrow and the hint is left out.",
             "reached": "a window below 640"
         }
     },
@@ -172,7 +179,7 @@
         "legend": {"rest": {"ink": "muted-foreground", "rule": "border", "text": "text.help"}},
         "legendEntry": {
             "rest": {
-                "note": "The dot is the state's color from the status map; Scheduled's is hollow, edged in muted-foreground."
+                "note": "The dot is in the color of the state from the status map. The dot of Scheduled is hollow, edged in muted-foreground."
             }
         },
         "axis": {"rest": {"rule": "border"}},
@@ -190,14 +197,17 @@
             }
         },
         "lane": {
-            "rest": {"rule": "border", "note": "The last lane draws no rule; the box's edge closes it."},
+            "rest": {"rule": "border", "note": "The last lane draws no rule, because the edge of the box is there."},
             "selected": {"ground": "accent"},
-            "total": {"rule": "border-strong", "note": "Over the lane, besides the rule under the lane before it."}
+            "total": {
+                "rule": "border-strong",
+                "note": "This rule is over the lane, and the lane before it also has its rule under it."
+            }
         },
         "name": {
             "rest": {
                 "edge": "none",
-                "note": "A 2 wide start edge, drawn only when chosen; the lane's ground shows through."
+                "note": "A 2 wide start edge, drawn only when selected. The ground of the lane shows through."
             },
             "hover": {"ground": "muted"},
             "selected": {"edge": "primary"},
@@ -211,11 +221,14 @@
             "total": {"weight": 500, "note": "In the body face."}
         },
         "laneDetail": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
-        "track": {"rest": {"note": "No ground of its own: the lane's shows."}, "hover": {"ground": "muted/50"}},
+        "track": {
+            "rest": {"note": "It has no ground of its own: the ground of the lane shows."},
+            "hover": {"ground": "muted/50"}
+        },
         "run": {
             "rest": {
                 "radius": "radius-mini",
-                "note": "Ground: the run's state's color from the status map (status-succeeded, status-failed, ...), which the app's StatusProvider may change at run time; an unknown state the map's fallback."
+                "note": "Its ground is the color of the run's state from the status map (status-succeeded, status-failed, ...). The app's StatusProvider can change this color at run time. An unknown state has the fallback color of the map."
             },
             "upcoming": {"ground": "none", "edge": "muted-foreground"}
         },
@@ -233,21 +246,24 @@
                 "ground": "card",
                 "radius": "radius-surface",
                 "text": "text.help",
-                "note": "elevation-pop under it; the drag engine's card for a compact copy."
+                "note": "With elevation-pop under it: the card of the drag engine for a compact copy."
             }
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each lane's name, in order, then the chosen lane's handle after its name."},
+        {
+            "keys": ["Tab"],
+            "does": "Reaches the name of each lane, in order. The handle of the selected lane comes after its name."
+        },
         {"keys": ["Enter", "Space"], "does": "Chooses the lane.", "when": "a lane's name has focus"},
         {
             "keys": ["ArrowLeft", "ArrowRight"],
-            "does": "Shifts the chosen lane's upcoming runs a snap earlier or later; onShift hears it. A shift that would put the first upcoming run at or before now does nothing.",
+            "does": "Shifts the upcoming runs of the selected lane one snap earlier or later, and tells the app (onShift). If a shift would put the first upcoming run at or before now, it does nothing.",
             "when": "the handle has focus"
         },
         {
             "keys": ["Shift+ArrowLeft", "Shift+ArrowRight"],
-            "does": "Shifts them a tick's step earlier or later, held to now as the arrows are.",
+            "does": "Shifts them by the step of a tick, earlier or later, with the same limit at now as the arrows.",
             "when": "the handle has focus"
         },
         {
@@ -288,22 +304,22 @@
     },
     "appText": {
         "lanes": "Each lane's name, label and detail.",
-        "states": "The legend's labels and the runs' titles name each state by the status map's label for it."
+        "states": "The labels of the legend and the titles of the runs name each state by its label in the status map."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The axis is measured with a ResizeObserver; the ticks fit 640 until it is.",
-            "The drag runs on the library's one drag engine (dnd-kit, DragDrop), whose layer (run-timeline-drag) is fetched the first time a timeline with onShift is drawn; until then the handle is drawn and takes the arrow keys but no drag. A drop lands on no target: the timeline says the shift itself.",
-            "The shift is said to a screen reader (words.shifted, polite); the handle names its keys in aria-keyshortcuts, the name its state in aria-pressed.",
-            "A tick's label and a time are written with Intl.DateTimeFormat in locale and timeZone; a shift's amount by formatShift: signed, in days, hours and minutes, 0m when nothing. A date and a time written together are written apart, each in the locale's words and order, and joined by the mark the locale's short date and time use (dateTimeWriter in lib/dates): Nov 17, 11:00:00 in English, 17. nov., 11:00:00 in Norwegian, the same in every browser, where Intl alone joins them as Nov 17 at 11:00:00 in Safari.",
-            "The card's words follow the drag through a store, as the drag engine draws the card once."
+            "A ResizeObserver measures the axis. The ticks fit 640 until it is measured.",
+            "The drag uses the one drag engine of the library (dnd-kit, DragDrop). The layer of the engine (run-timeline-drag) is fetched the first time that a timeline with onShift is drawn. Until then the handle is drawn and takes the arrow keys, but does not drag. A drop lands on no target: the timeline itself tells the app the shift.",
+            "A screen reader reads the shift (words.shifted, polite). The handle names its keys in aria-keyshortcuts, and the name gives its state in aria-pressed.",
+            "The label of a tick and a time are written with Intl.DateTimeFormat in locale and timeZone. formatShift writes the amount of a shift: with a sign, in days, hours and minutes, and 0m when nothing. If a date and a time are together, they are written apart, each in the words and order of the locale. They are joined by the mark that the locale's short date and time use (dateTimeWriter in lib/dates): Nov 17, 11:00:00 in English, 17. nov., 11:00:00 in Norwegian. This is the same in every browser. Intl alone joins them as Nov 17 at 11:00:00 in Safari.",
+            "The words of the card follow the drag through a store, because the drag engine draws the card only one time."
         ],
         "sokkel-gpui": [
-            "gpui does not tell a finger from a pointer, so a finger drags at once, with no hold before it."
+            "gpui cannot tell a finger from a pointer, so a finger drags immediately, with no hold before it."
         ]
     },
     "drift": [],
     "cells": {
-        "note": "In sixteen colors the chosen lane draws no wash, its start edge carrying the choice, so its runs keep their states' colors (colorDepth.ansi16.stateWash)."
+        "note": "In sixteen colors, the selected lane draws no wash. Its start edge shows the selection, so its runs keep the colors of their states (colorDepth.ansi16.stateWash)."
     }
 }

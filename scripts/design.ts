@@ -11,6 +11,8 @@
  *   bun run design --check                     fail when the copy is not the pinned commit's; skipped when GitHub cannot be reached
  *   bun run design --tokens                    fail when tokens.json is not the one the pinned contract was resolved from
  *
+ * The check also fails a file in `design/` that the pinned commit does not have. A write removes such a file.
+ *
  * A commit is read with git over HTTPS (`git ls-remote`, then a fetch of that one commit), never
  * through the GitHub API, so the check shares no API limit.
  */
@@ -135,23 +137,26 @@ function checkout(dir: string): { commit: string; files: Map<string, Buffer> } {
     return { commit, files }
 }
 
-/** The copy's files now, by their path in the contract. */
-function local(): Map<string, Buffer> {
+/**
+ * Every file in the copy now, by its path in the contract. A file that the contract does not have is
+ * there too. Thus the check fails it, and a write removes it. The pin and hidden files are not in the copy.
+ */
+export function local(design: string = DESIGN): Map<string, Buffer> {
     const files = new Map<string, Buffer>()
-    for (const name of ['index.json', 'sokkel-ui.json'])
-        if (existsSync(join(DESIGN, name))) files.set(name, readFileSync(join(DESIGN, name)))
-    for (const folder of ['schema', 'parts', 'patterns', 'markdown/fixtures']) {
-        if (!existsSync(join(DESIGN, folder))) continue
-        for (const name of readdirSync(join(DESIGN, folder))) {
-            const path = `${folder}/${name}`
-            if (copied(path)) files.set(path, readFileSync(join(DESIGN, path)))
+    const walk = (folder: string) => {
+        for (const entry of readdirSync(join(design, folder), { withFileTypes: true })) {
+            const path = folder === '' ? entry.name : `${folder}/${entry.name}`
+            if (entry.name.startsWith('.') || path === 'pin.json') continue
+            if (entry.isDirectory()) walk(path)
+            else files.set(path, readFileSync(join(design, path)))
         }
     }
+    if (existsSync(design)) walk('')
     return files
 }
 
 /** What differs between the copy and the contract's files: each path missing, extra or changed. */
-function differences(copy: Map<string, Buffer>, contract: Map<string, Buffer>): string[] {
+export function differences(copy: Map<string, Buffer>, contract: Map<string, Buffer>): string[] {
     const paths = [...new Set([...copy.keys(), ...contract.keys()])].sort()
     return paths.flatMap((path) => {
         const mine = copy.get(path)
@@ -226,4 +231,4 @@ function main(): void {
     write(commit, repo, files)
 }
 
-main()
+if (import.meta.main) main()

@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "ShellPanel, shown from the screen's code inside a Shell: it claims the shell's panel for the screen, drawn where the shell stands its panel (the column from 1024, the sheet below it) in place of the app's Shell::panel, the latest claim drawn and the app's own back once none is shown; the shell's toggle named by its words (shellPanel.show and shellPanel.hide), a press beside the sheet and Escape closing it; open held by the screen (&mut bool, ShellPanelResponse's changed its onOpenChange), default_open, or neither and the shell holds it (open from 1024, closed below); outside a shell it draws nothing. Below 768 with the shell's panel_strip, the screen's panel is drawn unseen while its sheet is down, so its side panel's tabs reach the strip, and a tab there raises it as the shell's sheet. The shell lays its frame out before the page, so a claim new or changed has the frame drawn again (proposal f14)."
+            "note": "ShellPanel is shown from the code of the screen, inside a Shell. It claims the panel of the shell for the screen. It is drawn where the shell shows its panel (the column from 1024, the sheet below it), in place of the app's Shell::panel. The latest claim is drawn, and the app's own panel is back when no claim is shown. The words of the part name the toggle of the shell (shellPanel.show and shellPanel.hide). A press beside the sheet and Escape close it. The screen can keep the open state (&mut bool; the changed of ShellPanelResponse is its onOpenChange), or give default_open. If it gives neither, the shell keeps the state (open from 1024, closed below). Outside a shell, it draws nothing. Below 768 with the shell's panel_strip, the panel of the screen is drawn unseen while its sheet is down. Thus the tabs of its side panel get to the strip, and a tab there opens the panel as the sheet of the shell. The shell lays out its frame before the page, so a new or changed claim makes the shell draw the frame again (proposal f14)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
-            "note": "As its cells note reads it (c72): a hook the runtime asks each frame (ShellApp::shell_panel), the screen shown answering with its panel, an id, open or none, its width and its words; while one is handed the toggle is drawn and named words.hide or words.show; with open the screen holds it and hears onOpenChange, else the shell holds it, open from lg, for as long as the same id is handed; the column 40 wide. defaultOpen is the app's own flag."
+            "note": "It follows its cells note (c72). It is a hook that the runtime asks in each frame (ShellApp::shell_panel). The screen that is shown answers with its panel, an id, open or none, its width and its words. While a panel is given, the toggle is drawn, with the name words.hide or words.show. With open, the screen keeps the open state and gets onOpenChange. If not, the shell keeps the state, open from lg, while the screen gives the same id. The column is 40 wide. defaultOpen is the app's own flag."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A screen's side panel handed to the shell while the screen is mounted, in place of the app's own panel, as a screen draws its own top bar: the screen keeps its detail with its state, and the shell stands it as its right column from lg and as its sheet below it, with the toggle in the window's corner and, with panelStrip, the panel's tabs in the strip (patterns/shell). The screen may hold whether it is open; its toggle's words name what it holds.",
+    "summary": "The side panel of a screen. While the screen is mounted, it gives the panel to the shell, in place of the app's own panel. A screen draws its own top bar in the same way. The screen keeps its detail with its state. From lg, the shell shows the panel as its right column. Below lg, it shows the panel as its sheet. The toggle is in the corner of the window. With panelStrip, the tabs of the panel are in the strip (patterns/shell). The screen can keep the open state of the panel. The words of the toggle name what the panel contains.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Shell.tsx",
@@ -30,26 +30,26 @@
         ]
     },
     "anatomy": {
-        "panel": "The screen's panel, a parts/side-panel, drawn where patterns/shell draws its panel: the right column from lg, a sheet from the right below it, raised from the strip with panelStrip below md. The latest screen to hand one is drawn; the app's own panel is back once none is mounted. Outside a shell it draws nothing.",
-        "toggle": "patterns/shell's panel toggle, named by this part's words while its panel is shown: words.hide while open, words.show while closed; the press beside the sheet says words.hide too."
+        "panel": "The screen's panel, a parts/side-panel, drawn where patterns/shell draws its panel. It is the right column from lg, and a sheet from the right below it. With panelStrip, below md, the sheet comes up from the strip. If more than one screen gives a panel, the shell draws the latest one. When no such screen is mounted, the app's own panel is back. Outside a shell, it draws nothing.",
+        "toggle": "patterns/shell's panel toggle. While this panel shows, this part's words name the toggle: words.hide while open, words.show while closed. The press target beside the sheet has the name words.hide too."
     },
     "standsOn": {"default": "sidebar"},
     "options": {
         "children": {"type": "node", "does": "The screen's side panel: a parts/side-panel with its detail."},
         "open": {
             "type": "boolean",
-            "does": "Whether the panel is open, held by the screen with onOpenChange, so a list opens it on the row chosen; given defaultOpen alone the screen holds it from there; given neither, the shell holds it as its own: open from lg, closed below it.",
+            "does": "Whether the panel is open, kept by the screen with onOpenChange, so that a list can open it on the chosen row. With defaultOpen alone, the screen keeps it from there. If the screen gives neither, the shell keeps it as its own: open from lg, closed below it.",
             "sokkel-ui": "open, defaultOpen, onOpenChange"
         },
         "onOpenChange": {
             "type": "callback",
-            "does": "Hears the toggle, a press beside the sheet, Escape or a tab of the strip open or close it."
+            "does": "Tells the screen when the toggle, a press beside the sheet, Escape or a tab of the strip opens or closes the panel."
         }
     },
     "states": {
         "open": {"means": "The panel shows: a column, or a sheet over the page."},
         "closed": {
-            "means": "The panel is put away: the column eased to none, or the sheet out of the window.",
+            "means": "The panel does not show: the column has closed to no width, or the sheet is out of the window.",
             "reached": "the toggle, a press beside the sheet, Escape, or open false"
         }
     },
@@ -67,17 +67,17 @@
         "pieces": {
             "panel": {
                 "width": "40 columns as a column (320 px), parts/side-panel's.",
-                "note": "patterns/shell's panel: its column from lg (120 columns) and its sheet below it, as the shell's cells draw the app's own."
+                "note": "patterns/shell's panel: its column from lg (120 columns) and its sheet below it, as the shell's cells draw the app's own panel."
             },
             "toggle": {
-                "note": "Drawn while a panel is handed, whatever the shell's own toggle would be, and named words.hide while the panel is open and words.show while it is closed, in place of the shell's words."
+                "note": "Drawn while a panel is given, also if the shell's own toggle would not be. Its name is words.hide while the panel is open and words.show while it is closed, in place of the shell's words."
             }
         },
-        "note": "A renderer with no mounting reads mounted as handed: the screen shown hands its panel each frame it is drawn, with an id that names it, and none once it has none. While the same id is handed it is one panel, as one mounted ShellPanel is in sokkel-ui; a new id is a new panel, and a panel the shell holds starts again as the shell starts its own, open from lg and closed below it, as sokkel-ui's shell starts over when another ShellPanel claims the box. With open, the screen holds it, and the toggle, Escape on the sheet, a press beside it and a strip tab are heard as onOpenChange; defaultOpen is the screen's own flag, which it starts from and then holds. From sokkel-tui's proposal, section c72."
+        "note": "In a renderer that has no mounting, mounted means given. The screen that is shown gives its panel in each frame that it is drawn, with an id that names it. If the screen has no panel, it gives none. While the screen gives the same id, it is one panel, as one mounted ShellPanel is in sokkel-ui. A new id is a new panel. If the shell keeps the open state, a new panel starts as the shell starts its own: open from lg and closed below it. In the same way, sokkel-ui's shell starts again when another ShellPanel claims the box. With open, the screen keeps the open state. The toggle, Escape on the sheet, a press beside it and a strip tab then tell the screen through onOpenChange. defaultOpen is the screen's own flag: the screen starts from it and then keeps the state. From sokkel-tui's proposal, section c72."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "ShellPanel in the Shell module: it claims the shell's panel box while it is mounted and draws its children into it through a portal, so they keep the screen's state and context."
+            "ShellPanel is in the Shell module. While it is mounted, it claims the shell's panel box. It draws its children into the box through a portal, so they keep the screen's state and context."
         ],
         "sokkel-egui": [
             "ShellPanel::new(id).show(ui, panel), from the screen's code: the shell lays its frame out before the page draws the screen, so the panel is claimed in the frame's memory and drawn into the room the shell left for the claim it found on the last pass; a claim new or changed (handed over, opened, closed or renamed) discards the pass and has it drawn again, as the trail of proposal f4, so no frame shows the app's panel where the screen's belongs. The toggle's answer reaches the screen on the pass after the press, which is drawn again too (proposal f14)."

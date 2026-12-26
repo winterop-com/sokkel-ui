@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
-            "note": "TreeSelect: one choice (new), or several (multiple) with checkboxes in the order chosen, the popover staying open; the trigger filling its row, with the placeholder, one choice's label and its path 6 after it, or several labels joined with their count at the end in tabular figures, every choice in its hover text, and the chevrons; its edge and ring by state, invalid included; the popover with the search bar (focused as it opens) and its clear button (not when optional), the Clear row when optional, and the tree, opened to the choices and the branches expanded; a branch holding choices shows a dash; lazy levels and the app's search over the whole hierarchy through TreeLoads and TreeSearch, each asked once in TreeSelectResponse::load and ::search (proposal f25), with the loading, failed and retry rows, searching, searchFailed, empty and emptyBranch; trails naming choices not loaded yet; unavailable rows shut with their reason; open held from outside and default_query; the tree's keys, Shift with the arrows or a press ticking a run in multiple choice; its words from the catalog under treeSelect.*."
+            "note": "TreeSelect has one choice (new), or several (multiple). Several choices have checkboxes and are in the order chosen, and the popover stays open. The trigger fills its row. It shows the placeholder, one choice's label with its path 6 after it, or several labels joined, with their count at the end in tabular figures. Every choice is in its hover text. The trigger has the chevrons, and its edge and ring are by state, invalid included. The popover has the search bar, which has the focus when the popover opens, and its clear button (not when optional). Then come the Clear row (when optional) and the tree. The tree is opened to the choices and the expanded branches. A branch with choices in it shows a dash. Lazy levels and the app's search over the whole hierarchy go through TreeLoads and TreeSearch. Each is asked for once, in TreeSelectResponse::load and ::search (proposal f25). There are loading, failed and retry rows, searching, searchFailed, empty and emptyBranch. trails names choices that are not loaded yet. Unavailable rows are disabled, with their reason. The app can keep open, and there is default_query. The tree has its keys. In multiple choice, Shift with the arrows or a press ticks a run. Its words come from the catalog under treeSelect.*."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As its cells note says; without the app's search the matches are listed flat with their path (c12), and Down moves from the search to the tree."
+            "note": "It follows its cells note. Without the app's search, the matches are listed flat with their path (c12). Down moves from the search to the tree."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A field that picks from a hierarchy: a trigger that reads like a select and names the choice with its path, and a popup under it with a search over a tree. A single choice closes the popup and empties the search; multiple choice ticks checkboxes and keeps it open, the trigger listing the choices by name with their count at its end. The tree opens on the branches that lead to a choice, and in multiple choice a branch holding some but not all shows a dash. For a large hierarchy a level loads when it is first opened (kept for the next time the popup opens), and a search goes through the whole of it, listing each match with its path. unavailable shuts the rows that may not be chosen, with the reason at their end, while their branches still open. optional starts the list with a Clear row; otherwise a Clear button beside the search empties the choice. As a field it sits in parts/text-field's frame: the label, the required mark, the help and the issue mark.",
+    "summary": "A field that picks from a hierarchy. Its trigger looks like a select and shows the choice with its path. Under the trigger is a popup with a search over a tree. A single choice closes the popup and empties the search. Multiple choice ticks checkboxes and keeps the popup open, and the trigger lists the choices by name with their count at its end. The tree opens with the branches that lead to a choice open. In multiple choice, a branch with some but not all chosen shows a dash. In a large hierarchy, a level loads when it is first opened (and is kept for the next time that the popup opens). A search goes through all of the hierarchy and lists each match with its path. unavailable shuts the rows that the reader may not choose, with the reason at their end, but their branches still open. With optional, the list starts with a Clear row. Without it, a Clear button beside the search empties the choice. As a field, it is in parts/text-field's frame: the label, the required mark, the help and the issue mark.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/TreeSelect.tsx",
@@ -40,32 +40,32 @@
         ]
     },
     "anatomy": {
-        "trigger": "The control, filling its row: the value, the count with more than one choice, then the chevrons at its end, 8 apart.",
-        "value": "On one line, cut short: words.placeholder while nothing is chosen; one choice's label with its path after it, 6 apart on their baseline; several choices' labels joined by a comma and a space, all of them in its title.",
-        "path": "After one choice's label: its ancestors' labels joined by ' / ', small and quiet, cut short.",
-        "count": "With more than one choice: how many, small, quiet and in tabular figures at the trigger's end, named words.selected.",
+        "trigger": "The control, which fills its row: the value, the count with more than one choice, then the chevrons at its end, 8 apart.",
+        "value": "On one line, cut with an ellipsis. It is words.placeholder while nothing is chosen. For one choice, it is the label with its path after it, 6 apart on their baseline. For several choices, it is their labels joined by a comma and a space, with all of them in its title.",
+        "path": "After one choice's label: its ancestors' labels joined by ' / ', small and quiet, cut with an ellipsis.",
+        "count": "With more than one choice: the number of choices, small, quiet and in tabular figures at the trigger's end, named words.selected.",
         "chevron": "Up and down chevrons at the trigger's end, 16, in the muted ink.",
-        "popup": "Under the trigger, 4 away, lined up with its start, on the popup's look (parts/select's list): as wide as the trigger and at least 288, padded none; the search bar over the list.",
-        "searchBar": "Across the popup's top, padded 10 across, with a rule in border under it: the search icon, the search input, and the clear button at its end, 8 apart.",
+        "popup": "Under the trigger, 4 away, at its start, with the popup's look (parts/select's list). It is as wide as the trigger and at least 288, with no padding. It has the search bar over the list.",
+        "searchBar": "Across the popup's top, padded 10 across, with a border rule under it: the search icon, the search input, and the clear button at its end, 8 apart.",
         "searchIcon": "A magnifier at the search bar's start, 16, in the muted ink.",
-        "search": "A bare input 36 tall, named and placeheld words.search; what is typed filters the tree. It takes the focus when the popup opens.",
-        "clear": "In the search bar, while something is chosen and the field is not optional: an x and words.clear, small and quiet; it empties the choice; keyboard focus as the frame's focus outline, in ring, focus-ring-offset off.",
-        "list": "Under the search bar, padded 4, at most 320 tall, then it scrolls: the Clear row when optional and no search is typed, then the tree.",
-        "clearRow": "With optional, while no search is typed: a row (as the tree's) with an x in the chevron's place and words.clear, quiet; chosen while nothing is, it empties the choice and closes the popup.",
-        "row": "One node of the tree, 32 tall, corners radius-md, indented 16 a level from 4 at the top: the toggle, its icon, its checkbox in multiple choice, its label, then its reason when shut and its meta at its end, 6 apart. The chosen row is washed in single choice.",
-        "toggle": "Before a branch's label: a 20 square button with a chevron that points right while closed and down while open; a leaf keeps the room empty. A branch is a node given a list of children, even an empty one, or marked as having children to load; a leaf has neither.",
-        "icon": "The node's icon before its label, 16, in the muted ink; an open branch shows its open icon.",
-        "checkbox": "In multiple choice: a 16 checkbox before the label, ticked when chosen, a dash when the branch holds some choices but is not chosen itself; shut with the row.",
-        "label": "The node's label on one line, cut short with an ellipsis; once cut, its whole text (and a search result's trail after it) is its title, on hover. The part a search matched marked.",
-        "match": "The part of a label a search matched: a wash of primary under the primary ink, corners radius-mini.",
+        "search": "A bare input 36 tall, with words.search as its name and its placeholder. The typed text filters the tree. The input gets the focus when the popup opens.",
+        "clear": "In the search bar, while something is chosen and the field is not optional: an x and words.clear, small and quiet. It empties the choice. Keyboard focus is the frame's focus outline, in ring, focus-ring-offset off.",
+        "list": "Under the search bar, padded 4, at most 320 tall, then it scrolls. It has the Clear row (with optional and no search), then the tree.",
+        "clearRow": "With optional, while there is no search: a row as the tree's, with an x in the chevron's place and words.clear, quiet. While nothing is chosen, it shows as the chosen row. It empties the choice and closes the popup.",
+        "row": "One node of the tree, 32 tall, with corners in radius-md, indented 16 a level from 4 at the top. It has the toggle, its icon, its checkbox in multiple choice, and its label. Then it has its reason when shut, and its meta at its end, 6 apart. In single choice, the chosen row has a wash.",
+        "toggle": "Before a branch's label: a 20 square button with a chevron that points right while closed and down while open. A leaf keeps the room empty. A branch is a node with a list of children, even an empty one, or a node that is marked as having some to load. A leaf has neither.",
+        "icon": "The node's icon before its label, 16, in the muted ink. An open branch shows its open icon.",
+        "checkbox": "In multiple choice: a 16 checkbox before the label. It is ticked when chosen, and shows a dash when the branch has some choices in it but is not chosen itself. It is shut with the row.",
+        "label": "The node's label on one line, cut with an ellipsis. When it is cut, its title, on hover, is its whole text (and a search result's trail after it). The part that a search matched is marked.",
+        "match": "The part of a label that a search matched: a wash of primary under the primary ink, with corners in radius-mini.",
         "trailPath": "On a search result from the app's search: the result's ancestors joined by ' / ' after its label, small and quiet.",
-        "reason": "On a shut row: why it cannot be chosen, small and quiet, at most half the row, all of it in its title.",
+        "reason": "On a shut row: why it cannot be chosen, small and quiet. It is at most half the row, with all of it in its title.",
         "meta": "A short fact at the row's end, a count or a code, small, quiet and in tabular figures.",
         "loadingRow": "Under a branch whose level is loading: a spinner in the chevron's place and words.loading, quiet.",
         "failedRow": "Under a branch whose level did not load: words.failed in critical, then a retry button at its end with words.retry.",
-        "emptyRow": "Under an open branch with nothing in it: words.emptyBranch, quiet, where its first child would stand.",
+        "emptyRow": "Under an open branch that is empty: words.emptyBranch, quiet, in the place of its first child.",
         "retry": "A small text button with a turning arrow and words.retry, in foreground, underlined on hover.",
-        "note": "Under the tree in place of rows: words.searching with a spinner while the app's search answers, words.searchFailed with a retry when it did not, or words.empty centered when nothing matches."
+        "note": "Under the tree in place of rows. It is words.searching with a spinner until the app's search answers, or words.searchFailed with a retry when it did not answer. When nothing matches, it is words.empty, centered."
     },
     "standsOn": {
         "default": "popover",
@@ -82,49 +82,49 @@
         },
         "value": {
             "type": "rows",
-            "does": "The chosen nodes' ids, held from outside with onValueChange.",
+            "does": "The chosen nodes' ids. The app keeps them, with onValueChange.",
             "sokkel-ui": "value, onValueChange"
         },
         "multiple": {
             "type": "boolean",
             "default": false,
-            "does": "Chooses several with checkboxes and keeps the popup open; the trigger lists the choices with their count."
+            "does": "Chooses several with checkboxes and keeps the popup open. The trigger lists the choices with their count."
         },
         "defaultExpanded": {
             "type": "rows",
-            "does": "The branches unfolded when the popup first opens, besides those that lead to a choice."
+            "does": "The branches that are open when the popup first opens, in addition to those that lead to a choice."
         },
         "open": {
             "type": "boolean",
-            "does": "Whether the popup is open, held from outside with onOpenChange; it starts at defaultOpen otherwise.",
+            "does": "Whether the popup is open, when the app keeps this, with onOpenChange. Without it, the popup starts at defaultOpen.",
             "sokkel-ui": "open, defaultOpen, onOpenChange"
         },
-        "defaultQuery": {"type": "text", "does": "The search the popup opens with, for a still view of it."},
+        "defaultQuery": {"type": "text", "does": "The search that the popup opens with, for a still view of it."},
         "loadChildren": {
             "type": "callback",
-            "does": "Brings the children of a node marked hasChildren when it is first opened; kept for the next time the popup opens. A renderer whose parts own no tasks may ask for a node's children through state and take them back from the app, which keeps them (sokkel-egui's proposal f25)."
+            "does": "Gets the children of a node marked hasChildren when it is first opened. They are kept for the next time that the popup opens. If a renderer's parts own no tasks, the part may ask for a node's children through state. The app gives them back and keeps them (sokkel-egui's proposal f25)."
         },
         "search": {
             "type": "callback",
-            "does": "Answers a query over the whole hierarchy with each match and its ancestors; without it the search filters the nodes loaded so far. A renderer whose parts own no tasks may hand the query out and take the matches, or the failure, back through state (sokkel-egui's proposal f25, as parts/map-search's f12)."
+            "does": "Answers a query over the whole hierarchy with each match and its ancestors. Without it, the search filters the nodes loaded so far. If a renderer's parts own no tasks, the part may give the query to the app through state. The app gives back the matches or the failure (sokkel-egui's proposal f25, as parts/map-search's f12)."
         },
         "trails": {
             "type": "rows",
-            "does": "Where chosen nodes not loaded yet sit, so the trigger names them by their path and the tree opens to them."
+            "does": "Where the chosen nodes that are not loaded yet are in the hierarchy. With it, the trigger names them by their path, and the tree opens to them."
         },
         "unavailable": {
             "type": "callback",
-            "does": "Why a node cannot be chosen, or nothing when it can: its row is shut with that reason, and its branch still opens."
+            "does": "Why a node cannot be chosen, or nothing when it can. Its row is shut with that reason, and its branch still opens."
         },
         "optional": {
             "type": "boolean",
             "default": false,
-            "does": "The question may be left unanswered: the list starts with the Clear row, and the search bar has no clear button."
+            "does": "The question can stay unanswered: the list starts with the Clear row, and the search bar has no clear button."
         },
         "invalid": {
             "type": "boolean",
             "default": false,
-            "does": "The choice is refused: the trigger's critical edge, as a field with an issue puts on it."
+            "does": "The choice is refused: the trigger has the critical edge, as in a field with an issue."
         },
         "id": {"type": "text", "does": "The trigger's id, for a field's label."},
         "words": {"type": "node", "does": "The words below."}
@@ -137,7 +137,7 @@
             "text": "text.body",
             "radius": "radius-control",
             "phoneMinHeight": "spacing-finger",
-            "note": "density.control: 32 regular, 28 compact; a finger tall below 768."
+            "note": "density.control: 32 regular, 28 compact. It is a finger tall below 768."
         },
         "value": {"gap": 6, "note": "One choice's label and its path."},
         "chevron": {"icon": 16},
@@ -148,7 +148,7 @@
             "text": "text.body",
             "textBelowMd": 16,
             "phoneMinHeight": "spacing-finger",
-            "note": "16 below 768 so a phone does not zoom the page, text.sm from it."
+            "note": "16 below 768, so that a phone does not zoom the page, and text.sm from 768."
         },
         "clear": {"gap": 4, "icon": 14, "text": "text.help", "radius": "radius-sm"},
         "list": {"padX": 4, "padY": 4, "note": "At most 320 tall (layout.listMaxHeight)."},
@@ -156,7 +156,7 @@
             "height": 32,
             "gap": 6,
             "radius": "radius-md",
-            "note": "Indented 16 a level (layout.indent) from 4 at the top level, 8 at its end (4 with a menu)."
+            "note": "Indented 16 a level (layout.indent) from 4 at the top level, with 8 at its end (4 with a menu)."
         },
         "clearRow": {
             "height": 32,
@@ -171,7 +171,7 @@
         "statusRow": {
             "height": 32,
             "gap": 6,
-            "note": "The loading and the failed rows, indented as the row under which they stand."
+            "note": "The loading and the failed rows, indented as the row that they are under."
         },
         "retry": {"gap": 4, "icon": 14, "text": "text.help", "radius": "radius-sm"},
         "note": {
@@ -179,20 +179,23 @@
             "padY": 8,
             "gap": 8,
             "text": "text.body",
-            "note": "Searching and the failed search: at least 36 tall. Nothing matches: 24 above and under, centered."
+            "note": "Searching and the failed search are at least 36 tall. Nothing matches is centered, with 24 above and under."
         }
     },
     "layout": {
         "popupMinWidth": {"value": 288, "note": "The popup is as wide as the trigger, and at least this."},
         "popupOffset": {"value": 4, "note": "Between the trigger and the popup."},
-        "listMaxHeight": {"value": 320, "note": "The list's most height under the search bar, then it scrolls."},
-        "indent": {"value": 16, "note": "A row's start per level below the top."},
+        "listMaxHeight": {
+            "value": 320,
+            "note": "The greatest height of the list under the search bar. Past it, the list scrolls."
+        },
+        "indent": {"value": 16, "note": "How much further in a row starts for each level below the top."},
         "indentStart": {"value": 4, "note": "A top-level row's start."}
     },
     "states": {
-        "rest": {"means": "The trigger names the choice; the popup closed."},
+        "rest": {"means": "The trigger shows the choice, and the popup is closed."},
         "placeholder": {
-            "means": "Nothing chosen: the trigger says words.placeholder in muted-foreground.",
+            "means": "Nothing is chosen: the trigger shows words.placeholder in muted-foreground.",
             "reached": "an empty value"
         },
         "focus": {
@@ -202,7 +205,7 @@
             "effect": {"piece": "trigger", "ring": {"color": "ring", "width": 1}}
         },
         "open": {
-            "means": "The popup is open, the search focused, the tree unfolded to the choices.",
+            "means": "The popup is open, the search has the focus, and the tree is open to the choices.",
             "reached": "a press on the trigger, Enter or Space on it, open, or defaultOpen"
         },
         "invalid": {
@@ -217,7 +220,7 @@
             "effect": {"piece": "trigger", "ring": {"color": "invalid-ring", "width": "invalid-ring-width"}}
         },
         "hover": {
-            "means": "The pointer over a row, the Clear row, a toggle or the clear button: a row washed hover, a toggle or the clear button in foreground.",
+            "means": "The pointer is over a row, the Clear row, a toggle or the clear button. A row has a hover wash, and a toggle or the clear button is in foreground.",
             "reached": "pointer over"
         },
         "rowFocus": {
@@ -226,7 +229,7 @@
             "on": "keyboard"
         },
         "chosen": {
-            "means": "Single choice: the chosen row (or the Clear row while nothing is chosen) washed primary at 12 in primary-ink, its label medium; 18 under the pointer.",
+            "means": "Single choice: the chosen row (or the Clear row while nothing is chosen) has a wash of primary at 12, in primary-ink, with its label medium. The wash is at 18 under the pointer.",
             "reached": "value"
         },
         "chosen+hover": {"means": "The chosen row under the pointer.", "reached": "pointer over the chosen row"},
@@ -234,17 +237,17 @@
             "means": "An open branch: its chevron points down and its children follow, indented a level.",
             "reached": "the toggle, ArrowRight, a choice under it, defaultExpanded, or a search"
         },
-        "checked": {"means": "Multiple choice: a chosen row's checkbox ticked, on primary.", "reached": "value"},
+        "checked": {"means": "Multiple choice: the checkbox of a chosen row is ticked, on primary.", "reached": "value"},
         "mixed": {
-            "means": "Multiple choice: a branch not chosen that holds choices below it, its checkbox a dash on primary.",
+            "means": "Multiple choice: a branch that is not chosen but has choices below it. Its checkbox shows a dash on primary.",
             "reached": "a choice under the branch"
         },
         "shut": {
-            "means": "A row that may not be chosen: quiet, with its reason at its end; its checkbox shut. A shut row already chosen stays as chosen, and can be unchosen.",
+            "means": "A row that the reader may not choose: quiet, with its reason at its end and its checkbox shut. A shut row that is already chosen stays chosen, and the reader can remove that choice.",
             "reached": "unavailable gives a reason"
         },
         "searching": {
-            "means": "The app's search is answering: the note with a spinner.",
+            "means": "The app's search has not answered yet: the note has a spinner.",
             "reached": "a query with search"
         },
         "loading": {
@@ -268,7 +271,7 @@
                 "ink": "inherit",
                 "radius": "radius-control",
                 "text": "text.body",
-                "note": "The page's ink: the trigger sets none of its own."
+                "note": "The page's ink, because the trigger sets none of its own."
             },
             "focus": {"edge": "ring"},
             "invalid": {"edge": "critical/80"},
@@ -328,7 +331,9 @@
         "reason": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
         "meta": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
         "loadingRow": {"rest": {"ink": "muted-foreground"}},
-        "failedRow": {"rest": {"ink": "critical", "note": "words.failed's ink; the row around it muted-foreground."}},
+        "failedRow": {
+            "rest": {"ink": "critical", "note": "The ink of words.failed. The row around it is in muted-foreground."}
+        },
         "retry": {
             "rest": {"ink": "foreground", "radius": "radius-sm", "text": "text.help"},
             "hover": {"underline": true},
@@ -339,17 +344,17 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches the trigger; in the open popup, the search, the clear button, the Clear row, then the tree's one stop: the focused row, else the first."
+            "does": "Reaches the trigger. In the open popup, it reaches the search, the clear button, the Clear row, then the tree's one stop: the focused row, else the first."
         },
         {"keys": ["Enter", "Space"], "does": "Opens the popup, the search focused.", "when": "the trigger has focus"},
         {
             "keys": ["Shift+ArrowDown", "Shift+ArrowUp"],
-            "does": "In multiple choice: moves to the next or the previous visible row and ticks the run from the last row pressed to it, in the order shown.",
+            "does": "In multiple choice: moves to the next or the previous visible row. It also ticks the run from the last pressed row to the new row, in the order shown.",
             "when": "a row has focus"
         },
         {
             "keys": ["Shift+Click"],
-            "does": "In multiple choice: ticks the run from the last row pressed to the row, in the order shown; a plain press still ticks or unticks its row alone.",
+            "does": "In multiple choice: ticks the run from the last pressed row to the row, in the order shown. A plain press still ticks or unticks only its row.",
             "when": "a row has focus"
         },
         {
@@ -360,22 +365,22 @@
         {"keys": ["Home", "End"], "does": "Moves to the first or the last visible row.", "when": "a row has focus"},
         {
             "keys": ["ArrowRight"],
-            "does": "Opens a closed branch; on an open one, moves to its first child.",
+            "does": "Opens a closed branch. On an open one, it moves to its first child.",
             "when": "a row has focus"
         },
         {
             "keys": ["ArrowLeft"],
-            "does": "Closes an open branch (not while a search is typed); otherwise moves to the row's parent.",
+            "does": "Closes an open branch (not while there is a search). If not, it moves to the row's parent.",
             "when": "a row has focus"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Chooses the row: in single choice it closes the popup and empties the search; in multiple choice it ticks or unticks the row and the popup stays open. A shut row is not chosen.",
+            "does": "Chooses the row. In single choice, it closes the popup and empties the search. In multiple choice, it ticks or unticks the row, and the popup stays open. A shut row is not chosen.",
             "when": "a row has focus"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the popup, focus back on the trigger when it was closed from the keyboard.",
+            "does": "Closes the popup. After a keyboard close, focus goes back to the trigger.",
             "when": "the popup is open"
         }
     ],
@@ -418,9 +423,9 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The popup is Base UI's Popover (ui/popover), anchored to the trigger; it takes Escape and a press outside, and puts focus back on the trigger after a keyboard close (returnFocusOnKeyboard).",
-            "The tree is Tree with selection single or multiple, given the select's words; its rows past a few hundred are drawn only in view of the list's scroll.",
-            "words.selected is the count's name for a screen reader (aria-label); the count drawn is the number alone."
+            "The popup is Base UI's Popover (ui/popover), anchored to the trigger. It handles Escape and a press outside, and gives the focus back to the trigger after a keyboard close (returnFocusOnKeyboard).",
+            "The tree is Tree with selection single or multiple, and gets the select's words. When it has more than a few hundred rows, only those in view of the list's scroll are drawn.",
+            "words.selected is the count's name for a screen reader (aria-label). The count drawn is the number alone."
         ],
         "sokkel-egui": [
             "egui's parts own no tasks: TreeSelectResponse::load names the nodes whose children are wanted and ::search the query to answer, each once, and the app puts what came back in the TreeLoads and the TreeSearch it hands the select (lazy, search). The app holds the loads, so they are there when the popover opens again without the select keeping a copy (proposal f25)."
@@ -429,28 +434,30 @@
     "cells": {
         "rows": 1,
         "padX": 1,
-        "width": "The trigger: the width its field gives it. The popup: as wide as the trigger, and at least 34 columns (288 px).",
+        "width": "The trigger has the width that its field gives it. The popup is as wide as the trigger, and at least 34 columns (288 px).",
         "density": "Nothing changes: the trigger, the search bar and every row are one row at both levels.",
         "pieces": {
             "trigger": {
                 "rows": 1,
                 "padX": 1,
-                "note": "Its ground, and its edge as edge-start and edge-end in the edge's flat color for its state (the ring edge on focus, the critical edge when invalid); keyboard focus as focus-ring-start and focus-ring-end beside it (principle 21). The count 1 column before the chevrons."
+                "note": "It has its ground, and its edge as edge-start and edge-end in the edge's flat color for its state (the ring edge on focus, the critical edge when invalid). Keyboard focus is focus-ring-start and focus-ring-end beside it (principle 21). The count is 1 column before the chevrons."
             },
             "chevron": {"width": "1 column at the trigger's end, before its end padding."},
             "popup": {
-                "note": "A box in border-strong, corners by radius-surface, under the trigger; its search bar is a row, then a rule row, then the list."
+                "note": "A box in border-strong, corners by radius-surface, under the trigger. Its search bar is a row, then comes a rule row, then the list."
             },
             "searchBar": {
                 "rows": 1,
                 "padX": 1,
-                "note": "The search icon, the query, then the clear button (x and its word) at the end; a rule row under it."
+                "note": "The search icon, the query, then the clear button (x and its word) at the end. A rule row is under it."
             },
-            "list": {"note": "At most 320 px, which is the window less 4 rows where it has fewer, then it scrolls."},
+            "list": {
+                "note": "At most 320 px, or the window less 4 rows if the window has fewer rows than that. Past it, the list scrolls."
+            },
             "row": {
                 "rows": 1,
                 "padX": 1,
-                "note": "2 columns of indent a level (16 px); the toggle 2 columns (chevron-right closed, chevron-down open, a blank for a leaf); the checkbox (checkbox-off, checkbox-on, checkbox-mixed) and a gap of 1 in multiple choice; then the label, the reason and the meta at the end. A row with keyboard focus takes focus-mark in ring at its start; the chosen row in single choice on its wash."
+                "note": "2 columns of indent a level (16 px), then the toggle in 2 columns (chevron-right closed, chevron-down open, a blank for a leaf). In multiple choice, the checkbox (checkbox-off, checkbox-on, checkbox-mixed) and a gap of 1 follow. Then comes the label, with the reason and the meta at the end. A row with keyboard focus has focus-mark in ring at its start. In single choice, the chosen row is on its wash."
             },
             "clearRow": {"rows": 1, "padX": 1, "note": "The x in the toggle's place, then the word."},
             "loadingRow": {"rows": 1, "note": "The spinner in the toggle's place and the loading word."},
@@ -458,7 +465,7 @@
             "note": {
                 "rows": 1,
                 "padX": 1,
-                "note": "The searching, the failed search or nothing matches, one row each; nothing matches centered with a blank row above and under at regular."
+                "note": "The searching note, the failed search or nothing matches, one row each. Nothing matches is centered, with a blank row above and under it at regular."
             }
         },
         "glyphs": [
@@ -480,7 +487,7 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "What lies under the popup is drawn as it is: a popup has no scrim. A shut row's reason is said in the status line while the row has focus, where it is cut short (principle 23)."
+        "note": "What is under the popup is drawn as it is, because a popup has no scrim. While a shut row has focus and its reason is cut, the status line shows the reason (principle 23)."
     },
     "drift": []
 }

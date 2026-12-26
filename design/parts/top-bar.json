@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "7cd68d3",
-            "note": "The end in the contract's order since dfb6079 (the actions last, 6 apart, the palette's button 12 before them), chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f); the palette's button wears the frame's keyboard focus look, a 2px ring outline 2 off (d888007; a press gives a button no focus in egui), and below 768 the search field gives way to the palette's button (7313257). The center slot (TopBar::center) stands centered on the bar, measured on the frame before (8884b60). trailEnds ancestor (TopBar::ancestor): a chevron after the last crumb, and below 768 the last crumb alone as the way back behind its chevron; in a Shell the trail a page states (state_shell_trail, PageHeader::in_shell) in place of the bar's own, from the frame before (proposal f4)."
+            "note": "Since dfb6079, the end is in the contract's order (the actions last, 6 apart, the palette's button 12 before them). It has chevrons 14 and crumbs 4 apart, linked crumbs with a hover, code crumbs and the phone layout (1f7fa7f). The palette's button has the frame's keyboard focus look, a 2px ring outline 2 off (d888007). A press gives a button no focus in egui. Below 768, the palette's button takes the place of the search field (7313257). The center slot (TopBar::center) is centered on the bar, measured on the frame before (8884b60). trailEnds ancestor (TopBar::ancestor): a chevron is after the last crumb. Below 768, only the last crumb shows, as the way back behind its chevron. In a Shell, the trail that a page states (state_shell_trail, PageHeader::in_shell) takes the place of the bar's own, from the frame before (proposal f4)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "c350c86",
-            "note": "Drawn from the spec in cells, and the center slot (c59): its controls in the bar's middle, centered; below md on a row of their own."
+            "note": "It is drawn from the spec in cells, and it has the center slot (c59). The slot's controls are in the bar's middle, centered. Below md, they are on a row of their own."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The thin bar over the content: a search field at its start, the trail to the current screen, the button that opens the command palette, and the screen's actions at its end. On a phone the trail keeps its last crumb and the palette's button is an icon.",
+    "summary": "The thin bar over the content. It has a search field at its start, then the trail to the current screen. After the trail come the button that opens the command palette and the screen's actions, at the end. On a phone, the trail keeps its last crumb and the palette's button is an icon.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/TopBar.tsx",
@@ -38,30 +38,30 @@
         ]
     },
     "anatomy": {
-        "bar": "The strip over the content, as tall as the rail's head: the sidebar ground and a rule under it. Shell's header draws it around the top bar, and AppBar for a screen drawn without the shell.",
-        "menu": "The button at the bar's start that opens the rail as the shell's drawer: below 768, or at every width while the rail is hidden; never with the shell's railMode none. The shell's, named by its words.menu; it looks like the rail's collapse control.",
-        "mark": "The app's mark on a small tile before the rest, for a screen without the rail that carries it.",
-        "search": "The app's search field at the bar's start, before the trail, so it stays in one place from screen to screen; / focuses it. Below 768 it gives way to the palette's button.",
-        "trail": "The crumbs to the current screen, after the search field, taking the room left; named by words.trail.",
-        "center": "With center: the app's controls in the bar's middle, such as play controls or a mode switch, 6 apart. From 768 the bar is three columns, the outer two of one share and the middle as wide as its controls, so the middle stands at the bar's center whatever the start and the end hold (the window's center where the bar spans it, as with the shell's railMode none and no panel column); the start and the end cut short before they reach it. Below 768 it wraps to a row of its own under the start and the end, centered, and the bar grows to hold both rows (4 between them and 4 above and below), never overlapping.",
-        "crumb": "One step of the trail: a link with href, else plain words; the current screen's crumb is marked as the page. A code crumb is in the code face.",
-        "chevron": "Between crumbs, and after the last when the trail ends at an ancestor; not drawn below 768.",
-        "backChevron": "Below 768, with the trail ending at an ancestor: a chevron pointing back before the last crumb, which is the way back.",
-        "palette": "The button that opens the command palette. With no search field: field-like, 224 wide, a magnifier, the word Search and the keys. Beside a search field: the keys alone when bound, else the magnifier. Below 768: an icon, a finger square, with no edge or ground.",
-        "keys": "The keys that open the palette, drawn only when bound: in a key cap with no search field, as plain small code text beside one.",
+        "bar": "The strip over the content, as tall as the rail's head, on the sidebar ground with a rule under it. Shell's header draws it around the top bar, and AppBar draws it for a screen without the shell.",
+        "menu": "The button at the bar's start that opens the rail as the shell's drawer, below 768 or at every width while the rail is hidden. It is never there with the shell's railMode none. It is the shell's, named by the shell's words.menu, and looks like the rail's collapse control.",
+        "mark": "The app's mark on a small tile before the rest, for a screen without the rail, which otherwise shows it.",
+        "search": "The app's search field at the bar's start, before the trail, so it stays in one place on every screen. / gives it the focus. Below 768, the palette's button takes its place.",
+        "trail": "The crumbs to the current screen, after the search field. They take the room left, and are named by words.trail.",
+        "center": "With center: the app's controls in the bar's middle, such as play controls or a mode switch, 6 apart. From 768, the bar is three columns. The outer two have equal shares, and the middle is as wide as its controls. Thus the middle is at the bar's center, whatever is at the start and the end. That is the window's center if the bar is as wide as the window (the shell's railMode none with no panel column). The start and the end are cut before they reach the middle. Below 768, the center wraps to a row of its own under the start and the end, centered. The bar becomes taller to have room for both rows (4 between them and 4 above and below). The center never overlaps them.",
+        "crumb": "One step of the trail: a link with href, else plain words. The current screen's crumb is marked as the page. A code crumb is in the code face.",
+        "chevron": "Between crumbs, and after the last when the trail ends at an ancestor. It is not drawn below 768.",
+        "backChevron": "Below 768, when the trail ends at an ancestor: a chevron that points back, before the last crumb, which is the way back.",
+        "palette": "The button that opens the command palette. With no search field, it looks like a field and is 224 wide: a magnifier, the word Search and the keys. Beside a search field, it shows only the keys when they are bound, else the magnifier. Below 768, it is an icon, a finger square, with no edge or ground.",
+        "keys": "The keys that open the palette, drawn only when bound. With no search field, they are in a key cap. Beside one, they are plain small code text.",
         "actions": "The screen's actions at the bar's end, after the palette's button: the bar's order is the search, the trail, the palette's button, then the actions."
     },
     "standsOn": {"default": "sidebar", "bar": "background", "keys": "field"},
     "options": {
         "trail": {
             "type": "rows",
-            "does": "[{ label, href?, code? }]: the screens above and the current one. In a Shell, a mounted screen's own trail (useShellTrail) is drawn in place of the bar's. That trail may come from the route as well as from the screen, so a renderer can draw the bar before the page; one that hears a screen's trail only after drawing the bar draws the frame again, so no frame shows the old trail (sokkel-egui's proposal f4).",
+            "does": "[{ label, href?, code? }]: the screens above and the current one. In a Shell, a mounted screen's own trail (useShellTrail) replaces the bar's. That trail can come from the route as well as from the screen, so a renderer can draw the bar before the page. If a renderer gets a screen's trail only after it draws the bar, it draws the frame again. Thus no frame shows the old trail (sokkel-egui's proposal f4).",
             "sokkel-ui": "trail, useShellTrail"
         },
         "trailEnds": {
             "values": ["current", "ancestor"],
             "default": "current",
-            "does": "current: the last crumb is the current screen, plain words marked as the page, and on a phone the only crumb shown. ancestor: the trail holds only the screens above, whose page heading names the current one; every crumb with an href is a link, a chevron follows the last, and on a phone the last crumb alone is the way back."
+            "does": "current: the last crumb is the current screen, in plain words marked as the page. On a phone it is the only crumb shown. ancestor: the trail has only the screens above, and the page heading names the current one. Every crumb with an href is a link, and a chevron is after the last. On a phone, only the last crumb shows, as the way back."
         },
         "mark": {"type": "node", "does": "The app's mark before the rest, where no rail shows it."},
         "search": {
@@ -71,43 +71,43 @@
         "palette": {
             "type": "boolean",
             "default": true,
-            "does": "Whether the palette's button is drawn; false leaves it out even in a shell that holds a palette, as for a top bar drawn as a specimen on a page."
+            "does": "Whether the palette's button is drawn. false leaves it out, also in a shell that has a palette, as for a top bar drawn as a specimen on a page."
         },
         "onSearch": {
             "type": "callback",
-            "does": "Opens the palette from its button; in a Shell with a palette the button opens the shell's. No button without either."
+            "does": "Opens the palette from its button. In a Shell with a palette, the button opens the shell's. Without either, there is no button."
         },
         "shortcut": {
             "type": "text",
-            "does": "The keys shown in the palette's button: given by an app that binds them itself, or the shell's Mod+K as the device writes it (shortcutLabel). Shown only when bound."
+            "does": "The keys shown in the palette's button. An app that binds them itself gives them, or they are the shell's Mod+K as the device writes it (shortcutLabel). They show only when bound."
         },
         "actions": {"type": "node", "does": "The screen's actions, at the bar's end."},
         "center": {
             "type": "node",
-            "does": "Controls in the bar's middle, centered on the bar whatever its start and end hold; below 768 a row of their own under them. Without it the bar is drawn as before."
+            "does": "Controls in the bar's middle, centered on the bar whatever is at its start and end. Below 768, they are a row of their own under them. Without it, the bar has no middle and is drawn as before."
         },
         "inShell": {
             "type": "boolean",
             "default": false,
-            "does": "In a Shell: a mounted screen's stated trail replaces the bar's own, and the palette's button opens the shell's palette with its keys shown.",
+            "does": "In a Shell: a mounted screen's stated trail replaces the bar's own. The palette's button opens the shell's palette and shows its keys.",
             "context": "ShellTrail, ShellPalette from Shell"
         },
         "menu": {
             "type": "boolean",
             "default": false,
-            "does": "The menu button at the bar's start, for the rail's drawer: below 768, or at every width while the shell's rail is hidden; not drawn with railMode none.",
+            "does": "The menu button at the bar's start, for the rail's drawer. It is drawn below 768, or at every width while the shell's rail is hidden. It is not drawn with railMode none.",
             "context": "Shell: md:hidden unless railMode is hidden; none with railMode none"
         },
         "panelToggle": {
             "type": "boolean",
             "default": false,
-            "does": "A shell panel's toggle stands in the window's corner over the bar's end while the panel is closed or a sheet: the bar keeps 48 at its end for it.",
+            "does": "While a shell panel is closed or a sheet, its toggle is in the window's corner over the bar's end. The bar keeps 48 at its end for it.",
             "context": "Shell panel, pr-12"
         },
         "trafficLights": {
             "type": "boolean",
             "default": false,
-            "does": "In a desktop window with its title bar hidden: the bar is the window's drag region, and leaves spacing-traffic-lights at its start where no rail head does; a rail that collapses is never narrower than that room.",
+            "does": "In a desktop window with its title bar hidden: a drag on the bar moves the window. The bar leaves spacing-traffic-lights at its start where no rail head does. A rail that collapses is never narrower than that room.",
             "context": "ShellDesktop from Shell, AppBar desktop"
         }
     },
@@ -116,11 +116,11 @@
             "height": "spacing-shell-top",
             "padX": 12,
             "gap": 8,
-            "note": "gap: between the menu button and the top bar's own row."
+            "note": "gap is between the menu button and the top bar's own row."
         },
         "content": {
             "gap": 12,
-            "note": "The top bar's own row, in this order: the mark, the search field, the trail, the palette's button and the screen's actions, 12 apart; the actions 6 apart among themselves."
+            "note": "The top bar's own row, in this order: the mark, the search field, the trail, the palette's button and the screen's actions, 12 apart. The actions are 6 apart."
         },
         "menu": {
             "height": "density.control",
@@ -132,7 +132,7 @@
             "note": "A finger square below 768 (Shell.tsx: max-md:size-finger)."
         },
         "mark": {"height": 28, "width": 28, "radius": "radius-md"},
-        "search": {"width": 224, "note": "224, 256 from 1024, at most 320; it may shrink."},
+        "search": {"width": 224, "note": "224, 256 from 1024, at most 320. It can shrink."},
         "trail": {"gap": 4, "text": "text.body"},
         "chevron": {"icon": 14},
         "backChevron": {"icon": 16, "note": "2 before the crumb."},
@@ -146,7 +146,7 @@
             "text": "text.body",
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "224 wide with no search field (from 768). Below 768 a finger square, its icon centered, no pad."
+            "note": "224 wide with no search field (from 768). Below 768, it is a finger square with its icon centered and no pad."
         },
         "paletteBesideField": {
             "padX": 8,
@@ -158,40 +158,40 @@
     "layout": {
         "searchWidthLg": {"value": 256, "note": "The search field from 1024."},
         "searchWidthMax": 320,
-        "panelToggleRoom": {"value": 48, "note": "The bar's end pad while a shell panel's toggle stands in the corner."},
+        "panelToggleRoom": {"value": 48, "note": "The bar's end pad while a shell panel's toggle is in the corner."},
         "trafficLights": {
             "value": "spacing-traffic-lights",
-            "note": "The bar's start pad in a desktop window where no rail head leaves the room; past a rail or a strip narrower than the room, the rest of it."
+            "note": "The bar's start pad in a desktop window where no rail head leaves the room. If a rail or a strip is narrower than the room, the bar leaves the rest of it."
         },
         "phoneBelow": {
             "value": "breakpoint-md",
-            "note": "The md breakpoint: below it the last crumb alone, the palette as an icon, the search field gone."
+            "note": "The md breakpoint. Below it, only the last crumb shows, the palette is an icon, and there is no search field."
         },
         "centerGap": {"value": 6, "note": "Between the center's controls."},
         "centerWrapGap": {
             "value": 4,
-            "note": "Below 768, between the bar's first row and the center's row, and the bar's padding above and below them."
+            "note": "Below 768: between the bar's first row and the center's row. It is also the bar's padding above and below them."
         }
     },
     "cells": {
         "rows": 1,
         "padX": 1,
         "gap": 2,
-        "width": "The window's width less the rail's. The search field is 224 px by the rule (27 columns), 256 from lg (30), at most 320 (38).",
+        "width": "The window's width less the rail's. The search field is 224 px by the rule (27 columns), 256 from lg (30), and at most 320 (38).",
         "density": "Nothing changes: one row.",
         "pieces": {
             "menu": {"width": "3 columns, below md only."},
             "trail": {
                 "gap": 1,
-                "note": "Crumbs with the chevron-right glyph between, 1 column each side. Below md the last crumb alone, after chevron-left when there is a way back."
+                "note": "Crumbs with the chevron-right glyph between, 1 column on each side. Below md only the last crumb shows, after chevron-left when there is a way back."
             },
             "palette": {
-                "note": "A button at the end of the trail's group with its keys, Ctrl+K; below md the search icon alone."
+                "note": "A button at the end of the trail's group with its keys, Ctrl+K. Below md, it is the search icon alone."
             },
             "actions": {"gap": 1},
             "center": {
                 "gap": 1,
-                "note": "From md the controls stand on the bar's row a column apart (6 px), centered on the bar whatever its start and end hold. As sokkel-ui's three columns (the outer two of one share each, the middle as wide as its controls), the middle never gives way: the start does, its trail cut short with the bar's two columns kept before the middle, and the end's palette button and actions keep their width. Below md they take a row of their own under the start and the end, centered, the bar a row taller and its rule under both; the 4 px between and around the two rows is no row. Each control is a stop in the bar's order, after the trail and before the palette's button."
+                "note": "From md, the controls are on the bar's row, a column apart (6 px), centered on the bar whatever is at its start and end. The outer two take one share each and the middle is as wide as its controls, as sokkel-ui's three columns are. Thus the middle always keeps its room. The start's trail is cut short, with the bar's two columns kept before the middle, and the end's palette button and actions keep their width. Below md, they take a row of their own under the start and the end, centered. The bar is then a row taller, and its rule is under both. The 4 px between and around the two rows is no row. Each control is a stop in the bar's order, after the trail and before the palette's button."
             }
         },
         "glyphs": ["menu", "chevron-right", "chevron-left", "search"],
@@ -200,23 +200,23 @@
     "states": {
         "rest": {"means": "Nothing over the bar's controls."},
         "hover": {
-            "means": "The pointer over a crumb that is a link, the palette's button or the menu button.",
+            "means": "The pointer is over a crumb that is a link, the palette's button or the menu button.",
             "reached": "pointer over"
         },
         "focus": {
-            "means": "Keyboard focus on the menu button, a crumb that is a link or the palette's button.",
+            "means": "Keyboard focus is on the menu button, a crumb that is a link or the palette's button.",
             "reached": "Tab",
             "on": "keyboard",
-            "sokkel-ui": "Every control of the bar (the menu button, a crumb's link, the palette's button) draws the button's own focus look: a 2px ring outline 2 off (focus-visible)."
+            "sokkel-ui": "Every control of the bar (the menu button, a crumb's link, the palette's button) has the button's own focus look: a 2px ring outline 2 off (focus-visible)."
         },
         "current": {
-            "means": "The current screen's crumb, the last when the trail ends at the current screen.",
+            "means": "The current screen's crumb: the last one, when the trail ends at the current screen.",
             "reached": "trailEnds current",
             "sokkel-ui": "aria-current=page"
         },
         "phone": {"means": "The window is narrower than 768.", "reached": "the window's width"},
         "phone+focus": {
-            "means": "Keyboard focus on the menu button or the palette's button below 768, where each is a finger square at the window's top edge.",
+            "means": "Keyboard focus is on the menu button or the palette's button below 768, where each is a finger square at the window's top edge.",
             "reached": "Tab, the window narrower than 768",
             "on": "keyboard"
         }
@@ -229,14 +229,14 @@
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}},
             "phone+focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"},
-                "note": "Below 768 the square stands a finger tall in a bar barely taller, so its outline is drawn its offset inside it, where the window's top edge cannot cut it."
+                "note": "Below 768, the button is a finger square in a bar that is only a little taller. Its outline is drawn its offset inside it, where the window's top edge cannot cut it."
             }
         },
         "mark": {"rest": {"ground": "primary", "ink": "primary-foreground", "radius": "radius-md"}},
         "crumb": {
             "rest": {
                 "ink": "muted-foreground",
-                "note": "In the trail's text.body; cut short with an ellipsis when the trail runs out of room.",
+                "note": "In the trail's text.body. It is cut with an ellipsis when the trail has no more room.",
                 "radius": "radius-sm"
             },
             "hover": {"ink": "foreground", "note": "A crumb that is a link."},
@@ -255,7 +255,7 @@
             "phone": {"ground": "none", "edge": "none"},
             "phone+focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset", "inset": "all"},
-                "note": "Below 768 the square stands a finger tall in a bar barely taller, so its outline is drawn its offset inside it, where the window's top edge cannot cut it."
+                "note": "Below 768, the button is a finger square in a bar that is only a little taller. Its outline is drawn its offset inside it, where the window's top edge cannot cut it."
             }
         },
         "keys": {
@@ -276,7 +276,7 @@
         {
             "keys": ["/"],
             "does": "Focuses the search field.",
-            "when": "a search field that binds it, focus outside a field"
+            "when": "a search field that binds it, with the focus outside a field"
         },
         {"keys": ["Enter", "Space"], "does": "Opens the command palette.", "when": "the palette's button has focus"}
     ],
@@ -293,17 +293,17 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Shell's header (and AppBar) draws the bar; TopBar draws the row inside it. A screen draws its own bar with ShellTop, or states its trail with useShellTrail.",
-            "Crumbs are Link, drawn as the app's LinkProvider says.",
+            "Shell's header (and AppBar) draws the bar, and TopBar draws the row inside it. A screen draws its own bar with ShellTop, or states its trail with useShellTrail.",
+            "Crumbs are Link, drawn as the app's LinkProvider gives.",
             "The breakpoint is a media query (max-md, md:hidden): the crumbs before the last, the chevrons and the search field are hidden below 768.",
-            "With no search field the palette's button is named words.search and says it; beside one it is named words.palette, which its title shows.",
-            "In a desktop window (Shell desktop, AppBar desktop) the bar is a window drag region (data-window-drag)."
+            "With no search field, the palette's button is named words.search and shows that word. Beside one, it is named words.palette, which its title shows.",
+            "In a desktop window (Shell desktop, AppBar desktop), a drag on the bar moves the window (data-window-drag)."
         ],
         "sokkel-egui": [
             "A crumb with an href is a route the app goes to on a press; there are no URLs.",
             "The bar is a fixed strip the Shell gives a rect; the trail is laid out left to right and the end's controls right to left, so a long trail is cut short before them.",
             "The window's width is the available rect: the phone layout below 768 is chosen by width, not a media query.",
-            "The shell draws the bar before the page: a page states its trail (state_shell_trail, or PageHeader::in_shell) into the frame's memory, the bar draws what was stated this frame or the one before, and a changed trail discards the frame and draws it again (proposal f4)."
+            "The shell draws the bar before the page. A page states its trail (state_shell_trail, or PageHeader::in_shell) into the frame's memory. The bar draws the trail that was stated in this frame or the one before. If the trail changed, the frame is discarded and drawn again (proposal f4)."
         ]
     },
     "drift": []

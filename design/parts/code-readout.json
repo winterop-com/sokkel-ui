@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "586f905",
-            "note": "CodeReadout: a column, the label (text.xs in muted-foreground, or the label's text in foreground as a tile) wrapping with words.expired after it at 450, the copy button at the label row's end (an xs IconButton, Copy then Check, words.copy then words.copied for 1.5 s), the code in the code face spaced widest in tabular figures at text.statistic (text.statistic-hero at lg), 4 more above it in a tile, in groups of group half a character apart wrapping between them, said one character at a time; the note (text.xs, the help text in a tile) in muted-foreground; expired faint without the copy button; copy(false); Tile on card with a border-strong edge, radius-surface, padded 16."
+            "note": "CodeReadout is a column. The label (text.xs in muted-foreground, or the label's text in foreground as a tile) wraps, with words.expired after it at 450. The copy button is at the label row's end (an xs IconButton, Copy then Check, words.copy then words.copied for 1.5 s). The code is in the code face, spaced widest, in tabular figures at text.statistic (text.statistic-hero at lg), with 4 more above it in a tile. It is in groups of group, half a character apart, and wraps between them. A screen reader reads it one character at a time. The note (text.xs, the help text in a tile) is in muted-foreground. An expired code is faint, without the copy button. It has copy(false). Tile is on card with a border-strong edge, radius-surface, padded 16."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "fe1be36",
-            "note": "As its cells note reads it (c70): a column with no blank rows, the label row with words.expired and the copy button, the code in the statistic role (lg drawn as md, a cell having one size) with groups a column apart and wrapping between them, the note; the tile in border-strong on card; the copy button the one stop, Enter or Space handing the app the code, the status line saying words.copy, then words.copied. Its copy glyph is glyphs.json's copy."
+            "note": "It follows its cells note (c70). It is a column with no blank rows. The label row has words.expired and the copy button. The code is in the statistic role (lg is drawn as md, because a cell has one size). Its groups are a column apart, and it wraps between them. Then comes the note. The tile is in border-strong on card. The copy button is the one stop. Enter or Space gives the app the code, and the status line shows words.copy, then words.copied. Its copy glyph is glyphs.json's copy."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A short code shown to be read out or typed by hand elsewhere, such as a pairing or a pickup code: large in the code face, its characters spaced and, with group, set in groups, its label over it, a button that copies it at the label's end, and a note under it. A screen reader hears it one character at a time. expired draws a code that no longer works quiet, without the copy button, and says so beside the label.",
+    "summary": "A short code that a person reads out or types by hand elsewhere, such as a pairing or a pickup code. It is large, in the code face, with its characters spaced and, with group, set in groups. Its label is over it, a button that copies it is at the label's end, and a note is under it. A screen reader reads it one character at a time. expired draws a code that no longer works quiet, without the copy button, and shows the word for this beside the label.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/CodeReadout.tsx",
@@ -30,39 +30,39 @@
         ]
     },
     "anatomy": {
-        "container": "A column, 4 apart, standing in whatever holds it.",
-        "tile": "With variant tile, the container as a card of its own: on card with a border-strong edge, rounded by radius-surface, padded 16, in card-foreground.",
-        "label": "What the code is for, wrapping, with the expired word after it 8 apart: plain, text.xs in muted-foreground; as a tile, text.label in foreground.",
+        "container": "A column, 4 apart, on the ground of its container.",
+        "tile": "With variant tile, the container is a card of its own: on card with a border-strong edge, rounded by radius-surface, padded 16, in card-foreground.",
+        "label": "What the code is for. It wraps, and the expired word is 8 after it. Plain: text.xs in muted-foreground. In a tile: text.label in foreground.",
         "expired": "With expired: words.expired beside the label, text.xs at 450 in muted-foreground.",
-        "copy": "parts/button's ghost xs copy button at the label row's end (CopyButton), saying words.copy and then words.copied; none when expired or copy is false.",
-        "code": "The code in the code face, its letters spaced widest, in tabular figures: text.statistic, or text.statistic-hero at lg; 4 more above it in a tile. With group, its characters in groups of that many, half a character apart, each kept on one line, wrapping between groups. In foreground, or faint when expired. Hidden from a screen reader, which hears the code one character at a time instead.",
-        "note": "A line under the code: plain, text.xs; as a tile, text.help; in muted-foreground, wrapping."
+        "copy": "parts/button's ghost xs copy button (CopyButton) at the label row's end. It shows words.copy, then words.copied. There is none when expired or when copy is false.",
+        "code": "The code in the code face, letters spaced widest, in tabular figures: text.statistic, or text.statistic-hero at lg. In a tile it has 4 more above it. With group, its characters are in groups of that many, half a character apart. Each group stays on one line, and the code wraps between groups. It is in foreground, or faint when expired. The drawn code is hidden from a screen reader, which reads the code one character at a time.",
+        "note": "A line under the code in muted-foreground: text.xs, or text.help in a tile. It wraps."
     },
     "standsOn": {"default": "background", "code": "card", "label": "card", "note": "card", "expired": "card"},
     "alsoStandsOn": {"default": ["card", "popover"]},
     "options": {
-        "value": {"type": "text", "does": "The code, as it is typed: 481226, H4RB-7Q2X."},
+        "value": {"type": "text", "does": "The code, as a person types it: 481226, H4RB-7Q2X."},
         "label": {"type": "node", "does": "What the code is for."},
-        "note": {"type": "node", "does": "A line under the code: what to do with it, or how long it works."},
+        "note": {"type": "node", "does": "A line under the code: what to do with it, or how long it is valid."},
         "group": {
             "type": "number",
-            "does": "The characters in groups of this many, as 481 226; one group without it, or when it is as long as the code."
+            "does": "The number of characters in each group, as 481 226. Without it, or when it is as long as the code, there is one group."
         },
         "expired": {
             "type": "boolean",
             "default": false,
-            "does": "The code no longer works: drawn faint, without its copy button, words.expired beside the label."
+            "does": "The code no longer works. It is drawn faint, without its copy button, with words.expired beside the label."
         },
         "copy": {"type": "boolean", "default": true, "does": "A button that copies the code."},
         "size": {
             "values": ["md", "lg"],
             "default": "md",
-            "does": "lg draws the code at the hero size, the one thing on a screen to read out."
+            "does": "lg draws the code at the hero size, for a code that is the one thing to read out on a screen."
         },
         "variant": {
             "values": ["plain", "tile"],
             "default": "plain",
-            "does": "plain sits in whatever holds it; tile is a card of its own, as parts/stat's tile is."
+            "does": "plain has no card of its own. tile is a card of its own, as parts/stat's tile is."
         }
     },
     "sizes": {
@@ -104,7 +104,7 @@
     },
     "appText": {"label": "What the code is for.", "note": "What to do with the code."},
     "cells": {
-        "density": "A tile's blank row of padding at regular is none at compact; the 4 px between the label row, the code and the note is no row.",
+        "density": "A tile has a blank row of padding at regular and none at compact. The 4 px between the label row, the code and the note is no row.",
         "pieces": {
             "container": {"note": "A column with no blank rows: the label row, the code's rows, the note's lines."},
             "tile": {
@@ -114,26 +114,26 @@
             },
             "label": {
                 "rows": 1,
-                "note": "Plain, the body role in muted-foreground; in a tile, the label role in foreground. Cut with the ellipsis before the copy button rather than wrapped, so the button stays on the label's row."
+                "note": "Plain, the body role in muted-foreground; in a tile, the label role in foreground. It is cut with the ellipsis before the copy button and does not wrap, so the button keeps its row."
             },
             "expired": {
-                "note": "A column (8 px) after the label, in the body role in muted-foreground: its 450 is not bold in a cell."
+                "note": "A column (8 px) after the label, in the body role in muted-foreground. Its 450 is not bold in a cell."
             },
             "copy": {
                 "width": "Three columns at the label row's end: parts/button's ghost icon button.",
-                "note": "copy, and check while the app says the code is copied. The one stop: Enter or Space hands the app the code, for the clipboard by its own means, and the status line says words.copy, then words.copied, as its tooltip does."
+                "note": "copy, and check while the app says that the code is copied. It is the one stop. Enter or Space gives the app the code, and the app puts it on the clipboard. The status line shows words.copy, then words.copied, as its tooltip does."
             },
             "code": {
-                "note": "The statistic role (bold) in foreground, faint once expired; lg's statistic-hero draws the same, a cell having one size. The widest tracking (0.1 em) is under a column, so the characters stand side by side; groups half a character apart (7 px) are a column apart, each kept whole on its row, wrapping between groups."
+                "note": "The statistic role (bold) in foreground, and faint when expired. lg's statistic-hero is the same, because a cell has one size. The widest tracking (0.1 em) is less than a column, so there is no space between the characters. Groups that are half a character apart (7 px) are a column apart. Each group is kept whole on its row, and the code wraps between groups."
             },
-            "note": {"note": "Plain, the body role; in a tile, the help role; in muted-foreground, wrapping."}
+            "note": {"note": "Plain, the body role; in a tile, the help role. It is in muted-foreground and wraps."}
         },
         "glyphs": ["box", "copy", "check", "ellipsis", "focus-ring-start", "focus-ring-end"],
         "note": "From sokkel-tui's proposal, section c70."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "A screen reader hears spokenCode's text in a visually hidden span (481226 as 4 8 1 2 2 6); codeChunks sets the groups. The copy button is CopyButton, whose words keep their own ids."
+            "A screen reader reads spokenCode's text in a visually hidden span (481226 as 4 8 1 2 2 6). codeChunks sets the groups. The copy button is CopyButton, whose words keep their own ids."
         ]
     },
     "drift": []

@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "9bd58c9",
-            "note": "ComponentSection draws the header with its fold, the chevron turning from right to down over motion-fast, the enabled box, the icon, the title and the more-actions menu, the body faded while the component is off, and the rule under it."
+            "note": "ComponentSection draws the header with its fold. The chevron turns from right to down over motion-fast. It also draws the enabled box, the icon, the title, the more-actions menu and the rule under the section. The body is faded while the component is off."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "ComponentSection: chevron, enabled box, icon, title, more menu, folding, body and rule, off state dimmed to faint."
+            "note": "ComponentSection has the chevron, enabled box, icon, title, more menu, fold, body and rule. The off state is dimmed to faint."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One component of the thing an inspector shows, such as a light or an audio source: a header with a chevron that folds the body, an optional box that turns the component on and off, the component's icon and title, and its more menu, over the component's rows. A press anywhere on the header folds it, save on the box and the menu. While the component is off its title is muted and its body dimmed, still there to edit. sokkel-ui's ComponentSection, beside InspectorSection, which stays a plain titled section.",
+    "summary": "One component of the thing that an inspector shows, such as a light or an audio source. A header is over the component's rows. The header has a chevron that folds the body, and an optional box that turns the component on and off. It also has the component's icon and title, and its more menu. A press anywhere on the header folds the body, except a press on the box or the menu. While the component is off, its title is muted and its body is dimmed, but a user can still edit it. This is sokkel-ui's ComponentSection. It is beside InspectorSection, which stays a plain section with a title.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/Inspector.tsx", "packages/core/src/components/Inspector.shared.ts"],
         "sokkel-gpui": [
@@ -26,41 +26,41 @@
         ]
     },
     "anatomy": {
-        "header": "One row density.control tall on panel-ground, 4 in at each side and 6 between its pieces; a press on it, outside the box and the menu, folds the body.",
-        "chevron": "The fold button, 20 square, corners radius-sm: a chevron 14 in muted-foreground pointing right while folded and down while open, turning over motion-fast. Named by the title; it says whether the body is shown (aria-expanded).",
-        "box": "With enabled or defaultEnabled: parts/checkbox-field's box, bare, named words.enabled, ticked while the component is on.",
+        "header": "One row density.control tall on panel-ground, 4 in at each side and 6 between its pieces. A press on it, outside the box and the menu, folds the body.",
+        "chevron": "The fold button, 20 square, with corners radius-sm. Its chevron is 14 in muted-foreground. It points right while folded and down while open, and turns over motion-fast. The button is named by the title, and a screen reader reads whether the body is shown (aria-expanded).",
+        "box": "With enabled or defaultEnabled: parts/checkbox-field's box, bare, named words.enabled. It is ticked while the component is on.",
         "icon": "The component's icon, 14, in muted-foreground.",
-        "title": "The component's name on one line in text.xs at 450, cut with an ellipsis; foreground while on, muted-foreground while off.",
-        "menu": "With menu: a ghost icon button square at xs with a horizontal ellipsis, named words.menu, that opens parts/dropdown-menu with the menu's entries (a label with its icon, destructive in the critical tone, disabled shut) and its separators, aligned to its end, 192 wide.",
-        "body": "The component's rows under the header, 8 in at the sides, 6 over and 8 under, 4 apart; at disabled-opacity while the component is off. Hidden while folded.",
-        "section": "The whole: the header over the body, a border rule under it."
+        "title": "The component's name on one line in text.xs at 450, cut with an ellipsis. It is in foreground while on and muted-foreground while off.",
+        "menu": "With menu: a ghost icon button, square at xs, with a horizontal ellipsis, named words.menu. It opens parts/dropdown-menu, aligned to its end, 192 wide. The dropdown menu has the menu's entries (a label with its icon, destructive in the critical tone; a user cannot pick a disabled one) and its separators.",
+        "body": "The component's rows under the header, 8 in at the sides, 6 over and 8 under, 4 apart. It is at disabled-opacity while the component is off. It is hidden while folded.",
+        "section": "The whole: the header over the body, with a border rule under it."
     },
     "standsOn": {"default": "card"},
     "options": {
         "title": {"type": "node", "does": "The component's name."},
         "icon": {"type": "node", "does": "The component's icon, before its title."},
-        "open": {"type": "boolean", "does": "Whether the body shows, held from outside with onOpenChange."},
+        "open": {"type": "boolean", "does": "Whether the body shows, kept by the app with onOpenChange."},
         "defaultOpen": {
             "type": "boolean",
             "default": true,
-            "does": "Whether the body shows at the start when open is not given."
+            "does": "Whether the body shows at the start, when open is not given."
         },
         "onOpenChange": {
             "type": "callback",
-            "does": "Hears every fold and unfold, from the chevron or a press on the header."
+            "does": "Tells the app each time the body folds or unfolds, from the chevron or a press on the header."
         },
         "enabled": {
             "type": "boolean",
-            "does": "Whether the component is on, held from outside with onEnabledChange; given, the header draws the box."
+            "does": "Whether the component is on, kept by the app with onEnabledChange. When it is given, the header draws the box."
         },
         "defaultEnabled": {
             "type": "boolean",
-            "does": "Whether the component is on at the start when enabled is not given; given, the header draws the box."
+            "does": "Whether the component is on at the start, when enabled is not given. When it is given, the header draws the box."
         },
-        "onEnabledChange": {"type": "callback", "does": "Hears the box turning the component on or off."},
+        "onEnabledChange": {"type": "callback", "does": "Tells the app when the box turns the component on or off."},
         "menu": {
             "type": "rows",
-            "does": "What the header's more button offers, as a tree row's actions do: { id, label, icon?, destructive?, disabled?, onSelect } or { id, separator }."
+            "does": "The entries of the header's more button, in the same form as a tree row's actions: { id, label, icon?, destructive?, disabled?, onSelect } or { id, separator }."
         }
     },
     "sizes": {
@@ -72,12 +72,12 @@
     "states": {
         "rest": {"means": "Open and on: the header over the rows."},
         "folded": {
-            "means": "Only the header shows; the chevron points right.",
-            "reached": "a press on the header or the chevron, open false or defaultOpen false"
+            "means": "Only the header shows, and the chevron points right.",
+            "reached": "a press on the header or the chevron, or open false or defaultOpen false"
         },
         "off": {
-            "means": "The component turned off: the title muted and the body at disabled-opacity.",
-            "reached": "the box, enabled false or defaultEnabled false"
+            "means": "The component is off: the title is muted and the body is at disabled-opacity.",
+            "reached": "the box, or enabled false or defaultEnabled false"
         },
         "focus": {
             "means": "Keyboard focus on the chevron: the focus outline around it.",
@@ -98,7 +98,7 @@
     "keyboard": [
         {
             "keys": ["Click"],
-            "does": "Folds or unfolds the body, unless the press is on the box or the menu.",
+            "does": "Folds or unfolds the body, except when the press is on the box or the menu.",
             "when": "on the header"
         },
         {"keys": ["Enter", "Space"], "does": "Folds or unfolds the body.", "when": "the chevron has focus"},
@@ -113,32 +113,32 @@
     "cells": {
         "padX": 1,
         "width": "The width its container gives it.",
-        "density": "Nothing changes: no row over, under or between the body's rows.",
+        "density": "Nothing changes: there is no row over, under or between the body's rows.",
         "pieces": {
             "header": {
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "One row on its ground: the chevron, the box, the icon, the title, and the menu at the end. A press anywhere else on the header folds it."
+                "note": "One row on its ground: the chevron, the box, the icon and the title, with the menu at the end. A press anywhere else on the header folds the body."
             },
             "chevron": {
                 "width": "1 column: chevron-right folded, chevron-down open.",
-                "note": "Focus is focus-ring-start and focus-ring-end either side of it."
+                "note": "Focus is focus-ring-start and focus-ring-end, one at each side of it."
             },
             "box": {
                 "width": "1 column: checkbox-on in primary, checkbox-off in muted-foreground.",
-                "note": "Focus is focus-ring-start and focus-ring-end either side of it."
+                "note": "Focus is focus-ring-start and focus-ring-end, one at each side of it."
             },
-            "title": {"note": "In the body role: 450 is not bold in a cell. Off, in its off ink."},
+            "title": {"note": "In the body role: 450 is not bold in a cell. When off, it is in its off ink."},
             "menu": {"width": "parts/button's xs ghost icon button: ellipsis."},
             "body": {
                 "padX": 1,
                 "gap": 0,
-                "note": "The rows a column in at each side, no row over, under or between them. Off: the body's inks in faint, the cells form of disabled-opacity, as a cell has no opacity."
+                "note": "The rows are a column in at each side, with no row over, under or between them. When off, the body's inks are in faint. This is the cells form of disabled-opacity, because a cell has no opacity."
             },
             "section": {
                 "rows": 1,
-                "note": "A rule row in the section's rule under the body, or under the header while folded."
+                "note": "A rule row in the section's rule. It is under the body, or under the header while folded."
             }
         },
         "glyphs": [

@@ -7,21 +7,21 @@
         "sokkel-ui": {
             "state": "built",
             "as_of": "a80f717",
-            "note": "Drawn from the spec. The counts in its English words follow the app's locale (LocaleProvider) where the catalog does not say the word, as the catalog's words do."
+            "note": "Drawn from the spec. Where the catalog does not say the word, the counts in its English words follow the app's locale (LocaleProvider), as the catalog's words do."
         },
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "7e9a022",
             "note": "Drawn from the spec: trees, its own loading and failed states, editing, band heads and aggregates, selection by Shift and Cmd/Ctrl with a range in the order drawn (group by group, folded groups left out, as the web's), and the chosen look in every view; rows dragged out to another part by a grip at their start (DataTable::drag_grip, the web's dragKind), the drag carried by egui's drag and drop. Built since (to d501ba6): a row's own actions (MenuItem::inline) on every row with inline_actions_always, as well as on hover; a labeled one an xs ghost button with its label (MenuItem::inline_label); a shut one (disabled_because) faded, taking no press, its reason in its tooltip; stacked rows and cards carry them on the title line before the menu's button. Built since (to a7d7635): a stacked row's lead at its own height, at least the title's line (a name over its code and two lines of words measured as drawn): on a labeled card the title's line grows to its tallest lead, the title, the box, the grip, the tree's control and the menu on its middle, the card as tall as its values take; in the compact layout (Table::stacked_row) the lead stands from the line's top and the row grows where the lead is taller than the title and its facts. StackPlace::End puts a column at the end of the title's line before the menu (and the row's own actions), each value as wide as it is, 8 apart, together at most half the line, the title giving way 8 before them, centered on the line; the title is the first column that is neither a lead nor an end value. A card's line puts its value 12 after the column of names (cardLabelGap). Story Patterns/Data table stacked card. Built since (to b1b10b5): a free title (Column::stack_title with StackTitle::Free, the web's stackTitle free) drawn as it is, as tall as it needs (words wrapped, a name over its code never cut, or the app's own slot), 2 over and under it, the card or compact row growing with it, the box, the grip, the tree's control, the end values and the menu at the top of its line and the leads from its top; the app's own Cell::Slot drawn in stacked rows and cards, measured as it draws: as a lead (a cover) at the size it draws, at most its column's width and at least the title's line, as the title, and as an end value as wide as it draws. Story Patterns/Data table stacked free title. Built since (to 7e9a022): an empty table (no rows, neither loading nor failed) whose bar would hold only the Columns button draws no bar; DataTable::bar(true) is the web's bar by default and DataTable::keep_bar keeps it over an empty table too, as the web's bar set to true."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "a33431a",
-            "note": "Rows reorder on , and . and by a grip's press and drag (onReorder), F2 and any character but , and . opening a cell where the rows reorder (C29); the grip leads the first cell after the select column and before a detail's chevron, and a card's title line before its box, muted-foreground at rest and foreground on the hover ground under the pointer or while held (C30); the Columns button is columns-3 alone, three columns, its name in the status line on focus, a Tab stop of its own before the table's, Escape from its menu returning to it; the menu shows, hides and moves columns, a column that does not hide a ticked check row in muted-foreground, the move chevrons at the row's end, , and . moving the highlighted column; no Columns button over stacked cards; a select editor and words by message id (c14); a head wraps to two rows where it must (layout.headLines); in sixteen colors the selected row in reverse video. The grid view and the bar over cards (C32): cards stacked or in the grid in the frame under the bar, a blank row under it at regular and a column in; grid cards as many a line as are at least 23 columns, 2 columns and a blank row apart, one height, names at most half a card; the active card's focus-mark in ring at its title line's start; where groups are given a group head across the grid before its cards; placeholder cards filling the view while loading; the view switch as table and layout-grid alone, three columns a column apart, tableView and gridView in the status line on focus, the view shown on secondary (reverse video in sixteen colors and without color), the other in muted-foreground and in foreground on the hover ground under the pointer; the sort button (the order's arrow and the sorted column's header or Sort) and its menu over cards and in a table drawn without heads (columnHeads false); the bar's controls Tab stops in their order before the table's, Down opening the sort menu. The date editor: the date field's input bare in the cell with its pick, critical while it does not read, Enter, F2, a press, Backspace or Delete opening it, Down its calendar as the date field's popup under the cell lined up with its start, past the frame where it must and above the cell where the window has no room below. Row actions (c57): the inline ones, an icon or a label, before the menu button at the row's end, always shown or on hover; a shut action faded, its reason in the status line and under its label in the menu; a destructive one in critical-ink; Shift+F10 opening the active row's menu; on cards too. Stacked cards by place (sokkel-design 9cecb2b): Column::stack takes StackPlace Line (the default), Lead (before the title, as wide as it is), End (at the end of the title's line before the card's inline actions and menu, a column apart, together at most half the line, the widest giving way first and the title cut short) or None; the title is the first column shown that is neither a lead nor an end value; a card is as tall as its title's line and its lines, the names a column as wide as the widest line's and the values two columns after it (cardLabelGap's 12 px read as the table's own gap between cells); placeholder cards keep a short bar at the title line's end for the end values; the same in the grid view. Built since (to a33431a, its PR 126): Table::plain_bar, the bar without a search (the web's bar on a table given no search); an empty table, its rows neither loading nor failed, whose bar would hold only the Columns button (no search, sort menu or view switch) draws no bar, and Table::keep_bar(true) keeps it, as the web's bar true."
+            "note": "Rows reorder on , and . and by a grip's press and drag (onReorder). Where the rows reorder, F2 and any character but , and . open a cell (C29). The grip is before the first cell, after the select column and before a detail's chevron. On a card, it is on the title line before the box. It is muted-foreground at rest, and foreground on the hover ground under the pointer or while held (C30). The Columns button is columns-3 alone, three columns, and the status line shows its name on focus. It is a Tab stop of its own before the table's, and Escape from its menu goes back to it. The menu shows, hides and moves columns. A column that does not hide is a ticked check row in muted-foreground. The move chevrons are at the row's end, and , and . move the highlighted column. There is no Columns button over stacked cards. It has a select editor and words by message id (c14). A head wraps to two rows where it must (layout.headLines). In sixteen colors, the selected row is in reverse video. The grid view and the bar over cards (C32): cards, stacked or in the grid, are in the frame under the bar, with a blank row under it at regular, and a column in. A line has as many grid cards as fit at 23 columns or more. They are 2 columns and a blank row apart, of one height, with names at most half a card. The active card has focus-mark in ring at its title line's start. Where groups are given, a group head is across the grid before its cards. Placeholder cards fill the view while it loads. The view switch is table and layout-grid alone, three columns, a column apart, and the status line shows tableView and gridView on focus. The view that shows is on secondary (reverse video in sixteen colors and without color). The other is in muted-foreground, and in foreground on the hover ground under the pointer. The sort button (the order's arrow and the sorted column's header or Sort) and its menu are over cards and in a table drawn without heads (columnHeads false). The bar's controls are Tab stops in their order before the table's, and Down opens the sort menu. The date editor is the date field's input, bare in the cell with its pick. It is critical while it cannot be read. Enter, F2, a press, Backspace or Delete opens it. Down opens its calendar as the date field's popup under the cell, lined up with its start. The popup goes past the frame where it must, and above the cell where the window has no room below. Row actions (c57): the inline ones, an icon or a label, are before the menu button at the row's end, always shown or on hover. A disabled action is faded, and its reason is in the status line and under its label in the menu. A destructive one is in critical-ink. Shift+F10 opens the active row's menu. Cards have them too. Stacked cards by place (sokkel-design 9cecb2b): Column::stack takes StackPlace Line (the default), Lead, End or None. A Lead is before the title, as wide as it is. End values are at the end of the title's line before the card's inline actions and menu, a column apart. Together they are at most half the line: the widest is cut first, and the title is cut short. The title is the first shown column that is neither a lead nor an end value. A card is as tall as its title's line and its lines. The names are in a column as wide as the widest line's, and the values are two columns after it (cardLabelGap's 12 px read as the table's own gap between cells). Placeholder cards keep a short bar at the title line's end for the end values. The grid view does the same. Built since (to a33431a, its PR 126): Table::plain_bar is the bar without a search (the web's bar on a table given no search). An empty table, its rows neither loading nor failed, draws no bar if its bar would have only the Columns button (no search, sort menu or view switch). Table::keep_bar(true) keeps the bar, as the web's bar true."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "2416157"}
+        "sokkel-gpui": {"state": "partial", "as_of": "f5df41a"}
     },
-    "summary": "The one table: every listing and table, five rows or fifty thousand, flat, grouped or a tree. Rows at the density's row height, drawing only those in view; heads that sort and resize; selection with a bar; one row picked for a detail beside it; rows stacked as cards when its own box is narrow.",
+    "summary": "The one table. It draws every listing and table, five rows or fifty thousand, flat, grouped or a tree. Rows have the density's row height, and only the rows in view are drawn. Heads sort and resize. Rows select with a bar, or one row is picked for a detail beside the list. When the table's own box is narrow, its rows stack as cards.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/DataTable.tsx",
@@ -36,107 +36,108 @@
         ]
     },
     "anatomy": {
-        "frame": "The table's own box: edge and corners; off when the table sits in a panel that frames it.",
-        "bar": "Over the head: search, the toolbar's tools, the count, the sort menu (grid view), the view switch and the columns menu. Replaced by the selection bar while rows are selected. Left out of an empty table (no rows, neither loading nor failed) whose bar would hold only the columns button: no search, toolbar, sort menu or view switch.",
-        "sortButton": "Over cards, and in the table view where rows have no heads, with a column that sorts: a ghost sm button of the order's arrow (arrow-up-down, arrow-up, arrow-down) and the sorted column's header, else words.sort, that opens the sort menu.",
-        "sortMenu": "A dropdown menu lined up with the button's end, 192 wide: its title, then As given and each column that sorts as radio items, and while one sorts Ascending and Descending as radio items after a separator.",
-        "viewSwitch": "With card, while the rows are not stacked: Table and Grid as square xs buttons (table, layout-grid) in a muted group, the view shown pressed on background.",
+        "frame": "The table's own box: its edge and corners. It is off when the table is in a panel that frames it.",
+        "bar": "Over the head: search, the toolbar's tools, the count, the sort menu (grid view), the view switch and the columns menu. While rows are selected, the selection bar is in its place. An empty table (no rows, neither loading nor failed) has no bar if its bar would have only the columns button: no search, toolbar, sort menu or view switch.",
+        "sortButton": "Over cards, and in the table view where rows have no heads, with a column that sorts. It is a ghost sm button that opens the sort menu. It has the order's arrow (arrow-up-down, arrow-up, arrow-down) and the sorted column's header, else words.sort.",
+        "sortMenu": "A dropdown menu lined up with the button's end, 192 wide. It has its title, then As given and each column that sorts as radio items. While a column sorts, Ascending and Descending are radio items after a separator.",
+        "viewSwitch": "With card, while the rows are not stacked: Table and Grid as square xs buttons (table, layout-grid) in a muted group. The view that shows is pressed, on background.",
         "columnsButton": "The bar's last control while nothing is selected, in the table view: a ghost icon button (columns-3, square at sm) that opens the columns menu.",
-        "columnsMenu": "A popover lined up with the button's end: its title, then a box to show or hide each column but the first (a column that does not hide ticked and disabled), and where they move a button each to move it a place up and down.",
-        "selectionBar": "How many are selected, Clear, the app's bulk actions, and the offer to select every row on every page.",
-        "head": "The column names in one row that stays put while rows scroll; each sortable head a button, each resizable head with a handle at its end edge. A name wider than its column wraps between its words onto a second line, lined up as its column is, and the head row grows to hold it; only past two lines is it cut, its whole name on hover. A head row whose names all fit stays at its row height.",
-        "row": "One line at the row height: an optional select box, the cells, an optional menu button at the end; the first cell stays put while rows scroll sideways.",
-        "grip": "With onReorder, while the rows are drawn as given: a grip leading the row's first cell (in a card its title line, before the box) that a press and a drag take; no tab stop.",
+        "columnsMenu": "A popover lined up with the button's end. It has its title, then a box to show or hide each column but the first. A column that does not hide is ticked and disabled. Where the columns move, each has a button to move it a place up and a button to move it a place down.",
+        "selectionBar": "How many rows are selected, Clear, the app's bulk actions, and the offer to select every row on every page.",
+        "head": "The column names in one row that does not move while the rows scroll. Each sortable head is a button, and each resizable head has a handle at its end edge. If a name is wider than its column, it wraps between its words onto a second line. It is lined up as its column is, and the head row grows to hold it. A name is cut only past two lines, and its whole name shows on hover. A head row whose names all fit stays at its row height.",
+        "row": "One line at the row height: an optional select box, the cells, and an optional menu button at the end. The first cell does not move while the rows scroll sideways.",
+        "grip": "With onReorder, while the rows are drawn as given: a grip before the row's first cell (in a card, on its title line before the box). A press and a drag on it move the row. It is not a tab stop.",
         "groupHead": "A row over each group: fold control, select box, label, count, each column's aggregate.",
         "detail": "A row's own detail, under it across the table's width.",
-        "card": "A row stacked as a card on a narrow box: its title's line (leads, the title, the end values and its menu), a labeled line per column, the secondary facts on its last line (each named after its value when its column's stackLabel is true or a word, or said whole, value and name, when it is a function of the value and the row), its box and its menu. A press anywhere on it opens the row (onOpen), the leads included, unless it lands on a control in them. A lead stands at its own height, at least the title's line, the title centered on it: a lead taller than the line (a cover, a name over its code) makes the title's line taller, and nothing in a lead reaches the lines under it. An end value (stack end) stands at the end of the title's line, before the box's menu, as wide as it is up to half the line, the title giving way and cut short; on a free title's line it stands at the top, with the menu. A press on a control in an end value is the control's, beside it the row's. A labeled line's name stands in a column as wide as the widest name (stackLabelMax), its value 12 after it (cardLabelGap), so every value of a card starts at one edge. A card whose primary value may take more than one line (stackLines), whose title is free (stackTitle free), or that has leads, is as tall as its values take.",
-        "gridCard": "In the grid view: the app's card for each row, at least cardWidth wide and cardHeight tall, as many a line as fit, 16 apart, 16 in from the box's sides and top.",
+        "card": "A row stacked as a card on a narrow box. It has its title's line (leads, the title, the end values and its menu), a labeled line for each column, its box and its menu. The secondary facts are on its last line. If its column's stackLabel is true or a word, the name of a fact is after its value. If stackLabel is a function of the value and the row, the function gives the whole fact, value and name. A press anywhere on the card opens the row (onOpen), the leads included, unless the press is on a control in them. A lead has its own height, at least the title's line, and the title is centered on it. Thus a lead taller than the line (a cover, a name over its code) makes the title's line taller, and never reaches the lines under it. An end value (stack end) is at the end of the title's line, before the menu. It is as wide as it is, up to half the line, and the title becomes narrower and is cut. On a free title's line, it is at the top, with the menu. A press on a control in an end value is the control's, and a press beside the control is the row's. A labeled line's name is in a column as wide as the widest name (stackLabelMax), and its value is 12 after it (cardLabelGap). Thus every value of a card starts at one edge. A card is as tall as its values take in three cases: its primary value may take more than one line (stackLines), its title is free (stackTitle free), or it has leads.",
+        "gridCard": "In the grid view: the app's card for each row, at least cardWidth wide and cardHeight tall. A line has as many as fit, 16 apart, 16 in from the box's sides and top.",
         "cardDetail": "A stacked card's detail, under its card.",
         "dropLine": "The line where a dragged row lands, 2 tall.",
         "placeholder": "A skeleton row while rows load.",
-        "empty": "The line said when there are no rows.",
-        "failure": "The failed read, in the table's place.",
+        "empty": "The line that shows when there are no rows.",
+        "failure": "The failed read, in place of the rows under the heads.",
         "foot": "A line at the foot: how many are loaded, the pager, Load more.",
-        "dateEditor": "A date column's open cell: the date field (parts/date-field) in the cell, its pick at its end, its calendar a popover under the cell."
+        "dateEditor": "A date column's open cell: the date field (parts/date-field) in the cell, with its pick at its end and its calendar in a popover under the cell."
     },
     "standsOn": {"default": "card", "frame": "background"},
     "options": {
         "columns": {
             "type": "columns",
-            "does": "Each column: id, header, width (a track such as 8rem or minmax(12rem,1fr), or content: as wide as its widest cell and its head on one line, a sortable head with room for its sort arrow, up to maxWidth, never narrower than its head's longest word), cell, align (start, center, end), sortValue, hideable, resizable, stack (lead, end, line, primary, secondary, none: a lead before the title, a mark, a box or a cover; an end value at the end of the title's line, a state or an amount; the first column that is neither a lead nor an end value is the title, so the row's name is the title and never a lead; a primary value takes up to stackLines lines, two by default), stackLabel (a line's name, or false for none; a secondary fact unnamed unless true or a word, when the name follows the value as a unit does, 3 runs; a word said in the name's place; or a function of the cell's value and the row that says the whole fact, so its name can follow the value, 1 run, 3 runs, No runs: an empty value goes to it too, a secondary fact it says nothing for is left out, a line it says takes the whole line unnamed, and a column being edited keeps its name and field), band, aggregate, fill, edit."
+            "does": "Each column: id, header, width, cell, align (start, center, end), sortValue, hideable, resizable, stack, stackLabel, band, aggregate, fill, edit. width is a track such as 8rem or minmax(12rem,1fr), or content. With content, the column is as wide as its widest cell and its head on one line, up to maxWidth. A sortable head has room for its sort arrow. The column is never narrower than its head's longest word. stack is lead, end, line, primary, secondary or none. A lead is before the title: a mark, a box or a cover. An end value is at the end of the title's line: a state or an amount. The title is the first column that is neither a lead nor an end value. Thus the row's name is the title and never a lead. A primary value takes up to stackLines lines, two by default. stackLabel is a line's name, or false for none. A secondary fact has no name unless stackLabel is true or a word. Then the name is after the value, as a unit is (3 runs), and a word replaces the name. stackLabel can also be a function of the cell's value and the row that gives the whole fact. Thus the name can follow the value: 1 run, 3 runs, No runs. The function gets an empty value too. A secondary fact for which it gives nothing is not drawn. A line that it gives takes the whole line without a name. A column that is being edited keeps its name and field."
         },
-        "rows": {"type": "rows", "does": "The rows, with rowKey giving each a stable key."},
+        "rows": {"type": "rows", "does": "The rows. rowKey gives each a stable key."},
+        "label": {"type": "text", "does": "What the table is, for a screen reader."},
         "variant": {
             "values": ["table", "list"],
             "default": "table",
-            "does": "list: a short listing's look: no bar unless it has a search (search or searchBy) or tools, columns set apart by a gap, the head row at density.panel-head, stacking whenever the columns no longer fit (minWidth auto)."
+            "does": "list is the look of a short listing. It has no bar unless it has a search (search or searchBy) or tools. It has a gap between columns and the head row at density.panel-head. It stacks as soon as the columns no longer fit (minWidth auto)."
         },
         "selectable": {
             "type": "boolean",
             "default": false,
-            "does": "A box per row and one in the head; Shift picks a range, Ctrl or Cmd one row; the bar says how many and holds the bulk actions."
+            "does": "A box for each row and one in the head. Shift picks a range, and Ctrl or Cmd one row. The bar shows how many are selected and has the bulk actions."
         },
         "onOpen": {
             "type": "callback",
-            "does": "A press or Enter on a row picks it, such as for a detail beside the list; opened(row) draws the picked row as chosen."
+            "does": "A press or Enter on a row picks it, for example for a detail beside the list. opened(row) draws the picked row as chosen."
         },
         "chevron": {
             "type": "boolean",
             "default": false,
-            "does": "A chevron at each row's end: a press leaves the list for the row's own page."
+            "does": "A chevron at each row's end: a press goes from the list to the row's own page."
         },
         "sort": {
             "type": "text",
-            "does": "{ column, direction }. A sortable head goes up, down, then back to as given: by a press, or by Enter or Space in the head row."
+            "does": "{ column, direction }. The order of a sortable head goes up, down, then back to as given. A press changes it, or Enter or Space in the head row."
         },
-        "groupBy": {"type": "text", "does": "Gathers rows under group heads by a field or a key made from the row."},
+        "groupBy": {"type": "text", "does": "Puts rows under group heads by a field or by a key made from the row."},
         "childRows": {
             "type": "callback",
-            "does": "A tree: rows with children open and close; children sort among themselves."
+            "does": "A tree: rows with children open and close, and children sort among themselves."
         },
         "detail": {"type": "callback", "does": "A row's own detail under it."},
         "rowActions": {
             "type": "callback",
-            "does": "The row's menu: from the button at its end and on a right click. actionButton: always, hover or none. An action with inline is also drawn on the row: an icon button, or with inline label its label beside its icon, the end column as wide as the widest row's actions. inlineActions: hover (the default), the row's actions shown while the pointer is over it or the focus in it, or always, when a stacked row draws them too, before its menu. An action with a reason is shut and says why: under its label in the menu, in the help text in muted-foreground, and in its row button's tooltip."
+            "does": "The row's menu: from the button at its end and on a right click. actionButton is always, hover or none. An action with inline is also drawn on the row. It is an icon button, or with inline label it has its label beside its icon. The end column is as wide as the widest row's actions. inlineActions is hover (the default) or always. With hover, the row's actions show while the pointer is over the row or the focus is in it. With always, a stacked row draws them too, before its menu. An action with a reason is disabled and shows why. The reason is under its label in the menu, in the help text in muted-foreground, and in its row button's tooltip."
         },
-        "rowTone": {"type": "callback", "does": "muted dims a row; critical and warning tint its ground."},
+        "rowTone": {"type": "callback", "does": "muted dims a row. critical and warning tint its ground."},
         "search": {"type": "node", "does": "The search field, first in the bar."},
         "searchBy": {
             "type": "callback",
-            "does": "A search of the table's own: the field first in the bar, and the rows cut to those whose text (what searchBy reads from a row) holds every word typed, ignoring case. An app that keeps the query itself passes search instead.",
+            "does": "A search of the table's own, with its field first in the bar. The table shows only the rows whose text (what searchBy reads from a row) has every typed word, in any case. An app that keeps the query itself passes search instead.",
             "sokkel-ui": "DataTableProps searchBy"
         },
         "searchField": {
             "type": "node",
-            "does": "With searchBy: the field's placeholder (Search by default), its label, its words and its / key; its words are the search field's own.",
+            "does": "With searchBy: the field's placeholder (Search by default), its label, its words and its / key. Its words are the search field's own.",
             "sokkel-ui": "DataTableProps searchField (SearchFieldProps without value and onValueChange)"
         },
         "toolbar": {"type": "node", "does": "Tools in the bar, such as filters."},
         "paging": {
             "values": ["none", "client", "server"],
             "default": "none",
-            "does": "Rows a page at a time with a pager at the foot."
+            "does": "Shows the rows a page at a time, with a pager at the foot."
         },
         "loading": {
             "type": "boolean",
             "default": false,
-            "does": "Rows are on their way: placeholder rows under the heads, filling the view, or three after the last row. The table's one loading look: the bar, its search, the heads and the frame keep their places."
+            "does": "The rows are loading: placeholder rows are under the heads and fill the view, or three are after the last row. This is the table's only loading look. The bar, its search, the heads and the frame keep their places."
         },
         "loadMore": {
             "values": ["end", "button"],
             "default": "end",
-            "does": "With hasMore: ask as the end nears, or from a Load more button."
+            "does": "With hasMore: asks for more rows as the end comes near, or from a Load more button."
         },
-        "card": {"type": "callback", "does": "A row as a card for the grid view; the bar offers Table and Grid."},
+        "card": {"type": "callback", "does": "A row as a card for the grid view. The bar offers Table and Grid."},
         "stackBelow": {
             "type": "length",
             "default": 576,
-            "does": "Below this width of the table's own box (and once the columns no longer fit) rows stack as cards. Never the window's width. false keeps the table, which then scrolls sideways."
+            "does": "Below this width of the table's own box (and when the columns no longer fit), rows stack as cards. It is never the window's width. false keeps the table, which then scrolls sideways."
         },
         "minWidth": {
             "type": "length",
             "default": "768 (table), auto (list)",
-            "does": "The narrowest the columns go before the table scrolls sideways; auto never scrolls sideways."
+            "does": "The narrowest width of the columns before the table scrolls sideways. auto never scrolls sideways."
         },
         "stackLayout": {
             "values": ["labeled", "compact"],
@@ -146,49 +147,56 @@
         "rowHeight": {
             "values": ["fixed", "auto"],
             "default": "fixed",
-            "does": "auto lets rows grow to their tallest cell; every row is then drawn."
+            "does": "auto lets rows grow to their tallest cell. Every row is then drawn."
         },
         "editing": {
             "type": "node",
-            "does": "Edits the cells of columns with edit (tableEditing from sokkel-ui's table-editing): the arrows move the active cell, Enter or a character opens its editor, each value saved on its own through the column's save. Without it no cell edits."
+            "does": "The reader can edit the cells of columns with edit (tableEditing from sokkel-ui's table-editing). The arrows move the active cell, and Enter or a character opens its editor. Each value is saved on its own through the column's save. Without it, no cell edits."
         },
         "cellFocus": {
             "values": ["underline", "ring", "soft", "row"],
             "default": "underline",
-            "does": "How an editable table marks its active cell while the focus is anywhere in it (a press as well as a key): underline, a line 2 tall in ring along the cell's foot, inside it; ring, a ring 2 wide in ring inside the cell's edge; soft, the cell on hover with a ring 1 wide in border-strong inside its edge; row, a line 1 tall in border-strong along the cell's foot, inside it, and the cell's row on hover. A cell whose save was refused is on critical/8 with a line 2 tall in critical along its foot, whatever the value. The marks are inset box-shadows in sokkel-ui (CELL_FOCUS in table-editing): no paint key holds a line along one edge, so they are said here."
+            "does": "How an editable table marks its active cell while the focus is anywhere in it (after a press as well as a key). underline is a line 2 tall in ring along the cell's foot, inside it. ring is a ring 2 wide in ring inside the cell's edge. soft is the cell on hover with a ring 1 wide in border-strong inside its edge. row is a line 1 tall in border-strong along the cell's foot, inside it, with the cell's row on hover. If the save of a cell is refused, the cell is on critical/8 with a line 2 tall in critical along its foot, whatever the value. The marks are inset box-shadows in sokkel-ui (CELL_FOCUS in table-editing). They are given here because no paint key holds a line along one edge."
         },
         "resizable": {"type": "boolean", "default": true, "does": "Heads' end edges resize their columns."},
         "reorderable": {
             "type": "boolean",
             "default": true,
-            "does": "The columns menu moves columns; the first stays first."
+            "does": "The columns menu moves columns. The first column stays first."
         },
-        "onReorder": {"type": "callback", "does": "The reader puts rows in order: a grip per row, Alt with the arrows."},
-        "framed": {"type": "boolean", "default": true, "does": "Draws the frame; off inside a panel that frames it."},
+        "onReorder": {
+            "type": "callback",
+            "does": "The reader puts rows in order, with a grip on each row or with Alt and the arrows."
+        },
+        "framed": {
+            "type": "boolean",
+            "default": true,
+            "does": "Draws the frame. Set it to off inside a panel that frames the table."
+        },
         "bar": {
             "type": "boolean",
-            "does": "Whether the bar shows while nothing is selected. By default a table has one, a list only with a search or tools, and an empty table whose bar would hold only the columns button none; true keeps it there too."
+            "does": "Whether the bar shows while nothing is selected. By default, a table has a bar, and a list has one only with a search or tools. An empty table has none if its bar would have only the columns button. true keeps the bar there too."
         },
         "columnHeads": {"type": "boolean", "default": true, "does": "Draws the head row."},
         "hover": {"type": "boolean", "default": true, "does": "Tints the row under the pointer."},
         "empty": {
             "type": "node",
-            "does": "What it says with no rows: a sentence, or a node with an action. Given, it stands alone without the heads, unless a search or tools may have emptied the table."
+            "does": "What shows with no rows: a sentence, or a node with an action. When it is given, it shows alone without the heads, unless a search or tools may have emptied the table."
         },
         "error": {
             "type": "node",
-            "does": "Why the rows could not be read: the server's words, or a sentence in their place. Given, and while not loading, the failure stands in place of the rows under the heads."
+            "does": "Why the rows could not be read: the server's words, or a sentence in their place. When it is given, and while the table is not loading, the failure is in place of the rows under the heads."
         },
         "status": {
             "type": "number",
-            "does": "What the server answered the failed read, which picks the heading: an HTTP status (404 is missing, another refused), or unreachable for no answer."
+            "does": "What the server answered to the failed read, which selects the heading: an HTTP status (404 is missing, another is refused), or unreachable for no answer."
         },
-        "problems": {"type": "rows", "does": "Each failure the refusal named, listed under its diagnostic."},
+        "problems": {"type": "rows", "does": "Each failure that the refusal named, listed under its diagnostic."},
         "onRetry": {"type": "callback", "does": "Reads the rows again, from Try again under a failure."},
         "inSection": {
             "type": "boolean",
             "default": false,
-            "does": "A titled listing with a count: a boxed section with the count in its head around an unframed table, the section's head as tall as the table's head.",
+            "does": "A titled listing with a count: a boxed section around an unframed table, with the count in the section's head. The section's head is as tall as the table's head.",
             "context": "Section around DataTable framed={false}"
         }
     },
@@ -198,7 +206,7 @@
             "padX": 12,
             "text": "text.body",
             "radius": "radius-surface",
-            "note": "height is every row's, and the head row's."
+            "note": "height is the height of every row and of the head row."
         },
         "list": {
             "height": "density.row",
@@ -215,7 +223,7 @@
         "contentColumnMax": 320,
         "headLines": {
             "value": 2,
-            "note": "A head's name wraps between its words onto at most two lines, the head row growing to hold them (one line fills the row height, padded by half of what the row leaves over a line); past two it is cut with an ellipsis, its whole name on hover. A name never breaks inside a word; a word wider than its column is cut with an ellipsis. A content column is never narrower than its head's longest word, past its maxWidth too, so its head wraps between words. A sortable content column keeps room for its sort arrow (18) while unsorted, so sorting it never wraps its head."
+            "note": "A head's name wraps between its words onto at most two lines, and the head row grows to hold them. One line fills the row height, padded by half of the room that the line leaves in the row. Past two lines, the name is cut with an ellipsis, and its whole name shows on hover. A name never breaks inside a word. A word that is wider than its column is cut with an ellipsis. A content column is never narrower than its head's longest word, also past its maxWidth, so its head wraps between words. A sortable content column keeps room for its sort arrow (18) while unsorted, so a sort never wraps its head."
         },
         "overscanRows": 8,
         "stackBelow": {"value": 576, "note": "px of the table's own box."},
@@ -230,15 +238,15 @@
         "cardFactsLine": 24,
         "cardEditLine": {
             "value": 36,
-            "note": "A stacked card's line that holds a field to edit in, and a compact card's title or facts once they edit; below 768 a finger and 4 (48), as its field stands a finger tall there. The cards are placed by the height the line is drawn at."
+            "note": "A stacked card's line that has a field to edit in, and a compact card's title or facts while they edit. Below 768, it is a finger and 4 (48), because its field is a finger tall there. The cards are placed at the height at which the line is drawn."
         },
         "cardLabelGap": {
             "value": 12,
-            "note": "A stacked line's name and its value 12 apart (gap-3), so the names read as a column of their own and the values start at one edge; a line that edits the same."
+            "note": "A stacked line's name and its value are 12 apart (gap-3). Thus the names are a column of their own, and the values start at one edge. A line that edits is the same."
         },
         "stackLabelMax": {
             "value": 192,
-            "note": "A stacked line's name is as wide as the widest, at most 12rem; one cut short says it all on hover."
+            "note": "A stacked line's name is as wide as the widest, at most 12rem. A name that is cut shows in full on hover."
         },
         "rowGrip": 22,
         "rowButtons": {
@@ -251,78 +259,78 @@
         },
         "stackedEditField": {
             "value": "density.control",
-            "note": "A stacked card's edit field, and its open editor at the same size so the card does not move: control (32 / 28), and at least a finger tall below 768."
+            "note": "A stacked card's edit field. Its open editor has the same size, so the card does not move. It is control (32 / 28), and at least a finger tall below 768."
         },
         "groupHeadPadY": 6,
         "emptyPadY": 12,
         "cellIcon": {
             "value": 16,
-            "note": "An icon before a cell's text, such as what kind of thing a title names: 16 in muted-foreground on the text's first line, 8 before it. The text is cut, never the icon."
+            "note": "An icon before a cell's text, for example for the kind of thing that a title names. It is 16 in muted-foreground on the text's first line, 8 before it. The text is cut, never the icon."
         },
-        "placeholderBar": {"value": 12, "note": "A skeleton bar 12 tall at 60 percent of its cell, one per cell."},
+        "placeholderBar": {"value": 12, "note": "A skeleton bar 12 tall at 60 percent of its cell, one for each cell."},
         "placeholderRowsAtEnd": 3
     },
     "cells": {
         "rows": 1,
         "padX": 1,
         "gap": 2,
-        "width": "Fills its container. A column given in px is round(px / 8.4) columns; one sized by its content starts at its widest drawn cell or its whole head with its sort glyph, whichever is wider, at most 320 px (38 columns), and gives way to its head's longest word as the table runs short. Below 576 px of its own box (69 columns) its rows become cards.",
-        "density": "A row, the head and the foot are one row at both levels, a wrapped head two. compact drops the list's side padding from 2 to 1 and a card's blank row.",
+        "width": "It fills its container. A column given in px is round(px / 8.4) columns. A column sized by its content starts at its widest drawn cell or its whole head with its sort glyph, whichever is wider, at most 320 px (38 columns). When the table has no more room, such a column gets narrower, down to its head's longest word. Below 576 px of its own box (69 columns), its rows become cards.",
+        "density": "A row, the head and the foot are one row at both levels, and a wrapped head is two. compact decreases the list's side padding from 2 to 1 and removes a card's blank row.",
         "sizes": {
-            "table": {"rows": 1, "padX": 1, "note": "Every row and the head one row; cells 2 apart."},
+            "table": {"rows": 1, "padX": 1, "note": "Every row and the head are one row. Cells are 2 apart."},
             "list": {"rows": 1, "padX": {"regular": 2, "compact": 1}}
         },
         "pieces": {
             "frame": {
-                "note": "A box, its corners by radius-surface; the rule under the head a row of tees in table-head-line."
+                "note": "A box, its corners by radius-surface. The rule under the head is a row of tees in table-head-line."
             },
             "head": {
                 "rows": 1,
-                "note": "The label, then the sort glyph after 1 column on the sorted column (sortable on the column with keyboard focus). 1 row; 2 where a head wraps (layout.headLines), the rule and the rows below moving down, past two cut with an ellipsis. A press on either line is a press on the head."
+                "note": "The label, then the sort glyph after 1 column on the sorted column (sortable on the column with keyboard focus). It is 1 row, or 2 where a head wraps (layout.headLines): the rule and the rows below then move down. Past two rows, the label is cut with an ellipsis. A press on either line is a press on the head."
             },
             "row": {
                 "rows": 1,
-                "note": "Drawn only while visible; a missing value is the missing glyph in faint (principle 10). A row with keyboard focus takes focus-mark in ring at its start, its paints unchanged, so a focused row and a selected one stay apart (T4, decided). Row actions (rowActions): the row's inline actions, then its menu button (ellipsis, three columns: the square xs button, read as the Columns button is), a column after the last cell and inside the row's padding; the end column is as wide as the widest row's actions. An icon action is three columns, its icon alone; one with inline label is an xs ghost button, a column of padding at each end, its icon and a column before the label. The buttons touch, their own padding setting them apart (the web's 2 px is no cell). With inlineActions hover they are drawn on the row under the pointer, and on the active row while the table has keyboard focus (the web's focus-within), their columns kept on every row; a press where they are not drawn still takes the action, as an unseen web button does. With always, on every row. actionButton hover and none do the same for the menu button. A shut action (one with a reason) is faded (the button's faded paints) and never taken; its tooltip has no box, so a press on it or the pointer on it says its reason in the status line (principle 23). In the row's menu its row is disabled with the reason on a row under its label (parts/dropdown-menu's cells, item). A destructive action's ink is critical-ink, the web's text-destructive. The row buttons are no stops, as on the web (sokkel-tui's proposal, c57)."
+                "note": "Drawn only while visible. A missing value is the missing glyph in faint (principle 10). A row with keyboard focus has focus-mark in ring at its start, and its paints do not change. Thus a focused row and a selected one stay different (T4, decided). Row actions (rowActions): the row's inline actions, then its menu button (ellipsis, three columns: the square xs button, read as the Columns button is). They are a column after the last cell and inside the row's padding. The end column is as wide as the widest row's actions. An icon action is three columns, its icon alone. One with inline label is an xs ghost button: a column of padding at each end, its icon, and a column before the label. The buttons touch, because their own padding separates them (the web's 2 px is not a cell). With inlineActions hover, they show on the row under the pointer, and on the active row while the table has keyboard focus (the web's focus-within). Their columns are kept on every row. A press where they are not drawn still does the action, as an unseen web button does. With always, they show on every row. actionButton hover and none do the same for the menu button. A disabled action (one with a reason) is faded (the button's faded paints) and cannot be used. Its tooltip has no box. Thus the status line shows its reason on a press or while the pointer is on it (principle 23). In the row's menu, its row is disabled with the reason on a row under its label (parts/dropdown-menu's cells, item). A destructive action's ink is critical-ink, the web's text-destructive. The row buttons are not stops, as on the web (sokkel-tui's proposal, c57)."
             },
             "grip": {
-                "width": "2 columns: the glyph and a gap, the web's 24 px and its 4 px margin read as the select column is read.",
-                "note": "While the rows reorder (onReorder, drawn as given) grip-vertical leads each row's first cell, after the select column and before a detail's chevron, as the web draws it, and the head's first label stands 2 columns further in to match. In a stacked card it leads the title line, before the box. muted-foreground at rest; foreground on hover under the pointer where the terminal reports it, and while a press holds it, as the web's held grip keeps its hover look (ring is keyboard focus's ink in cells, T4). It is no stop: , and . move the active row (index.json's cell rules). A drag moves the held row a place each time the pointer passes another row, the status line saying rowMoved, so the row stands where it will land and no drop line is drawn (open questions, C30)."
+                "width": "2 columns: the glyph and a gap. The web's 24 px and its 4 px margin are read as the select column is.",
+                "note": "While the rows reorder (onReorder, drawn as given), grip-vertical is before each row's first cell, after the select column and before a detail's chevron, as the web draws it. The head's first label is 2 columns further in to match. In a stacked card, it is on the title line, before the box. It is muted-foreground at rest. It is foreground on hover under the pointer where the terminal reports it, and while a press holds it, as the web's held grip keeps its hover look. (ring is keyboard focus's ink in cells, T4.) It is not a stop: , and . move the active row (index.json's cell rules). A drag moves the held row a place each time that the pointer passes another row, and the status line shows rowMoved. Thus the row is where it will land, and no drop line is drawn (open questions, C30)."
             },
             "card": {
                 "padX": 1,
                 "padY": {"regular": 1, "compact": 0},
-                "note": "A stacked card: its title line, then each field as a line of its name and value; cards 1 blank row apart at regular. Stacked or in the grid, cards stand in the table's frame under its bar, as the web's (its grid view is the chosen grid or the stacked rows): a blank row under the bar at regular and none at compact (the web's 16 px pt-4, gone at compact as a card's blank row goes), a column in from the frame (the table's padX: the web's px-4 would be 2, but the cards' own edges already set them apart), and the foot's range and pager on the frame's bottom line. Unframed and without a bar the cards start at the box's top (open questions, C32). A card always draws its menu button at its title line's end; with inlineActions always its inline actions stand before it, the title giving way (sokkel-tui's proposal, c57)."
+                "note": "A stacked card: its title line, then each field as a line of its name and value. Cards are 1 blank row apart at regular. Stacked or in the grid, cards are in the table's frame under its bar, as the web's are (its grid view is the chosen grid or the stacked rows). Under the bar is a blank row at regular and none at compact. This is the web's 16 px pt-4, which is not there at compact, as a card's blank row is not. The cards are a column in from the frame. This is the table's padX: the web's px-4 would be 2, but the cards' own edges already separate them. The foot's range and pager are on the frame's bottom line. Without a frame and a bar, the cards start at the box's top (open questions, C32). A card always draws its menu button at its title line's end. With inlineActions always, its inline actions are before the button, and the title becomes narrower (sokkel-tui's proposal, c57)."
             },
             "gridCard": {
-                "width": "At least cardWidth (12rem, 23 columns): as many a line as fit at that width with 2 columns between (16 px), sharing what is left over, at least one.",
+                "width": "At least cardWidth (12rem, 23 columns). A line has as many cards as fit at that width with 2 columns between them (16 px), and at least one. They share the room that is left.",
                 "padX": 1,
                 "padY": {"regular": 1, "compact": 0},
-                "note": "In the grid view (card, the bar's Grid) a card draws the row as a stacked card draws it, its title line then a line of each column's name and value: a terminal app hands the table no node to draw, so the card is the table's own. Lines of cards are a blank row apart at regular and none at compact (16 px, as the stacked cards' gap). Every card is one height, the stacked card's lines with each value on its one line (cut with an ellipsis): cardHeight's 16rem is no row count, and one height keeps a line of cards a step. A narrow card gives its names at most half its width. No head row, no detail and no cell editing in the grid, as the web's; where groups are given, a group head is a row across the grid's width before its cards, groups a blank row apart at regular. While loading, placeholder cards (a card's box, a placeholder bar a line) fill a line, or the view where nothing is drawn yet; empty and failed draw as the table's. Up and Down move a line of cards, Left and Right a card (the spec's keyboard list); the active card takes focus-mark in ring at its title line's start (open questions, C32)."
+                "note": "In the grid view (card, the bar's Grid), a card draws the row as a stacked card does: its title line, then a line of each column's name and value. A terminal app gives the table no node to draw, so the card is the table's own. Lines of cards are a blank row apart at regular and none at compact (16 px, as the stacked cards' gap). Every card has one height: the stacked card's lines, with each value on its one line (cut with an ellipsis). cardHeight's 16rem is not a row count, and one height keeps a line of cards one step. A narrow card gives its names at most half its width. The grid has no head row, no detail and no cell editing, as on the web. Where groups are given, a group head is a row across the grid's width before its cards, and groups are a blank row apart at regular. While the rows load, placeholder cards (a card's box, with a placeholder bar for each line) fill a line, or the view where nothing is drawn yet. empty and failed draw as the table's. Up and Down move a line of cards, and Left and Right move a card (the spec's keyboard list). The active card has focus-mark in ring at its title line's start (open questions, C32)."
             },
-            "foot": {"rows": 1, "note": "The range and the paging at the end."},
+            "foot": {"rows": 1, "note": "The range, with the paging at the end."},
             "columnsButton": {
-                "width": "3 columns: a square sm button, its glyph a column in from each end, as the top bar's menu button.",
-                "note": "columns-3, a ghost icon button at the bar's end, inside its padding, a column after the count so its focus ring's start has its cell. Its name (columns) is said in the status line while it has focus. A Tab stop of its own, as the bar's controls are on the web, the bar's last: Tab reaches it before the table's own stop and Shift+Tab from the table reaches it first; no key in the head row or the rows reaches it. Enter, Space or a press opens the columns menu. Drawn while the bar shows and nothing is selected, in the table view only: stacked cards are the web's grid and have no columns menu (open questions, C30)."
+                "width": "3 columns: a square sm button, its glyph a column in from each end, as in the top bar's menu button.",
+                "note": "columns-3, a ghost icon button at the bar's end, inside its padding. It is a column after the count, so its focus ring's start has its cell. The status line shows its name (columns) while it has focus. It is a Tab stop of its own, as the bar's controls are on the web, and it is the bar's last. Tab reaches it before the table's own stop, and Shift+Tab from the table reaches it first. No key in the head row or the rows reaches it. Enter, Space or a press opens the columns menu. It shows while the bar shows and nothing is selected, in the table view only. Stacked cards are the web's grid and have no columns menu (open questions, C30)."
             },
             "columnsMenu": {
                 "width": "256 px, 30 columns, at most the table's width.",
-                "note": "Read as a dropdown menu's popup (dropdown-menu's cells), under the button and lined up with its end (align end): its title a label row (columns), then a check row a column, every column but the first where they move (reorderable, more than one to move), else the hideable ones. A shown column is ticked and a hidden one not; a column that does not hide keeps its tick in muted-foreground, the web's disabled box, and Space or Enter leaves it shown. Where the columns move, chevron-up and chevron-down stand at the row's end a column apart (moveUp, moveDown), each a press target; the first row's up and the last row's down are blank. Up, Down, Home and End move the highlight; Space or Enter shows or hides the highlighted column; , moves it a place up and . a place down, the highlight following it, in place of the row's two buttons (index.json's cell rules); Escape closes it onto the button, Tab closes it and moves on. While a row is highlighted the status line names its moves with their keys (open questions, C30)."
+                "note": "It is a dropdown menu's popup (dropdown-menu's cells), under the button and lined up with its end (align end). Its title is a label row (columns). Then comes a check row for each column. Where the columns move (reorderable, more than one to move), these are all columns but the first, else the hideable ones. A shown column is ticked and a hidden one is not. A column that does not hide keeps its tick in muted-foreground, the web's disabled box, and Space or Enter does not hide it. Where the columns move, chevron-up and chevron-down are at the row's end, a column apart (moveUp, moveDown). Each is a press target. The first row's up and the last row's down are blank. Up, Down, Home and End move the highlight. Space or Enter shows or hides the highlighted column. , moves it a place up and . a place down, and the highlight follows it. These keys replace the row's two buttons (index.json's cell rules). Escape closes the menu and goes back to the button. Tab closes it and moves on. While a row is highlighted, the status line names its moves with their keys (open questions, C30)."
             },
             "sortButton": {
-                "width": "The arrow, a column, then the sorted column's header or words.sort, between padX 1: an sm ghost button.",
-                "note": "Over cards (stacked or in the grid), and in the table view where the rows are drawn without their heads (columnHeads false), as the web's sortMenu: with a column that sorts, the bar's first control after the count, a column apart. Its arrow is arrow-up-down while nothing sorts, else arrow-up or arrow-down by the order; the arrow says the order, so it is kept in ASCII (^, v, ~), unlike an icon beside its own word. Drawn while nothing is selected. Enter, Space, a press or Down opens the sort menu, as a dropdown menu's trigger (open questions, C32)."
+                "width": "The arrow, a column, then the sorted column's header or words.sort, with padX 1 at each end: an sm ghost button.",
+                "note": "Over cards (stacked or in the grid), and in the table view where the rows are drawn without their heads (columnHeads false), as the web's sortMenu. With a column that sorts, it is the bar's first control after the count, a column apart. Its arrow is arrow-up-down while nothing sorts, else arrow-up or arrow-down by the order. Only the arrow shows the order, so it is kept in ASCII (^, v, ~), unlike an icon beside its own word. The button shows while nothing is selected. Enter, Space, a press or Down opens the sort menu, as a dropdown menu's trigger does (open questions, C32)."
             },
             "sortMenu": {
                 "width": "192 px, 23 columns at least (w-48), at most the table's width.",
-                "note": "Read as a dropdown menu's popup (dropdown-menu's cells), under the button and lined up with its end (align end): its title a label row (words.sort), then words.unsorted and each column that sorts as radio rows; while one sorts, a separator, then words.ascending and words.descending as radio rows. Space or Enter chooses the highlighted row with the menu staying open, as the web's radio items keep it open; a new column keeps the order (ascending where nothing sorted). Escape closes it onto the button, Tab closes it and moves on (open questions, C32)."
+                "note": "It is a dropdown menu's popup (dropdown-menu's cells), under the button and lined up with its end (align end). Its title is a label row (words.sort). Then come words.unsorted and each column that sorts as radio rows. While a column sorts, a separator follows, then words.ascending and words.descending as radio rows. Space or Enter chooses the highlighted row and the menu stays open, as with the web's radio items. A new column keeps the order (ascending where nothing sorted). Escape closes the menu and goes back to the button. Tab closes it and moves on (open questions, C32)."
             },
             "viewSwitch": {
-                "width": "7 columns: two square xs buttons of 3 columns, a column apart, so each one's focus ring has its cells.",
-                "note": "Where the table offers the grid (card) and its rows are not stacked by width: table and layout-grid, each an icon alone with its glyph a column in from each end, words.tableView and words.gridView said in the status line on focus, standing after the sort button and before the Columns button. The view shown on secondary in secondary-foreground; the other on no ground in muted-foreground, the web's quiet ink, on the hover ground in foreground under the pointer. The web's muted group under them is not drawn: a group ground one row tall around a shown button on background reads as neither (sokkel-tui's reading). In sixteen colors and without color the shown view's ground is reverse video, as colorDepth's reverse rule gives a pressed ground. Enter, Space or a press shows that view; the switch is two Tab stops (open questions, C32)."
+                "width": "7 columns: two square xs buttons of 3 columns, a column apart, so that the focus ring of each has its cells.",
+                "note": "Where the table offers the grid (card) and its rows are not stacked by width: table and layout-grid. Each is an icon alone with its glyph a column in from each end, and the status line shows words.tableView and words.gridView on focus. They are after the sort button and before the Columns button. The view that shows is on secondary in secondary-foreground. The other has no ground and is in muted-foreground, the web's quiet ink. Under the pointer, it is in foreground on the hover ground. The web's muted group under them is not drawn. A group ground one row tall around a shown button on background does not look like a group or a button (sokkel-tui's reading). In sixteen colors and without color, the ground of the view that shows is reverse video, as colorDepth's reverse rule gives a pressed ground. Enter, Space or a press shows that view. The switch is two Tab stops (open questions, C32)."
             },
             "dateEditor": {
-                "width": "The cell; the pick 2 columns at its end, so a content-sized date column that edits keeps 2 columns more.",
-                "note": "A date column's open cell is the date field's input drawn bare in the cell (its field ground and the cursor), the ring's edges beside it as for any open cell, its edge in critical while what is typed does not read; the pick, chevron-down as the date field reads it in cells, at the cell's end. Enter, F2 or a press on the active cell opens it on its value; Backspace or Delete opens it empty; a typed character does not, as on the web (the cell rule's any other character opens a text or number cell, not a date). Down opens the date field's calendar as its popup: under the cell lined up with its start, over the rows and past the frame where it must, above the cell where the window has no room below; its arrows move the day, Enter or a press picks it and saves, Escape goes back to the input. In the input Enter saves and moves down, Tab saves and moves on, Escape drops the edit; a date that does not read keeps the editor open and the status line says the field's issue (open questions, C32)."
+                "width": "The cell. The pick is 2 columns at its end, so a content-sized date column that edits keeps 2 columns more.",
+                "note": "A date column's open cell is the date field's input, drawn bare in the cell (its field ground and the cursor). The ring's edges are beside it, as for any open cell. Its edge is in critical while the typed text is not a date. The pick is at the cell's end: chevron-down, as in the date field's cells. Enter, F2 or a press on the active cell opens it on its value. Backspace or Delete opens it empty. A typed character does not open it, as on the web (the cell rule's any other character opens a text or number cell, not a date). Down opens the date field's calendar as its popup, under the cell and lined up with its start, over the rows. The popup goes past the frame where it must, and above the cell where the window has no room below. In the calendar, the arrows move the day, Enter or a press picks it and saves, and Escape goes back to the input. In the input, Enter saves and moves down, Tab saves and moves on, and Escape drops the edit. Text that is not a date keeps the editor open, and the status line shows the field's issue (open questions, C32)."
             }
         },
         "glyphs": [
@@ -349,7 +357,7 @@
             "layout-grid",
             "focus-mark"
         ],
-        "note": "The select column is 4 columns: the box glyph and a gap (40 px rounds to 5; the box is 3 wide in ASCII). Keys in cells (principle 17: no Alt chord): , and . move the active row a place up and down in place of Alt with ArrowUp and ArrowDown while the rows reorder, and in a table that edits any other character, Enter or F2 opens the cell (index.json's cell rules). The bar's controls are Tab stops of their own before the table's one stop, in their order along the bar (the sort button, Table, Grid, the Columns button, those drawn), Shift+Tab from the table reaching the last; Enter or Space presses one, and Down also opens the sort menu (open questions, C30, C32). Shift+F10 opens the active row's menu, the web's right click, as a terminal does not report the menu key; the menu holds every action, the inline ones too (sokkel-tui's proposal, c57)."
+        "note": "The select column is 4 columns: the box glyph and a gap (40 px rounds to 5, and the box is 3 wide in ASCII). Keys in cells (principle 17: no Alt chord): while the rows reorder, , and . move the active row a place up and down in place of Alt with ArrowUp and ArrowDown. In a table that edits, any other character, Enter or F2 opens the cell (index.json's cell rules). The bar's controls are Tab stops of their own before the table's one stop, in their order along the bar (the sort button, Table, Grid, the Columns button, those drawn). Shift+Tab from the table reaches the last. Enter or Space presses one, and Down also opens the sort menu (open questions, C30, C32). Shift+F10 opens the active row's menu, as the web's right click does, because a terminal does not report the menu key. The menu has every action, the inline ones too (sokkel-tui's proposal, c57)."
     },
     "states": {
         "rest": {"means": "Rows drawn, nothing chosen."},
@@ -360,39 +368,39 @@
             "on": "keyboard"
         },
         "sorted": {
-            "means": "A column sorts the rows: its head in the full ink with an arrow up or down.",
+            "means": "A column sorts the rows: its head is in the full ink with an arrow up or down.",
             "reached": "a press on a sortable head, Enter or Space on it in the head row, or sort"
         },
         "selected": {
-            "means": "A row's box is ticked; the bar says how many.",
+            "means": "A row's box is ticked, and the bar shows how many are selected.",
             "reached": "the box, Space, Shift or Ctrl/Cmd and a press"
         },
-        "opened": {"means": "The row shown in a detail beside the list.", "reached": "onOpen and opened"},
+        "opened": {"means": "The row that shows in a detail beside the list.", "reached": "onOpen and opened"},
         "active": {
-            "means": "The row the arrows move from, marked while the table has keyboard focus.",
+            "means": "The row from which the arrows move. It is marked while the table has keyboard focus. A screen reader reads it each time that it moves.",
             "reached": "arrows, a press"
         },
         "headActive": {
-            "means": "The keys are in the head row: the sortable head they chose has the keyboard focus, and the active row's mark waits.",
+            "means": "The keys are in the head row. The sortable head that they selected has the keyboard focus, and the active row's mark does not show meanwhile.",
             "reached": "ArrowUp from the first row"
         },
         "stacked": {
-            "means": "Rows drawn as cards, the table's own box being narrower than stackBelow and its columns.",
+            "means": "The rows are drawn as cards, because the table's own box is narrower than stackBelow and its columns.",
             "reached": "the box's width"
         },
-        "empty": {"means": "No rows and none on the way.", "reached": "rows empty, loading false"},
+        "empty": {"means": "There are no rows, and none are loading.", "reached": "rows empty, loading false"},
         "loading": {
-            "means": "Rows on their way: placeholder rows fill the view under the heads, or three follow the last row. The bar counts nothing while the first rows load.",
+            "means": "The rows are loading: placeholder rows fill the view under the heads, or three are after the last row. The bar shows no count while the first rows load.",
             "reached": "loading, also over a failure while it reads again"
         },
         "failed": {
-            "means": "The read failed: said in place of the rows under the heads, headed by what the server answered, its diagnostic and problems under the heading, with Try again. The bar and the frame stay; the bar counts nothing.",
+            "means": "The read failed. In place of the rows under the heads are the heading by what the server answered, its diagnostic and problems under the heading, and Try again. The bar and the frame stay, and the bar shows no count.",
             "reached": "error, while not loading",
             "sokkel-ui": "DataTable error, status, problems, onRetry: an unframed PageState in place of the rows (Patterns/Data table/Failed, Patterns/States/In a table)"
         },
         "toneCritical": {"means": "A row about something that failed.", "reached": "rowTone critical"},
-        "toneWarning": {"means": "A row about something to look at.", "reached": "rowTone warning"},
-        "muted": {"means": "A row about something switched off or revoked.", "reached": "rowTone muted"}
+        "toneWarning": {"means": "A row about something that needs a look.", "reached": "rowTone warning"},
+        "muted": {"means": "A row about something that is off or revoked.", "reached": "rowTone muted"}
     },
     "pieces": {
         "frame": {"rest": {"ground": "card", "edge": "border-strong", "radius": "radius-surface"}},
@@ -402,13 +410,13 @@
                 "rule": "table-head-line",
                 "ink": "table-head-ink",
                 "text": "text.column-head",
-                "note": "text.column-head reads table-head-size (one text step above the cells' text.body), table-head-weight and table-head-tracking; the case is table-head-transform. table-head-ink is foreground unless a theme sets one: a head never reads weaker than its rows."
+                "note": "text.column-head reads table-head-size (one text step above the cells' text.body), table-head-weight and table-head-tracking. The case is table-head-transform. table-head-ink is foreground unless a theme sets one: a head is never weaker than its rows."
             },
             "hover": {"ink": "foreground", "note": "A sortable head under the pointer."},
             "sorted": {"ink": "foreground"},
             "headActive+focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"},
-                "note": "The chosen head's name, as a focused button: the button's own focus look, one head at a time."
+                "note": "The selected head's name, as a focused button: the button's own focus look, one head at a time."
             }
         },
         "row": {
@@ -425,7 +433,7 @@
             "selected+hover": {"ground": "secondary"},
             "active+focus": {
                 "ring": {"color": "ring", "width": 2, "inset": "start"},
-                "note": "Keyboard focus only (group-focus-visible); 2 is a literal in sokkel-ui (shadow-[inset_2px_0_0_var(--ring)]), not focus-ring-width, and stays 2 where a theme widens the focus ring."
+                "note": "Keyboard focus only (group-focus-visible). 2 is a literal in sokkel-ui (shadow-[inset_2px_0_0_var(--ring)]), not focus-ring-width. It stays 2 where a theme makes the focus ring wider."
             },
             "toneCritical": {"ground": "mix-oklab(critical 8%, card)"},
             "toneWarning": {"ground": "mix-oklab(warning 10%, card)"},
@@ -437,7 +445,7 @@
                 "rule": "border",
                 "ink": "table-head-ink",
                 "text": "text.column-head",
-                "note": "The column heads' role and ink, one text step above the rows it heads, in the group's own case (a group is named by its value)."
+                "note": "The column heads' role and ink, one text step above the rows that it heads, in the group's own case (a group is named by its value)."
             }
         },
         "card": {
@@ -454,7 +462,7 @@
             "rest": {
                 "ground": "muted",
                 "radius": "radius-md",
-                "note": "The skeleton bar's ground (bg-muted, rounded-md); it pulses unless motion is reduced. A grid-view card placeholder takes radius-surface."
+                "note": "The skeleton bar's ground (bg-muted, rounded-md). It pulses, but does not move with reduced motion. A grid-view card placeholder has radius-surface."
             }
         },
         "empty": {"rest": {"ink": "muted-foreground", "text": "text.body"}},
@@ -463,7 +471,7 @@
             "failed": {
                 "ink": "foreground",
                 "mark": "destructive",
-                "note": "Unframed, under the heads inside the table's own frame, padded density.panel-pad across and 12 down. The heading at 450; the diagnostic and each problem in text.help, muted-foreground; Try again as an outline sm button."
+                "note": "Unframed, under the heads inside the table's own frame, padded density.panel-pad across and 12 down. The heading is at 450. The diagnostic and each problem are in text.help, muted-foreground. Try again is an outline sm button."
             }
         },
         "dropLine": {"rest": {"ground": "primary", "note": "2 tall, where a dragged row lands."}}
@@ -471,37 +479,42 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Moves focus onto the table, one stop; the active row is marked. The head row and the row boxes are reached by keys, never as stops of their own."
+            "does": "Moves focus onto the table, which is one stop, and the active row is marked. Keys reach the head row and the row boxes, which are never stops of their own."
         },
         {"keys": ["ArrowDown", "ArrowUp"], "does": "Moves the active row one row (one line of cards in the grid)."},
         {
             "keys": ["ArrowUp"],
-            "does": "From the first row, enters the head row on the sorted column's head, else on the first sortable head.",
-            "when": "the table view, a sortable head drawn"
+            "does": "From the first row, enters the head row on the sorted column's head, or else the first sortable head.",
+            "when": "the table view, with a sortable head drawn"
         },
         {
             "keys": ["ArrowLeft", "ArrowRight"],
-            "does": "Chooses the sortable head before or after, stopping at the first and the last.",
+            "does": "Goes to the sortable head before or after, and stops at the first and the last.",
             "when": "in the head row"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Turns the chosen head's order: ascending, descending, then as given.",
+            "does": "Changes the selected head's order: ascending, descending, then as given.",
             "when": "in the head row"
         },
         {"keys": ["ArrowDown"], "does": "Goes back to the rows, on the first row.", "when": "in the head row"},
-        {"keys": ["PageDown", "PageUp"], "does": "Moves the active row by a view's worth."},
+        {"keys": ["PageDown", "PageUp"], "does": "Moves the active row by one view."},
         {"keys": ["Home", "End"], "does": "To the first or last row."},
         {
             "keys": ["Space"],
-            "does": "Selects the active row (Shift: a range); without selection it picks it.",
+            "does": "Selects the active row (with Shift, a range). Without selection, it picks the row.",
             "when": "selectable, or onOpen"
         },
         {"keys": ["Enter"], "does": "Picks the active row: onOpen, or opens and closes its detail."},
-        {"keys": ["ArrowRight"], "does": "Opens the active branch or detail; in the grid, the next card."},
+        {
+            "keys": ["Shift+F10", "ContextMenu"],
+            "does": "Opens the active row's menu. The menu has every action, the inline ones too. Escape or a choice closes the menu, and the table gets the focus again.",
+            "when": "rowActions"
+        },
+        {"keys": ["ArrowRight"], "does": "Opens the active branch or detail. In the grid, it goes to the next card."},
         {
             "keys": ["ArrowLeft"],
-            "does": "Closes the active branch, or moves to its parent; in the grid, the previous card."
+            "does": "Closes the active branch, or moves to its parent. In the grid, it goes to the previous card."
         },
         {
             "keys": ["Alt+ArrowUp", "Alt+ArrowDown"],
@@ -512,12 +525,12 @@
         {"keys": ["Mod+Click"], "does": "Selects or clears one row from anywhere on it.", "when": "selectable"},
         {
             "keys": ["ArrowLeft", "ArrowRight", "Enter"],
-            "does": "On a resize handle: moves the edge; Enter (or a double click) puts the width back.",
+            "does": "On a resize handle: moves the edge. Enter (or a double click) puts the width back.",
             "when": "a handle has focus"
         },
         {
             "keys": ["Enter", "F2", "a character"],
-            "does": "Opens the active cell's editor (a character opens it on that character); Enter saves and moves down, Tab saves and moves on, Escape drops.",
+            "does": "Opens the active cell's editor (a character opens it on that character). Enter saves and moves down, Tab saves and moves on, and Escape drops the edit.",
             "when": "editing"
         }
     ],
@@ -688,20 +701,21 @@
     },
     "appText": {
         "header": "Every column's name, used in its head, the columns menu, a stacked line and its resize handle.",
-        "empty": "What this listing says with no rows, when more than the default.",
+        "empty": "What this listing shows with no rows, when it is more than the default.",
         "expandLabel": "A row's disclosure name: 'Show the tokens of ada'.",
         "error": "The server's diagnostic for a failed read.",
         "cells": "A missing value is drawn as a quiet dash, never a blank."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "A CSS grid per row; the head and the first column are sticky.",
-            "In the head row the focus is on the chosen head's sort button, which is no tab stop of its own (tabindex -1), so its own focus look marks it and assistive technology reads its name and order; Down, Tab back or a press on the table gives the focus back to the table.",
-            "Content columns are measured in the DOM and again once fonts load.",
-            "Base UI's checkbox and the menus load after first paint; the boxes are drawn the same until then. The pager's page size select, the rows' right-click menus and the own search's field and finding load the first time a table that pages, has row actions or has a searchBy is drawn: until then the pager shows the page size as text, a right click on a row is the browser's, and the bar keeps the field's place.",
-            "Its English words write their counts in the LocaleProvider's locale (1.234 rows in de-DE) where the catalog does not say the word; without a provider, in en-US.",
-            "Stacked cards are windowed: only those in view and a half view either side are drawn. Cards that grow with their values (a primary value over more lines, a free title) are placed by their measured heights, each at the least it takes until it is measured, and the view stays put as cards above it are measured.",
-            "An entry grid (counts entered by row and column, as a form's tally) is this table, not a part of its own: groupBy with each group's aggregate in its head, columns under band heads, editable number columns (editing, each cell saved on its own), and labeled cards with a field per column below stackBelow."
+            "A CSS grid for each row. The head and the first column are sticky.",
+            "In the head row, the focus is on the selected head's sort button. The button is not a tab stop of its own (tabindex -1), so its own focus look marks it, and assistive technology reads its name and order. Down, Tab back or a press on the table gives the focus back to the table.",
+            "The focus stays on the table while the keys move the active row. The grid names the active row for a screen reader with aria-activedescendant, and each drawn row has an id. While the table edits, the grid names the active cell. If the active row is not drawn, the grid names nothing. label is the grid's accessible name. Shift+F10 or the menu key opens the row's right-click menu under the active row, at the row's start.",
+            "Content columns are measured in the DOM, and again when fonts load.",
+            "Base UI's checkbox and the menus load after first paint. Until then, the boxes are drawn the same. Some pieces load the first time that a table which needs them is drawn: the pager's page size select (paging), the rows' right-click menus (row actions), and the own search's field and finding (searchBy). Until then, the pager shows the page size as text, a right click on a row is the browser's, and the bar keeps the field's place.",
+            "Where the catalog does not say the word, its English words write their counts in the LocaleProvider's locale (1.234 rows in de-DE). Without a provider, they use en-US.",
+            "Stacked cards are windowed: only those in view and a half view at each side are drawn. Cards that grow with their values (a primary value over more lines, a free title) are placed by their measured heights. Until a card is measured, it has the least height that it takes. The view does not move while cards above it are measured.",
+            "An entry grid (a person enters counts by row and column, as in a form's tally) is this table, not a part of its own. It has groupBy with each group's aggregate in its head, columns under band heads, and editable number columns (editing, each cell saved on its own). Below stackBelow, it has labeled cards with a field for each column."
         ],
         "sokkel-egui": [
             "Reads paints (table.base.<state>.<piece>) for every color; the row tones are resolved mixes, never mixed by the widget.",
@@ -711,5 +725,24 @@
             "One focus stop: the table keeps the active row, and the head chosen in the head row, in its own state and paints their marks itself."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-gpui",
+            "what": "the menu key",
+            "spec": "keyboard: Shift+F10 or ContextMenu opens the active row's menu.",
+            "today": "As of f5df41a, only Shift+F10 opens the menu. The menu key does nothing."
+        },
+        {
+            "renderer": "sokkel-gpui",
+            "what": "the active row for a screen reader",
+            "spec": "states.active: a screen reader reads the active row each time that it moves.",
+            "today": "As of f5df41a, the grid has its label and each row has its name, but the grid does not name its active row."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "the menu key",
+            "spec": "keyboard: Shift+F10 or ContextMenu opens the active row's menu.",
+            "today": "Not built; sokkel-egui is deprecated."
+        }
+    ]
 }

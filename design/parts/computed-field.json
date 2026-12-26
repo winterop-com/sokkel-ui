@@ -8,12 +8,12 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
-            "note": "Drawn from the spec: worked out as the label's hint, the value with its unit read only on muted and out of the tab order, the pending placeholder, the calculator and why, the formula in the code face; As of ff63c38, numeric sets the value in tabular figures."
+            "note": "It is drawn from the spec. The words for worked out are the label's hint. The value with its unit is read only on muted and out of the tab order. It has the pending placeholder, the calculator and the why, and the formula in the code face. As of ff63c38, numeric sets the value in tabular figures."
         },
         "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "As its cells note says."},
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "An answer a form works out itself rather than asks: its label with a note that it is worked out, the value read only in the place an input would take, and under it why it is what it is, with the rule in the code face. Until the answers it reads are given it says so in the value's place. It takes no focus for typing, is out of the tab order, and is never counted as unanswered. The label and help are parts/text-field's; it has no issues.",
+    "summary": "An answer that a form works out itself and does not ask for. It has its label, with a note that the answer is worked out, and the value, read only, in the place of an input. Under the value it shows why the answer is what it is, with the rule in the code face. Until the answers that it reads are given, it shows this in the value's place. The field gets no focus for typing, is out of the tab order, and is never counted as unanswered. The label and help are parts/text-field's. It has no issues.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ComputedField.tsx",
@@ -27,27 +27,30 @@
         ]
     },
     "anatomy": {
-        "field": "parts/text-field's frame around the control: the label, the description and the help; never a required mark or an issue mark.",
-        "hint": "words.computed beside the label, in parts/text-field's hint.",
-        "control": "parts/text-field's input, read only and out of the tab order, on muted: the value with its unit after a space, or words.pending as its placeholder while the value is none.",
-        "whyIcon": "A calculator before the why, 14 square, 6 before it, level with its first line.",
+        "field": "parts/text-field's frame around the control: the label, the description and the help. It never has a required mark or an issue mark.",
+        "hint": "words.computed beside the label, as parts/text-field's hint.",
+        "control": "parts/text-field's input, read only and out of the tab order, on muted. It shows the value and, after a space, its unit. While there is no value, it shows words.pending as its placeholder.",
+        "whyIcon": "A calculator before the why, 14 square, with 6 between them, level with the first line of the why.",
         "why": "The help: why the answer is what it is, the rule in a sentence.",
-        "formula": "With formula: the rule as it is written (level - zero), a line of its own under the why, in the code face."
+        "formula": "With formula: the rule as the app writes it (level - zero), on a line of its own under the why, in the code face."
     },
     "standsOn": {"default": "background", "control": "background"},
     "options": {
-        "value": {"type": "text", "does": "The answer as worked out, written as it is shown; null until it can be."},
+        "value": {
+            "type": "text",
+            "does": "The answer as the form worked it out, written as it is shown, or null until the form can work it out."
+        },
         "unit": {"type": "text", "does": "The unit after the value, such as m or °C."},
         "why": {
             "type": "node",
             "does": "Required. Why the answer is what it is: the rule that works it out, in a sentence."
         },
-        "formula": {"type": "text", "does": "The rule as it is written, in the code face under the why."},
+        "formula": {"type": "text", "does": "The rule as the app writes it, in the code face under the why."},
         "description": {"type": "node", "does": "Between the label and the value: what the question asks."},
         "numeric": {
             "type": "boolean",
             "default": false,
-            "does": "The value in figures that line up (tabular), as a number is."
+            "does": "Sets the value in tabular figures, which line up, as for a number."
         },
         "words": {"type": "node", "does": "The words below."}
     },
@@ -62,16 +65,16 @@
             "phoneMinHeight": "spacing-finger",
             "note": "parts/text-field's control: density.control, 32 regular, 28 compact."
         },
-        "why": {"gap": 6, "icon": 14, "note": "The calculator and the why's lines, 6 apart."}
+        "why": {"gap": 6, "icon": 14, "note": "The calculator and the lines of the why are 6 apart."}
     },
     "states": {
-        "rest": {"means": "Holding the value worked out, with its unit."},
+        "rest": {"means": "The value that the form worked out, with its unit."},
         "pending": {
-            "means": "The answers it reads are not all given: words.pending in the value's place, as the placeholder.",
+            "means": "The answers that it reads are not all given: words.pending is in the value's place, as the placeholder.",
             "reached": "value null"
         },
         "focus": {
-            "means": "A press on it or its label focuses it, though Tab passes it by: parts/text-field's focus, the ring edge and a 1px ring.",
+            "means": "A press on the field or its label focuses it, but Tab does not stop at it. It shows parts/text-field's focus: the ring edge and a 1px ring.",
             "reached": "a press on the value or its label",
             "on": "any",
             "effect": {"piece": "control", "ring": {"color": "ring", "width": 1}}
@@ -86,7 +89,7 @@
                 "ink": "foreground",
                 "placeholder": "muted-foreground",
                 "radius": "radius-control",
-                "note": "The cursor stays the arrow: it is not typed in."
+                "note": "The cursor does not change from the arrow, because the user types nothing in it."
             },
             "focus": {"edge": "ring"}
         },
@@ -95,7 +98,10 @@
         "formula": {"rest": {"ink": "muted-foreground", "text": "text.xs", "note": "In the code face."}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Passes it by: the value is out of the tab order, since nothing is typed in it."}
+        {
+            "keys": ["Tab"],
+            "does": "Passes it by: the value is out of the tab order, because the user types nothing in it."
+        }
     ],
     "words": {"pending": "Worked out once the answers it reads are given", "computed": "worked out"},
     "messages": {
@@ -111,25 +117,27 @@
     "cells": {
         "rows": 2,
         "padX": 1,
-        "width": "The width its column gives it; else 280 px by the rule (33 columns), as parts/text-field.",
-        "density": "Nothing changes: the label, the control and the help are one row each, as parts/text-field.",
+        "width": "The width that its column gives it, else 280 px by the rule (33 columns), as parts/text-field.",
+        "density": "Nothing changes. The label, the control and the help are one row each, as in parts/text-field.",
         "pieces": {
             "hint": {"note": "After the label and a gap of 1, in faint."},
             "control": {
                 "rows": 1,
                 "padX": 1,
-                "note": "One row on muted's flat ground, edge-start and edge-end at its ends in the input edge's flat color; the value and its unit, or words.pending in muted-foreground. Never a Tab stop, so it draws no focus ring in cells."
+                "note": "One row on muted's flat ground, with edge-start and edge-end at its ends in the input edge's flat color. It shows the value and its unit, or words.pending in muted-foreground. It is never a Tab stop, so it draws no focus ring in cells."
             },
-            "whyIcon": {"width": "1 column, the calculator icon, a gap of 1 after it, level with the why's first line."},
+            "whyIcon": {
+                "width": "1 column: the calculator icon, with a gap of 1 after it, level with the first line of the why."
+            },
             "why": {"note": "Under the control, wrapped to the field's width after the icon."},
-            "formula": {"rows": 1, "note": "A line of its own under the why, lined up with it."}
+            "formula": {"rows": 1, "note": "A line of its own under the why, in line with it."}
         },
         "glyphs": ["edge-start", "edge-end", "calculator"],
-        "note": "rows counts the label and the control; a description and the why with its formula add their own lines."
+        "note": "rows counts the label and the control. A description, and the why with its formula, add their own lines."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The value is a read-only input with tabIndex -1, described by the why and the description, so a screen reader reads why with it."
+            "The value is a read-only input with tabIndex -1. The why and the description describe it, so a screen reader reads the why with it."
         ]
     },
     "drift": []

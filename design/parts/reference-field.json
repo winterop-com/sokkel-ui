@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "e4527df",
-            "note": "ReferenceField: icon and name or None, Clear, the pick's search list narrowed by kind and typed words, a drop told by the app (drop_over, takes, dropped), invalid, disabled. loadOptions as its cells note reads it (c78): the field asks the app (Load, what is typed and whether it is the next page) as the list opens and as the search changes, and lists what the app last answered (ReferenceAnswer), the things it takes, unnarrowed; the last thing highlighted while a next page is there asks for it; the note row ends the list: the spinner and Searching, the spinner and Loading more, Nothing matches. in muted-foreground, or The search did not answer. in critical-ink with rotate-cw and Try again at its end, which a press, Enter with nothing listed or Down on the last thing asks again; its words the async select's (asyncSelect.*)."
+            "note": "ReferenceField has the icon and name or None, and Clear. The search list of the pick is narrowed by kind and typed words. The app tells it about a drop (drop_over, takes, dropped). It has invalid and disabled. loadOptions follows its cells note (c78). When the list opens and when the search changes, the field asks the app (Load, with the typed text and whether it is the next page). It lists what the app last answered (ReferenceAnswer): the things that it takes, not narrowed again. If there is a next page, the field asks for it when the last thing is highlighted. The note row ends the list. It shows the spinner and Searching, the spinner and Loading more, or Nothing matches. in muted-foreground. For a failure, it shows The search did not answer. in critical-ink, with rotate-cw and Try again at its end. After a failure, a press, Enter with nothing listed or Down on the last thing asks again. Its words are the words of the async select (asyncSelect.*)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Points at one object or asset, such as a texture, a clip or a prefab in a scene: its icon and name in a field, a button that clears it, and a pick button that opens a search list of the things it can point at (parts' async select list, over options or a search the app answers), narrowed to the kinds it accepts. Inside a drag area it also takes a thing dropped on it, such as an asset grid's tile or a listing's row, of a kind it accepts: while one is over it, its edge is dashed in primary and it says what dropping sets.",
+    "summary": "Points at one object or asset, such as a texture, a clip or a prefab in a scene. A field shows its icon and name, with a button that clears it and a pick button. The pick button opens a search list of the things that the field can point at. The list is parts' async select list, over options or over a search that the app answers. It is narrowed to the kinds that the field accepts. Inside a drag area, the field also takes a thing that is dropped on it, if the field accepts its kind. Examples are a tile of an asset grid or a row of a listing. While such a thing is over the field, the edge is dashed in primary, and the field shows what a drop sets.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ReferenceField.tsx",
@@ -31,47 +31,50 @@
         ]
     },
     "anatomy": {
-        "field": "The box at its size (md: density.control tall, a finger below 768; sm: density.control-sm, a finger below 768; xs: density.control-xs), on field with a 1 wide input edge, corners radius-control, 8 in at the start and 2 at the end (6 and 1 at xs), 6 between its pieces at md, 4 at sm and 2 at xs. Its text is text.sm at md and text.xs at sm and xs, and 16 below 768 at every size, as the other inputs'. The invalid edge with invalid; disabled, on input at 50 percent, at disabled-opacity, the cursor not-allowed.",
-        "icon": "With renderIcon: the thing's icon, 16 (14 at xs), in muted-foreground, before its name.",
-        "name": "What it points at on one line in text.sm, cut with an ellipsis; words.none in muted-foreground while it points at nothing; words.drop with the dragged thing's name while one it takes is over it.",
-        "clear": "While it points at something: a button density.control-xs square, corners radius-sm, with an X 14 in muted-foreground (on hover, washed in hover and the X in foreground), named words.clear; it points the field at nothing.",
-        "pick": "A button density.control-xs square, corners radius-sm, with a crosshair 14 in muted-foreground (on hover, washed in hover and the crosshair in foreground), named words.pick: it opens the search list under the field, at least as wide as it, the thing chosen checked; choosing one points the field at it.",
-        "dropOver": "While a thing it takes is dragged over it: the edge dashed in primary on accent, its ink accent-foreground, the dragged thing's icon and words.drop with its name."
+        "field": "The box at its size (md: density.control tall, a finger below 768; sm: density.control-sm, a finger below 768; xs: density.control-xs). It is on field with a 1 wide input edge, corners radius-control. It is 8 in at the start and 2 at the end (6 and 1 at xs), with 6 between its pieces at md, 4 at sm and 2 at xs. Its text is text.sm at md and text.xs at sm and xs. Below 768, its text is 16 at every size, as in the other inputs. It shows the invalid edge with invalid. When disabled, it is on input at 50 percent, at disabled-opacity, and the cursor is not-allowed.",
+        "icon": "With renderIcon: the icon of the thing, 16 (14 at xs), in muted-foreground, before its name.",
+        "name": "The name of the thing that it points at, on one line in text.sm, cut with an ellipsis. While it points at nothing, words.none in muted-foreground. While a thing that it takes is over it, words.drop with the name of the dragged thing.",
+        "clear": "While it points at something: a button density.control-xs square, corners radius-sm, with an X 14 in muted-foreground, named words.clear. On hover, it has a wash in hover and the X is in foreground. A press makes the field point at nothing.",
+        "pick": "A button density.control-xs square, corners radius-sm, with a crosshair 14 in muted-foreground, named words.pick. On hover, it has a wash in hover and the crosshair is in foreground. It opens the search list under the field, at least as wide as the field, with a check on the selected thing. When the reader selects a thing, the field points at it.",
+        "dropOver": "While a thing that it takes is dragged over it: the edge is dashed in primary on accent, and its ink is accent-foreground. It shows the icon of the dragged thing, and words.drop with its name."
     },
     "standsOn": {"default": "background", "clear": "field", "pick": "field"},
     "options": {
         "value": {
             "type": "node",
-            "does": "What it points at, { id, label, kind? } or null, held from outside with onValueChange."
+            "does": "The thing that it points at, { id, label, kind? } or null. The app keeps the value and changes it with onValueChange."
         },
-        "defaultValue": {"type": "node", "does": "What it points at at the start when value is not given."},
+        "defaultValue": {"type": "node", "does": "The thing that it points at at the start, when value is not given."},
         "onValueChange": {
             "type": "callback",
-            "does": "Hears the thing chosen from the list, dropped on it, or null from the clear button."
+            "does": "Tells the app the thing that was selected in the list or dropped on the field, or null from the clear button."
         },
-        "accept": {"type": "rows", "does": "The kinds it takes, from the list and from a drop; every kind without it."},
+        "accept": {
+            "type": "rows",
+            "does": "The kinds that it takes, from the list and from a drop. Without it, the field takes every kind."
+        },
         "options": {
             "type": "rows",
-            "does": "Every thing it can point at, held here and narrowed as the search is typed."
+            "does": "Every thing that it can point at. The field keeps the list and narrows it while the reader types the search."
         },
         "loadOptions": {
             "type": "callback",
-            "does": "Answers a search with the things it can point at, or a page of them, as the async select's load does."
+            "does": "Answers a search with the things that it can point at, or with a page of them, as the load of the async select does."
         },
-        "renderIcon": {"type": "callback", "does": "A thing's icon, before its name in the field and in the list."},
+        "renderIcon": {"type": "callback", "does": "The icon of a thing, before its name in the field and in the list."},
         "label": {
             "type": "text",
-            "does": "What the field is called, for a screen reader, where no label names it; the drop target's name."
+            "does": "The name of the field for a screen reader, where no label names it. It is also the name of the drop target."
         },
         "size": {
             "values": ["xs", "sm", "md"],
             "default": "md",
-            "does": "The field's height and text, as the other fields of a row: md in a form, sm and xs in a dense row such as a property row's."
+            "does": "The height and the text of the field, as in the other fields of a row. Use md in a form, and sm and xs in a dense row, such as the row of a property."
         },
         "disabled": {
             "type": "boolean",
             "default": false,
-            "does": "Shows what it points at, dimmed, with no clear button, no list and no drop."
+            "does": "Shows the thing that it points at, dimmed, with no clear button, no list and no drop."
         },
         "invalid": {"type": "boolean", "default": false, "does": "Draws the invalid edge."}
     },
@@ -117,24 +120,24 @@
         }
     },
     "states": {
-        "rest": {"means": "Pointing at something, or at nothing."},
+        "rest": {"means": "It points at something, or at nothing."},
         "hover": {
-            "means": "The pointer over the clear or the pick button: washed in hover, its glyph in foreground.",
+            "means": "The pointer is over the clear button or the pick button. The button has a wash in hover, and its glyph is in foreground.",
             "reached": "pointer over"
         },
         "focus": {
-            "means": "Keyboard focus on the clear or the pick button: the focus outline around it.",
+            "means": "The clear button or the pick button has keyboard focus. The focus outline is around it.",
             "reached": "Tab",
             "on": "keyboard"
         },
         "dropOver": {
-            "means": "A thing it takes dragged over it: the edge dashed in primary on accent.",
+            "means": "A thing that it takes is dragged over it. The edge is dashed in primary on accent.",
             "reached": "a drag inside a drag area",
             "sokkel-ui": "data-drop-over"
         },
         "invalid": {"means": "The invalid edge.", "reached": "invalid"},
         "disabled": {
-            "means": "Shut: at disabled-opacity, no clear button, no list, no drop.",
+            "means": "The field is off: at disabled-opacity, no clear button, no list, no drop.",
             "reached": "disabled",
             "effect": {"piece": "field", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         }
@@ -142,7 +145,12 @@
     "pieces": {
         "field": {
             "rest": {"ground": "field", "edge": "input", "ink": "foreground"},
-            "dropOver": {"ground": "accent", "edge": "primary", "ink": "accent-foreground", "note": "The edge dashed."},
+            "dropOver": {
+                "ground": "accent",
+                "edge": "primary",
+                "ink": "accent-foreground",
+                "note": "The edge is dashed."
+            },
             "disabled": {"ground": "input/50"}
         },
         "icon": {"rest": {"ink": "muted-foreground"}},
@@ -160,10 +168,10 @@
     "keyboard": [
         {
             "keys": ["Enter", "Space"],
-            "does": "Opens the search list, the search focused.",
+            "does": "Opens the search list. The search gets the focus.",
             "when": "the pick button has focus"
         },
-        {"keys": ["Enter", "Space"], "does": "Points the field at nothing.", "when": "the clear button has focus"}
+        {"keys": ["Enter", "Space"], "does": "Makes the field point at nothing.", "when": "the clear button has focus"}
     ],
     "words": {
         "none": "None",
@@ -188,26 +196,26 @@
         "retry": {"id": "asyncSelect.retry", "en": "Try again"}
     },
     "samples": {"drop": [{"with": {"item": "wood_albedo"}, "says": "Drop to set wood_albedo"}]},
-    "appText": {"value": "The thing's name.", "label": "What the field is called, such as Cookie."},
+    "appText": {"value": "The thing's name.", "label": "The name of the field, such as Cookie."},
     "cells": {
         "rows": 1,
         "padX": 1,
-        "width": "The width its column gives it, as parts/text-field.",
+        "width": "The width that its column gives it, as parts/text-field.",
         "density": "Nothing changes: the field and every row of its list are one row.",
         "pieces": {
             "field": {
                 "rows": 1,
                 "padX": 1,
-                "note": "parts/text-field's one-row control: edge-start and edge-end at its ends in the edge's flat color for its state. The field is no stop; Clear and the pick are. A drop: a terminal has no drag between parts, so the app says what is carried over the field, which draws the dropOver paint with dashed-down at both ends, the cells form of the dashed edge, and words.drop in place of the name."
+                "note": "The one-row control of parts/text-field, with edge-start and edge-end at its ends in the edge's flat color for its state. The field is not a tab stop. Clear and the pick are tab stops. A drop: a terminal has no drag between parts, so the app tells the field which thing is carried over it. The field then draws the dropOver paint, with dashed-down at both ends (the cells form of the dashed edge) and words.drop in place of the name."
             },
-            "icon": {"width": "1 column: the thing's icon, a column before its name."},
-            "name": {"note": "Cut with the ellipsis; words.none in muted-foreground while it points at nothing."},
+            "icon": {"width": "1 column: the icon of the thing, with a column between it and the name."},
+            "name": {"note": "Cut with the ellipsis. It is words.none in muted-foreground while it points at nothing."},
             "clear": {
-                "width": "1 column, x, a column before it, while set; words.clear is said in the status line while it has focus."
+                "width": "1 column, x, with a column before it, while the field is set. The status line shows words.clear while it has the focus."
             },
             "pick": {
-                "width": "1 column, crosshair, at the end, a column before it; words.pick is said in the status line while it has focus.",
-                "note": "It opens the select's list (parts/select), the web's being the async select's: a box under the field in the select's list paints, the search on its first row (search and what is typed), a rule row, then up to 8 things a row, check at the chosen one's end and focus-mark in ring at the highlighted one's start. Typing narrows by every word typed; Up, Down, Enter, Escape."
+                "width": "1 column, crosshair, at the end, with a column before it. The status line shows words.pick while it has the focus.",
+                "note": "It opens the list of the select (parts/select), as the web opens the list of the async select. This is a box under the field in the paints of the select's list. The search is on its first row (search and the typed text), then comes a rule row, then up to 8 things, one on each row. The selected thing has check at its end, and the highlighted thing has focus-mark in ring at its start. The list narrows by every typed word. The keys are Up, Down, Enter and Escape."
             }
         },
         "glyphs": [
@@ -227,11 +235,11 @@
             "spinner",
             "rotate-cw"
         ],
-        "note": "From sokkel-tui's proposal, section c45. loadOptions (things found as typed): a terminal app answers a search between frames, so the field asks it, with what is typed and whether it is the next page, as the list opens and as the search changes (the async select's pause in typing is the app's), and lists what the app last answered, the things it takes, not narrowed again by the words. Highlighting the last thing while a next page is there asks for it, once. A note row ends the list, as the async select's note line: the spinner and words.loading while the first page loads, the spinner and words.loadingMore while the next does, words.empty with nothing to show (with options too), in muted-foreground; failed, words.failed in critical-ink with rotate-cw and words.retry at the row's end in the list's ink, the glyph alone where the words would cut the failure short (said in the status line then). A press on that row, Enter with nothing listed, or Down on the last thing asks again. The web's rule over the failure and loading-more lines is not drawn: a 1 px border is no row. The list's words are the async select's (asyncSelect.*), as sokkel-ui's ReferenceField opens an AsyncSelect. From sokkel-tui's proposal, section c78."
+        "note": "From sokkel-tui's proposal, section c45. loadOptions (things found by a search): a terminal app answers a search between frames. Thus the field asks the app when the list opens and when the search changes. It gives the app the typed text and whether it wants the next page. The pause in typing of the async select is the app's. The field lists what the app last answered, only the things that it takes, and does not narrow it again by the words. If there is a next page, the field asks for it, once, when the last thing is highlighted. A note row ends the list, as the note line of the async select. It shows the spinner and words.loading while the first page loads, and the spinner and words.loadingMore while the next page loads. With nothing to show (with options too), it shows words.empty, in muted-foreground. After a failure, it shows words.failed in critical-ink, with rotate-cw and words.retry at the row's end in the list's ink. Where the words would cut the failure short, the glyph is alone, and the status line shows the words. A press on that row, Enter with nothing listed, or Down on the last thing asks again. The web's rule over the failure and loading-more lines is not drawn, because a 1 px border is no row. The words of the list are the async select's (asyncSelect.*), because sokkel-ui's ReferenceField opens an AsyncSelect. From sokkel-tui's proposal, section c78."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "A drag carries the thing in its value, or in its value's row as a listing's rows and an asset grid's tiles do (referenceOf); the drag engine is loaded the first time a field is drawn, and outside a DragDrop the field takes no drops."
+            "A drag carries the thing in its value, or in the value of its row, as the rows of a listing and the tiles of an asset grid do (referenceOf). The drag engine loads the first time that a field is drawn. Outside a DragDrop, the field takes no drops."
         ]
     },
     "drift": []

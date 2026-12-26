@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "23c7545",
-            "note": "HeatmapPanel (crates/core/src/dashboard/chart.rs), a panel type of its own over the chart's heatmap kind, as the cells here read it: [x, y, figure] cells summed, a row of y, its name before it in muted-foreground, the first at the bottom by default (FirstRow::Top puts it at the top); a band of columns an x, a column apart where the band is 3 or wider; the x axis under it, as many labels as fit; the scale warning by default, from 0 to the largest figure, in shades' four glyphs in that token, lightest lowest (several tokens the first's two light shades, then each a whole block; without color the shades); a missing cell the missing glyph; the scale's row shown by default (show_scale): the low figure, each level and the high figure. decimals (formatValue's places when left out) and format (FigureFormat). HeatmapPanel::cell_at and say_cell say 08, slow  1.5 in the status line."
+            "note": "HeatmapPanel (crates/core/src/dashboard/chart.rs) is a panel type of its own over the chart's heatmap kind, as the cells here read it. Its [x, y, figure] cells are summed. Each y is a row, with its name before it in muted-foreground. The first y is at the bottom by default (FirstRow::Top puts it at the top). Each x is a band of columns, a column apart where the band is 3 or wider. The x axis is under it, with as many labels as fit. The scale is warning by default, from 0 to the largest figure, in shades' four glyphs in that token, with the lightest as the lowest. Several tokens draw the first token's two light shades, then each token as a whole block. Without color, they draw the shades. A missing cell is the missing glyph. The scale's row shows by default (show_scale): the low figure, each level and the high figure. It has decimals (formatValue's places if not given) and format (FigureFormat). HeatmapPanel::cell_at and say_cell put 08, slow  1.5 in the status line."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A dashboard panel of a heatmap: a value for each pair of x and y categories, such as runs per hour and duration, drawn as a grid of cells each shaded by its figure from the card toward a scale's color, with the scale beside the grid and its ends written. The scale names one color token, shaded from the card to it, or several, stepped through. It stands in the dashboard panel's frame (parts/dashboard-panel) and draws parts/chart's heatmap kind, whose cells and scale this spec gives for a chart of that kind too. A pair with no figure draws no cell.",
+    "summary": "A dashboard panel that shows a heatmap: a value for each pair of x and y categories, such as runs per hour and duration. It is a grid of cells, and the figure of each cell shades it from the card toward the color of a scale. The scale is beside the grid, with the figures of its two ends. It names one color token, shaded from the card to it, or several tokens that it steps through. The panel is in the dashboard panel's frame (parts/dashboard-panel) and draws parts/chart's heatmap kind. The cells and the scale are specified here for a chart of that kind too. A pair with no figure draws no cell.",
     "sources": {
         "sokkel-ui": [
             "packages/charts/src/dashboard/HeatmapPanel.tsx",
@@ -35,16 +35,16 @@
         ]
     },
     "anatomy": {
-        "frame": "The dashboard panel's frame around it (parts/dashboard-panel), spanning span of the dashboard grid's columns, with its data view: each pair's figure as a table under words.category, series and value.",
-        "chart": "The chart (parts/chart's heatmap kind), as tall as bodyClassName (192 by default) and as wide as the frame, its grid keeping parts/chart's room at the start, top and foot and 44 at the end where the scale stands (10 without it).",
-        "cell": "A pair's figure as a cell: x along the category axis (its labels as parts/chart's, labelEvery picking every nth), y down a category axis of its own, the first of y at the bottom (firstRow bottom, as on a value axis) or at the top (top, as in a table, Monday over Tuesday). The cells fill the grid, each edged 1 in card, which parts them, its corners a share of the radius (0.4, parts/chart's markCorner). Its ground is its figure's place on the scale between the scale's colors: the panel's scale runs from 0 (it sets the kind's min) to the largest figure; a chart of kind heatmap runs from min, else the smallest figure, to max, else the largest.",
-        "scale": "With showScale (the default): ECharts' continuous visual map at the chart's end (right 0), from 4 under the top to 20 over the foot: the high figure, then 4 under it the bar, 8 wide and 100 tall in the scale's colors, low at its foot, then 4 under it the low figure. The figures are written by format short with the unit (tickWriter), at chart-text-size in muted-foreground.",
-        "tooltip": "parts/chart's tooltip: the cell's category and its row joined by a comma as the title (08:00, 20-30s), then the measure's name (words.value) with the figure, no swatch.",
-        "missing": "A pair with no figure draws no cell: the card shows through."
+        "frame": "The frame of the dashboard panel around it (parts/dashboard-panel). It spans span of the dashboard grid's columns. Its data view shows the figure of each pair as a table under words.category, series and value.",
+        "chart": "The chart (parts/chart's heatmap kind), as tall as bodyClassName (192 by default) and as wide as the frame. Its grid keeps parts/chart's room at the start, top and foot. At the end it keeps 44 for the scale (10 without it).",
+        "cell": "The figure of a pair as a cell. x is along the category axis (its labels as parts/chart's, where labelEvery shows every nth). y is down a category axis of its own, with the first of y at the bottom (firstRow bottom, as on a value axis) or at the top (top, as in a table, Monday over Tuesday). The cells fill the grid. Each has an edge 1 wide in card, which divides them, and corners that are a share of the radius (0.4, parts/chart's markCorner). Its ground is the place of its figure on the scale, between the colors of the scale. The panel's scale goes from 0 (it sets the kind's min) to the largest figure. A chart of kind heatmap goes from min, else the smallest figure, to max, else the largest.",
+        "scale": "With showScale (the default): ECharts' continuous visual map at the end of the chart (right 0), from 4 under the top to 20 over the foot. From the top, it has the high figure, the bar and the low figure, 4 apart. The bar is 8 wide and 100 tall in the colors of the scale, with low at its foot. The figures are written by format short with the unit (tickWriter), at chart-text-size in muted-foreground.",
+        "tooltip": "The tooltip of parts/chart. Its title is the category and the row of the cell, joined by a comma (08:00, 20-30s). Under it are the measure's name (words.value) and the figure, with no swatch.",
+        "missing": "A pair with no figure draws no cell, so the card shows there."
     },
     "standsOn": {"default": "card"},
     "options": {
-        "x": {"type": "rows", "does": "The categories along, written for a reader (hours)."},
+        "x": {"type": "rows", "does": "The categories along the grid, written for a reader (hours)."},
         "y": {"type": "rows", "does": "The categories down (duration buckets, weekdays)."},
         "firstRow": {
             "values": ["bottom", "top"],
@@ -54,58 +54,65 @@
         },
         "cells": {
             "type": "rows",
-            "does": "The figures, [x index, y index, value] each; several for one pair are summed. Kept stable between renders."
+            "does": "The figures, each as [x index, y index, value]. If one pair has several, they are summed. The app keeps the list stable between renders."
         },
         "unit": {"type": "text", "does": "Written after each figure, where format does not write it."},
         "decimals": {
             "type": "number",
-            "does": "Places each figure is written with (formatValue, en-US); format writes them instead."
+            "does": "The number of decimal places of each figure (formatValue, en-US). With format, format writes the figures instead."
         },
         "format": {
             "type": "callback",
-            "does": "Writes each figure, unit and all, in the tooltip, the scale's ends and the data view."
+            "does": "Writes each figure with its unit, in the tooltip, at the ends of the scale and in the data view."
         },
         "scale": {
             "type": "text",
             "default": "warning",
-            "does": "The scale's color token, or a list of them: one, shaded from the card to it in seven steps (the token mixed into card at 12, 27, 41, 56, 71, 85 and 100 percent, look.ramp); or several, stepped through (the first at 10 and 45 percent into card, then the first and each after it, scaleColors). A cell's ground runs between them by its figure, as ECharts' continuous visual map does.",
-            "sokkel-ui": "HeatmapPanelProps scale; ChartSpec scale (the kind's own default is colors.value, else the palette's first, chart-2)"
+            "does": "The color token of the scale, or a list of tokens. One token is shaded from the card to it in seven steps (the token mixed into card at 12, 27, 41, 56, 71, 85 and 100 percent, look.ramp). Several tokens are stepped through (the first at 10 and 45 percent into card, then the first and each after it, scaleColors). The ground of a cell runs between them by its figure, as ECharts' continuous visual map does.",
+            "sokkel-ui": "HeatmapPanelProps scale; ChartSpec scale (the kind's own default is colors.value, else the first of the palette, chart-2)"
         },
-        "labelEvery": {"type": "number", "does": "Labels every nth of x on the axis; ECharts picks when left out."},
-        "showScale": {"type": "boolean", "default": true, "does": "The scale beside the grid, its ends written."},
+        "labelEvery": {
+            "type": "number",
+            "does": "Labels every nth of x on the axis. If it is not given, ECharts selects the labels."
+        },
+        "showScale": {
+            "type": "boolean",
+            "default": true,
+            "does": "Shows the scale beside the grid, with the figures of its two ends."
+        },
         "span": {
             "values": ["sixth", "quarter", "third", "half", "two-thirds", "full"],
             "default": "half",
-            "does": "How many of the dashboard grid's columns the panel spans (SPAN in DashboardGrid).",
+            "does": "How many columns of the dashboard grid the panel spans (SPAN in DashboardGrid).",
             "sokkel-ui": "HeatmapPanelProps span (PanelSpan)"
         },
         "bodyClassName": {
             "type": "text",
-            "does": "The chart's box, 192 tall (h-48) by default; the app may give another height."
+            "does": "The box of the chart, 192 tall (h-48) by default. The app may give another height."
         },
         "frame": {
             "type": "node",
-            "does": "The frame's options, passed through: title, subtitle, figure, info, actions, menu, loading, empty, error with technical and onRetry, stale, file, fullscreen, expanded with onExpandedChange, the data view's data, defaultView, view and onViewChange, and words (parts/dashboard-panel). The file (the export as SVG or PNG) and fullscreen are the web's: a renderer that writes no files leaves exporting to the app, and whether an expanded panel's window takes the screen is the app's window's (sokkel-egui's proposal f77)."
+            "does": "The frame's options, passed through: title, subtitle, figure, info, actions, menu, loading, empty, error with technical and onRetry, stale, file, fullscreen, expanded with onExpandedChange, the data view's data, defaultView, view and onViewChange, and words (parts/dashboard-panel). The file (the export as SVG or PNG) and fullscreen are the web's. In a renderer that writes no files, the app does the export. The app's window decides if the window of an expanded panel fills the screen (sokkel-egui's proposal f77)."
         }
     },
-    "sizes": {"chart": {"height": 192, "note": "bodyClassName h-48 by default; the app may give another height."}},
+    "sizes": {"chart": {"height": 192, "note": "bodyClassName is h-48 by default. The app may give another height."}},
     "layout": {
         "cellEdge": {
             "value": 1,
-            "note": "Each cell's edge in card, which parts the cells (kinds/categories.ts heatmap itemStyle)."
+            "note": "The edge of each cell in card, which divides the cells (kinds/categories.ts heatmap itemStyle)."
         },
         "scaleWidth": {"value": 8, "note": "The scale's bar across (visualMap itemWidth)."},
         "scaleHeight": {"value": 100, "note": "The scale's bar down (visualMap itemHeight)."},
-        "scaleTop": {"value": 4, "note": "The scale's room over it; 20 under it, and none at the end."},
-        "scaleGap": {"value": 4, "note": "Between the bar and its ends' figures (visualMap textGap)."},
+        "scaleTop": {"value": 4, "note": "The room over the scale. There is 20 under it, and none at its end."},
+        "scaleGap": {"value": 4, "note": "Between the bar and the figures at its ends (visualMap textGap)."},
         "gridEnd": {
             "value": 44,
-            "note": "The grid's room at the end where the scale stands; parts/chart's 10 without it."
+            "note": "The room at the end of the grid for the scale. Without the scale, it is parts/chart's 10."
         },
         "rampSteps": {"value": 7, "note": "A one-token scale's colors (look.ramp(scale, 7))."},
         "rampFrom": {
             "value": 12,
-            "note": "The first of them, the token at this percent into card; the rest evenly to 100, rounded."
+            "note": "The first of the steps, the token at this percent into card. The other steps go evenly to 100, rounded."
         }
     },
     "cells": {
@@ -113,30 +120,30 @@
         "density": "As parts/dashboard-panel's.",
         "pieces": {
             "chart": {
-                "note": "A row a series (a y category), its name before it in muted-foreground; a band of columns a category of x, a column apart where the band is 3 or wider (the web's 1 px edge in card); the category axis under it, as many labels as fit. The rows follow firstRow. It takes a row a series and the axis, and the scale's row. From sokkel-tui's proposal c36 (open questions, C36, 8)."
+                "note": "Each series (a y category) is a row, with its name before it in muted-foreground. Each category of x is a band of columns, a column apart where the band is 3 or wider (the web's 1 px edge in card). The category axis is under it, with as many labels as fit. The rows follow firstRow. The chart is as tall as one row for each series, the axis and the scale's row. From sokkel-tui's proposal c36 (open questions, C36, 8)."
             },
             "cell": {
-                "note": "A one-token scale draws its levels in shades' four glyphs in that token, lightest lowest, the glyph's coverage standing for the web's mix into the card; a scale of several tokens draws the first token's two mixes as its first two shades (░ and ▒) and each token after as a whole block in its color. Without color, the four shades."
+                "note": "A one-token scale draws its levels in shades' four glyphs in that token, with the lightest as the lowest. How much of the cell the glyph covers replaces the web's mix into the card. A scale of several tokens draws the first token's two mixes as its first two shades (░ and ▒), and each token after as a whole block in its color. Without color, it draws the four shades."
             },
             "scale": {
                 "rows": 1,
-                "note": "With showScale: a row under the axis, the low figure, each level, the high figure."
+                "note": "With showScale: a row under the axis with the low figure, each level, the high figure."
             },
             "missing": {"note": "The missing glyph."},
             "tooltip": {
-                "note": "No floating box: the cell under the pointer, where the terminal reports it, is said in the status line, its category and series, then its figure (08, Mon  12)."
+                "note": "There is no floating box. Where the terminal reports the pointer, the status line shows the cell under it: its category and series, then its figure (08, Mon  12)."
             }
         },
         "glyphs": ["shades", "missing"]
     },
     "states": {
-        "rest": {"means": "Each cell in its figure's color on the scale, the scale beside the grid."},
+        "rest": {"means": "Each cell is in the color of its figure on the scale, with the scale beside the grid."},
         "highest": {
-            "means": "A cell at the scale's top: the scale's last color.",
+            "means": "A cell at the top of the scale: the last color of the scale.",
             "reached": "the largest figure, or max"
         },
         "hover": {
-            "means": "The pointer over a cell: its edge in foreground and the tooltip with its figure.",
+            "means": "The pointer is over a cell. The cell has its edge in foreground, and the tooltip shows its figure.",
             "reached": "the pointer"
         }
     },
@@ -145,15 +152,15 @@
             "rest": {
                 "ground": "mix-oklab(warning 12%, card)",
                 "edge": "card",
-                "note": "Shown for the default scale, warning: the lowest of its seven colors. A cell's ground runs between the scale's colors by its figure, set at run time from the tokens the app gives (look.ramp, scaleColors)."
+                "note": "Shown for the default scale, warning: the lowest of its seven colors. The ground of a cell runs between the colors of the scale by its figure. It is set at run time from the tokens that the app gives (look.ramp, scaleColors)."
             },
-            "highest": {"ground": "warning", "note": "The last of the scale's colors: its token itself."},
+            "highest": {"ground": "warning", "note": "The last color of the scale: the token itself."},
             "hover": {"edge": "foreground", "note": "ECharts' emphasis itemStyle."}
         },
         "scale": {
             "rest": {
                 "ink": "muted-foreground",
-                "note": "The ends' figures (the theme's visualMap textStyle, look.muted); the bar in the scale's colors."
+                "note": "The figures at the ends (the theme's visualMap textStyle, look.muted). The bar is in the colors of the scale."
             }
         }
     },
@@ -166,15 +173,15 @@
         "value": {"id": "panel.value", "en": "Value"}
     },
     "appText": {
-        "title": "The panel's title, subtitle and info (parts/dashboard-panel); a title that is not text names the chart words.chart.",
+        "title": "The panel's title, subtitle and info (parts/dashboard-panel). If the title is not text, words.chart names the chart.",
         "x": "The categories along and down, in the axis, the tooltip and the data view.",
         "unit": "The unit after each figure."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The panel shapes its cells into rows (heatmapRows) and draws them with Chart and the heatmap kind, so it looks as the kind does; the frame is ChartFrame.",
-            "The scale is ECharts' continuous visual map, its colors resolved to hex by the chart's look (look.ramp, look.mix) and interpolated by ECharts between them, so a cell's ground is not a resolved paint.",
-            "category, series and value name the data view's columns and the tooltip's measure (usePanelFields in series.ts); the chart is named by the title where it is text, else by words.chart (panelChart.heatmap)."
+            "The panel makes rows from its cells (heatmapRows) and draws them with Chart and the heatmap kind, so it looks as the kind does. The frame is ChartFrame.",
+            "The scale is ECharts' continuous visual map. The chart's look resolves its colors to hex (look.ramp, look.mix), and ECharts interpolates between them. Thus the ground of a cell is not a resolved paint.",
+            "category, series and value name the columns of the data view and the measure of the tooltip (usePanelFields in series.ts). The title names the chart where it is text, else words.chart does (panelChart.heatmap)."
         ]
     },
     "drift": []

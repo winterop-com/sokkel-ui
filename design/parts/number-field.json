@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
-            "note": "NumberField draws the labeled field, required or optional, with min and max said and the issue mark's action that puts in the bound, integer, the stepper, prefix and suffix, format and parse, mono and bare, ArrowUp and ArrowDown (ten steps with Shift), PageUp and PageDown, scrub (by the label, or by a property row's label), the sizes, disabled and read-only. onIssueChange is own_issue, a slot the field puts its own issue in each frame it is drawn (told at once, the bound with it), and the app's issues edge a bare field. places, a number with more decimals said with numberField.places (numberField.whole at 0) and not taken; placeholder; the bound in under, over and use written another way where a part built on it asks (money-field's sums); its words from the catalog under numberField.*. As of ff63c38: reason, the field shut with no stepper or scrub, one stop that says why; issues_below, the issues as lines under the field, the bound's action a link under its line."
+            "note": "NumberField draws the labeled field, required or optional. It shows min and max, and the issue mark's action puts in the bound. It has integer, the stepper, prefix and suffix, format and parse, mono and bare. It has ArrowUp and ArrowDown (ten steps with Shift), PageUp and PageDown, and scrub (by the label, or by a property row's label). It has the sizes, disabled and read-only. onIssueChange is own_issue, a slot that the field puts its own issue in for each frame that it is drawn (told at once, the bound with it). The app's issues set the edge of a bare field. places: a number with more decimals shows numberField.places (numberField.whole at 0) and is not taken. It has placeholder. The bound in under, over and use is written another way if a part built on it asks (money-field's sums). Its words come from the catalog under numberField.*. As of ff63c38, it has reason: the field is shut with no stepper or scrub, and is one stop that gives the reason. It also has issues_below: the issues are lines under the field, and the bound's action is a link under its line."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
-            "note": "NumberField: prefix and suffix, stepper shut at its bound, Up/Down (x10 with Shift), PageUp/PageDown, typed text read at once, bounds with Use {bound}, integer, NumberFormat, scrub by the label, bare, sizes, read only, disabled; places, a number with more decimals said with numberField.places (numberField.whole at 0) and not taken; the bound in under, over and use written another way where a part built on it asks (money-field's sums)."
+            "note": "NumberField has prefix and suffix, a stepper that is shut at its bound, Up/Down (x10 with Shift) and PageUp/PageDown. It reads typed text at once and has bounds with Use {bound}. It has integer, NumberFormat, scrub by the label, bare, sizes, read only and disabled. places: a number with more decimals shows numberField.places (numberField.whole at 0) and is not taken. The bound in under, over and use is written another way if a part built on it asks (money-field's sums)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A number typed in, written in one format with its unit before or after it, held to its places of decimals, stepped by the arrow keys or a stepper, and with scrub dragged from its label; at xs, sm or md.",
+    "summary": "A field for a number that a person types. The number is written in one format, with its unit before or after it, and has at most the decimals that places gives. The arrow keys or a stepper step it, and with scrub, a drag on its label changes it. The sizes are xs, sm and md.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/NumberField.tsx",
@@ -34,86 +34,94 @@
         ]
     },
     "anatomy": {
-        "field": "parts/text-field's frame around the control: the label with its hint and required mark, the description, the help and the fallback under it, and the issue mark with its popover. Drawn bare, the control alone, named by the label.",
-        "label": "The field's label. With scrub it is the scrub handle: the cursor a sideways arrow, the page still scrolling up and down under a finger; drawn bare in a property row, the row's label is the handle instead (parts/property-row).",
-        "control": "The frame: the prefix, the input, the suffix, then the frame's buttons at its end; focusing anywhere in it but a button focuses the input.",
-        "input": "The number written by format, in tabular figures; a number keyboard (numeric for whole numbers, integer or places 0, not below 0, decimal otherwise) on a phone.",
-        "prefix": "Text before the number, such as a currency, in muted-foreground, never selected.",
-        "suffix": "Text after the number, such as its unit, in muted-foreground, never selected.",
-        "stepper": "With stepper and while the field can be changed: two frame buttons, a minus named words.decrease and a plus named words.increase, that step the value and keep the focus in the input; each shut at its bound. Never in the tab order."
+        "field": "parts/text-field's frame around the control. It has the label with its hint and required mark, and the description. The help and the fallback are under the control, and the issue mark has its popover. Drawn bare, it is the control alone, named by the label.",
+        "label": "The field's label. With scrub, it is the scrub handle: the cursor is a sideways arrow, and a finger can still scroll the page up and down. Drawn bare in a property row, the row's label is the handle instead (parts/property-row).",
+        "control": "The frame: the prefix, the input, the suffix, then the frame's buttons at its end. A press anywhere in it except on a button gives the input the focus.",
+        "input": "The number as format writes it, in tabular figures. On a phone, it opens a number keyboard. The keyboard is numeric for whole numbers (integer or places 0) that are not below 0, and decimal otherwise.",
+        "prefix": "Text before the number, such as a currency, in muted-foreground. It cannot be selected.",
+        "suffix": "Text after the number, such as its unit, in muted-foreground. It cannot be selected.",
+        "stepper": "With stepper and while the field can be changed: two frame buttons, a minus named words.decrease and a plus named words.increase. They step the value and keep the focus in the input. Each is shut at its bound. They are never in the tab order."
     },
     "standsOn": {"default": "background", "control": "background", "stepper": "field"},
     "alsoStandsOn": {"default": ["card", "popover"]},
     "options": {
         "value": {
             "type": "number",
-            "does": "The number, or null for none, or for text that does not read, so a form never sends a value the field shows as wrong; held from outside with onValueChange, or started at defaultValue.",
+            "does": "The number, or null for none or for text that does not read. Thus a form never sends a value that the field shows as wrong. The app keeps it with onValueChange, or it starts at defaultValue.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "min": {
             "type": "number",
-            "does": "The lowest number allowed: one under it is kept and said, with an action that puts in the bound. Steps and scrubs stop at it."
+            "does": "The lowest number allowed. The field keeps a number under it and tells the reader, with an action that puts in the bound. Steps and scrubs stop at it."
         },
-        "max": {"type": "number", "does": "The highest number allowed, as min is the lowest."},
+        "max": {"type": "number", "does": "The highest number allowed. It works as min does for the lowest."},
         "step": {
             "type": "number",
             "default": 1,
-            "does": "How far an arrow key, the stepper and a pixel of scrub move the number; the steps fall on a grid from min, or from 0."
+            "does": "How far an arrow key, the stepper and a pixel of scrub move the number. The steps are on a grid from min, or from 0."
         },
         "integer": {
             "type": "boolean",
             "default": false,
-            "does": "Only whole numbers: a fraction typed is said with words.whole and not taken."
+            "does": "Only whole numbers. If a person types a fraction, the field shows words.whole and does not take the number."
         },
         "places": {
             "type": "number",
-            "does": "The most decimals a number takes, such as 2 for a sum of money: one typed with more is said with words.places(places) and not taken. 0 is integer; the decimal keyboard on a phone while it is above 0."
+            "does": "The most decimals that a number takes, such as 2 for a sum of money. If a person types more, the field shows words.places(places) and does not take the number. 0 is the same as integer. While it is above 0, a phone shows the decimal keyboard."
         },
         "stepper": {"type": "boolean", "default": false, "does": "The minus and plus buttons at the frame's end."},
         "prefix": {"type": "text", "does": "Text before the number, such as $."},
         "suffix": {"type": "text", "does": "Text after the number, such as ms, % or kr."},
         "format": {
             "type": "text",
-            "does": "How the number is written: plain digits with a point by default; localeNumber gives a locale's marks and groups. parse reads what it writes."
+            "does": "How the number is written. By default, it is plain digits with a point. localeNumber gives a locale's marks and groups. parse reads what format writes."
         },
-        "mono": {"type": "boolean", "default": false, "does": "The number in the code face, for a timecode or an id."},
+        "mono": {
+            "type": "boolean",
+            "default": false,
+            "does": "The number is in the code face, for a timecode or an id."
+        },
         "scrub": {
             "type": "boolean",
             "default": false,
-            "does": "Dragging the label sideways changes the number: one step a pixel to the right, back to the left, a tenth of a step while Shift is held, on the step grid and kept within min and max (a drag to the end reaches the bound). The drag starts once the pointer has moved 3 pixels, so a click on the label still focuses the input; the click that ends a drag does nothing. Off while disabled or readOnly."
+            "does": "A sideways drag on the label changes the number: one step for each pixel, up to the right and down to the left. While Shift is held, a pixel is a tenth of a step. The number stays on the step grid and within min and max (a drag to the end reaches the bound). The drag starts after the pointer moves 3 pixels, so a click on the label still gives the input the focus. The click that ends a drag does nothing. Scrub is off while disabled or readOnly."
         },
         "size": {
             "values": ["xs", "sm", "md"],
             "default": "md",
-            "does": "The frame's height, inset and text: md in a form, sm and xs in a dense row such as an inspector's."
+            "does": "The frame's height, inset and text. Use md in a form, and sm and xs in a dense row such as an inspector's."
         },
         "placeholder": {"type": "text", "does": "The input's placeholder."},
         "required": {"type": "boolean", "default": false, "does": "Marks the label (parts/text-field)."},
         "bare": {
             "type": "boolean",
             "default": false,
-            "does": "The control alone, for a form, a table cell or a property row that draws its own label: the label names the input, and what the field finds wrong itself goes only to onIssueChange."
+            "does": "The control alone, for a form, a table cell or a property row that draws its own label. The label names the input. What the field finds wrong itself goes only to onIssueChange."
         },
-        "disabled": {"type": "boolean", "default": false, "does": "Cannot be used: faded, no buttons, no scrub."},
+        "disabled": {
+            "type": "boolean",
+            "default": false,
+            "does": "The field cannot be used: it is faded, with no buttons and no scrub."
+        },
         "reason": {
             "type": "text",
-            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "does": "Why the field cannot be used now, in the app's words. The field is shut as disabled, but it stays in the tab order as one group named by its label. It shows the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
             "sokkel-ui": "reason, on Field and every field built on it"
         },
         "readOnly": {
             "type": "boolean",
             "default": false,
-            "does": "Shows the number with no buttons and no scrub; focusable and selectable."
+            "does": "Shows the number with no buttons and no scrub. It can get the focus, and its text can be selected."
         },
         "issues": {
             "type": "rows",
-            "does": "The app's issues for the field, critical or warning, said in the issue mark with the field's own; the worst sets the edge. onIssueChange is told what the field finds wrong itself.",
+            "does": "The app's issues for the field, critical or warning. The issue mark shows them with the field's own, and the worst sets the edge. onIssueChange tells the app what the field finds wrong itself.",
             "sokkel-ui": "error, issues, issueOpen, onIssueOpenChange, onIssueChange"
         },
         "issuePlacement": {
             "values": ["mark", "below"],
             "default": "mark",
-            "does": "Where the issues are said: mark, the issue mark at the control's end with its popover, so a form never changes height; below, each issue a line under the control, its icon and text in the tone's ink (critical-ink, warning-ink) at text.help, its detail and actions after it, for a narrow place where the mark has no room."
+            "does": "Where the issues are shown. With mark, they are in the issue mark at the control's end with its popover, so a form never changes height. With below, each issue is a line under the control, for a narrow place that has no room for the mark. The line's icon and text are in the tone's ink (critical-ink, warning-ink) at text.help, with its detail and actions after it."
         }
     },
     "sizes": {
@@ -153,9 +161,9 @@
     },
     "layout": {"scrubSlop": 3},
     "states": {
-        "rest": {"means": "Empty with its placeholder, or holding a number written in the field's format."},
+        "rest": {"means": "Empty with its placeholder, or with a number written in the field's format."},
         "hover": {
-            "means": "The pointer over a stepper button: washed hover, its icon in foreground.",
+            "means": "The pointer is over a stepper button: it has a hover wash, and its icon is in foreground.",
             "reached": "pointer over"
         },
         "focus": {
@@ -165,17 +173,17 @@
             "effect": {"piece": "control", "ring": {"color": "ring", "width": 1}}
         },
         "scrubbing": {
-            "means": "A drag on the label under way, the number following it.",
-            "reached": "pressing the label of a field with scrub and moving sideways"
+            "means": "A drag on the label is in progress, and the number follows it.",
+            "reached": "a press on the label of a field with scrub, then a sideways move"
         },
         "disabled": {
-            "means": "Cannot be used: faded, no buttons, no scrub, the cursor not-allowed.",
+            "means": "The field cannot be used: it is faded, with no buttons and no scrub, and the cursor is not-allowed.",
             "reached": "disabled",
             "effect": {"piece": "control", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         },
         "invalid": {
-            "means": "The worst issue is critical: text that is not a number (once the field is left), a fraction in an integer field, more decimals than places, a number outside the bounds, or the app's error. The edge alone at rest.",
-            "reached": "an unreadable number left, a number out of bounds, error, or a critical issue"
+            "means": "The worst issue is critical. This is text that is not a number (after the field loses the focus), a fraction in an integer field, or more decimals than places. It is also a number outside the bounds, or the app's error. At rest, only the edge shows it.",
+            "reached": "a loss of focus with an unreadable number, a number out of bounds, error, or a critical issue"
         },
         "invalid+focus": {
             "means": "An invalid field with focus: the critical edge.",
@@ -206,7 +214,7 @@
     "keyboard": [
         {
             "keys": ["ArrowUp", "ArrowDown"],
-            "does": "Steps the number up or down by step, ten steps with Shift, kept within the bounds; no number starts from 0.",
+            "does": "Steps the number up or down by step, or ten steps with Shift, and keeps it within the bounds. If there is no number, it starts from 0.",
             "when": "the input has focus"
         },
         {
@@ -216,7 +224,7 @@
         },
         {
             "keys": ["Tab"],
-            "does": "Focuses the input, then the issue mark when there is one; the stepper is never in the tab order."
+            "does": "Gives the focus to the input, then to the issue mark if there is one. The stepper is never in the tab order."
         }
     ],
     "words": {
@@ -270,33 +278,33 @@
     "appText": {
         "label": "The field's label, hint, description, help and fallback, as parts/text-field takes them.",
         "error": "Why the app refuses the value.",
-        "reason": "Why it cannot be used now, in the app's words."
+        "reason": "Why the field cannot be used now, in the app's words."
     },
     "cells": {
         "rows": 2,
         "padX": 1,
-        "width": "The width its column gives it, as parts/text-field.",
-        "density": "Nothing changes: the label and the control are one row each, as parts/text-field.",
+        "width": "The width that its column gives it, as for parts/text-field.",
+        "density": "Nothing changes: the label and the control are one row each, as in parts/text-field.",
         "sizes": {"xs": {"rows": 1, "padX": 1}, "sm": {"rows": 1, "padX": 1}, "md": {"rows": 1, "padX": 1}},
         "pieces": {
             "control": {
                 "rows": 1,
                 "padX": 1,
-                "note": "parts/text-field's frame and one-row control at xs, sm and md alike: edge-start and edge-end at its ends in the edge's flat color for its state."
+                "note": "parts/text-field's frame and one-row control at xs, sm and md. edge-start and edge-end are at its ends, in the edge's flat color for its state."
             },
             "prefix": {"width": "Its text and a column before the number, in muted-foreground."},
             "suffix": {"width": "Its text after the number, a column before the stepper, in muted-foreground."},
             "stepper": {
-                "width": "minus and plus at the control's end, a column each with a column before it, as parts/time-field's frame buttons stand.",
-                "note": "Shut at the bound it reaches: drawn in the stepper's faded ink, no press. Never a stop: its words (decrease, increase) are said in the status line while the pointer is on a button."
+                "width": "minus and plus at the control's end, a column each with a column before it, as parts/time-field's frame buttons are.",
+                "note": "Each is shut at the bound that it reaches: it is in the stepper's faded ink, and a press does nothing. The stepper is never a stop. The status line shows its words (decrease, increase) while the pointer is on a button."
             },
             "label": {
-                "note": "With scrub the label is the handle, underlined while it scrubs (the cell's underline; the web's cursor has no cell form). A press on it and a drag sideways moves the number a step a column, the cells reading of a step a pixel, as a pixel is less than a column; the drag starts once the pointer leaves the column it pressed, so a press and a release in place focuses the input. A terminal's pointer carries no Shift, so the tenth of a step is not reached by a drag."
+                "note": "With scrub, the label is the handle, and it is underlined during a scrub (the cell's underline: the web's cursor has no cell form). A press on it and a sideways drag moves the number a step for each column. This is the cells reading of a step a pixel, because a pixel is less than a column. The drag starts when the pointer leaves the column that it pressed. Thus a press and a release in place gives the input the focus. A terminal's pointer does not give Shift, so a drag has no tenth of a step."
             },
-            "input": {"note": "A terminal has one face: mono draws as the rest do."}
+            "input": {"note": "mono draws as the rest do, because a terminal has one face."}
         },
         "glyphs": ["edge-start", "edge-end", "minus", "plus", "circle-alert", "triangle-alert"],
-        "note": "rows counts the label and the control; bare, the control alone. The issue mark and its popover are parts/text-field's, and so is the way its action (Use {bound}) is pressed from the keyboard: Enter on the mark while the popover is open, Space opening and closing it. From sokkel-tui's proposal, section c43."
+        "note": "rows counts the label and the control. For bare, it counts the control alone. The issue mark and its popover are parts/text-field's. The keys for its action (Use {bound}) are parts/text-field's too: Enter on the mark while the popover is open. Space opens and closes the popover. From sokkel-tui's proposal, section c43."
     },
     "drift": []
 }

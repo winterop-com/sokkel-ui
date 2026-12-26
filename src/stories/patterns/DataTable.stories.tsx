@@ -1553,8 +1553,8 @@ const GOING_FIRST = [...makeRuns(40)].sort(
 
 const MENUS: { title: string; what: string; props: Partial<Parameters<typeof DataTable<TableRun>>[0]> }[] = [
     {
-        title: 'Right-click only',
-        what: 'No button; a right-click on a row opens its menu.',
+        title: 'No button',
+        what: 'A right-click on a row opens its menu, and so does Shift+F10 or the menu key on the active row.',
         props: { rowActions: runActions, actionButton: 'none' },
     },
     { title: 'Menu button', what: 'The menu button at every row’s end, always shown.', props: { rowActions: runActions } },
@@ -1575,7 +1575,10 @@ const MENUS: { title: string; what: string; props: Partial<Parameters<typeof Dat
     },
 ]
 
-/** Five ways to reach a row's actions, side by side; every one also opens on a right-click. */
+/**
+ * Five ways to reach the actions of a row, side by side. Each menu also opens on a right-click, and
+ * on Shift+F10 or the menu key on the active row. Each table has a `label` for a screen reader.
+ */
 export const RowMenus: StoryObj = {
     parameters: { frame: 'none' },
     name: 'Row menus',
@@ -1593,6 +1596,7 @@ export const RowMenus: StoryObj = {
                         rows={makeRuns(40)}
                         rowKey={(run) => run.id}
                         minWidth="36rem"
+                        label={`Runs, ${menu.title.toLowerCase()}`}
                         {...menu.props}
                     />
                 </Stack>

@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c11 reads it: one row in capitals, the tracking not drawn."
+            "note": "It follows proposal c11: one row in capitals, and the tracking is not drawn."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The small heading over a group of entries: a rail's group, a panel's section, a palette's kind, a table's run of rows. One look for all of them, in capitals, a little tracked, in the faint ink, so a theme or a change reaches every group at once.",
+    "summary": "The small heading over a group of entries. It heads a rail's group, a panel's section, a palette's kind, or a table's run of rows. All of them have one look: in capitals, a little tracked, in the muted ink (muted-foreground). Thus a theme or a change reaches every group at once.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/GroupLabel.tsx"],
         "sokkel-gpui": [
@@ -25,11 +25,13 @@
             "examples/storybook/src/stories/frame/notices.rs (Kicker)"
         ]
     },
-    "anatomy": {"label": "The heading's words, in capitals, tracked wide, at text.xs and 450, in faint."},
+    "anatomy": {
+        "label": "The words of the heading, in capitals, tracked wide, at text.xs and 450, in muted-foreground."
+    },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["sidebar", "card", "popover"]},
-    "options": {"children": {"type": "node", "does": "The heading's words."}},
-    "states": {"rest": {"means": "The heading drawn."}},
+    "options": {"children": {"type": "node", "does": "The words of the heading."}},
+    "states": {"rest": {"means": "The heading is drawn."}},
     "pieces": {
         "label": {
             "rest": {
@@ -46,8 +48,8 @@
     "appText": {"children": "The group's name."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "Uppercase and the tracking are CSS (uppercase, tracking-wide); the words are given as written.",
-            "as picks the element it is drawn as (p by default; h2, h3, h4, span, div) by where it sits in the page's outline: a heading where it heads a section, a p or a span where it only labels. A renderer with no elements of its own marks a heading its own way, if at all."
+            "The capitals and the tracking are CSS (uppercase, tracking-wide). The app gives the words as they are written.",
+            "as selects the element that it is drawn as (p by default; h2, h3, h4, span, div). The app selects it by the place of the heading in the outline of the page: a heading where it heads a section, a p or a span where it is only a label. A renderer that has no elements of its own marks a heading in its own way, or does not mark it."
         ]
     },
     "drift": []

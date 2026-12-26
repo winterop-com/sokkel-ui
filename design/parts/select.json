@@ -8,12 +8,12 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
-            "note": "Select: the field trigger at density.control (control-sm with small, a finger tall on a phone), as wide as what it shows, the widest of widest, a width given, or the row where the row justifies; quiet and bare; the value or the placeholder with its lead (icons, swatches, dots, rows of dots), codes and chosen_detail, and the chevron; the input edge, and the ring edge with a 1px ring under keyboard focus, nothing of its own while open; no look under the pointer in light and input/50 in dark; invalid (or the field's worst tone) with its edge and the 3 ring on focus; disabled, faded and out of the tab order; read_only; reason. The list on the popup look, padded 4, at least 144 wide, laid over the trigger with the chosen row level with the value when a pointer opened it and the list has room, else under it 4 away (align_item_with_trigger, end); rows a control tall, the label 6 in and the check 8 from the end, lit in the accent; icons, details at the end or below, disabled options; groups named over their rows with a rule between; scroll arrows; mono. The keys: Enter, Space and the arrows open it with the chosen row highlighted; the arrows, Home, End and typing move the highlight; Enter and Space choose; Escape closes; typing on the closed trigger chooses. The trigger keeps the focus while the select holds the highlight (proposal f17)."
+            "note": "Select draws the field trigger at density.control (control-sm with small, as tall as a touch target on a phone). The trigger is as wide as what it shows, as the widest option with widest, as a given width, or as the row where the row justifies. It has quiet and bare. It shows the value or the placeholder with its lead (icons, swatches, dots, rows of dots), codes and chosen_detail, and the chevron. The trigger has the input edge. Under keyboard focus it has the ring edge with a 1px ring, and while open it has nothing of its own. While the pointer is over it, it has no look in light and input/50 in dark. When it is invalid (or by the field's worst tone), it has that edge, and the 3 ring on focus. When it is disabled, it is faded and out of the tab order. It also takes read_only and reason. The list has the look of the popup, padded 4, at least 144 wide. When a pointer opened it and it has room, it is laid over the trigger with the chosen row level with the value. If not, it is under the trigger, 4 away (align_item_with_trigger, end). Rows are as tall as a control, with the label 6 in and the check 8 from the end, lit in the accent. The list draws icons, details at the end or below, and disabled options. Groups are named over their rows with a rule between them. It also has scroll arrows and mono. Enter, Space and the arrows open the list with the chosen row highlighted. The arrows, Home, End and typing move the highlight. Enter and Space choose, and Escape closes. Typing on the closed trigger chooses. The trigger keeps the focus while the select holds the highlight (proposal f17)."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19", "note": "With swatches, details and alignItemWithTrigger."},
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One value chosen from a list: a trigger that shows the chosen option, or the placeholder, with a chevron at its end, and the list it opens: rows padded 4 in from its edge, each with an optional lead (an icon, or a theme's swatch) 8 before the label, a quiet detail at the row's end or under the label, and a check on the chosen one; groups under labels, separators between them, and arrows that scroll a long list. As a field it wears the text field's frame (parts/text-field): the label, the help and the issue mark.",
+    "summary": "One value chosen from a list. The trigger shows the chosen option, or the placeholder, with a chevron at its end. The list that it opens has rows padded 4 in from its edge. Each row has an optional lead (an icon, or a theme's swatch) 8 before the label, and a quiet detail at the row's end or under the label. The chosen row has a check. The list also has groups under labels, separators between them, and arrows that scroll a long list. As a field, the select has the frame of the text field (parts/text-field): the label, the help and the issue mark.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ui/select.tsx",
@@ -36,19 +36,19 @@
         ]
     },
     "anatomy": {
-        "trigger": "The control: the chosen option's lead and label (and its detail with chosenDetail), else the placeholder, and the chevron at its end. As wide as what it shows, as wide as the widest label with widest, or the room it is given (a field's select fills its row).",
+        "trigger": "The control. It shows the chosen option's lead and label (and its detail with chosenDetail), else the placeholder, and the chevron at its end. It is as wide as what it shows, as the widest label with widest, or as the room that it is given (a field's select fills its row).",
         "value": "What the trigger shows, on one line and cut short: the chosen option's lead and label, or the placeholder while nothing is chosen.",
         "chevron": "A down chevron at the trigger's end.",
-        "list": "The popup that holds the rows, wearing every popup's look (popover ground, radius-surface, a 1px border-strong edge, elevation-pop) and padded 4, scrolling when it is taller than the room: laid over the trigger with the chosen row level with the value (alignItemWithTrigger), or under it, 4 away; as wide as the trigger and at least 144.",
-        "row": "One option, a control tall: its lead, its label, its detail, and the check at its end on the chosen one. Washed while highlighted by the pointer, the arrows or typing. Where the toolkit moves no focus into the list, the trigger may keep the focus while the select holds the highlight, the highlighted row named to assistive technology where the toolkit can (sokkel-egui's proposal f17).",
-        "lead": "Before an option's label, 8 before it, in the row and in the trigger: its icon, in the muted ink, or a theme's swatch.",
-        "swatch": "A theme's sample before its name: 28 by 16 on that theme's background with its edge, and its foreground, primary and third chart color as three dots. An option without a theme, among options with themes, draws an empty dashed box.",
-        "detail": "A quiet fact about an option, such as the value it would inherit: at the row's end before the check, or on a second line under the label (detailPlacement below). The trigger shows the chosen option's with chosenDetail.",
+        "list": "The popup that has the rows, with the look of every popup (popover ground, radius-surface, a 1px border-strong edge, elevation-pop), padded 4. It scrolls when it is taller than the room. It is laid over the trigger, with the chosen row level with the value (alignItemWithTrigger), or is under it, 4 away. It is as wide as the trigger and at least 144.",
+        "row": "One option, as tall as a control: its lead, its label, its detail, and the check at its end on the chosen one. It is washed while the pointer, the arrows or typing highlight it. Some toolkits move no focus into the list. There, the trigger may keep the focus while the select holds the highlight. The highlighted row is then named to assistive technology where the toolkit can (sokkel-egui's proposal f17).",
+        "lead": "An option's icon, in the muted ink, or a theme's swatch, 8 before the label in the row and in the trigger.",
+        "swatch": "A theme's sample before its name: 28 by 16 on that theme's background with its edge. Its foreground, primary and third chart color are three dots. Among options with themes, an option without a theme draws an empty dashed box.",
+        "detail": "A quiet fact about an option, such as the value that it would inherit. It is at the row's end before the check, or on a second line under the label (detailPlacement below). With chosenDetail, the trigger shows the chosen option's detail too.",
         "check": "The chosen row's check, inside the row's end.",
-        "group": "Rows under one label, with no pad of their own: the list pads every row 4, in a group or not.",
+        "group": "Rows under one label. The group has no pad of its own: the list pads every row 4, in a group or not.",
         "groupLabel": "A group's name over its rows, small and muted.",
-        "separator": "A rule between groups, across the list's full width.",
-        "scrollArrow": "At the list's top or foot while it can scroll that way: a chevron on the popover ground; resting the pointer on it scrolls."
+        "separator": "A rule between groups, as wide as the full list.",
+        "scrollArrow": "At the top or the foot of the list while it can scroll that way: a chevron on the popover ground. The list scrolls while the pointer is over it."
     },
     "standsOn": {
         "default": "popover",
@@ -61,7 +61,7 @@
         "variant": {
             "values": ["field", "quiet"],
             "default": "field",
-            "does": "field: a form field's control (the field ground, the input edge). quiet: a ghost button that shows the chosen value, for a value picked in a bar or beside a heading, such as a list's order.",
+            "does": "field: the control of a form field (the field ground, the input edge). quiet: a ghost button that shows the chosen value, for a value that is picked in a bar or beside a heading, such as a list's order.",
             "sokkel-ui": "SelectTrigger variant"
         },
         "size": {
@@ -72,18 +72,18 @@
         },
         "options": {
             "type": "rows",
-            "does": "The choices: [{ value, label, icon?, detail?, disabled? }]. A disabled one is shown and cannot be chosen.",
-            "sokkel-ui": "SelectField options (SelectFieldOption); the primitive takes items on Select and a SelectItem per option"
+            "does": "The choices: [{ value, label, icon?, detail?, disabled? }]. A disabled choice is shown and cannot be chosen.",
+            "sokkel-ui": "SelectField options (SelectFieldOption). The primitive takes items on Select and a SelectItem for each option."
         },
         "value": {
             "type": "text",
-            "does": "The chosen option's value; an empty string, or a value no option has, chooses none.",
+            "does": "The chosen option's value. With an empty string, or a value that no option has, nothing is chosen.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "placeholder": {"type": "text", "does": "Shown in the trigger while nothing is chosen."},
         "widest": {
             "type": "rows",
-            "does": "Labels the trigger keeps room for: it is as wide as the widest of them whichever is chosen, so it holds one width as the choice changes.",
+            "does": "Labels that the trigger keeps room for. It is as wide as the widest of them for any choice, so its width does not change when the choice changes.",
             "sokkel-ui": "SelectTrigger widest"
         },
         "detailPlacement": {
@@ -95,12 +95,12 @@
         "chosenDetail": {
             "type": "boolean",
             "default": false,
-            "does": "The trigger shows the chosen option's detail after its label, quiet, on its one line."
+            "does": "The trigger shows the chosen option's detail after its label, in the quiet ink, on its one line."
         },
         "swatch": {
             "type": "text",
-            "does": "The theme whose swatch leads the option, drawn in that theme; among options with swatches, an option with none leads with an empty dashed box.",
-            "sokkel-ui": "SelectFieldOption swatch; the theme select (ThemePicker's ThemeOption swatch) draws the same part, ThemeSwatch"
+            "does": "The theme whose swatch leads the option, drawn in that theme. Among options with swatches, an option with none leads with an empty dashed box.",
+            "sokkel-ui": "SelectFieldOption swatch. The theme select (ThemePicker's ThemeOption swatch) draws the same part, ThemeSwatch."
         },
         "mono": {
             "type": "boolean",
@@ -110,18 +110,18 @@
         "alignItemWithTrigger": {
             "type": "boolean",
             "default": true,
-            "does": "The list is laid over the trigger with the chosen row level with the value, when a pointer opened it and there is room; otherwise, and when false, it opens under the trigger. The theme select sets false.",
+            "does": "The list is laid over the trigger, with the chosen row level with the value, when a pointer opened it and there is room. In all other conditions, and when this is false, it opens under the trigger. The theme select sets it to false.",
             "sokkel-ui": "SelectContent alignItemWithTrigger"
         },
         "readOnly": {
             "type": "boolean",
             "default": false,
-            "does": "Shows the value; the list opens to look through, but nothing can be chosen."
+            "does": "Shows the value. The list opens, so that a reader can look through it, but nothing can be chosen."
         },
         "disabled": {"type": "boolean", "default": false, "does": "Cannot be used now."},
         "reason": {
             "type": "text",
-            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "does": "Why it cannot be used now, in the app's words. The field is shut as when it is disabled, but it stays in the tab order as one group, named by its label. A tooltip shows the reason on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as the reason of parts/button does.",
             "sokkel-ui": "reason, on Field and every field built on it"
         }
     },
@@ -133,7 +133,7 @@
             "text": "text.body",
             "radius": "radius-control",
             "phoneMinHeight": "spacing-finger",
-            "note": "density.control: 32 regular, 28 compact. Pads 10 at its start and 8 at its end (layout); 6 before the chevron, 8 between a lead and its label (layout.leadGap); a finger tall below 768."
+            "note": "density.control: 32 regular, 28 compact. It is padded 10 at its start and 8 at its end (layout), with 6 before the chevron and 8 between a lead and its label (layout.leadGap). It is as tall as a touch target below 768."
         },
         "sm": {
             "height": "density.control-sm",
@@ -143,7 +143,7 @@
             "radius": "radius-control",
             "radiusMax": 10,
             "phoneMinHeight": "spacing-finger",
-            "note": "density.control-sm: 28 regular, 24 compact; its corners at most 10."
+            "note": "density.control-sm: 28 regular, 24 compact. Its corners are at most 10."
         },
         "row": {
             "height": "density.control",
@@ -153,7 +153,7 @@
             "text": "text.body",
             "radius": "radius-md",
             "phoneMinHeight": "spacing-finger",
-            "note": "A one-line row is density.control tall, 32 regular and 28 compact (at least, with 2 over and under its 22 line); a detail under the label makes it taller. Pads 6 at its start and 32 at its end, the room for the check (layout). A finger tall below 768."
+            "note": "A row with one line is density.control tall, 32 regular and 28 compact (at least, with 2 over and under its 22 line). It is taller with a detail under the label. It is padded 6 at its start and 32 at its end, where the check is (layout). It is as tall as a touch target below 768."
         },
         "lead": {
             "icon": 16,
@@ -163,7 +163,7 @@
             "height": 16,
             "width": 28,
             "gap": 2,
-            "note": "Its corners half of --radius, which no corner role holds, and a 1px edge; the three dots 6 across, 2 apart."
+            "note": "Its corners are half of --radius, which no corner role has, and it has a 1px edge. The three dots are 6 across, 2 apart."
         },
         "detail": {"text": "text.help"},
         "check": {"height": 16, "width": 16},
@@ -175,14 +175,14 @@
         "triggerPadEnd": {"value": 8, "note": "Before the chevron."},
         "quietPadStart": 8,
         "quietPadEnd": 6,
-        "listGap": {"value": 4, "note": "From the trigger, when the list opens under it rather than over it."},
+        "listGap": {"value": 4, "note": "From the trigger, when the list opens under it and not over it."},
         "listMinWidth": {"value": 144, "note": "The list is as wide as the trigger, and at least this."},
         "listInset": {
             "value": 4,
-            "note": "The list pads every row 4 from its edge, in a group or not; a group has no pad of its own."
+            "note": "The list pads every row 4 from its edge, in a group or not. A group has no pad of its own."
         },
         "rowPadStart": 6,
-        "rowPadEnd": {"value": 32, "note": "The check stands in it, 8 from the row's end."},
+        "rowPadEnd": {"value": 32, "note": "The check is in it, 8 from the row's end."},
         "checkEnd": 8,
         "leadGap": {
             "value": 8,
@@ -197,33 +197,35 @@
         "swatchDot": 6,
         "listEase": {
             "value": "motion-fast",
-            "note": "How long the list fades and zooms in, as far as motion allows; none while it is laid over the trigger."
+            "note": "The time that the list takes to fade and zoom in, as far as motion allows. There is none while it is laid over the trigger."
         }
     },
     "cells": {
         "rows": 1,
         "padX": 1,
-        "width": "The trigger: the width its field gives it, else its widest option's label plus the chevron, by the rule. The list: as wide as the trigger at least, and its widest row.",
+        "width": "The trigger: the width that its field gives it, else its widest option's label plus the chevron, by the rule. The list: at least as wide as the trigger and as its widest row.",
         "density": "Nothing changes: the trigger and every row are one row.",
         "sizes": {"md": {"rows": 1, "padX": 1}, "sm": {"rows": 1, "padX": 1}},
         "pieces": {
             "trigger": {
                 "rows": 1,
                 "padX": 1,
-                "note": "The field variant: its ground, and its edge as edge-start and edge-end; its focus is its focus edge, as a text field's is. The quiet variant draws no edge, and shows keyboard focus by focus-ring-start and focus-ring-end beside it."
+                "note": "The field variant has its ground, and its edge as edge-start and edge-end. Its focus is its focus edge, as a text field's is. The quiet variant draws no edge, and shows keyboard focus by focus-ring-start and focus-ring-end beside it."
             },
             "chevron": {"width": "1 column at the trigger's end, before its end padding."},
             "list": {
-                "note": "A box whose border is its edge, as a menu's popup is, its 4 px padding no cell; it opens under the trigger, over it when there is no room under. At most the window less 2 rows tall, then it scrolls with scroll-arrow rows."
+                "note": "A box whose border is its edge, as a menu's popup is. Its 4 px padding is no cell. It opens under the trigger, or over it when there is no room under. It is at most the window less 2 rows tall. If it has more rows, it scrolls with scroll-arrow rows."
             },
             "row": {
                 "rows": 1,
                 "padX": 1,
-                "note": "The chosen row's check in a 2-column gutter at its start; the highlighted row on accent in accent-foreground."
+                "note": "The chosen row's check is in a 2-column gutter at its start. The highlighted row is on accent in accent-foreground."
             },
             "lead": {"width": "1 column (an icon) and a gap of 1 before the label."},
             "swatch": {"width": "1 column: the status dot in the swatch's color, and a gap of 1."},
-            "detail": {"note": "Under the label it takes a row of its own; after it, 2 columns after the label."},
+            "detail": {
+                "note": "Under the label, it has a row of its own. At the row's end, it is 2 columns after the label."
+            },
             "groupLabel": {"rows": 1, "padX": 1, "note": "A row in the help role."},
             "separator": {"rows": 1, "note": "A row of the rule glyph."},
             "scrollArrow": {"rows": 1, "note": "chevron-up or chevron-down, centered, while the list scrolls that way."}
@@ -240,12 +242,12 @@
             "focus-ring-start",
             "focus-ring-end"
         ],
-        "note": "What lies under it is drawn as it is: a popup has no scrim. From sokkel-tui's proposal, section c3."
+        "note": "What is under it is drawn as it is, because a popup has no scrim. From sokkel-tui's proposal, section c3."
     },
     "states": {
         "rest": {"means": "Holding a value; nothing over it."},
         "placeholder": {
-            "means": "Nothing chosen: the trigger shows the placeholder.",
+            "means": "Nothing is chosen: the trigger shows the placeholder.",
             "reached": "no value, or a value no option has",
             "sokkel-ui": "data-placeholder"
         },
@@ -262,32 +264,32 @@
             "sokkel-ui": "data-popup-open"
         },
         "highlighted": {
-            "means": "A row under the pointer, or reached by the arrows or by typing.",
+            "means": "A row that is under the pointer, or that the arrows or typing reached.",
             "reached": "pointer over a row, the arrows, Home, End, a character",
             "sokkel-ui": "focus: Base UI moves the focus to the highlighted row"
         },
         "chosen": {
-            "means": "The row of the chosen value: its check shows.",
+            "means": "The row of the chosen value shows its check.",
             "reached": "value",
             "sokkel-ui": "data-selected, ItemIndicator"
         },
         "disabled": {
-            "means": "Cannot be used now: the whole select, or one option that is shown but cannot be chosen.",
+            "means": "It cannot be used now: the whole select, or one option that is shown but cannot be chosen.",
             "reached": "disabled, or an option's disabled",
             "effect": {"opacity": "disabled-opacity", "focusable": false, "cursor": "not-allowed"},
             "sokkel-ui": "The trigger: disabled:opacity-50 disabled:cursor-not-allowed. A row: data-disabled:opacity-50, no pointer events."
         },
         "readOnly": {
-            "means": "Shows a value that cannot be changed here; no look of its own. The list opens to look through, and typing on the closed trigger changes nothing.",
+            "means": "Shows a value that cannot be changed here. It has no look of its own. The list opens, so that a reader can look through it, and typing on the closed trigger changes nothing.",
             "reached": "readOnly"
         },
         "invalid": {
-            "means": "The value is refused: the edge alone at rest, no ring.",
+            "means": "The value is refused. At rest, only the edge shows, with no ring.",
             "reached": "aria-invalid, or an error or a critical issue on a field",
             "sokkel-ui": "INVALID_EDGE (lib/issue-edge)"
         },
         "invalid+focus": {
-            "means": "An invalid trigger with keyboard focus: the critical edge and a 3px ring, only with focus.",
+            "means": "An invalid trigger with keyboard focus: the critical edge and a 3px ring. The ring shows only with focus.",
             "reached": "focus on an invalid trigger",
             "on": "keyboard"
         },
@@ -308,7 +310,7 @@
             "placeholder": {"ink": "muted-foreground"},
             "hover": {"dark": {"ground": "input/50"}, "note": "No look of its own in light."},
             "focus": {"edge": "ring", "ring": {"color": "ring", "width": 1}},
-            "open": {"note": "No look of its own: the list is what shows it."},
+            "open": {"note": "No look of its own: the list shows that it is open."},
             "invalid": {"edge": "critical/80"},
             "invalid+focus": {"edge": "critical", "ring": {"color": "invalid-ring", "width": "invalid-ring-width"}}
         },
@@ -320,7 +322,7 @@
                 "radius": "radius-control",
                 "text": "text.action",
                 "weight": 450,
-                "note": "The ink of what it stands on (inherit): foreground on the page, popover-foreground in a popup, sidebar-foreground on the rail."
+                "note": "The ink of the surface below it (inherit): foreground on the page, popover-foreground in a popup, sidebar-foreground on the rail."
             },
             "placeholder": {"ink": "muted-foreground"},
             "hover": {"ground": "hover"},
@@ -338,7 +340,7 @@
                 "edge": "border-strong",
                 "ink": "popover-foreground",
                 "radius": "radius-surface",
-                "note": "Every popup's look: a 1px border-strong edge, and elevation-pop under it."
+                "note": "The look of every popup: a 1px border-strong edge, and elevation-pop under it."
             }
         },
         "row": {
@@ -346,7 +348,7 @@
             "highlighted": {
                 "ground": "accent",
                 "ink": "accent-foreground",
-                "note": "Its lead, detail and check in accent-foreground too."
+                "note": "Its lead, detail and check are in accent-foreground too."
             },
             "disabled": {"opacity": "disabled-opacity"}
         },
@@ -355,7 +357,7 @@
             "rest": {
                 "ground": "background",
                 "edge": "border",
-                "note": "That theme's colors, whatever the page wears; its dots foreground, primary and chart-3."
+                "note": "That theme's colors, whatever the theme of the page. Its dots are foreground, primary and chart-3."
             },
             "noTheme": {"ground": "none", "edge": "border-strong", "note": "The edge dashed."}
         },
@@ -369,20 +371,20 @@
         "scrollArrow": {"rest": {"ground": "popover"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the trigger; a disabled select is passed over."},
+        {"keys": ["Tab"], "does": "Reaches the trigger, but passes over a disabled select."},
         {
             "keys": ["Enter", "Space", "ArrowDown", "ArrowUp"],
-            "does": "Opens the list, the chosen row highlighted.",
+            "does": "Opens the list with the chosen row highlighted.",
             "when": "the trigger has focus"
         },
         {
             "keys": ["a character"],
-            "does": "Chooses the next option whose label starts with what was typed, the list staying closed; nothing while readOnly.",
+            "does": "Chooses the next option whose label starts with the typed text, and the list stays closed. While readOnly, it does nothing.",
             "when": "the trigger has focus and the list is closed"
         },
         {
             "keys": ["ArrowDown", "ArrowUp"],
-            "does": "Moves the highlight a row; it stops at the first and the last.",
+            "does": "Moves the highlight a row, and stops at the first and the last.",
             "when": "the list is open"
         },
         {
@@ -392,34 +394,34 @@
         },
         {
             "keys": ["a character"],
-            "does": "Moves the highlight to the next row whose label starts with what was typed, past disabled rows.",
+            "does": "Moves the highlight to the next row whose label starts with the typed text, past disabled rows.",
             "when": "the list is open"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Chooses the highlighted row and closes the list, focus back on the trigger; a disabled row, or any row while readOnly, is not chosen.",
+            "does": "Chooses the highlighted row and closes the list. The trigger gets the focus again. A disabled row, or any row while readOnly, is not chosen.",
             "when": "a row is highlighted"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the list without choosing, focus back on the trigger.",
+            "does": "Closes the list and does not choose. The trigger gets the focus again.",
             "when": "the list is open"
         }
     ],
     "words": {},
     "appText": {
-        "name": "The name the select is known by: its field's label, or an aria-label on a bare trigger.",
+        "name": "The select's name: its field's label, or an aria-label on a bare trigger.",
         "options": "Every option's label and detail, every group's label, and the placeholder.",
         "reason": "Why it cannot be used now, in the app's words."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Base UI's Select. The list is a portal on layer-popover and opens on a mouse down; laid over the trigger (alignItemWithTrigger) only for a pointer and only where there is room, else under it, flipping above when there is no room below. It wears the popup look every popup shares (lib/popup).",
-            "Focus goes back to the trigger after a keyboard close and nowhere after a pointer close (returnFocusOnKeyboard), so a pressed trigger draws no focus ring.",
-            "widest lays the value and every label, unseen and flat, in one grid cell, so the trigger is as wide as the widest.",
-            "A hidden input carries the value for a form.",
-            "As a field (SelectField) the trigger fills its row, the field's label names it, and a refused value marks it aria-invalid; the issue mark and the warning edge are the text field's (parts/text-field).",
-            "The theme select (ThemePicker) draws each swatch in its own theme with data-theme-scope, opens under the trigger at most 320 tall, and is as wide as its widest row up to 384 and the room it has; a theme's description stands under its name there. A SelectField whose options name a swatch draws the same ThemeSwatch."
+            "Base UI's Select. The list is a portal on layer-popover and opens on a mouse down. It is laid over the trigger (alignItemWithTrigger) only for a pointer and only where there is room. If not, it is under the trigger, and flips above when there is no room below. It has the look that every popup shares (lib/popup).",
+            "After the keyboard closes the list, the trigger gets the focus again. After a pointer closes it, nothing gets the focus (returnFocusOnKeyboard). Thus a trigger that was pressed draws no focus ring.",
+            "widest lays the value and every label, not visible and flat, in one grid cell. Thus the trigger is as wide as the widest.",
+            "A hidden input holds the value for a form.",
+            "As a field (SelectField), the trigger fills its row and the field's label names it. A refused value marks it aria-invalid. The issue mark and the warning edge are the text field's (parts/text-field).",
+            "The theme select (ThemePicker) draws each swatch in its own theme with data-theme-scope. It opens under the trigger, at most 320 tall. It is as wide as its widest row, up to 384 and the room that it has. A theme's description is under its name there. A SelectField whose options name a swatch draws the same ThemeSwatch."
         ],
         "sokkel-egui": [
             "Select::new(&mut chosen, options, label): the chosen option is an index, and the label names it for AccessKit.",

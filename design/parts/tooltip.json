@@ -13,15 +13,15 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
-            "note": "Said in the status line while its trigger has keyboard focus (principle 23)."
+            "note": "The status line shows the tip while its trigger has keyboard focus (principle 23)."
         },
         "sokkel-gpui": {
             "state": "built",
             "as_of": "e224d77",
-            "note": "Tooltip::tap shows it by a tap. Only gpui's iOS and web platforms tell a finger from a pointer, so it works there."
+            "note": "Tooltip::tap shows the tip on a tap. Only gpui's iOS and web platforms can tell a finger from a pointer, so it works only there."
         }
     },
-    "summary": "The library's one tooltip: a short line about a control, in a small inverted box beside it with an arrow toward it, shown once the pointer has rested on the control for 500 ms or at once while it has keyboard focus, and gone when both leave. It names an icon button, says why a control is off (a button's reason), names a collapsed rail's entries, and can add the key that does the same. A touch screen has no hover: there a tap on a shut button shows its reason (tap), held tip-hold or until the next press.",
+    "summary": "The library's one tooltip: a short line about a control, in a small inverted box beside it with an arrow toward it. It shows when the pointer has rested on the control for 500 ms, or at once while the control has keyboard focus. It closes when both leave. It names an icon button, tells why a control is off (a button's reason), and names a collapsed rail's entries. It can add the key that does the same. A touch screen has no hover: there, a tap on a disabled button shows its reason (tap), for tip-hold or until the next press.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ui/tooltip.tsx",
@@ -39,42 +39,42 @@
         ]
     },
     "anatomy": {
-        "trigger": "The control the tooltip speaks for. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size. The hit area is the trigger's own, given by the part that draws it (parts/button and the other parts that draw a trigger), not something the tooltip adds. The web's TooltipTrigger gives one to an element the app hands it; where a tooltip is laid on its trigger after the trigger was drawn and sensed, as in immediate mode, it cannot, and a trigger the app draws itself takes its finger hit area as the library's own controls do (open questions, decision 15).",
-        "box": "The line on the foreground ground in the background's ink: one line as wide as its words up to 320, then wrapping. Beside the trigger, above it by default, 6 away, centered on it, so the arrow clears the trigger.",
+        "trigger": "The control that the tooltip is about. Below 768, it has a finger's hit area, centered, and keeps its drawn size. The hit area is the trigger's own. The part that draws the trigger gives it (parts/button and the other parts that draw a trigger), and the tooltip does not add it. The web's TooltipTrigger gives one to an element that the app gives it. In immediate mode, a tooltip is laid on its trigger after the trigger was drawn and sensed, so there it cannot give one. A trigger that the app draws itself takes its finger hit area as the library's own controls do (open questions, decision 15).",
+        "box": "The line on the foreground ground in the background ink. It is one line as wide as its words up to 320, then it wraps. By default, it is above the trigger, 6 away, centered, so the arrow clears the trigger.",
         "arrow": "A 10 square turned 45 degrees at the box's edge toward the trigger, in the box's ground.",
-        "keys": "The key that does the same, after the words: a small key cap on a wash of the background over the box's ground."
+        "keys": "The key that does the same, after the words: a small key cap on a wash of the background over the box."
     },
     "standsOn": {"default": "background", "keys": "foreground"},
     "options": {
         "side": {
             "values": ["top", "bottom", "left", "right", "inline-start", "inline-end"],
             "default": "top",
-            "does": "Which side of the trigger the box stands on; it moves to the other side when there is no room.",
+            "does": "The side of the trigger that the box is on. The box moves to the other side when there is no room.",
             "sokkel-ui": "TooltipContent side"
         },
         "align": {
             "values": ["start", "center", "end"],
             "default": "center",
-            "does": "Where along that side the box lines up with the trigger.",
+            "does": "How the box is aligned with the trigger along that side.",
             "sokkel-ui": "TooltipContent align"
         },
-        "sideOffset": {"type": "length", "default": 6, "does": "How far the box stands from the trigger."},
+        "sideOffset": {"type": "length", "default": 6, "does": "The distance of the box from the trigger."},
         "delay": {
             "type": "number",
             "default": 500,
-            "does": "ms the pointer rests on the trigger before the box shows; keyboard focus shows it at once.",
-            "sokkel-ui": "TooltipTrigger delay, TOOLTIP_DELAY (500) by default with or without a provider; TooltipProvider delay, 500 unless set, for the tooltips inside it"
+            "does": "How many ms the pointer rests on the trigger before the box shows. Keyboard focus shows it at once.",
+            "sokkel-ui": "TooltipTrigger delay, TOOLTIP_DELAY (500) by default with or without a provider; TooltipProvider delay, 500 by default, for the tooltips inside it"
         },
         "open": {
             "type": "boolean",
             "default": false,
-            "does": "Shown whatever the pointer does, as a story or a guided tour shows it.",
+            "does": "Shows the box whatever the pointer does, as a story or a guided tour shows it.",
             "sokkel-ui": "open, defaultOpen"
         },
         "tap": {
             "type": "boolean",
             "default": false,
-            "does": "A tap by touch or pen on the trigger shows the box too, for a trigger a tap does nothing else with, such as a shut button saying why. It stays up for tip-hold, until the next press anywhere, or until a tap on the trigger again. A mouse press does nothing more: hover and focus show it as ever.",
+            "does": "A tap by touch or pen on the trigger shows the box too. It is for a trigger where a tap does nothing else, such as a disabled button that tells why. The box stays for tip-hold, until the next press anywhere, or until the next tap on the trigger. A mouse press does nothing more; hover and focus show the box as always.",
             "sokkel-ui": "Tooltip tap; Button and IconButton set it while they have a reason"
         },
         "keys": {
@@ -90,13 +90,13 @@
             "gap": 6,
             "text": "text.help",
             "radius": "radius-md",
-            "note": "At most 320 wide (layout.maxWidth); with keys its end pads 6."
+            "note": "At most 320 wide (layout.maxWidth). With keys, its end pads 6."
         },
         "arrow": {
             "height": 10,
             "width": 10,
             "radius": "radius-mini",
-            "note": "Turned 45 degrees, half of it out past the box's edge."
+            "note": "Turned 45 degrees, with half of it past the box's edge."
         },
         "keys": {"height": 20, "padX": 4, "text": "text.badge", "radius": "radius-sm", "note": "At least 20 wide."},
         "trigger": {
@@ -108,29 +108,29 @@
         "maxWidth": 320,
         "gap": {
             "value": 6,
-            "note": "Between the trigger and the box: the arrow, half of it out past the box's edge, clears the trigger."
+            "note": "Between the trigger and the box. The arrow, with half of it past the box's edge, clears the trigger."
         },
-        "keysPadEnd": {"value": 6, "note": "The box's end pad when it holds keys."},
+        "keysPadEnd": {"value": 6, "note": "The box's end pad when it has keys."},
         "openDelay": {
             "value": 500,
-            "note": "ms before the box shows under a resting pointer: the primitive's own default, so it holds with or without a provider; a provider's tooltips share one delay group, a neighbor showing at once after one has shown."
+            "note": "How many ms a pointer rests before the box shows. This is the primitive's own default, so it applies with or without a provider. A provider's tooltips share one delay group: after one has shown, a neighbor shows at once."
         },
         "tapHold": {
             "value": "tip-hold",
-            "note": "How long a box a tap showed stays up (4000 ms), unless the next press anywhere, or a tap on the trigger again, closes it first."
+            "note": "How long a box that a tap showed stays (4000 ms). The next press anywhere, or the next tap on the trigger, closes it sooner."
         }
     },
     "cells": {
         "rows": 0,
-        "width": "No box: the tooltip's words, then its keys after 2 columns, in the status line's note.",
+        "width": "There is no box. The words of the tooltip, then its keys after 2 columns, are in the status line's note.",
         "density": "Nothing changes.",
-        "note": "A renderer without floating boxes says a tooltip in the status line while its trigger has keyboard focus, and on hover where the terminal reports the pointer (principle 23)."
+        "note": "A renderer without floating boxes shows a tooltip in the status line while its trigger has keyboard focus. It also shows it on hover where the terminal reports the pointer (principle 23)."
     },
     "states": {
         "rest": {"means": "Not shown."},
         "open": {
             "means": "Shown.",
-            "reached": "the pointer resting on the trigger for the delay, keyboard focus on the trigger, a tap on the trigger with tap, or open",
+            "reached": "the pointer at rest on the trigger for the delay, keyboard focus on the trigger, a tap on the trigger with tap, or open",
             "sokkel-ui": "data-open"
         }
     },
@@ -161,21 +161,21 @@
             "does": "Shows the box while the trigger has keyboard focus.",
             "when": "focus reaches the trigger"
         },
-        {"keys": ["Escape"], "does": "Hides the box; focus stays on the trigger.", "when": "the box is shown"}
+        {"keys": ["Escape"], "does": "Hides the box. The focus stays on the trigger.", "when": "the box is shown"}
     ],
     "words": {},
     "appText": {
-        "text": "What the control does or why it is off, and the keys that do the same; never the only place a thing is said."
+        "text": "What the control does or why it is off, and the keys that do the same. The tooltip never gives anything that is given nowhere else."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Base UI's Tooltip: the box is a portal on layer-popover, shown on hover and on focus-visible, and it moves to the other side of the trigger when there is no room.",
-            "TooltipTrigger waits TOOLTIP_DELAY (500 ms) by default, or its provider's delay; Base UI's own 600 is never used. A TooltipProvider's tooltips share one delay group.",
+            "Base UI's Tooltip: the box is a portal on layer-popover, shown on hover and on focus-visible. It moves to the other side of the trigger when there is no room.",
+            "TooltipTrigger waits TOOLTIP_DELAY (500 ms) by default, or its provider's delay. Base UI's own 600 is never used. A TooltipProvider's tooltips share one delay group.",
             "TooltipTrigger adds the finger hit area (FINGER_HIT) unless its render element places itself or draws its own ::after (takesFinger).",
             "The box fades and zooms in from the trigger's side.",
-            "A Button's reason and an IconButton's name show in this tooltip; a Button's reason is also its description (aria-describedby), from a copy always in the page (parts/button).",
-            "Tooltip holds whether it is open itself, Base UI's root controlled (or as open says), so a tap can open it: with tap, TooltipTrigger tells the tooltip of a press that ends on it (pointerup, which a shut Base UI button still hears where it drops its own press and click), and a press by touch or pen shows it. A second tap, Base UI's outside press, or TIP_HOLD (lib/durations, from tip-hold) closes it; while a tap holds it a hover's close is refused (lib/tap-tip), as a pen lifting reports one.",
-            "The rail's collapsed entries (parts/rail) and SwitchField's help mark show in this tooltip too; no part draws a tooltip of its own."
+            "A Button's reason and an IconButton's name show in this tooltip. A Button's reason is also its description (aria-describedby), from a copy that is always in the page (parts/button).",
+            "Tooltip keeps its open state itself, so that a tap can open it. Base UI's root is controlled (or is as open gives). With tap, TooltipTrigger tells the tooltip of a press that ends on it. It uses pointerup, which a disabled Base UI button still gets when it drops its own press and click. A press by touch or pen shows the tooltip. A second tap, Base UI's outside press, or TIP_HOLD (lib/durations, from tip-hold) closes it. While a tap holds the tooltip open, a hover's close is refused (lib/tap-tip), because a pen that lifts reports one.",
+            "The rail's collapsed entries (parts/rail) and SwitchField's help mark show in this tooltip too. No part draws a tooltip of its own."
         ],
         "sokkel-egui": [
             "Tooltip::new(text) with side, align and keys, shown with .show(response); tooltip(response, text) and tooltip_shown(response, text) are its short forms, and tooltip_group shares one delay group among the tooltips inside it.",

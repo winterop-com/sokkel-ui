@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "64f4b19",
-            "note": "With the aside, the lead, wordsOnly and singleLine."
+            "note": "It has the aside, the lead, wordsOnly and singleLine."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A page's head: its title (the name, else the code) with a count beside it, the code, a description and a line of facts under it, an optional back button and picture before it, and the page's actions at the row's end with the primary one last. The actions stay on the title's row while there is room and wrap under it otherwise; actions given as items fold into More instead.",
+    "summary": "The head of a page. It has a title (the name, else the code) with a count beside it. Under the title are the code, a description and a line of facts. A back button and a picture can be before the title. The page's actions are at the end of the row, with the primary one last. The actions stay on the title's row while there is room, and wrap under it when there is not. Actions given as items fold into More instead.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/PageHeader.tsx",
@@ -37,33 +37,33 @@
         ]
     },
     "anatomy": {
-        "header": "The page's head: a row that wraps, the title block at its start and the actions at its end, level with the title block's foot. Its own box decides how it lays out, never the window's width.",
-        "titleBlock": "The title and what is known about it, one line under another: the trail, the title with its count, the code, the description and the meta. Beside a back button or an aside it is a grid that starts every line where the title starts.",
+        "header": "The head of the page: a row that wraps. The title block is at its start, and the actions are at its end, level with the foot of the block. Its own box decides how it lays out, never the width of the window.",
+        "titleBlock": "The title and the facts about it, one line under another: the trail, the title with its count, the code, the description, the meta. Beside a back button or an aside, it is a grid, so every line starts where the title starts.",
         "back": "With onBack: a ghost icon button with a back chevron, level with the title, before every other line.",
-        "aside": "A picture before the title block, centered on it down the side of every line, such as an avatar, a project's mark or an album's artwork; after the back button where there is one.",
-        "trail": "The places above the page, small over the title, the furthest first, named by words.trail. Drawn only outside a Shell, or inside one with trailInTop false: in the frame the trail lives in the top bar.",
-        "crumb": "One place of the trail: a link back up with href, else plain words; a code crumb is in the code face.",
-        "chevron": "After each crumb, the last one too: the trail ends at the place above the page.",
-        "title": "The page's h1: its name, else its code, in the heading face. It wraps; a code standing as the title, or singleLine, keeps it to one line, cut short with the whole of it on hover.",
-        "count": "A short count beside the title on its baseline, 8 after it, such as how many rows are loaded; a count beside a section's title looks the same (parts/section).",
-        "code": "The addressable code under the title, in the code face, cut short with the whole of it on hover; not drawn when the code stands as the title.",
-        "description": "A sentence under the title saying what the page holds, at most a reading measure (65ch) wide.",
-        "meta": "A line of small facts under the description, such as who owns the thing and when it runs; it wraps.",
-        "actions": "The page's actions at the row's end, the primary one last: the lead, then the items, More and the primary, then the actions. They stay on the title's row while the header has room for both, and wrap under the title, then onto lines of their own, when it does not.",
-        "lead": "A part at the start of the actions that is not a verb, such as a run's status chip; it never folds into More.",
-        "items": "Actions that give way: outline buttons before the primary that move, from the last, into More as the header narrows, measured on the header itself, so the title keeps its width and the row stays one line.",
-        "primary": "The primary action given as an item: filled, after the items, never folding; its related ways under a chevron.",
-        "more": "The icon button that holds the items the row has no room for, named by words.more; an item's related ways are named by words.moreWays."
+        "aside": "A picture before the title block, such as an avatar, a project's mark or an album's artwork. It is centered on the block, beside all its lines, and is after the back button if there is one.",
+        "trail": "The places above the page, small, over the title, the furthest first, named by words.trail. It is drawn only outside a Shell, or inside one with trailInTop false. In the frame, the trail is in the top bar.",
+        "crumb": "One place of the trail: a link to that place with href, else plain words. The crumb of a code is in the code face.",
+        "chevron": "After each crumb, the last too, because the trail ends at the place above the page.",
+        "title": "The page's h1, in the heading face: its name, else its code. It wraps. With a code as the title, or with singleLine, it stays on one line and is cut short, and shows all of it on hover.",
+        "count": "A short count beside the title on its baseline, 8 after it, such as how many rows are loaded. The count of a section's title looks the same (parts/section).",
+        "code": "The addressable code under the title, in the code face, cut short. It shows all of it on hover. It is not drawn when it is the title.",
+        "description": "A sentence under the title that says what the page holds, at most a reading measure (65ch) wide.",
+        "meta": "A line of small facts under the description, such as who owns the thing and when it runs. It wraps.",
+        "actions": "The page's actions at the end of the row, with the primary one last: the lead, then the items, More and the primary, then the actions. They stay on the title's row while the header has room for both. Without room, they wrap under the title, then onto lines of their own.",
+        "lead": "A part that is not a verb, such as a run's status chip, at the start of the actions. It never folds into More.",
+        "items": "Actions that can fold: outline buttons before the primary, which move into More, from the last, as the header becomes narrower. The room is measured on the header itself. Thus the title keeps its width and the row stays one line.",
+        "primary": "The primary action given as an item. It is filled, after the items, and never folds. Its related ways are under a chevron.",
+        "more": "The icon button that holds the items that the row has no room for, named by words.more. The related ways of an item are named by words.moreWays."
     },
     "standsOn": {"default": "background"},
     "options": {
         "title": {
             "type": "node",
-            "does": "The page's title: its text, or a part drawn in its place (an inline edit set as a title)."
+            "does": "The page's title: its text, or a part that is drawn in its place (an inline edit as the title)."
         },
         "code": {
             "type": "text",
-            "does": "The addressable code, shown under the title, or as the title when there is no name or the name is the code."
+            "does": "The addressable code. It shows under the title, or as the title when there is no name or the name is the code."
         },
         "count": {"type": "node", "does": "A short count beside the title."},
         "description": {"type": "node", "does": "A sentence under the title: what the page holds."},
@@ -71,55 +71,55 @@
         "aside": {"type": "node", "does": "A picture before the title block and centered on it."},
         "lead": {
             "type": "node",
-            "does": "A part at the start of the actions, before every verb and never folded into More."
+            "does": "A part at the start of the actions, before every verb. It never folds into More."
         },
-        "actions": {"type": "node", "does": "Buttons at the row's end, the primary one last."},
+        "actions": {"type": "node", "does": "Buttons at the end of the row, with the primary one last."},
         "items": {
             "type": "rows",
-            "does": "Actions before the primary and actions that fold, from the last, into More when the header has no room for them: [{ id, label, face?, icon?, onSelect, disabled?, reason?, destructive?, more?, moreLabel?, variant?, pressed? }], drawn as outline buttons.",
+            "does": "Actions before the primary and actions. They fold into More, from the last, when the header has no room for them: [{ id, label, face?, icon?, onSelect, disabled?, reason?, destructive?, more?, moreLabel?, variant?, pressed? }]. They are drawn as outline buttons.",
             "sokkel-ui": "items (ToolbarItem)"
         },
         "primary": {
             "type": "node",
-            "does": "The primary action as one item, as items takes them: drawn filled after the items, never folding.",
+            "does": "The primary action as one item, in the form that items takes. It is drawn filled after the items and never folds.",
             "sokkel-ui": "primary (ToolbarItem)"
         },
         "wordsOnly": {
             "type": "boolean",
             "default": false,
-            "does": "Draws the items and the primary by their words alone, their icons kept for More."
+            "does": "Draws the items and the primary with only their words. Their icons show only in More."
         },
         "actionsFill": {
             "type": "boolean",
             "default": false,
-            "does": "The actions take the room the title leaves rather than their own width, for one part in actions that measures itself and folds what does not fit. Set by items or primary."
+            "does": "The actions take the room that the title leaves, not their own width. It is for one part in actions that measures itself and folds what does not fit. items and primary set it."
         },
         "trail": {
             "type": "rows",
-            "does": "[{ label, href?, code? }]: the places above this page, the furthest first. Drawn over the title outside a Shell; inside one it is stated for the top bar instead (trailInTop)."
+            "does": "[{ label, href?, code? }]: the places above this page, the furthest first. Outside a Shell, the trail is drawn over the title. Inside one, the header gives it to the top bar instead (trailInTop)."
         },
         "trailInTop": {
             "type": "boolean",
             "default": true,
-            "does": "Inside a Shell, states the trail for the top bar (ending at the place above this page) rather than drawing it, so a page in the frame never draws a second trail; false draws it in the header inside a Shell too. Outside a Shell the trail is always drawn here."
+            "does": "Inside a Shell, the header gives the trail to the top bar (it ends at the place above this page) and does not draw it. Thus a page in the frame never draws a second trail. With false, the header draws the trail inside a Shell too. Outside a Shell, the trail is always drawn here."
         },
-        "onBack": {"type": "callback", "does": "Draws a back button before the title and calls this on a press."},
+        "onBack": {"type": "callback", "does": "Draws a back button before the title. A press on it calls this."},
         "singleLine": {
             "type": "boolean",
             "default": false,
-            "does": "Keeps the title to one line, cut short with the whole of it on hover, rather than wrapping; a code standing as the title is one line unless the app says otherwise."
+            "does": "Keeps the title on one line, cut short, and does not let it wrap. The title shows all of it on hover. A code that is the title is on one line unless the app sets this differently."
         },
         "inShell": {
             "type": "boolean",
             "default": false,
-            "does": "Drawn inside a Shell: the trail goes to the top bar and the header draws none, unless trailInTop is false.",
+            "does": "The header is drawn inside a Shell. The trail goes to the top bar and the header draws none, unless trailInTop is false.",
             "context": "ShellTrailAsk from Shell (useShellTrail)"
         }
     },
     "sizes": {
         "header": {
             "gap": 16,
-            "note": "Across, between the title block and the actions; layout.rowGap down when the actions wrap under the title."
+            "note": "Across, between the title block and the actions. layout.rowGap is the space down when the actions wrap under the title."
         },
         "titleRow": {"gap": 8, "note": "The title and its count, on one baseline."},
         "back": {
@@ -130,82 +130,86 @@
             "radiusMax": 12,
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "IconButton at sm, ghost (parts/button). 8 before the title block's lines; a finger square below 768."
+            "note": "IconButton at sm, ghost (parts/button). It is 8 before the title block's lines. It is a square touch target below 768."
         },
         "aside": {"gap": 12, "note": "Between the aside (and the back button beside it) and the title block's lines."},
         "trail": {"gap": 4, "text": "text.help", "note": "Crumbs and chevrons 4 apart."},
         "chevron": {"icon": 12},
-        "meta": {"gap": 12, "note": "Its facts 12 apart; layout.metaRowGap between lines when they wrap."},
+        "meta": {"gap": 12, "note": "Its facts are 12 apart. layout.metaRowGap is between lines when they wrap."},
         "actions": {"gap": 8}
     },
     "layout": {
-        "rowGap": {"value": 12, "note": "Between the title block and the actions wrapped under it."},
+        "rowGap": {"value": 12, "note": "Between the title block and the actions that wrap under it."},
         "descriptionTop": {
             "value": 4,
-            "note": "Above the description. The code stands right under the title, with nothing between."
+            "note": "Above the description. The code is right under the title, with no space between them."
         },
         "metaTop": {"value": 6, "note": "Above the meta."},
         "metaRowGap": 4,
         "fillFrom": {
             "value": 512,
-            "note": "With actions that fill (items, primary or actionsFill): from 512 of the header's own box the row stays one line, the title taking its own width up to 60 percent of the row, cut short or wrapped past that, and the actions the rest, folding what does not fit."
+            "note": "With actions that fill (items, primary or actionsFill): from 512 of the header's own box, the row stays one line. The title takes its own width, up to 60 percent of the row, and is cut short or wraps past that. The actions take the rest, and fold what does not fit."
         },
         "actionsMin": {
             "value": 128,
-            "note": "Actions that fill keep at least this beside the title (room for More and the primary) before they wrap under it."
+            "note": "Actions that fill keep at least this width beside the title (room for More and the primary) before they wrap under it."
         },
         "titleMin": {
             "value": 128,
-            "note": "A title alone (no description or meta) beside actions that do not fill: in a header narrower than 512 it takes its own width, so a short one keeps its actions beside it on a phone; from 512 it takes the room they leave, at least this, wrapping there rather than pushing them under it."
+            "note": "A title alone (no description or meta) beside actions that do not fill. In a header narrower than 512, it takes its own width, so a short title keeps its actions beside it on a phone. From 512, it takes the room that the actions leave, at least this width. It wraps there and does not push the actions under it."
         },
         "describedTitleBasis": {
             "value": 256,
-            "note": "A title with a description or meta takes a fair share of the row: it asks for this before the actions wrap under it."
+            "note": "A title with a description or meta takes a fair share of the row. It asks for this width before the actions wrap under it."
         }
     },
     "cells": {
         "gap": 1,
-        "width": "Fills its container: the title block takes the room the actions leave, the actions at the row's end.",
-        "density": "The blank row between the title block and actions wrapped under it is there at regular, gone at compact.",
+        "width": "Fills its container. The title block takes the room that the actions leave, and the actions are at the end of the row.",
+        "density": "The blank row between the title block and the actions that wrap under it is there at regular, and not at compact.",
         "pieces": {
-            "title": {"rows": 1, "note": "The title, then its count 1 column after it (8 px)."},
+            "title": {"rows": 1, "note": "The title, with its count 1 column after it (8 px)."},
             "description": {"note": "Its lines under the title, wrapped."},
             "meta": {
                 "rows": 1,
                 "gap": 2,
-                "note": "Facts 2 columns apart (12 px rounds to 1; a fact needs a visible gap)."
+                "note": "The facts are 2 columns apart (12 px rounds to 1, but a fact needs a gap that the reader can see)."
             },
-            "back": {"width": "3 columns: the chevron with a column at each side, 1 before the title block."},
-            "actions": {"rows": 1, "gap": 1, "note": "Buttons 1 apart (8 px); those that do not fit fold into More."}
+            "back": {"width": "3 columns: the chevron with a column on each side. It is 1 before the title block."},
+            "actions": {
+                "rows": 1,
+                "gap": 1,
+                "note": "The buttons are 1 apart (8 px). Those that do not fit fold into More."
+            }
         },
         "glyphs": ["chevron-left", "chevron-right", "ellipsis"]
     },
     "states": {
-        "rest": {"means": "The header drawn, nothing over its controls."},
+        "rest": {"means": "The header is drawn, and the pointer is not over its controls."},
         "hover": {
-            "means": "The pointer over the back button, a crumb that is a link, or an action.",
+            "means": "The pointer is over the back button, a crumb that is a link, or an action.",
             "reached": "pointer over"
         },
         "focus": {
-            "means": "Keyboard focus on the back button, a crumb or an action.",
+            "means": "Keyboard focus is on the back button, a crumb or an action.",
             "reached": "Tab",
             "on": "keyboard",
-            "sokkel-ui": "The back button is a Button: a 2px ring outline 2 off (focus-visible). A crumb's link takes the browser's outline, in ring/50 (base.css)."
+            "sokkel-ui": "The back button is a Button: a 2px ring outline 2 off (focus-visible). A crumb's link has the browser's outline, in ring/50 (base.css)."
         },
         "wrapped": {
-            "means": "The actions stand under the title: the header has no room for both on one row. A group wider than the header wraps its own buttons too.",
+            "means": "The actions are under the title, because the header has no room for both on one row. A group wider than the header wraps its own buttons too.",
             "reached": "the header's own width"
         },
         "folded": {
-            "means": "Items the row has no room for stand in More, from the last; the lead and the primary stay.",
+            "means": "The items that the row has no room for are in More, from the last. The lead and the primary stay.",
             "reached": "the header's own width, with items"
         },
         "codeTitle": {
-            "means": "The code stands as the title: in the code face, on one line, cut short with the whole of it on hover; no code under it.",
+            "means": "The code is the title: in the code face, on one line, cut short. It shows all of it on hover. There is no code under it.",
             "reached": "code with no title, or a title that is the code"
         },
         "trailInTop": {
-            "means": "Inside a Shell: the trail is stated for the top bar, ending at the place above this page, and the header draws none.",
+            "means": "Inside a Shell: the header gives the trail to the top bar and draws none. The trail ends at the place above this page.",
             "reached": "a Shell, unless trailInTop is false"
         }
     },
@@ -222,17 +226,14 @@
             "rest": {
                 "ink": "muted-foreground",
                 "text": "text.help",
-                "note": "In the body face with tabular figures, 8 after the title: a count beside a title looks the same in every head (parts/section). The code face is for codes."
+                "note": "In the body face with tabular figures, 8 after the title. A count beside a title looks the same in every head (parts/section). The code face is for codes."
             }
         },
         "code": {"rest": {"ink": "muted-foreground", "text": "text.help", "note": "In the code face, on one line."}},
         "description": {"rest": {"ink": "muted-foreground", "text": "text.body"}},
         "meta": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
         "crumb": {
-            "rest": {
-                "ink": "muted-foreground",
-                "note": "In the trail's text.help; cut short when the trail runs out of room."
-            },
+            "rest": {"ink": "muted-foreground", "note": "In the trail's text.help, cut short if the trail has no room."},
             "hover": {"ink": "foreground", "note": "A crumb that is a link."}
         },
         "chevron": {"rest": {"ink": "faint"}},
@@ -264,22 +265,22 @@
     "appText": {
         "title": "The page's title, its code, count, description and meta.",
         "trail": "Every crumb's label.",
-        "actions": "Every action and item, which follow their context: on Jobs the button is New, not New job; an item's face may be shorter than its label, which names it."
+        "actions": "Every action and item. They follow their context: on Jobs the button is New, not New job. The face of an item may be shorter than the label that names it."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The header is a size container (@container/page-header): it lays out by its own width, 512 (@lg) for actions that fill, never by the window's.",
-            "Items fold into More by measuring their widths on the header itself (Toolbar, a ResizeObserver); More is Base UI's menu, each entry with the item's icon, its reason under it when shut, and its related ways.",
+            "The header is a size container (@container/page-header). It lays out by its own width, 512 (@lg) for actions that fill, never by the window's.",
+            "Items fold into More by their widths, which are measured on the header itself (Toolbar, a ResizeObserver). More is Base UI's menu. Each entry has the item's icon, its reason under it when it is disabled, and its related ways.",
             "The title is the page's h1, so Shell's routeKey moves focus to it after a route change.",
-            "A crumb is a Link, drawn as the app's LinkProvider says.",
-            "Inside a Shell, unless trailInTop is false, the header states its trail with useShellTrail(trail, { ends: 'ancestor' }) while it is mounted.",
-            "A cut-short title or code says the whole of it in the title attribute, on hover.",
+            "A crumb is a Link, drawn as the app's LinkProvider sets it.",
+            "Inside a Shell, unless trailInTop is false, the header gives its trail with useShellTrail(trail, { ends: 'ancestor' }) while it is mounted.",
+            "A title or code that is cut short has all of its text in its title attribute, which shows on hover.",
             "The back button's name shows in its tooltip."
         ],
         "sokkel-egui": [
             "PageHeader::show(ui, actions) lays the actions out from the row's end, right to left, so the app adds the primary one first.",
             "The width the header lays out by is the available rect's, as for every part that fills its container.",
-            "In a Shell the top bar is drawn before the page, so the trail the header states (in_shell) reaches the bar from the frame before; when it changes the frame is drawn again, so no frame shows the old trail (proposal f4)."
+            "In a Shell, the top bar is drawn before the page. Thus the trail that the header states (in_shell) reaches the bar from the frame before. When the trail changes, the frame is drawn again, so no frame shows the old trail (proposal f4)."
         ]
     }
 }

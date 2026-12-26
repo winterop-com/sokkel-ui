@@ -10,10 +10,10 @@
             "as_of": "d501ba6",
             "note": "The tree in the code face on 20 tall lines, folding under a 14 chevron, the key 16 in level with a leaf's, counts when folded 4 in from each bracket and grouped (1,200), the guide line, scalars inked by type (strings breaking at any character), open and limit with the step. Each node and the step is a Tab stop, Enter or Space pressing it, ringed on its own edge while it has the keyboard's focus; a node washes in hover under the pointer and the step underlines in primary-ink; the step names itself as a button. Words from the catalog (jsonTree.*) unless given (JsonTreeWords). A folded list says words.items, as sokkel-ui's JsonTree writes it (proposal f60)."
         },
-        "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "As its cells note says."},
+        "sokkel-tui": {"state": "built", "as_of": "f137bfe", "note": "It follows its cells note."},
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A JSON value as a tree that folds, in the code face: each list or object a line with a disclosure, its key and its opening bracket, open to a depth and folded below it, a folded one showing how many entries it holds; its entries one under the other behind a guide line; strings, numbers, booleans and null inked by type. An open list or object draws its first entries up to a limit and a step under them that draws as many more.",
+    "summary": "A JSON value as a tree that folds, in the code face. Each list or object is a line with a disclosure, its key and its opening bracket. The tree is open to a depth and folded below it. A folded list or object shows how many entries it has. Its entries are one under the other behind a guide line. Strings, numbers, booleans and null each have the ink of their type. An open list or object draws its first entries up to a limit. A step under them draws as many more.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/JsonTree.tsx (JsonTree, JsonTreeProps, JSON_TREE_WORDS, JSON_TREE_MESSAGES)",
@@ -26,21 +26,21 @@
         ]
     },
     "anatomy": {
-        "tree": "The whole tree: text.xs in the code face, lines 20 tall, taking the width it is given.",
-        "node": "A list or object's line: a button holding the disclosure, its key and its opening bracket; folded, the count (words.items of a list, words.keys of an object) and the closing bracket after it.",
-        "disclosure": "The chevron at the node's start, 14 square: pointing right while folded, turned 90 degrees down while open.",
-        "key": "An entry's name in an object, followed by a colon and a space. A list's entries have none.",
+        "tree": "The whole tree: text.xs in the code face, lines 20 tall. It takes the width that it is given.",
+        "node": "The line of a list or an object: a button with the disclosure, its key and its opening bracket. When folded, it also has the count (words.items of a list, words.keys of an object) and the closing bracket.",
+        "disclosure": "The chevron at the node's start, 14 square. It points right while folded, and is turned 90 degrees down while open.",
+        "key": "The entry's name in an object, with a colon and a space after it. List entries have none.",
         "bracket": "The opening and closing brackets, { } for an object and [ ] for a list.",
-        "count": "Folded only: how many entries the node holds between its brackets, 4 in from each: words.keys for an object, words.items for a list ([ 3 items ]), the number grouped as the locale groups it (1,200 items), as sokkel-ui's JsonTree writes it (sokkel-egui's proposal f60).",
-        "entries": "An open node's entries one under the other, 7 in from the node's start behind a 1px guide line, then 4 more.",
+        "count": "Folded only: how many entries the node has, between its brackets, 4 in from each. It is words.keys for an object and words.items for a list ([ 3 items ]). The number is grouped as the locale groups it (1,200 items), as sokkel-ui's JsonTree writes it (sokkel-egui's proposal f60).",
+        "entries": "The entries of an open node, one under the other. They are 7 in from the node's start to a 1px guide line, then 4 more.",
         "guide": "The 1px line in border down the open node's entries, under its disclosure.",
-        "leaf": "A string, number, boolean or null entry: 16 in, where a node's key starts after its disclosure, its key then its value.",
-        "string": "A string value in its quotes, breaking anywhere when longer than the room.",
+        "leaf": "A string, number, boolean or null entry: its key, then its value. It is 16 in, where a node's key starts after its disclosure.",
+        "string": "A string value in its quotes. It can break at any character when it is longer than the room.",
         "number": "A number value in tabular figures.",
         "boolean": "true or false.",
         "null": "null.",
         "close": "Under an open node's entries, 16 in from the node's start: its closing bracket.",
-        "step": "Under an open node's shown entries when more remain, 16 in: words.more with how many a press adds (the limit, or the rest when fewer), in the primary ink."
+        "step": "Under the drawn entries of an open node when more remain, 16 in, in the primary ink. It is words.more with the number that a press adds (the limit, or the rest if fewer remain)."
     },
     "standsOn": {"default": "card"},
     "alsoStandsOn": {"default": ["sidebar", "background"]},
@@ -49,12 +49,12 @@
         "open": {
             "type": "number",
             "default": 2,
-            "does": "How many levels deep lists and objects start open; deeper ones start folded."
+            "does": "How many levels of lists and objects are open at the start. Deeper levels are folded."
         },
         "limit": {
             "type": "number",
             "default": 100,
-            "does": "How many entries an open list or object draws before the step that draws as many more; at least 1."
+            "does": "How many entries an open list or object draws before the step, which draws as many more. It is at least 1."
         }
     },
     "sizes": {
@@ -67,24 +67,24 @@
         "entriesInset": {"value": 4, "note": "From the guide line to the entries."},
         "leafInset": {
             "value": 16,
-            "note": "A leaf's start, the closing bracket's and the step's: as far in as a node's key after its disclosure."
+            "note": "The start of a leaf, of the closing bracket and of the step: as far in as a node's key after its disclosure."
         },
         "line": {"value": 20, "note": "Each line's height."}
     },
     "states": {
-        "rest": {"means": "A node folded, a leaf, or the tree as it is drawn."},
+        "rest": {"means": "A folded node, a leaf, or the tree as it is drawn."},
         "open": {
-            "means": "A list or object unfolded: the disclosure turned down, its entries, the step when more remain, and its closing bracket on a line of its own.",
+            "means": "An open list or object. The disclosure is turned down, and the entries show. The step shows while more entries remain, and the closing bracket is on its own line.",
             "reached": "a press on the node, Enter or Space on it, open"
         },
-        "hover": {"means": "The pointer over a node or the step.", "reached": "pointer over"},
-        "focus": {"means": "Keyboard focus on a node or the step.", "reached": "Tab", "on": "keyboard"}
+        "hover": {"means": "The pointer is over a node or the step.", "reached": "pointer over"},
+        "focus": {"means": "Keyboard focus is on a node or the step.", "reached": "Tab", "on": "keyboard"}
     },
     "pieces": {
         "tree": {
             "rest": {
                 "text": "text.xs",
-                "note": "In typeface-mono; the ink of what it stands on for what no piece inks."
+                "note": "In typeface-mono. A piece with no ink of its own has the ink of the ground under it."
             }
         },
         "node": {
@@ -143,26 +143,26 @@
     "cells": {
         "rows": 1,
         "padX": 1,
-        "width": "Fills its container. A node or a leaf is one row; a string longer than the room wraps at any character onto rows under it, at its start's column.",
+        "width": "Fills its container. A node or a leaf is one row. A string longer than the room wraps at any character onto rows under it, from the column where it starts.",
         "density": "Nothing changes: a node is one row at both levels, with no blank rows.",
         "pieces": {
-            "tree": {"padX": 1, "note": "One column at its start kept for a top node's focus bar."},
+            "tree": {"padX": 1, "note": "It keeps one column at its start for a top node's focus bar."},
             "node": {
                 "rows": 1,
-                "note": "The disclosure, one blank column, the key and ': ' in foreground, the opening bracket in muted-foreground; folded, the count in faint 1 column in from each bracket, then the closing bracket. On hover, the node's cells on hover. Keyboard focus is focus-ring-start and focus-ring-end in ring in the cell beside each end."
+                "note": "The disclosure, one blank column, the key and ': ' in foreground, then the opening bracket in muted-foreground. When folded, the count is in muted-foreground 1 column in from each bracket, then comes the closing bracket. Under the pointer, the node's cells are on hover. Keyboard focus is focus-ring-start and focus-ring-end in ring in the cell beside each end."
             },
             "disclosure": {
                 "note": "chevron-right while folded, chevron-down while open, in muted-foreground: 2 columns with the blank after it (14 px)."
             },
             "entries": {
                 "padX": 2,
-                "note": "An open node's entries 2 columns in from its start: the guide in the first column, under the disclosure, a blank column, then each entry's row."
+                "note": "An open node's entries are 2 columns in from its start. The guide is in the first column, under the disclosure, then there is a blank column, then each entry's row."
             },
             "guide": {"note": "The box glyphs' down in border, one per row of the entries."},
             "leaf": {
                 "rows": 1,
                 "padX": 2,
-                "note": "2 columns in, where a node's key starts: the key and ': ' in foreground, then the value in its type's ink: strings kind-green-ink in their quotes, numbers kind-blue-ink, booleans kind-violet-ink, null muted-foreground."
+                "note": "2 columns in, where a node's key starts: the key and ': ' in foreground, then the value in the ink of its type. Strings are kind-green-ink in their quotes, numbers kind-blue-ink, booleans kind-violet-ink, and null muted-foreground."
             },
             "close": {
                 "rows": 1,
@@ -172,16 +172,16 @@
             "step": {
                 "rows": 1,
                 "padX": 2,
-                "note": "words.more in primary-ink, 2 columns in from the entries' start; keyboard focus as a node's."
+                "note": "words.more in primary-ink, 2 columns in from the entries' start. Its keyboard focus is as a node's."
             }
         },
         "glyphs": ["chevron-right", "chevron-down", "box", "focus-ring-start", "focus-ring-end"]
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Each node is a native button with aria-expanded; the chevron turns with a transform transition.",
-            "Each node holds whether it is open, and how many entries it shows, in its own state: a new value keeps them by the entries' keys.",
-            "className lays the tree out in its container."
+            "Each node is a native button with aria-expanded. The chevron turns with a transform transition.",
+            "Each node keeps in its own state whether it is open and how many entries it shows. A new value keeps both by the entries' keys.",
+            "className places the tree in its container."
         ],
         "sokkel-gpui": ["A long string wraps at its words."]
     },

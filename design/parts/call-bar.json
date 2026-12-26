@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c16 reads it: controls three columns, the rooms by the bar's own width (69 and 50 columns), floating or docked, Ctrl+D and Ctrl+E; the microphone and camera are sokkel-tui's own glyphs."
+            "note": "As proposal c16 reads it: controls of three columns, the rooms by the bar's own width (69 and 50 columns), floating or docked, Ctrl+D and Ctrl+E. The microphone and the camera are sokkel-tui's own glyphs."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The controls of a video or audio call, as a round bar floating over the call's picture (placement floating) or a strip docked across its foot (docked): the microphone and the camera, each a toggle with a chevron beside it opening the app's lists of devices with the chosen one checked; sharing the screen; reactions, a toggle that opens the reaction bar (parts/reaction-bar) in the bar's own surface, above its controls; raising a hand; more, the app's own rows; and Leave. A muted microphone and a camera turned off are drawn in the critical tone; sharing, a raised hand and open reactions are drawn pressed. Each control is offered only when its handler is given, and one of the bar's menus is open at a time. Every control is round, and a finger square below md. The bar measures its own room: under 576 the share and hand buttons move into more, and under 416 the device lists follow as submenus there, so the bar never widens the page.",
+    "summary": "The controls of a video or audio call. They are in a round bar that floats over the picture of the call (placement floating), or in a strip docked across its foot (docked). The controls are: the microphone and the camera, each a toggle with a chevron beside it that opens the app's lists of devices with the chosen one checked; the control that shares the screen; reactions, a toggle that opens the reaction bar (parts/reaction-bar) in the bar's own surface, above its controls; the control that raises a hand; more, which holds the app's own rows; and Leave. A muted microphone and a camera that is off are drawn in the critical tone. Sharing, a raised hand and open reactions are drawn pressed. The bar shows each control only when the app gives its handler, and only one of its menus is open at a time. Every control is round, and is a square touch target below md. The bar measures its own room. Under 576, share and raise hand move into more. Under 416, the device lists also move there, as submenus, so the bar never makes the page wider.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/CallBar.tsx",
@@ -35,19 +35,19 @@
         ]
     },
     "anatomy": {
-        "frame": "The bar's room, as wide as its container, centering the bar. Docked: a strip on the background ground with a 1px border rule along its top, padded 12 across and 8 down. Floating: no look of its own.",
-        "bar": "The bar's surface, its tray over its toolbar 6 apart. The toolbar is named words.label, the controls in a row 8 apart, centered, wrapping only where even the narrow room cannot hold them, never wider than the frame. Floating: on the popup's look (parts/select's popup: popover ground and ink, a 1px border-strong edge, elevation-pop), padded 6, fully round; while the tray is open its corners are half a control and its pad (density.control-lg / 2 + 6), round with the round controls inside it. Docked: no look of its own.",
-        "control": "One round control, density.control-lg square, a ghost button (parts/button) on the muted ground: the microphone, the camera, share, reactions, raise hand and more. Each is named by its word, which its tooltip says above it; a toggle that holds a state is aria-pressed.",
-        "microphone": "With onMutedChange: the microphone's toggle, named words.mute, or words.unmute while muted, a microphone (a struck microphone while muted). With microphones, joined to its devices chevron as one round control, the two halves flat where they meet. Its tooltip shows its key with shortcuts.",
-        "camera": "With onCameraOffChange: the camera's toggle, named words.cameraOff, or words.cameraOn while off, a video camera (struck while off), joined to its chevron as the microphone is.",
-        "devices": "With microphones or cameras, while the room holds them: the chevron after the microphone or the camera, named words.microphoneDevices or words.cameraDevices, 24 wide (32 below md) and as tall as a control, an up chevron 14; in the critical tone while its toggle is. Pressed, it opens a menu above it, menuOffset clear of the bar and cornered as the open bar is, padded 8 (parts/dropdown-menu) of each device list under its heading, the chosen device checked as a radio item, lists set apart by separators.",
+        "frame": "The room of the bar, as wide as its container, with the bar in the center. Docked, it is a strip on background with a 1px border rule along its top, padded 12 across and 8 down. Floating, it has no look of its own.",
+        "bar": "The bar's surface, with its tray over its toolbar, 6 apart. The toolbar is named words.label. Its controls are in a row 8 apart, centered, and never wider than the frame. They wrap only where even the narrow room cannot hold them. Floating, it has the look of the popup (parts/select's popup: popover ground and ink, a 1px border-strong edge, elevation-pop), is padded 6 and is fully round. While the tray is open, its corner is half a control plus its pad (density.control-lg / 2 + 6), round with the round controls in it. Docked, it has no look of its own.",
+        "control": "One round control, density.control-lg square: a ghost button (parts/button) on muted. The controls are the microphone, the camera, share, reactions, raise hand and more. Each is named by its word, which its tooltip shows above it. A toggle that keeps a state is aria-pressed.",
+        "microphone": "With onMutedChange: the microphone's toggle, named words.mute, or words.unmute while muted. Its icon is a microphone, with a line through it while muted. With microphones, it is joined to its devices chevron as one round control, and the two halves are flat where they meet. With shortcuts, its tooltip shows its key.",
+        "camera": "With onCameraOffChange: the camera's toggle, named words.cameraOff, or words.cameraOn while off. Its icon is a video camera, with a line through it while off. It is joined to its chevron as the microphone is.",
+        "devices": "With microphones or cameras, while the room can hold them: the chevron after the microphone or the camera, named words.microphoneDevices or words.cameraDevices. It is 24 wide (32 below md) and as tall as a control, with an up chevron of 14. It is in the critical tone while its toggle is. A press opens a menu above it, menuOffset clear of the bar, with the corners of the open bar, padded 8 (parts/dropdown-menu). In the menu, each device list is under its heading, the chosen device is checked as a radio item, and separators divide the lists.",
         "share": "With onSharingChange, in a wide room: words.share, a screen with an arrow, pressed while sharing.",
-        "reactions": "With onReact: words.reactions, a smile with a plus, pressed and expanded while the tray is open, which it controls (aria-controls). Pressed, it opens or closes the tray; a reaction given goes to onReact.",
+        "reactions": "With onReact: words.reactions, a smile with a plus. It is pressed and expanded while the tray is open, and it controls the tray (aria-controls). A press opens or closes the tray. onReact gets each reaction that the reader gives.",
         "hand": "With onHandRaisedChange, in a wide room: words.raiseHand, a hand, pressed while raised.",
-        "more": "While there is something to hold: words.more, an ellipsis, opening a menu above it (menuOffset clear of the bar, cornered as the open bar is, padded 8) of the device lists moved there (words.microphone, words.camera, as submenus), share and raise hand as check items, a separator, then the app's rows (check items while they toggle, with their icons).",
-        "leave": "With onLeave: the bar's last control, words.leave, a phone hung up on the critical ground; in a wide room a pill holding the icon and words.leave, 16 in at the sides; otherwise round with the icon alone.",
-        "tooltip": "Each control's name above it in the library's tooltip (parts/tooltip), with its key caps after it for the microphone and the camera while shortcuts are bound.",
-        "tray": "While the reactions are open: the reaction bar (parts/reaction-bar, unframed) in the bar's own surface, over its controls and centered, so the bar grows upward rather than a popover standing over the call. Focus goes to its first reaction; Escape there closes it with focus back on the reactions toggle, and so does a press outside the bar. Its full list (parts/emoji-picker's popover) opens above it menuOffset clear of the bar, cornered as the open bar is."
+        "more": "While there is something to put in it: words.more, an ellipsis. It opens a menu above it (menuOffset clear of the bar, with the corners of the open bar, padded 8). The menu has the device lists that moved there (words.microphone, words.camera, as submenus), share and raise hand as check items, a separator, then the app's rows (check items while they toggle, with their icons).",
+        "leave": "With onLeave: the last control of the bar, words.leave, a phone that is hung up, on critical. In a wide room it is a pill with the icon and words.leave, padded 16 at the sides. In other rooms it is round with the icon alone.",
+        "tooltip": "The name of each control, above it, in the library's tooltip (parts/tooltip). While shortcuts are bound, the key caps of the microphone and the camera are after their names.",
+        "tray": "While the reactions are open: the reaction bar (parts/reaction-bar, unframed) in the bar's own surface, over its controls and centered. Thus the bar grows upward, and no popover covers the call. Its first reaction gets the focus. Escape in it closes it, and the reactions toggle gets the focus again. A press outside the bar does the same. Its full list (parts/emoji-picker's popover) opens above it, menuOffset clear of the bar, with the corners of the open bar."
     },
     "standsOn": {
         "default": "background",
@@ -62,73 +62,83 @@
         "muted": {
             "type": "boolean",
             "default": false,
-            "does": "The microphone is muted: drawn in the critical tone, named words.unmute."
+            "does": "The microphone is muted. It is drawn in the critical tone and named words.unmute."
         },
-        "onMutedChange": {"type": "callback", "does": "Offers the microphone, called with the state a press asks for."},
+        "onMutedChange": {
+            "type": "callback",
+            "does": "Shows the microphone. It is called with the state that a press asks for."
+        },
         "microphones": {
             "type": "rows",
             "default": [],
-            "does": "The microphone's device lists ({ id, label, devices: [{ id, label }], selected?, onSelect }, such as the microphones and the speakers), offered from the chevron beside it.",
+            "does": "The device lists of the microphone ({ id, label, devices: [{ id, label }], selected?, onSelect }), such as the microphones and the speakers. The chevron beside the microphone opens them.",
             "sokkel-ui": "CallDeviceList"
         },
         "cameraOff": {
             "type": "boolean",
             "default": false,
-            "does": "The camera is off: drawn in the critical tone, named words.cameraOn."
+            "does": "The camera is off. It is drawn in the critical tone and named words.cameraOn."
         },
-        "onCameraOffChange": {"type": "callback", "does": "Offers the camera, called with the state a press asks for."},
+        "onCameraOffChange": {
+            "type": "callback",
+            "does": "Shows the camera. It is called with the state that a press asks for."
+        },
         "cameras": {
             "type": "rows",
             "default": [],
-            "does": "The camera's device lists, offered from the chevron beside it."
+            "does": "The device lists of the camera. The chevron beside the camera opens them."
         },
-        "sharing": {"type": "boolean", "default": false, "does": "The screen is shared: share drawn pressed."},
+        "sharing": {"type": "boolean", "default": false, "does": "The screen is shared, and share is drawn pressed."},
         "onSharingChange": {"type": "callback", "does": "Offers share."},
         "onReact": {
             "type": "callback",
-            "does": "Offers the reactions toggle, which stands the reaction bar over the bar; hears the emoji given and its English name."
+            "does": "Shows the reactions toggle, which opens the reaction bar over the controls. It is called with the emoji given and its English name."
         },
         "reactions": {
             "type": "rows",
-            "does": "The quick reactions the reaction bar offers, QUICK_REACTIONS by default (parts/reaction-bar)."
+            "does": "The quick reactions in the reaction bar, QUICK_REACTIONS by default (parts/reaction-bar)."
         },
         "reactionPicker": {
             "type": "node",
-            "does": "The reaction bar's full list's options: recent emoji, skin tone (parts/emoji-picker)."
+            "does": "The options of the reaction bar's full list: recent emoji, skin tone (parts/emoji-picker)."
         },
-        "handRaised": {"type": "boolean", "default": false, "does": "A hand is raised: raise hand drawn pressed."},
+        "handRaised": {
+            "type": "boolean",
+            "default": false,
+            "does": "A hand is raised, and raise hand is drawn pressed."
+        },
         "onHandRaisedChange": {"type": "callback", "does": "Offers raise hand."},
         "more": {
             "type": "rows",
             "default": [],
-            "does": "The app's rows in more: { id, label, icon?, onSelect, checked?, disabled? }; a row with checked is a check item.",
+            "does": "The app's rows in more: { id, label, icon?, onSelect, checked?, disabled? }. A row with checked is a check item.",
             "sokkel-ui": "CallBarItem"
         },
         "onLeave": {"type": "callback", "does": "Offers Leave."},
         "openMenu": {
             "values": ["microphone", "camera", "reactions", "more"],
-            "does": "Which of the bar's menus is open, one at a time, or none, when the app holds it (openMenu, defaultOpenMenu, onOpenMenuChange); opening one closes the other.",
+            "does": "Which menu of the bar is open, or none, when the app keeps it (openMenu, defaultOpenMenu, onOpenMenuChange). Only one is open at a time: when one opens, the other closes.",
             "sokkel-ui": "CallBarMenu"
         },
         "placement": {
             "values": ["floating", "docked"],
             "default": "floating",
-            "does": "floating: a round bar on the popup's look over the call's picture; docked: a strip across its foot on the background.",
+            "does": "floating: a round bar with the look of the popup, over the picture of the call. docked: a strip across its foot on background.",
             "sokkel-ui": "CallBarProps placement"
         },
         "shortcuts": {
             "default": false,
-            "does": "Binds the microphone's and the camera's keys while the bar is mounted: true for Mod+D and Mod+E (CALL_BAR_SHORTCUTS), or the app's own chords ({ microphone?, camera? }, false leaving one unbound). A bound key is said in its control's tooltip and aria-keyshortcuts, and listed in the shortcuts dialog under words.shortcutGroup.",
+            "does": "Binds the keys of the microphone and the camera while the bar is mounted. true binds Mod+D and Mod+E (CALL_BAR_SHORTCUTS). The app can also give its own chords ({ microphone?, camera? }), where false leaves one unbound. A bound key is in its control's tooltip and aria-keyshortcuts. The shortcuts dialog lists it under words.shortcutGroup.",
             "sokkel-ui": "CallBarShortcuts"
         }
     },
     "sizes": {
-        "frame": {"padX": 12, "padY": 8, "note": "Docked only; floating, the frame has no pad."},
+        "frame": {"padX": 12, "padY": 8, "note": "Docked only. Floating, the frame has no pad."},
         "bar": {
             "padX": 6,
             "padY": 6,
             "gap": 8,
-            "note": "The pad only when floating; the gap (between the controls) at both placements. Fully round (rounded-full) while the tray is closed; while it is open, corners of density.control-lg / 2 + 6."
+            "note": "The pad is only for floating. The gap (between the controls) is for both placements. The bar is fully round (rounded-full) while the tray is closed. While the tray is open, its corners are density.control-lg / 2 + 6."
         },
         "control": {
             "height": "density.control-lg",
@@ -136,14 +146,14 @@
             "icon": 16,
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "A circle. Joined to its devices chevron, its end half is square and it pads 4 at its start and 2 at its end."
+            "note": "A circle. When it is joined to its devices chevron, its end half is square, and it is padded 4 at its start and 2 at its end."
         },
         "devices": {
             "height": "density.control-lg",
             "width": 24,
             "icon": 14,
             "phoneMinHeight": "spacing-finger",
-            "note": "Square at its start, where it meets its toggle; round at its end. Below md at least 32 wide (min-w-8), a finger tall."
+            "note": "Square at its start, where it meets its toggle, and round at its end. Below md it is at least 32 wide (min-w-8) and as tall as a touch target."
         },
         "leave": {
             "height": "density.control-lg",
@@ -152,31 +162,31 @@
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
             "text": "text.action",
-            "note": "In a wide room a pill as wide as its icon and words.leave, 6 apart, padded 16; otherwise a circle density.control-lg square with the icon alone.",
+            "note": "In a wide room it is a pill as wide as its icon and words.leave, 6 apart, padded 16. In other rooms it is a circle, density.control-lg square, with the icon alone.",
             "gap": 6
         },
-        "tray": {"gap": 6, "note": "Between the tray and the controls, inside the bar's surface."}
+        "tray": {"gap": 6, "note": "Between the tray and the controls, in the bar's surface."}
     },
     "layout": {
         "midRoom": {
             "value": 576,
-            "note": "Below this width of the frame's own box (36rem), share and raise hand move into more as check items. Measured on the box, never the window."
+            "note": "Below this width of the frame's own box (36rem), share and raise hand move into more as check items. The width is that of the box, never of the window."
         },
         "narrowRoom": {
             "value": 416,
-            "note": "Below this width (26rem), the device lists move into more as submenus too, and Leave is round with its icon alone, as below midRoom."
+            "note": "Below this width (26rem), the device lists also move into more, as submenus. Leave is round with its icon alone, as below midRoom."
         },
         "menuOffset": {
             "value": 12,
-            "note": "The devices and more menus and the reactions' full list stand this far above the bar, clear of its pad and edge."
+            "note": "The devices and more menus and the full list of the reactions are this far above the bar, clear of its pad and edge."
         }
     },
     "states": {
         "rest": {
-            "means": "Every offered control at rest: the microphone on, the camera on, nothing shared, no hand raised, no menu open."
+            "means": "Every control that the bar shows is at rest: the microphone on, the camera on, nothing shared, no hand raised, no menu open."
         },
         "hover": {
-            "means": "The pointer is over a control: washed hover, its ink foreground; over Leave, the critical ground at 85 percent.",
+            "means": "The pointer is over a control: a hover ground, with its ink in foreground. Leave is on critical-hover.",
             "reached": "the pointer"
         },
         "focus": {
@@ -187,17 +197,17 @@
             "sokkel-ui": "focus-visible:outline-focus outline-offset-focus outline-ring, from Button"
         },
         "pressed": {
-            "means": "A toggle that is on: sharing, a raised hand, the reactions open. Washed primary at 12 percent in primary-ink, a 1 wide ring in primary at 60 percent around it.",
+            "means": "A toggle that is on: sharing, a raised hand, the reactions open. It has a primary ground at 12 percent, primary-ink, and a 1 wide ring around it in primary at 60 percent.",
             "reached": "sharing, handRaised, the reaction bar open",
             "sokkel-ui": "aria-pressed"
         },
         "open": {
-            "means": "A devices chevron or more while its menu is open: washed hover in foreground, as a ghost button's open state (parts/button).",
+            "means": "A devices chevron or more while its menu is open: a hover ground in foreground, as the open state of a ghost button (parts/button).",
             "reached": "a press on it, or openMenu",
             "sokkel-ui": "aria-expanded"
         },
         "off": {
-            "means": "The microphone muted or the camera off, its toggle and its chevron alike: washed critical at 15 percent in critical-ink.",
+            "means": "The microphone is muted or the camera is off. The toggle and its chevron both have a critical ground at 15 percent, in critical-ink.",
             "reached": "muted, cameraOff",
             "sokkel-ui": "data-off on the toggle; the chevron takes the same classes"
         }
@@ -207,7 +217,7 @@
             "rest": {
                 "ground": "background",
                 "rule": "border",
-                "note": "Docked: the background ground and a 1px border rule along its top. Floating: nothing of its own."
+                "note": "Docked: background, with a 1px border rule along its top. Floating: nothing of its own."
             }
         },
         "bar": {
@@ -215,7 +225,7 @@
                 "ground": "popover",
                 "edge": "border-strong",
                 "ink": "popover-foreground",
-                "note": "Floating: the popup's look, elevation-pop under it, fully round, or cornered round with its controls while the tray is open. Docked, no ground, edge or shadow of its own."
+                "note": "Floating: the look of the popup, with elevation-pop under it. It is fully round, or while the tray is open, its corners are round with its controls. Docked: no ground, edge or shadow of its own."
             }
         },
         "control": {
@@ -227,7 +237,7 @@
             "off+hover": {
                 "ground": "critical/25",
                 "ink": "critical-ink",
-                "note": "The off ink holds under the pointer, over the ghost button's hover ink."
+                "note": "The off ink stays while the pointer is over the control, in place of the ghost button's hover ink."
             }
         },
         "devices": {
@@ -245,27 +255,27 @@
     "keyboard": [
         {
             "keys": ["ArrowLeft", "ArrowRight"],
-            "does": "Moves to the bar's control before or after, each devices chevron included; it stops at the first and the last, as every list of choices does. A key from the tray's reaction bar or a menu over the bar is theirs.",
+            "does": "Moves to the control before or after, with each devices chevron included. It stops at the first and the last, as every list of choices does. The bar ignores a key from the reaction bar in the tray, or from a menu over the bar.",
             "when": "a control of the bar has focus"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Presses the control: turns a toggle, opens a devices menu, the tray or more, or leaves.",
+            "does": "Presses the control: turns a toggle, opens a devices menu, the tray or more, or leaves the call.",
             "when": "a control of the bar has focus"
         },
         {
             "keys": ["Mod+D"],
-            "does": "Mutes or unmutes the microphone, in a text input too.",
+            "does": "Mutes or unmutes the microphone. It also works in a text input.",
             "when": "shortcuts, with onMutedChange"
         },
         {
             "keys": ["Mod+E"],
-            "does": "Turns the camera off or on, in a text input too.",
+            "does": "Turns the camera off or on. It also works in a text input.",
             "when": "shortcuts, with onCameraOffChange"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the open menu or the reactions' tray, focus back on the control that opened it.",
+            "does": "Closes the open menu or the tray of the reactions. The control that opened it gets the focus again.",
             "when": "a menu or the tray of the bar is open"
         }
     ],
@@ -308,16 +318,16 @@
         "shortcutCamera": {"id": "callBar.shortcutCamera", "en": "Turn the camera on or off"}
     },
     "appText": {
-        "microphones": "Each device list's heading (Microphone, Speaker) and each device's label.",
-        "cameras": "Each device list's heading and each device's label.",
-        "more": "Each of the app's rows' label and icon.",
-        "reactionBar": "The reaction bar's words are parts/reaction-bar's, passed through words.reactionBar; its label is words.reactions unless given."
+        "microphones": "The heading of each device list (Microphone, Speaker) and the label of each device.",
+        "cameras": "The heading of each device list and the label of each device.",
+        "more": "The label and the icon of each of the app's rows.",
+        "reactionBar": "The words of the reaction bar are those of parts/reaction-bar, passed through words.reactionBar. Its label is words.reactions unless the app gives one."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The room is measured with a ResizeObserver on the frame's own box, in rem of the root's font size; a box not laid out yet (0 wide) keeps the room it had, so a server drawing is the wide one.",
-            "The devices and more menus are Base UI's Menu (parts/dropdown-menu), opening on top; they take Escape and a press outside and put focus back on the trigger. The tray is the bar's own: a pointerdown outside the bar (and outside the full list's popover) closes it.",
-            "The keys are bound through useShortcuts (inFields 'inputs'), so the shortcuts dialog lists them; Mod is Cmd on a Mac and Ctrl elsewhere, written as the device writes keys."
+            "A ResizeObserver measures the room on the frame's own box, in rem of the root's font size. A box that has no layout yet (0 wide) keeps the room it had, so a server draws the wide one.",
+            "The devices and more menus are Base UI's Menu (parts/dropdown-menu), and they open on top. Escape or a press outside closes them, and the trigger gets the focus again. The tray is the bar's own: a pointerdown outside the bar (and outside the popover of the full list) closes it.",
+            "useShortcuts (inFields 'inputs') binds the keys, so the shortcuts dialog lists them. Mod is Cmd on a Mac and Ctrl elsewhere, written as the device writes keys."
         ]
     }
 }

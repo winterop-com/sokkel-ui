@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "62cce70",
-            "note": "Slide::new() with kicker, headline and body, on the stage's canvas (Stage, SlideCanvas and SlideView: 1024 by 576 fitted and centered in the stage, every length and type size multiplied by the canvas's scale, proposal f30): padded 48, the kicker and the headline (text.display at 600 in slide.base.rest.headline, balanced) 8 apart at the top, and the body 32 under them, a Ui the app draws in spanning the rest of the slide with the view's scale. The stage is the terminal ground in the dark scheme in either scheme, a theme scope of its own, rounded by radius-surface. A screen reader reads the kicker and the headline, a heading at level 2 as the web's h2, inside the stage's group, before the body the app draws there."
+            "note": "Slide::new() has kicker, headline and body, on the stage's canvas (Stage, SlideCanvas and SlideView). The canvas is 1024 by 576, fitted and centered in the stage, and every length and type size is multiplied by its scale (proposal f30). The slide is padded 48. The kicker and the headline (text.display at 600 in slide.base.rest.headline, balanced) are 8 apart at the top, and the body is 32 under them. The body is a Ui that the app draws in, across the rest of the slide, with the view's scale. The stage is the terminal ground in the dark scheme, whatever the scheme of the app. It is a theme scope of its own, rounded by radius-surface. A screen reader reads the kicker and the headline, a heading at level 2 as the web's h2. They are inside the stage's group, before the body that the app draws there."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "As its cells note reads it (c109): the stage, the largest 16:9 a room holds, centered (stage_rect), wearing the dark scheme in either scheme on deck.base.rest.stage; the 1024 by 576 px canvas laid over its cells (Canvas), the padding and the gaps keeping their share of it; Slide, the kicker and the headline at the top, the headline bold and balanced in slide.base.rest.headline, the body under them and 32 px on the app's to draw in the stage's look (Slide::content, Slide::body, Slide::look), told the deck's step; SlideContent, what a deck draws on its stage."
+            "note": "As its cells note reads it (c109), the stage is centered, the largest 16:9 that a room holds (stage_rect). Its ground is deck.base.rest.stage, in the dark scheme, whatever the scheme of the app. The 1024 by 576 px canvas is laid over its cells (Canvas), and the padding and the gaps keep their share of it. Slide has the kicker and the headline at the top, with the headline bold and balanced in slide.base.rest.headline. The body is 32 px under them, for the app to draw in the stage's look (Slide::content, Slide::body, Slide::look), and gets the deck's step. SlideContent is what a deck draws on its stage."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A free slide: an optional kicker and headline at its top and the rest of the stage the app's, for a chart, a table or a picture of its own. A chart from the charts package goes in as children; the stage is dark in its own theme scope, so the chart reads the dark tokens.",
+    "summary": "A free slide: an optional kicker and headline at its top, with the rest of the stage for the app. The app puts a chart, a table or a picture of its own there. A chart from the charts package goes in as children. The stage is dark in its own theme scope, so the chart reads the dark tokens.",
     "sources": {
         "sokkel-ui": ["packages/presentation/src/Slide.tsx", "packages/presentation/src/slide-look.ts"],
         "sokkel-gpui": [
@@ -26,10 +26,10 @@
         ]
     },
     "anatomy": {
-        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the body taking the rest, 32 apart.",
-        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "headline": "The large line, the app's: text.display (48) at 600 in terminal-foreground, balanced.",
-        "body": "The app's children, filling the rest of the slide (a positioned column, so a chart sized to its box fills it)."
+        "container": "The slide, which fills the stage, padded 48 on every side, on the terminal ground. It is a column: the header, then the body, which takes the rest, 32 apart.",
+        "kicker": "The small line over the headline, which the app gives: a kicker part, in the accent, in capitals.",
+        "headline": "The large line, which the app gives: text.display (48) at 600 in terminal-foreground, balanced.",
+        "body": "The app's children, which fill the rest of the slide. It is a positioned column, so a chart sized to its box fills it."
     },
     "standsOn": {"default": "terminal"},
     "options": {
@@ -41,21 +41,21 @@
     "pieces": {"headline": {"rest": {"ink": "terminal-foreground", "weight": 600}}},
     "appText": {"kicker": "The small line.", "headline": "The large line."},
     "cells": {
-        "width": "The stage: the largest 16:9 its room holds, w columns wide and round(w × 9 / 32) rows tall (index.json's picture rule, a column 8.4 px and a row twice as tall), centered in what is left. A slide's lengths are read on the 1024 by 576 px canvas laid over the stage's cells, so they keep their share of it as the web's scaled canvas does: across, round(px × columns / 1024) columns, at least one where the length is not 0; down, round(px × rows / 576) rows, none under 12 px and at least one from it. The 48 padding is four columns and two rows on an 80-column stage.",
+        "width": "The stage is the largest 16:9 that its room holds: w columns wide and round(w × 9 / 32) rows tall (index.json's picture rule, a column 8.4 px and a row twice as tall). It is centered in the room. A slide's lengths are read on the 1024 by 576 px canvas laid over the stage's cells. Thus they keep their share of it, as on the web's scaled canvas. Across, a length is round(px × columns / 1024) columns, and at least one where the length is not 0. Down, it is round(px × rows / 576) rows: none under 12 px, and at least one from 12 px. The 48 padding is four columns and two rows on an 80-column stage.",
         "density": "Nothing changes.",
         "pieces": {
             "container": {
-                "note": "On deck.base.rest.stage's ground and ink, in the dark scheme whatever the page's, as the web's stage wears it."
+                "note": "On deck.base.rest.stage's ground and ink, in the dark scheme whatever the page's scheme, as on the web's stage."
             },
             "kicker": {"note": "parts/kicker's one row."},
             "headline": {
-                "note": "A cell has one size: the page title's role (bold) in slide.base.rest.headline's ink, wrapped over the frame's width and balanced as text-wrap: balance balances it, each row as short as the fewest rows allow. The kicker stands on the row over it (8 px is no row)."
+                "note": "A cell has one size, so the headline is the page title's role (bold) in slide.base.rest.headline's ink. It is wrapped over the frame's width and balanced as text-wrap: balance balances it. Each row is as short as the fewest rows allow. The kicker is on the row over it (8 px is no row)."
             },
             "body": {
-                "note": "The cells under the header and 32 px of the canvas: the app draws in them in the stage's look (principle 21), told the deck's step."
+                "note": "The cells under the header and 32 px of the canvas. The app draws in them in the stage's look (principle 21), and gets the deck's step."
             }
         },
-        "note": "Every slide layout lays its lengths on this canvas and wears the stage's dark scheme. From sokkel-tui's proposal, section c109."
+        "note": "Every slide layout puts its lengths on this canvas and has the stage's dark scheme. From sokkel-tui's proposal, section c109."
     },
     "rendererSpecific": {
         "sokkel-ui": ["The presentation package never imports the charts package: the app puts a Chart in as children."],
@@ -64,7 +64,7 @@
             "Slide::body hands the app a Ui spanning the room left on the screen and the SlideView with its scale, so a chart lays itself out at the size it is drawn rather than at the canvas's size and scaled."
         ],
         "sokkel-gpui": [
-            "gpui scales no element, so a slide is drawn at its room's size, every length on it through SlideView::px, and its lines break as at 1024 by 576."
+            "gpui scales no element, so a slide is drawn at its room's size, with every length on it through SlideView::px. Its lines break as at 1024 by 576."
         ]
     },
     "states": {"rest": {"means": "The slide on the stage."}},

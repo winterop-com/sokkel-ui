@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "Kicker::new(words).tone(VideoOverlayTone) in the four tones, its ink from kicker.<tone>.rest.container: text.base at 500, in capitals, letter-spaced as the eyebrow role, at the stage's scale (Kicker::show(ui, view)), named as a label to a screen reader. Every slide layout draws its kicker with it."
+            "note": "Kicker::new(words).tone(VideoOverlayTone) has the four tones, with its ink from kicker.<tone>.rest.container. It is text.base at 500, in capitals, letter-spaced as the eyebrow role, at the stage's scale (Kicker::show(ui, view)). To a screen reader it is a label. Every slide layout draws its kicker with it."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "Kicker: one row of the words in capitals at the eyebrow role (500 bold in a cell) in kicker.<tone>.rest.container's ink, the four tones, cut with the ellipsis where the room is narrower; the 0.18em letter spacing is not drawn. Every slide layout's kicker is it, and the lower third's and the chapter badge's titles read the same."
+            "note": "Kicker is one row of the words in capitals at the eyebrow role (500 is bold in a cell). It has the four tones, in the ink of kicker.<tone>.rest.container, and is cut with an ellipsis if there is no room. The 0.18em letter spacing is not drawn. Every slide layout draws its kicker with it. The titles of the lower third and the chapter badge look the same."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The small line over a slide's headline, as a broadcast title has one: letter-spaced as the eyebrow role is, in capitals, at 500, in the accent's ink on the terminal ground or a tone's. Every slide layout draws its kicker with it, and a lower third's kicker reads the same.",
+    "summary": "The small line over the headline of a slide, as a broadcast title has one. It is letter-spaced as the eyebrow role is, in capitals, at 500. Its ink is the accent's on the terminal ground, or a tone's. Every slide layout draws its kicker with it, and the kicker of a lower third looks the same.",
     "sources": {
         "sokkel-ui": [
             "packages/presentation/src/Kicker.tsx",
@@ -30,7 +30,7 @@
         ]
     },
     "anatomy": {
-        "container": "One line of the app's words at text.base (16 on the stage), at 500, in capitals, letter-spaced 0.18em, in the tone's ink."
+        "container": "One line of the app's words at text.base (16 on the stage), at 500, in capitals. It is letter-spaced 0.18em, in the ink of the tone."
     },
     "standsOn": {"default": "terminal"},
     "options": {
@@ -38,10 +38,10 @@
         "tone": {
             "values": ["primary", "neutral", "warning", "critical"],
             "default": "primary",
-            "does": "The ink: the theme's accent on the terminal ground, or plain, worrying or bad news, as lower-third's tones; each reads at 4.5:1 on the terminal ground."
+            "does": "The ink: the theme's accent on the terminal ground, or the ink of plain, worrying or bad news, as the tones of lower-third. Each has 4.5:1 on the terminal ground."
         }
     },
-    "states": {"rest": {"means": "The line drawn."}},
+    "states": {"rest": {"means": "The line is drawn."}},
     "variants": {
         "primary": {"rest": {"ink": "terminal-accent"}},
         "neutral": {"rest": {"ink": "terminal-foreground"}},
@@ -54,10 +54,10 @@
     "appText": {"children": "The kicker's words."},
     "cells": {
         "rows": 1,
-        "width": "Its words in capitals, cut with the ellipsis where its room is narrower.",
+        "width": "Its words in capitals, cut with the ellipsis if there is no room.",
         "pieces": {
             "container": {
-                "note": "The eyebrow role, its 500 bold in a cell, in kicker.<tone>.rest.container's ink. The 0.18em letter spacing is not drawn: a cell grid spaces no letters."
+                "note": "The eyebrow role (its 500 is bold in a cell), in kicker.<tone>.rest.container's ink. The 0.18em letter spacing is not drawn, because a cell grid puts no space between letters."
             }
         },
         "glyphs": ["ellipsis"],
@@ -65,7 +65,7 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Its ink is lower-third's tone classes (VIDEO_OVERLAY_TONE_CLASSES), so a slide's kicker and a lower third's match."
+            "Its ink comes from lower-third's tone classes (VIDEO_OVERLAY_TONE_CLASSES), so the kicker of a slide and the kicker of a lower third are the same."
         ]
     },
     "keyboard": [],

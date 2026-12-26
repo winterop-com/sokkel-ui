@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "23c7545",
-            "note": "BarGauge with GaugeBar (crates/core/src/dashboard/chart.rs) in the dashboard panel's frame: range, thresholds, color (chart-2), unit, decimals and format (FigureFormat). A row a reading, no blank rows: the name in muted-foreground at most 11 columns (and a third of the body) cut with the ellipsis, a column, the track in the meter's track paint (its rule in sixteen colors, without color and in ASCII), the bar in bar-levels' left eighths in the reading's step color (bar_run), a column, the figure right-aligned in that color in a column 5 wide at least; gradient and basic both flat. decimals left out writes formatValue's places (format_figure); a missing reading is the dash in the first step's color. BarGauge::bar_at and BarGauge::say put the reading under the pointer in the status line."
+            "note": "BarGauge with GaugeBar (crates/core/src/dashboard/chart.rs) in the dashboard panel's frame: range, thresholds, color (chart-2), unit, decimals and format (FigureFormat). Each reading is one row, with no blank rows. The name is in muted-foreground, at most 11 columns (and a third of the body), cut with the ellipsis, with a column after it. The track is in the meter's track paint (its rule in sixteen colors, without color and in ASCII). The bar is in bar-levels' left eighths in the reading's step color (bar_run), with a column after it. The figure is right-aligned in that color, in a column at least 5 wide. gradient and basic are both flat. If decimals is not given, the figure has formatValue's places (format_figure). A missing reading is the dash in the first step's color. BarGauge::bar_at and BarGauge::say put the reading under the pointer in the status line."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A dashboard panel of readings as bars against one scale from min to max, a row a reading: its name, a track filled as far as the reading, and its figure, the bar and the figure in the color its thresholds give it (workers' load, jobs' failure rates). gradient fades each bar in from the track; basic fills it flat. A missing reading writes the dash over an empty track. It stands in the dashboard panel's frame (parts/dashboard-panel), its rows setting the body's height; it draws no chart, so it has no export and no data view.",
+    "summary": "A dashboard panel that shows readings as bars against one scale from min to max. Each reading has a row: its name, a track that is filled as far as the reading, and its figure. The bar and the figure take the color that the thresholds give the reading (the load of workers, the failure rates of jobs). gradient fades each bar in from the track, and basic fills it flat. A missing reading shows the dash over an empty track. The part is in the frame of the dashboard panel (parts/dashboard-panel), and its rows set the height of the body. It draws no chart, so it has no export and no data view.",
     "sources": {
         "sokkel-ui": [
             "packages/charts/src/dashboard/BarGauge.tsx",
@@ -33,99 +33,105 @@
         ]
     },
     "anatomy": {
-        "frame": "The dashboard panel's frame around it (parts/dashboard-panel), spanning span of the dashboard grid's columns, the body as tall as its rows (fit). No export and no data view; its title, subtitle, info, actions, menu, expand, loading, empty, failed and stale are the frame's.",
-        "list": "The readings, a row each in the order given, 6 apart, 4 over the first and under the last.",
-        "row": "A grid of three columns 8 apart, centered down, at text.xs: the name (at most 96 wide), the track (the rest), the figure (as wide as it needs). The row's color is the reading's: the color token of the threshold step it reaches, else color (chart-2).",
-        "name": "The reading's name in the code face, muted-foreground, cut short with an ellipsis.",
-        "track": "A meter, 16 tall, its corners a share of the radius (0.4, as a bar's in parts/chart), on muted, clipping; named the reading's name, its min, max and value given (role meter).",
-        "bar": "From the track's start as far as the reading's share of min to max (shareOn, kept between 0 and 1), its corners the track's. basic: flat in the row's color. gradient (the default): from the row's color at 30 percent at its start to the color at its end, across the bar's own width. A missing reading draws none.",
-        "figure": "The reading written by format, else with decimals and grouped thousands (en-US) and the unit after it, at least 40 wide and right-aligned, in the code face at weight 450 with tabular figures, in the row's color; a missing reading is the dash."
+        "frame": "The frame of the dashboard panel around it (parts/dashboard-panel). It spans span of the dashboard grid's columns, and its body is as tall as its rows (fit). It has no export and no data view. Its title, subtitle, info, actions, menu, expand, loading, empty, failed and stale are the frame's.",
+        "list": "The readings, one row for each in the order given, 6 apart, 4 over the first and under the last.",
+        "row": "A grid of three columns 8 apart, centered down, at text.xs: the name (at most 96 wide), the track (the rest), the figure (as wide as it needs). The row's color is the color token of the threshold step that the reading reaches. If there is none, it is color (chart-2).",
+        "name": "The reading's name in the code face, muted-foreground, cut with an ellipsis.",
+        "track": "A meter, 16 tall, on muted. Its corners are a share of the radius (0.4, as those of a bar in parts/chart), and it clips what is in it. It has the role meter, with the reading's name as its name, and its min, max and value.",
+        "bar": "It goes from the track's start as far as the reading's share of min to max (shareOn, kept between 0 and 1), and its corners are the track's. basic is flat in the row's color. gradient (the default) goes from the row's color at 30 percent at its start to the full color at its end, across the bar's own width. A missing reading draws no bar.",
+        "figure": "The reading as format writes it. Without format, it has decimals and grouped thousands (en-US), with the unit after it. It is at least 40 wide and right-aligned, in the code face at weight 450 with tabular figures, in the row's color. A missing reading is the dash."
     },
     "standsOn": {"default": "card"},
     "options": {
-        "bars": {"type": "rows", "does": "The readings, [{ name, value }], a figure or null each."},
+        "bars": {"type": "rows", "does": "The readings, [{ name, value }]. Each value is a figure or null."},
         "min": {"type": "number", "default": 0, "does": "Where every track starts."},
         "max": {"type": "number", "default": 100, "does": "Where every track ends."},
         "thresholds": {
             "type": "rows",
-            "does": "A threshold scale ([{ value?, color }], a color token each): each reading takes the color of the step it reaches. The same scale colors a stat tile or a gauge (parts/stat-panel, parts/gauge-panel)."
+            "does": "A threshold scale ([{ value?, color }], with a color token for each). Each reading takes the color of the step that it reaches. The same scale colors a stat tile or a gauge (parts/stat-panel, parts/gauge-panel)."
         },
-        "color": {"type": "text", "default": "chart-2", "does": "The bars' color token where there are no thresholds."},
+        "color": {
+            "type": "text",
+            "default": "chart-2",
+            "does": "The color token of the bars where there are no thresholds."
+        },
         "unit": {"type": "text", "does": "Written after each figure, where format does not write it."},
         "decimals": {
             "type": "number",
-            "does": "Places each figure is written with (formatValue, en-US): when omitted, none for a whole figure or one of 100 or more, else one."
+            "does": "The number of decimal places of each figure (formatValue, en-US). If it is not given, a whole figure or a figure of 100 or more has none, and any other figure has one."
         },
-        "format": {"type": "callback", "does": "Writes each figure, unit and all, in place of decimals and unit."},
+        "format": {"type": "callback", "does": "Writes each figure with its unit, in place of decimals and unit."},
         "mode": {
             "values": ["gradient", "basic"],
             "default": "gradient",
-            "does": "gradient fades each bar in from the track, from its color at 30 percent to the color; basic fills it flat.",
+            "does": "gradient fades each bar in from the track, from its color at 30 percent to the full color. basic fills it flat.",
             "sokkel-ui": "BarGaugeProps mode"
         },
         "span": {
             "values": ["sixth", "quarter", "third", "half", "two-thirds", "full"],
             "default": "third",
-            "does": "How many of the dashboard grid's columns the panel spans (SPAN in DashboardGrid).",
+            "does": "How many columns of the dashboard grid the panel spans (SPAN in DashboardGrid).",
             "sokkel-ui": "BarGaugeProps span (PanelSpan)"
         },
         "frame": {
             "type": "node",
-            "does": "The frame's options, passed through: title, subtitle, info, actions, menu, loading, empty, error with technical and onRetry, stale, fullscreen, expanded with onExpandedChange, and words (parts/dashboard-panel). No figure, file or data view; whether an expanded panel's window takes the screen is the app's window's (sokkel-egui's proposal f77)."
+            "does": "The frame's options, passed through: title, subtitle, info, actions, menu, loading, empty, error with technical and onRetry, stale, fullscreen, expanded with onExpandedChange, and words (parts/dashboard-panel). There is no figure, file or data view. The app's window decides if the window of an expanded panel fills the screen (sokkel-egui's proposal f77)."
         }
     },
     "sizes": {
-        "list": {"padY": 4, "gap": 6, "note": "Rows 6 apart, 4 over the first and under the last."},
-        "row": {"gap": 8, "text": "text.xs", "note": "The name's column at most 96 wide (layout.nameWidth)."},
+        "list": {"padY": 4, "gap": 6, "note": "The rows are 6 apart, with 4 over the first and under the last."},
+        "row": {"gap": 8, "text": "text.xs", "note": "The name's column is at most 96 wide (layout.nameWidth)."},
         "track": {"height": 16}
     },
     "layout": {
         "nameWidth": {
             "value": 96,
-            "note": "The name's column at most this wide (minmax(0, 6rem)); a longer name is cut short."
+            "note": "The name's column is at most this wide (minmax(0, 6rem)). A longer name is cut with an ellipsis."
         },
         "figureMinWidth": {
             "value": 40,
-            "note": "The figure at least this wide (min-w-10), right-aligned, so the tracks of one panel end together."
+            "note": "The figure is at least this wide (min-w-10) and right-aligned, so the tracks of one panel end together."
         },
         "trackCorner": {
             "value": 0.4,
-            "note": "The track's and the bar's corners, this share of the radius token (calc(var(--radius) * 0.4)), as a bar's in a chart (parts/chart markCorner)."
+            "note": "The corners of the track and of the bar are this share of the radius token (calc(var(--radius) * 0.4)), as those of a bar in a chart (parts/chart markCorner)."
         },
         "gradientFrom": {
             "value": 0.3,
-            "note": "gradient: the bar's start, the row's color at this share over the track (color-mix(in oklab, tone 30%, transparent))."
+            "note": "With gradient, the bar starts in the row's color at this share over the track (color-mix(in oklab, tone 30%, transparent))."
         }
     },
     "cells": {
         "width": "parts/dashboard-panel's body: each row fills it.",
-        "density": "No blank rows between readings at either density.",
+        "density": "There are no blank rows between readings at either density.",
         "pieces": {
             "row": {
                 "rows": 1,
-                "note": "A row a reading, no blank rows between: its name, a column, the track, then its figure at the end. From sokkel-tui's proposal c36 (open questions, C36, 7)."
+                "note": "One row for each reading, with no blank rows between them: its name, a column, the track, then its figure at the end. From sokkel-tui's proposal c36 (open questions, C36, 7)."
             },
             "name": {
-                "width": "11 columns at most (96 px, 6rem), cut with the ellipsis.",
+                "width": "At most 11 columns (96 px, 6rem), cut with the ellipsis.",
                 "note": "In muted-foreground."
             },
             "track": {
-                "note": "The rest of the row between the name and the figure, in the meter's track paint (its rule in sixteen colors, without color and in ASCII, as the stat tile's meter)."
+                "note": "The rest of the row between the name and the figure, in the meter's track paint (its rule in sixteen colors, without color and in ASCII, as the meter of the stat tile)."
             },
             "bar": {
-                "note": "In bar-levels' left blocks, eighths of a cell, in the reading's step color, from the track's start as far as its share. gradient and basic both draw flat, since a cell does not mix (principle 20)."
+                "note": "In the left blocks of bar-levels, eighths of a cell, in the reading's step color, from the track's start as far as its share. gradient and basic both draw flat, because a cell does not mix (principle 20)."
             },
             "figure": {
                 "width": "5 columns at least (min-w-10), right-aligned.",
-                "note": "In the reading's step color; with no figure the missing glyph, over an empty track."
+                "note": "In the reading's step color. If there is no figure, it is the missing glyph, over an empty track."
             }
         },
         "glyphs": ["bar-levels", "rule", "missing"]
     },
     "states": {
-        "rest": {"means": "Each reading's bar as far as its share, it and its figure in its step's color."},
+        "rest": {
+            "means": "Each reading's bar goes as far as its share. The bar and the figure are in the color of its step."
+        },
         "noData": {
-            "means": "A missing reading: the dash for its figure, an empty track.",
+            "means": "A missing reading: the dash for its figure, and an empty track.",
             "reached": "a bar's value null"
         }
     },
@@ -135,14 +141,14 @@
         "bar": {
             "rest": {
                 "ground": "chart-2",
-                "note": "Shown for the default color, chart-2, as basic draws it: the reading's color token at run time (thresholdColor, tokenVar). gradient draws it from chart-2/30 at its start to chart-2 at its end."
+                "note": "Shown for the default color, chart-2, as basic draws it. At run time it is the reading's color token (thresholdColor, tokenVar). gradient draws it from chart-2/30 at its start to chart-2 at its end."
             }
         },
         "figure": {
             "rest": {
                 "ink": "chart-2",
                 "weight": 450,
-                "note": "The reading's color, set at run time; the code face, tabular figures."
+                "note": "The reading's color, set at run time, in the code face with tabular figures."
             },
             "noData": {"note": "The dash, in the first step's color."}
         }
@@ -157,9 +163,9 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "BarGauge draws no Chart: each row is markup in ChartFrame with fit, so the frame offers no export and no data view.",
-            "The row's color is set at run time as the CSS variable --tone from the token the scale picks (tokenVar), so neither the bar nor the figure is a resolved paint; the gradient is a linear-gradient of it.",
-            "Each track is an element with role meter, named by the reading's name, with aria-valuemin, aria-valuemax and aria-valuenow."
+            "BarGauge draws no Chart. Each row is markup in ChartFrame with fit, so the frame offers no export and no data view.",
+            "The row's color is set at run time as the CSS variable --tone, from the token that the scale picks (tokenVar). Thus neither the bar nor the figure is a resolved paint. The gradient is a linear-gradient of it.",
+            "Each track is an element with role meter. Its name is the reading's name, and it has aria-valuemin, aria-valuemax and aria-valuenow."
         ]
     },
     "drift": []

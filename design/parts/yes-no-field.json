@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
-            "note": "YesNoField over Field: Yes and No as a Segmented at md (a finger tall on a phone), the chosen answer on input/50 in dark; Not answered beside them while unanswered, and Clear, a ghost sm button with the eraser, once answered unless required; yes_only; required with the star or the word; description and help; error and issues edging the choice in the worst tone at 80 percent, with the issue mark or issues below, issue_open held from outside and an action answered in FieldOutput::action; enabled(false) fading the choice out of the tab order with Clear shut; reason."
+            "note": "YesNoField is over Field. Yes and No are a Segmented at md (a finger tall on a phone), with the selected answer on input/50 in dark. Not answered is beside them while unanswered. Clear, a ghost sm button with the eraser, is there when answered unless required. It has yes_only, required with the star or the word, description and help. error and issues edge the choice in the worst tone at 80 percent, with the issue mark or with issues below. The app keeps issue_open, and FieldOutput::action answers an action. enabled(false) fades the choice, removes it from the tab order and disables Clear. It has reason."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As its cells note says; disabled, the answer is told by its bold alone, the chosen option having no faded form (c12)."
+            "note": "It follows its cells note. When disabled, only bold shows the answer, because the selected option has no faded form (c12)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A question answered yes or no that may also be left unanswered: Yes and No side by side, neither chosen until one is, and Clear beside them once answered, which takes the answer back, so an optional question never has to keep a No it was not given. While unanswered it says so. A required question has no Clear, and yesOnly offers Yes alone, for a question that keeps no No. The label, help and issue mark are parts/text-field's: a form never changes height (principle 12).",
+    "summary": "A question that is answered yes or no, and that can also be left unanswered. Yes and No are side by side, and neither is selected until the reader selects one. After an answer, Clear is beside them, and it removes the answer. Thus an optional question never has to keep a No that the reader did not give. While the question is unanswered, the field says so. A required question has no Clear. yesOnly offers Yes alone, for a question that keeps no No. The label, help and issue mark are parts/text-field's, so a form never changes height (principle 12).",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/YesNoField.tsx",
@@ -33,27 +33,27 @@
     },
     "anatomy": {
         "field": "parts/text-field's frame around the choice: the label with its required mark, the description, the help under it, and the issue mark with its popover.",
-        "choice": "Yes and No as one segmented control (the track look at md), named by the field's label; the label points at it.",
-        "option": "Yes or No: a button pressed (aria-pressed) while it is the answer; neither is pressed while unanswered.",
+        "choice": "Yes and No as one segmented control (the track look at md), named by the field's label, which points at it.",
+        "option": "Yes or No: a button that is pressed (aria-pressed) while it is the answer. Neither is pressed while unanswered.",
         "unanswered": "While unanswered: words.unanswered beside the choice, 8 after it.",
-        "clear": "Once answered, unless required: parts/button's ghost at sm with an eraser and words.clear, 8 after the choice; it takes the answer back."
+        "clear": "When answered, unless required: parts/button's ghost at sm with an eraser and words.clear, 8 after the choice. It removes the answer."
     },
     "standsOn": {"default": "background", "choice": "background", "option": "muted", "clear": "background"},
     "options": {
         "value": {
             "type": "text",
-            "does": "The answer: yes, no, or none while unanswered; held from outside with onValueChange.",
+            "does": "The answer: yes, no, or none while unanswered. The app keeps it, with onValueChange.",
             "sokkel-ui": "value (true, false or null), onValueChange"
         },
         "required": {
             "type": "boolean",
             "default": false,
-            "does": "Marks the label with the star (parts/text-field) and takes away Clear."
+            "does": "Marks the label with the star (parts/text-field) and removes Clear."
         },
         "yesOnly": {
             "type": "boolean",
             "default": false,
-            "does": "Offers Yes alone, for a question whose No is never kept: unanswered stands for it."
+            "does": "Offers Yes alone, for a question whose No is never kept. Unanswered is then in place of No."
         },
         "description": {"type": "node", "does": "Between the label and the choice: what the question asks."},
         "help": {"type": "node", "does": "Under the choice."},
@@ -61,20 +61,20 @@
             "type": "text",
             "does": "Why the answer is refused, as one critical issue (parts/text-field's issues)."
         },
-        "issues": {"type": "rows", "does": "The app's issues: parts/text-field's issue mark says the worst."},
+        "issues": {"type": "rows", "does": "The app's issues. parts/text-field's issue mark shows the worst."},
         "issuePlacement": {
             "values": ["mark", "below"],
             "default": "mark",
-            "does": "Where the issues are said: mark, the issue mark at the control's end with its popover, so a form never changes height; below, each issue a line under the control, its icon and text in the tone's ink (critical-ink, warning-ink) at text.help, its detail and actions after it, for a narrow place where the mark has no room."
+            "does": "Where the issues are shown. mark: the issue mark at the end of the control with its popover, so a form never changes height. below: each issue is a line under the control. Its icon and text are in the ink of the tone (critical-ink, warning-ink) at text.help, with its detail and actions after it. Use below in a narrow place that has no room for the mark."
         },
         "disabled": {
             "type": "boolean",
             "default": false,
-            "does": "Cannot be answered: the choice faded and out of the tab order, Clear disabled."
+            "does": "The question cannot be answered: the choice is faded and out of the tab order, and Clear is disabled."
         },
         "reason": {
             "type": "text",
-            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "does": "Why the field cannot be used now, in the words of the app. The field is off, as when it is disabled, but it stays in the tab order as one group named by its label. A tooltip shows the reason on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as the reason of parts/button does.",
             "sokkel-ui": "reason, on Field and every field built on it"
         },
         "words": {"type": "node", "does": "The words below, with parts/text-field's."}
@@ -83,14 +83,14 @@
         "choice": {
             "height": "density.control",
             "radius": "radius-control",
-            "note": "From md, the options in a row at least density.control tall (32 regular, 28 compact), 1 inside its edge; below md a grid two wide that fills the row, an odd last option spanning both."
+            "note": "From md, the options are in a row at least density.control tall (32 regular, 28 compact), 1 inside its edge. Below md, they are in a grid two wide that fills the row, and an odd last option spans both columns."
         },
         "option": {
             "height": "density.control-sm",
             "padX": 12,
             "text": "text.sm",
             "radius": "radius-mini",
-            "note": "From md at least control-sm tall, as wide as it needs, the options sharing the row; below md each a finger tall (spacing-finger), padded 4 above and below."
+            "note": "From md, an option is at least control-sm tall and as wide as it needs, and the options share the row. Below md, each is a finger tall (spacing-finger), padded 4 above and below."
         },
         "clear": {
             "height": "density.control-sm",
@@ -105,11 +105,11 @@
         }
     },
     "layout": {
-        "choiceGap": {"value": 8, "note": "Between the choice and the unanswered words or Clear; the row wraps."}
+        "choiceGap": {"value": 8, "note": "Between the choice and the unanswered words or Clear. The row wraps."}
     },
     "states": {
         "rest": {
-            "means": "Unanswered: neither option pressed, words.unanswered beside the choice.",
+            "means": "Unanswered: neither option is pressed, and words.unanswered is beside the choice.",
             "reached": "value none"
         },
         "hover": {
@@ -117,25 +117,25 @@
             "reached": "pointer over"
         },
         "keyFocus": {
-            "means": "Keyboard focus on an option: the focus outline in ring, 1 off; on Clear, parts/button's focus outline.",
+            "means": "Keyboard focus on an option: the focus outline in ring, 1 off. On Clear, it is parts/button's focus outline.",
             "reached": "Tab",
             "on": "keyboard"
         },
         "chosen": {
-            "means": "The answer: raised on the track, on card with a 1px ring in border-strong (input in dark), at 450, with the node shadow in light.",
+            "means": "The answer, raised on the track. It is on card with a 1px ring in border-strong (input in dark), at 450, with the node shadow in light.",
             "reached": "value yes or no"
         },
         "disabled": {
-            "means": "Cannot be answered: the choice at disabled-opacity, its options out of the tab order, Clear disabled.",
+            "means": "The question cannot be answered: the choice is at disabled-opacity, its options are out of the tab order, and Clear is disabled.",
             "reached": "disabled",
             "effect": {"piece": "choice", "opacity": "disabled-opacity", "focusable": false}
         },
         "invalid": {
-            "means": "The worst issue is critical: the choice wears the critical edge (and the invalid ring while focus is in it), the row keeping the mark's room at its end, the issue mark there.",
+            "means": "The worst issue is critical: the choice has the critical edge (and the invalid ring while focus is in it). The row keeps room for the issue mark at its end, and the mark is there.",
             "reached": "error, or a critical issue"
         },
         "warning": {
-            "means": "The worst issue is a warning: the choice wears the warning edge, the mark in warning-ink.",
+            "means": "The worst issue is a warning: the choice has the warning edge, and the mark is in warning-ink.",
             "reached": "a warning issue"
         }
     },
@@ -177,12 +177,12 @@
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Answers with the option; pressing the answer again keeps it.",
+            "does": "Answers with the option. A press on the answer again keeps it.",
             "when": "an option has focus"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Takes the answer back: the field is unanswered.",
+            "does": "Removes the answer, so the field is unanswered.",
             "when": "Clear has focus"
         }
     ],
@@ -213,30 +213,30 @@
         "warnings": [{"with": {"count": 1}, "says": "1 warning"}, {"with": {"count": 1200}, "says": "1,200 warnings"}]
     },
     "appText": {
-        "label": "The question, which also names the choice; the description and help as parts/text-field takes them.",
+        "label": "The question, which also names the choice. The description and help are as in parts/text-field.",
         "error": "Why the app refuses the answer.",
-        "reason": "Why it cannot be used now, in the app's words."
+        "reason": "Why the field cannot be used now, in the words of the app."
     },
     "cells": {
         "rows": 2,
         "padX": 1,
-        "width": "The width its column gives it; the choice as wide as its options, the unanswered words or Clear after it.",
-        "density": "Nothing changes: the label and the choice are one row each, as parts/text-field.",
+        "width": "The width that its column gives it. The choice is as wide as its options, with the unanswered words or Clear after it.",
+        "density": "Nothing changes: the label and the choice are one row each, as in parts/text-field.",
         "pieces": {
             "choice": {
                 "rows": 1,
                 "padX": 1,
-                "note": "One row: edge-start and edge-end at its ends in the edge's flat color, the options inside it with a gap of 1 between them, which holds an option's focus-ring-start or focus-ring-end."
+                "note": "One row, with edge-start and edge-end at its ends in the edge's flat color. The options are inside it, with a gap of 1 between them for an option's focus-ring-start or focus-ring-end."
             },
             "option": {
                 "rows": 1,
                 "padX": 1,
-                "note": "Its word with padX 1; the answer on its chosen paint's flat ground and bold, and in reverse video without color."
+                "note": "Its word with padX 1. The answer is bold, on its chosen paint's flat ground, and in reverse video without color."
             },
             "unanswered": {"note": "After the choice and a gap of 1, in muted-foreground."},
             "clear": {
                 "rows": 1,
-                "note": "parts/button's ghost in cells after the choice and a gap of 1: its eraser icon and its word, the icon left out in ASCII."
+                "note": "parts/button's ghost in cells, after the choice and a gap of 1: its eraser icon and its word. In ASCII, the icon is left out."
             }
         },
         "glyphs": [
@@ -248,12 +248,12 @@
             "triangle-alert",
             "eraser"
         ],
-        "note": "rows counts the label and the choice; a description and help add their own lines. Each option and Clear is a stop of its own, as on the web."
+        "note": "rows counts the label and the choice. A description and help add their own lines. Each option and Clear is a stop of its own, as on the web."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The choice is Segmented at md with the track look; below md it lays its options out as a grid two wide.",
-            "The issue mark is placed at the end of the row holding the choice, which keeps 36 at its end for it."
+            "The choice is Segmented at md with the track look. Below md, it lays its options out as a grid two wide.",
+            "The issue mark is at the end of the row that contains the choice. The row keeps 36 at its end for it."
         ]
     },
     "drift": []
