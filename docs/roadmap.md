@@ -6,7 +6,10 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.46.6** is the latest release (2026-12-26), a patch on the 0.46 train. `SettingsPage`, `SettingCard`
+- **0.46.7** is the latest release (2026-12-26), a patch on the 0.46 train. A key opens the menu of a table
+  row, and a screen reader reads the active row. The number editors read and write a number as the locale
+  does. Contract 0.46.1.
+- **0.46.6** (2026-12-26), a patch on the 0.46 train. `SettingsPage`, `SettingCard`
   and `KeyCaps` are new. `CommandPalette` can fill the window of a launcher. Enter sends a text area.
   What `Rail` holds does not move as it folds. Contract 0.46.1.
 - **0.46.5** (2026-12-23), a patch on the 0.46 train. Charts and `TimeSeriesPanel` show a figure as a dot
