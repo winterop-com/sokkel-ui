@@ -178,7 +178,7 @@ out the primitives that no part draws. An app that draws one adds its list itsel
 
 The `styles.css` of the core also holds Tailwind, the fonts, the tokens and the base styles. That of an
 add-on is imported after it in the same stylesheet. Thus the CSS of an app holds the classes of the
-packages that it uses and none of the classes of the stories. Every app runs Tailwind 4.1 or later
+packages that it uses and none of the classes of the stories. Every app runs Tailwind 4.3.5 or later
 itself.
 
 Some apps want only the classes of their own imports. For them, the core also exports `styles-base.css`
