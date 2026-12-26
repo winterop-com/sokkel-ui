@@ -31,39 +31,42 @@ export interface AttachmentFile {
     name: string
     /** A short fact under the name: `CSV, 2.1 MB`. */
     detail?: ReactNode
-    /** The glyph in the tile; a document by default. */
+    /** The icon in the tile. The default is a document. */
     icon?: ReactNode
-    /** A picture for the tile instead of the glyph, for an image. */
+    /** A picture for the tile in place of the icon, for an image. */
     image?: string
-    /** A recording plays in one line under its name, and a video in the library's player; a file by default. */
+    /**
+     * The type of the file. An audio file plays in one line under its name, and a video plays in the
+     * library's player. The default is `file`.
+     */
     kind?: 'file' | 'audio' | 'video'
     /** The recording or the video to play. */
     src?: string
-    /** A recording's levels from start to end, each from 0 to 1, drawn as its scrubber. */
+    /** The levels of a recording from start to end, each from 0 to 1. They draw its scrubber. */
     waveform?: readonly number[]
-    /** A recording's length in seconds, shown before it has loaded. */
+    /** The length of a recording in seconds, which shows before the recording loads. */
     duration?: number
     /**
-     * Still on its way up: the tile takes a spinner, or a ring filled to `progress` when that is
-     * known, and the name dims. A recording or a video plays only once it is up.
+     * The upload is still in progress. The tile shows a spinner, or a ring filled to `progress` when
+     * that is known, and the name is dim. A recording or a video plays only after the upload.
      */
     uploading?: boolean
-    /** How much has gone up, from 0 to 1. */
+    /** The part of the file that is uploaded, from 0 to 1. */
     progress?: number
 }
 
 export interface AttachmentListWords {
     /** The remove button's accessible name. */
     remove: (name: string) => string
-    /** The cancel button's accessible name, on a file still uploading when `onCancel` is given. */
+    /** The cancel button's accessible name, on a file in upload when the app gives `onCancel`. */
     cancel: (name: string) => string
-    /** The players' words, for a recording or a video: play, pause, seek, speed, captions, fullscreen and the rest. */
+    /** The words of the players for a recording or a video: play, pause, seek, speed, captions, fullscreen and the others. */
     player: Partial<VideoPlayerWords>
-    /** Said for a file still uploading. */
+    /** The text for a file in upload. */
     uploading: string
-    /** A file's grip, with `drag`: what the keyboard picks the file up by. */
+    /** The name of a file's grip, with `drag`. The grip lets the keyboard pick up the file. */
     drag: (name: string) => string
-    /** The name of the press on a file's tile that opens it, with `onOpen`. */
+    /** The name of the control on a file's tile that opens the file, with `onOpen`. */
     open: (name: string) => string
     /** The download button's accessible name, with `onDownload`. */
     download: (name: string) => string
@@ -80,18 +83,19 @@ function uploadNote(file: AttachmentFile, words: AttachmentListWords): string {
 
 export interface AttachmentListProps {
     files: readonly AttachmentFile[]
-    /** Removes a file by its id; no remove buttons without it. */
+    /** Removes a file by its id. Without it there are no remove buttons. */
     onRemove?: (id: string) => void
-    /** Stops a file's upload and drops it; a file still uploading has no button without it. */
+    /** Stops the upload of a file and removes the file. Without it, a file in upload has no button. */
     onCancel?: (id: string) => void
-    /** Opens a file by its id, as a press on its tile; a file still uploading and a recording do not open. */
+    /** Opens a file by its id, on a press on its tile. A file in upload and a recording do not open. */
     onOpen?: (id: string) => void
-    /** Saves a file by its id, from a download button on its tile; a file still uploading has none. */
+    /** Saves a file by its id, from a download button on its tile. A file in upload has no such button. */
     onDownload?: (id: string) => void
     size?: 'md' | 'sm' | 'xs'
     /**
-     * What a file carries when it is dragged to a target elsewhere on the page, such as onto another
-     * conversation; a file with none, one still uploading and a video in its player do not drag.
+     * The data of a file that the user drags to a target elsewhere on the page, such as another
+     * conversation. These do not drag: a file without data, a file in upload, and a video in its
+     * player.
      */
     drag?: (file: AttachmentFile) => DragData | undefined
     words?: Partial<AttachmentListWords>
@@ -99,25 +103,26 @@ export interface AttachmentListProps {
 }
 
 /**
- * Files attached to a letter or a message, each an `Attachment` with its tile, name and detail, in
- * a row that wraps onto more lines when it runs out of room, so every file stays in view. With
- * `onRemove` each file gets a remove button, for files waiting to be sent. Inside an end-aligned
- * `Message` it lines up with the bubble.
+ * The files attached to a letter or a message. Each one is an `Attachment` with its tile, name and
+ * detail. The row wraps onto more lines when it has no more space, so every file stays in view. With
+ * `onRemove` each file has a remove button, for files that are not sent yet. Inside an end-aligned
+ * `Message`, the list aligns with the bubble.
  *
- * A recording (`kind: 'audio'`) plays in place, in one line under its name, and a video in the
- * library's player, at the width of a message; a video waiting to be sent stays a tile, so it can
- * be removed.
+ * A recording (`kind: 'audio'`) plays in place, in one line under its name. A video plays in the
+ * library's player, at the width of a message. A video that is not sent yet stays a tile, so that
+ * the user can remove it.
  *
- * A file with `uploading` shows a spinner in its tile, or a ring when its `progress` is known, and
- * says how far it has got under its name. It takes a cancel button only with `onCancel`, never
- * the remove button.
+ * A file with `uploading` shows a spinner in its tile, or a ring when its `progress` is known. The
+ * text under its name gives the progress. It has a cancel button only with `onCancel`, and never the
+ * remove button.
  *
- * With `onOpen` a press on a file's tile opens it, as the app shows it: a preview, a viewer, a
- * new tab. With `onDownload` each file takes a download button before its remove button. Neither
- * reaches a file still uploading, nor `onOpen` a recording, which plays in place.
+ * With `onOpen`, a press on a file's tile opens the file in the app's own way: a preview, a viewer
+ * or a new tab. With `onDownload`, each file has a download button before its remove button. A file
+ * in upload has neither. `onOpen` also does not apply to a recording, because it plays in place.
  *
- * With `drag` a file drags as a whole to a target elsewhere on the page, and from the keyboard by
- * the grip at its end, shown on hover or focus; a recording's player keeps its own press.
+ * With `drag`, the user can drag a full file to a target elsewhere on the page. From the keyboard,
+ * the user drags it by the grip at its end, which shows on hover or focus. A press on the player of
+ * a recording does not start a drag.
  */
 export function AttachmentList({
     files,

@@ -16,36 +16,39 @@ import { YES_NO_FIELD_PART } from './YesNoField.shared'
 
 export { YES_NO_FIELD_PART, YES_NO_FIELD_WORDS } from './YesNoField.shared'
 
-/** The words a yes or no field says. */
+/** The words of a yes or no field. */
 export interface YesNoFieldWords extends FieldWords {
     yes: string
     no: string
-    /** The button that takes the answer back. */
+    /** The button that removes the answer. */
     clear: string
-    /** Said beside the choice while it is unanswered. */
+    /** The text beside the choice while there is no answer. */
     unanswered: string
 }
 
 export interface YesNoFieldProps {
     id: string
     label: string
-    /** The answer: yes, no, or null while unanswered. */
+    /** The answer: yes, no, or null while there is no answer. */
     value: boolean | null
     onValueChange: (value: boolean | null) => void
     required?: boolean
-    /** A sentence between the label and the choice: what the question asks. */
+    /** A sentence between the label and the choice that explains the question. */
     description?: ReactNode
     /** A sentence under the choice. */
     help?: ReactNode
     error?: string | null
     issues?: readonly Issue[]
-    /** Where the issues are said: behind the mark at the choice's end (`mark`), or as lines under it in their ink (`below`). */
+    /**
+     * Where the issues show. `mark` puts them behind the mark at the end of the choice. `below` puts
+     * them as lines under it in their ink.
+     */
     issuePlacement?: IssuePlacement
-    /** Offers only Yes, for a question whose No is never kept: unanswered stands for it. */
+    /** Shows only Yes, for a question where the app never keeps a No. No answer then has this meaning. */
     yesOnly?: boolean
     /**
-     * Why the answer cannot be changed now: given, the field is shut and says why on hover, focus and
-     * a tap, as a shut button does.
+     * Why the user cannot change the answer now. With a reason, the field is disabled and shows the
+     * reason on hover, on focus and on a tap, as a disabled button does.
      */
     reason?: ReactNode
     disabled?: boolean
@@ -54,10 +57,12 @@ export interface YesNoFieldProps {
 }
 
 /**
- * A question answered yes or no that may also be left unanswered: Yes and No side by side, neither
- * chosen until one is, and Clear beside them once answered, which takes the answer back, so an
- * optional question never has to keep a No it was not given. While unanswered it says so. A
- * required question has no Clear. `yesOnly` offers Yes alone, for a question that keeps no No.
+ * A question with the answer yes or no, which can also stay without an answer.
+ *
+ * Yes and No are side by side, and neither is selected until the user selects one. After an answer,
+ * Clear shows beside them and removes the answer. Thus an optional question never has to keep a No
+ * that the user did not give. While there is no answer, the field shows this. A required question has
+ * no Clear. `yesOnly` shows only Yes, for a question that does not keep a No.
  */
 export function YesNoField({
     id,

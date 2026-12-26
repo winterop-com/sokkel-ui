@@ -28,93 +28,107 @@ export { FILTER_BAR_MESSAGES, FILTER_BAR_PART, FILTER_BAR_WORDS, saidFilter } fr
 
 export type { Filter, FilterOperator, FilterOption, FilterType }
 
-/** One field a listing filters on: what it is called, what it holds, and how a row gives it. */
+/** One field that a listing filters on: its name, the type of its values, and how to read it from a row. */
 export interface FilterField<T = unknown> extends FilterRule<T> {
     id: string
     label: string
     type: FilterType
-    /** A set's values, which its editor lists to tick, with a search over a long list. */
+    /** The values of a set. The editor lists them with checkboxes, and adds a search field over a long list. */
     options?: readonly FilterOption[]
-    /** The operators offered, in order, the first the one a new filter starts with; the type's own by default. */
+    /** The operators to offer, in order. A new filter starts with the first one. The default is the operators of the type. */
     operators?: readonly FilterOperator[]
-    /** Drawn before the label in the menu of fields and on the chip. */
+    /** The icon before the label in the menu of fields and on the chip. */
     icon?: ReactNode
-    /** A number's unit, said after it on the chip and in its field: `s`, `rows`. */
+    /** A number's unit, shown after the number on the chip and in its field: `s`, `rows`. */
     unit?: string
-    /** Says one of the field's values on the chip, such as a number in its own format; a date and a number have defaults in the words. */
+    /**
+     * Writes one of the field's values for the chip, such as a number in its own format. A date and
+     * a number have defaults in the words.
+     */
     format?: (value: string) => string
 }
 
 export interface FilterBarWords {
     /** The button that adds the first filter. */
     add: string
-    /** The same button once filters are set, drawn as an icon. */
+    /** The same button after filters are set, drawn as an icon. */
     addMore: string
-    /** The search over the menu of fields. */
+    /** The search field over the menu of fields. */
     fields: string
-    /** Said when the search matches no field. */
+    /** The text when the search matches no field. */
     noField: string
-    /** Removes every filter. */
+    /** Removes all filters. */
     clear: string
     /** A chip's remove button. */
     remove: (field: string) => string
     /** The bar's accessible name. */
     label: string
-    /** How each operator is said, in the editor and on the chip. */
+    /** The text of each operator, in the editor and on the chip. */
     operators: Readonly<Record<FilterOperator, string>>
     /** The editor's operator choice, for a screen reader. */
     operator: string
     /** The value's field, for a screen reader. */
     value: string
-    /** A range's two fields. */
+    /** The two fields of a range. */
     from: string
     to: string
-    /** A date range open at its end or its start, said on the chip: `from Nov 2`, `until Nov 8`. */
+    /** A date range with no end or no start, as the chip shows it: `from Nov 2`, `until Nov 8`. */
     since: string
     until: string
-    /** The search over a set's values. */
+    /** The search field over the values of a set. */
     search: string
-    /** Said when the search matches no value. */
+    /** The text when the search matches no value. */
     empty: string
-    /** Said after the first value when more than two are chosen: `failed +2`. */
+    /** The text after the first value when more than two are chosen: `failed +2`. */
     more: (count: number) => string
-    /** A number said on the chip, with the field's unit. */
+    /** A number as the chip shows it, with the field's unit. */
     number: (value: string, unit?: string) => string
-    /** A day (`YYYY-MM-DD`) said on the chip. */
+    /** A day (`YYYY-MM-DD`) as the chip shows it. */
     date: (value: string) => string
-    /** A range's two ends said on the chip. */
+    /** The two ends of a range as the chip shows them. */
     range: (from: string, to: string) => string
 }
 
 export interface FilterBarProps<T = unknown> {
     fields: readonly FilterField<T>[]
-    /** The filters, one to a field, held by the app; a filter still without a value is among them while its editor is open. */
+    /**
+     * The filters that the app controls, one for each field. While the editor of a filter without a
+     * value is open, that filter is also in the list.
+     */
     filters?: readonly Filter[]
     defaultFilters?: readonly Filter[]
     onFiltersChange?: (filters: Filter[]) => void
-    /** Opens the menu of fields at first. */
+    /** Opens the menu of fields at the start. */
     defaultMenuOpen?: boolean
-    /** The field whose filter's editor is open at first. */
+    /** The field whose filter editor is open at the start. */
     defaultEditing?: string
-    /** The bar's words, any of them; the operators one by one. */
+    /** The bar's words. Give only those that you want to change, and the operators one by one. */
     words?: Partial<Omit<FilterBarWords, 'operators'> & { operators: Partial<FilterBarWords['operators']> }>
     className?: string
 }
 
 /**
- * Filters on a listing, each a chip that says what it keeps: the field, how it compares and the
- * value. Filter adds one from a menu of the fields with a search over them; choosing a field adds
- * its filter and opens its editor at once, and choosing one already set opens its chip. The editor
- * offers the field's operators over its value: is, is not and contains for text, any of and none of
- * for a set (its values ticked from a list with a search), and between, at least and at most for a
- * number, between, after and before for a date. Changes apply as they are made, and closing an
- * editor with nothing filled in takes its filter away. Clear all removes every filter.
+ * Filters on a listing, each a chip that shows the field, the operator and the value. The Filter
+ * button adds one from a menu of the fields, which has a search field. The choice of a field adds
+ * its filter and immediately opens its editor. If the field already has a filter, the choice opens
+ * its chip.
  *
- * The bar holds no rows. In a `DataTable`'s `toolbar`, a listing filtered in the browser passes its
- * rows through `filterRows` from `lib/filters` with the same fields; one filtered on a server sends
- * it the filters, `activeFilters` leaving out one still being filled in. Held by the app through
- * `filters`, or by the bar from `defaultFilters`. The chips wrap onto more lines when the bar runs
- * out of room.
+ * The editor offers the field's operators above its value:
+ * - Text: is, is not and contains.
+ * - A set: any of and none of, with a search field and a checkbox for each value.
+ * - A number: between, at least and at most.
+ * - A date: between, after and before.
+ *
+ * Each change applies immediately. If a person closes an editor without a value, the bar removes
+ * that filter. Clear all removes all filters.
+ *
+ * The bar does not contain the rows. Use it in the `toolbar` of a `DataTable`. If the browser
+ * filters the listing, pass the rows through `filterRows` from `lib/filters` with the same fields.
+ * If a server filters it, send the filters to the server. `activeFilters` omits a filter that has
+ * no value yet.
+ *
+ * The app controls the filters through `filters`, or the bar keeps them itself from
+ * `defaultFilters`. The chips wrap onto more lines when the bar has no more room.
  */
 export function FilterBar<T = unknown>({
     fields,

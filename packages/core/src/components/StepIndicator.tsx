@@ -26,19 +26,19 @@ export {
     wizardMoves,
 } from './StepIndicator.shared'
 
-/** One step of a form filled in a step at a time. */
+/** One step of a form that the user fills in step by step. */
 export interface Step {
     id: string
     label: string
-    /** What the step asks, under its label where the steps stand down the side. */
+    /** What the step asks. It shows under the label where the steps are in a column. */
     description?: string
 }
 
-/** Where a step stands against the current one. */
+/** The state of a step relative to the current one. */
 export type StepState = 'done' | 'current' | 'upcoming'
 
 export interface StepIndicatorWords {
-    /** Said for the current step, and shown on a phone where the labels have no room. */
+    /** The text of the current step for a screen reader. It also shows on a phone where there is no space for the labels. */
     step: (number: number, total: number) => string
 }
 
@@ -46,9 +46,12 @@ export interface StepIndicatorProps {
     steps: readonly Step[]
     /** The index of the current step. */
     current: number
-    /** Goes back to a done step; without it the steps are only shown. */
+    /** Goes back to a done step. Without it, the steps only show. */
     onStep?: (index: number) => void
-    /** `horizontal` in a row, as under a dialog's title; `vertical` down a column, each step with its description. */
+    /**
+     * `horizontal` puts the steps in a row, as under the title of a dialog. `vertical` puts them in
+     * a column, each with its description.
+     */
     orientation?: 'horizontal' | 'vertical'
     className?: string
     words?: Partial<StepIndicatorWords>
@@ -99,10 +102,12 @@ function StepPress({
 }
 
 /**
- * Where a person is in a run of steps: each step numbered and named, the done ones checked and
- * pressable to go back to, the current one filled. In a row only the current step is named on a
- * phone; down a column (`vertical`) every step is, with its description under it, joined by a line
- * that is drawn in the primary ink as far as the person has come.
+ * The place of a person in a series of steps. Each step has a number and a name. A done step has a
+ * check, and a press on it goes back to it. The current one is filled.
+ *
+ * In a row, only the current step shows its name on a phone. In a column (`vertical`), every step
+ * shows its name with its description under it. A line joins the steps, and has the primary color as
+ * far as the current step.
  */
 export function StepIndicator({ steps, current, onStep, orientation = 'horizontal', className, words: given }: StepIndicatorProps) {
     const words = useWords(STEP_INDICATOR_PART, given)
@@ -192,49 +197,49 @@ export function StepIndicator({ steps, current, onStep, orientation = 'horizonta
     )
 }
 
-/** The words a run of steps says, in a dialog and on a page alike. */
+/** The words of a series of steps, in a dialog and on a page. */
 export interface WizardWords extends StepIndicatorWords {
     next: string
     back: string
     cancel: string
 }
 
-/** The words a wizard dialog says. */
+/** The words of a wizard dialog. */
 export type WizardDialogWords = WizardWords
 
-/** The words a wizard page says. */
+/** The words of a wizard page. */
 export interface WizardViewWords extends WizardWords {
-    /** The steps column's resize edge. */
+    /** The name of the edge that resizes the column of steps. */
     resize: string
 }
 
-/** The verb on the last step, which finishes. */
+/** The finish button of the last step. */
 export interface WizardFinish {
     label: string
     onFinish: () => void
-    /** Working: the verb spins, and nothing moves between the steps until it is done. */
+    /** The work is in progress. The button spins, and the user cannot move between the steps until the work ends. */
     busy?: boolean
     busyLabel?: string
 }
 
 /**
- * A step after the finish, such as the progress of what the finish started: shown once `current`
- * is past the last step, with its own verbs in the footer.
+ * A step after the finish, such as the progress of the work that the finish started. It shows when
+ * `current` is after the last step, with its own buttons in the footer.
  */
 export interface WizardAfter extends Step {
-    /** The step's verbs in the footer, in place of Back and the finish: such as Open and Set up another. */
+    /** The buttons of the step in the footer, in place of Back and the finish, such as Open and Set up another. */
     actions: ReactNode
 }
 
-/** What a run of steps offers at its current step. */
+/** The moves that a series of steps has at its current step. */
 export interface WizardMoves {
-    /** Goes a step back; absent on the first step. */
+    /** Goes one step back. It is absent on the first step. */
     back?: () => void
-    /** Next, or the finish on the last step, held with the step's `why`. */
+    /** Next, or the finish on the last step. It is disabled with the step's `why`. */
     confirm: DialogConfirm
-    /** Goes back to a done step; absent while finishing. */
+    /** Goes back to a done step. It is absent while the finish is busy. */
     step?: (index: number) => void
-    /** The finish is working, so Back waits too. */
+    /** Whether the finish is in progress, so that Back also waits. */
     busy: boolean
 }
 
@@ -246,31 +251,32 @@ export interface WizardDialogProps {
     steps: readonly Step[]
     current: number
     onCurrentChange: (index: number) => void
-    /** The last step's verb. */
+    /** The finish button of the last step. */
     finish: WizardFinish
     /**
-     * A step after the finish, past its point of no return, such as the progress of what it started:
-     * named last in the indicator, and shown once `current` is `steps.length`, the steps before it
-     * done and no longer pressable, no Back, and its own `actions` as the footer's verbs.
+     * A step after the finish, from which the user cannot go back, such as the progress of the work
+     * that it started. It is the last name in the indicator, and shows when `current` is
+     * `steps.length`. The steps before it are then done and the user cannot press them. There is no
+     * Back, and its own `actions` are the buttons of the footer.
      */
     after?: WizardAfter
-    /** Why the current step cannot be left forward yet. */
+    /** Why the user cannot go to the next step yet. */
     why?: string
     width?: 'sm' | 'md' | 'lg' | 'xl'
     footer?: ReactNode
-    /** The current step's `IssueCount`, beside the verbs. */
+    /** The `IssueCount` of the current step, beside the buttons. */
     count?: ReactNode
-    /** The current step's body. */
+    /** The body of the current step. */
     children?: ReactNode
     words?: Partial<WizardDialogWords>
 }
 
 /**
- * A dialog filled in a step at a time: the step indicator under the title, the current step's
- * body, and Back and Next in the footer. The last step's verb is the one that finishes. A step
- * that is not ready shuts Next and says why. `after` adds a step past the finish, such as the
- * progress of what it started, with verbs of its own and no way back. `WizardView` lays the same
- * steps out on a page.
+ * A dialog that the user fills in step by step. It has the step indicator under the title, the body
+ * of the current step, and Back and Next in the footer. The button of the last step finishes. If a
+ * step is not ready, Next is disabled and shows why. `after` adds a step after the finish, such as
+ * the progress of the work that it started, with its own buttons and no way back. `WizardView` shows
+ * the same steps on a page.
  */
 export function WizardDialog({
     open,
@@ -321,42 +327,43 @@ export function WizardDialog({
     )
 }
 
-/** How wide a wizard page's body runs. */
+/** The width of the body of a wizard page. */
 export type WizardWidth = 'form' | 'wide' | 'full'
 
 export interface WizardViewProps {
     title: string
-    /** A sentence under the title: what the steps make. */
+    /** A sentence under the title that tells what the steps make. */
     description?: ReactNode
     steps: readonly Step[]
     current: number
     onCurrentChange: (index: number) => void
-    /** The last step's verb. */
+    /** The finish button of the last step. */
     finish: WizardFinish
     /**
-     * A step after the finish, past its point of no return, such as the progress of what it started:
-     * named last among the steps, and shown once `current` is `steps.length`, the steps before it
-     * done and no longer pressable, no Back or Cancel, and its own `actions` as the footer's verbs.
+     * A step after the finish, from which the user cannot go back, such as the progress of the work
+     * that it started. It is the last name in the list of steps, and shows when `current` is
+     * `steps.length`. The steps before it are then done and the user cannot press them. There is no
+     * Back or Cancel, and its own `actions` are the buttons of the footer.
      */
     after?: WizardAfter
-    /** Why the current step cannot be left forward yet. */
+    /** Why the user cannot go to the next step yet. */
     why?: string
-    /** Adds Cancel at the start of the footer, which leaves without finishing. */
+    /** Adds Cancel at the start of the footer, which leaves the page without the finish. */
     onCancel?: () => void
-    /** Where the steps stand: down the side (the default), or along the top over the step's body. */
+    /** The place of the steps: in a column at the side (the default), or along the top above the body of the step. */
     layout?: 'side' | 'top'
     /**
-     * How wide the page around the step's body runs: `form` (the default) keeps a form's reading
-     * measure, `wide` takes more for a table or a board, and `full` takes the whole room, its body
-     * filling the height too, for a step that is a map or a canvas. Set it for the current step, so
-     * the form steps keep their measure.
+     * The width of the page around the body of the step. `form` (the default) has the reading width
+     * of a form, and `wide` is wider, for a table or a board. `full` uses all the space, and its
+     * body also fills the height, for a step that is a map or a canvas. Set it for the current step,
+     * so that the steps with a form keep their width.
      */
     width?: WizardWidth
-    /** A note in the footer: how much is filled in, when the draft was kept. */
+    /** A note in the footer, such as how much is filled in, or when the app saved the draft. */
     footer?: ReactNode
-    /** The current step's `IssueCount`, beside the verbs. */
+    /** The `IssueCount` of the current step, beside the buttons. */
     count?: ReactNode
-    /** The current step's body. */
+    /** The body of the current step. */
     children?: ReactNode
     className?: string
     words?: Partial<WizardViewWords>
@@ -366,16 +373,18 @@ export interface WizardViewProps {
 const PAGE_WIDTH: Record<WizardWidth, string> = { form: 'max-w-3xl', wide: 'max-w-6xl', full: 'min-h-full' }
 
 /**
- * A form filled in a step at a time, laid out as a page of the app inside `Shell`, with the moves
- * of `WizardDialog`: the steps down the side in a `SubNav` (or along the top with `layout="top"`),
- * the page's title and the current step's body, and a `FormBar` across the foot with Back, and Next
- * or the finish on the last step. A step that is not ready shuts Next and says why; a done step is
- * pressed to go back to it. `onCancel` adds Cancel at the footer's start. `after` adds a step past
- * the finish, such as the progress of what it started, with verbs of its own and no way back.
+ * A form that the user fills in step by step, as a page of the app inside `Shell`, with the moves of
+ * `WizardDialog`. The steps are in a `SubNav` at the side (or along the top with `layout="top"`).
+ * Beside them are the title of the page and the body of the current step. A `FormBar` across the
+ * foot has Back, and Next or the finish on the last step.
  *
- * Below the `lg` breakpoint the steps stand along the top whatever the layout, with only the
- * current one named on a phone. `width` widens the page for a step that needs the room, such as a
- * map: `wide`, or `full` with the body filling the rest of the page's height.
+ * If a step is not ready, Next is disabled and shows why. A press on a done step goes back to it.
+ * `onCancel` adds Cancel at the start of the footer. `after` adds a step after the finish, such as
+ * the progress of the work that it started, with its own buttons and no way back.
+ *
+ * Below the `lg` breakpoint, the steps are along the top for any layout, and on a phone only the
+ * current one shows its name. `width` makes the page wider for a step that needs the space, such as
+ * a map. It is `wide`, or `full` with a body that fills the remaining height of the page.
  */
 export function WizardView({
     title,

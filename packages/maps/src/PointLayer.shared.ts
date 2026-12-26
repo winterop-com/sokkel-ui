@@ -5,15 +5,16 @@ import { type RenderedPoint, type PixelBox, type PreparedData } from './layer'
 import { distanceField, state, overlaps } from './layer.shared'
 import type { PointShape, PointSize } from './PointLayer'
 
-/** The feature property a layer stores each point's size value under. */
+/** The feature property that contains the size value of each point. */
 export const SIZE_PROPERTY = '__size'
 
-/** The feature property that marks the point held up while it is dragged. */
+/** The feature property that marks the point that the user drags. */
 export const LIFTED_PROPERTY = '__lifted'
 
 /**
- * A layer's points drawn where the reader moved them, the `lifted` one marked as held; the same
- * data when none moved and none is held. What the points are, and the bounds the map fits, stay.
+ * The points of a layer at the positions to which the user moved them, with a mark on the `lifted` one. When
+ * no point moved and none is lifted, the result is the same data. The data of the points does not change, and
+ * the bounds for the map's fit also stay the same.
  */
 export function withPositions(data: PreparedData, positions: ReadonlyMap<string, LngLat>, lifted: string | null): PreparedData {
     if (positions.size === 0 && lifted === null) return data
@@ -30,13 +31,13 @@ export function withPositions(data: PreparedData, positions: ReadonlyMap<string,
     return { ...data, collection: { ...data.collection, features } }
 }
 
-/** The feature property a layer stores each point's shape under. */
+/** The feature property that contains the shape of each point. */
 export const SHAPE_PROPERTY = '__shape'
 
-/** Every shape a point is drawn as, in the order a legend lists them. */
+/** All shapes of a point, in the order of a legend. */
 export const POINT_SHAPES: readonly PointShape[] = ['circle', 'square', 'diamond']
 
-/** A shape as given, or a circle for one it does not know. */
+/** The given shape, or a circle for an unknown shape. */
 export function shapeOf(shape: unknown): PointShape {
     return (POINT_SHAPES as readonly unknown[]).includes(shape) ? (shape as PointShape) : 'circle'
 }
@@ -44,7 +45,7 @@ export function shapeOf(shape: unknown): PointShape {
 /** The size of a shape's image on a side, in device pixels at twice the CSS pixel. */
 const SHAPE_ICON = 56
 
-/** How far a shape's image reaches its circle's radius, in CSS pixels at an `icon-size` of 1. */
+/** The distance from the center of a shape's image to the radius of its circle, in CSS pixels at an `icon-size` of 1. */
 export const SHAPE_RADIUS = 7
 
 /** The name of a shape's image on the map. */
@@ -53,8 +54,8 @@ export const shapeImage = (shape: PointShape) => `wui-point-${shape}`
 const SHAPES = new Map<PointShape, ImageData>()
 
 /**
- * Each shape as a distance field, drawn once for every map: a circle of `SHAPE_RADIUS`, and a
- * square and a diamond of the same area, so no shape weighs more than another.
+ * Each shape as a distance field, drawn one time for all maps. The circle has a radius of `SHAPE_RADIUS`, and
+ * the square and the diamond have the same area. Thus no shape looks larger than another.
  */
 export function shapeImages(): Record<string, ImageData> {
     const middle = SHAPE_ICON / 2
@@ -87,10 +88,13 @@ export function shapeImages(): Record<string, ImageData> {
 }
 
 /**
- * A point's radius: one radius without `size`, or its value's square root drawn from one end of the
- * range to the other across the domain, ends below zero taken as zero. A domain whose ends are equal
- * (one point, or every value the same) draws every point at the range's far end, and a reversed one
- * runs the other way, as maplibre refuses an interpolation whose stops do not rise, and the layer with it.
+ * The radius of a point. Without `size`, all points have one radius. With it, the radius goes from one end of
+ * the range to the other, by the square root of the value in the domain. The ends of the domain that are
+ * below zero count as zero.
+ *
+ * The two ends of the domain can be equal, for one point or the same value for all. Every point then has the
+ * radius at the far end of the range. A reversed domain goes in the opposite direction. These cases are
+ * necessary because maplibre refuses an interpolation whose stops do not increase, and then also the layer.
  */
 export function pointRadius(size: PointSize | undefined, radius: number): ExpressionSpecification | number {
     if (size === undefined) return radius
@@ -111,8 +115,8 @@ export function pointRadius(size: PointSize | undefined, radius: number): Expres
 }
 
 /**
- * The color points are filled in: a point's `own` color, and with `emphasis` the selection color
- * for the selected point and the highlight color for the highlighted ones in its place.
+ * The fill color of the points. It is the `own` color of a point. With `emphasis`, the selected point has the
+ * selection color in its place, and the highlighted points have the highlight color.
  */
 export function pointFill(
     own: ExpressionSpecification | string,
@@ -123,7 +127,7 @@ export function pointFill(
     return emphasis ? ['case', state('selected'), selection, state('highlighted'), highlight, own] : own
 }
 
-/** A point's radius in pixels for its size value, as `pointRadius` has the map draw it. */
+/** The radius of a point in pixels for its size value, the same as the map draws from `pointRadius`. */
 export function radiusOf(size: PointSize | undefined, radius: number, value: unknown): number {
     if (size === undefined) return radius
     const [near, far] = [size.range?.[0] ?? 3, size.range?.[1] ?? 14]
@@ -133,7 +137,10 @@ export function radiusOf(size: PointSize | undefined, radius: number, value: unk
     return near + (far - near) * Math.min(1, Math.max(0, (at - low) / (high - low)))
 }
 
-/** A point name's box beside its point: about six pixels a letter of the 2xs text, and its padding. */
+/**
+ * The box of a point's name beside the point. The width is approximately six pixels for each letter of the
+ * 2xs text, and the padding.
+ */
 export const pointLabelBox = (point: RenderedPoint, offset: number): PixelBox => {
     const left = point.x + offset
     return [left, point.y - 8, left + point.text.length * 6 + 8, point.y + 8]
@@ -143,10 +150,13 @@ export const pointLabelBox = (point: RenderedPoint, offset: number): PixelBox =>
 const ROOM: readonly [number, number] = [16, 5]
 
 /**
- * The names that fit beside their points: each taken in the order given, where its box and the
- * room around it cover no name taken before it nor a box already `taken`, and where its far end
- * and the ground just before its point are `onGround`, so no name hangs past the rim of a globe or
- * names a point that is turning out of sight there. The `first` key's name is always taken.
+ * The names that fit beside their points, in the given order. The name with the `first` key is always in the
+ * result. For each other name, these conditions apply:
+ *
+ * - its box and the space around it cover no name before it, and no box in `taken`
+ * - its far end and the place just before its point are `onGround`
+ *
+ * Thus no name goes past the edge of a globe, or names a point that turns out of view there.
  */
 export function placeNames(
     points: readonly RenderedPoint[],

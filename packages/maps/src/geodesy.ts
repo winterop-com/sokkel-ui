@@ -1,18 +1,18 @@
 import type { LngLat } from './geometry'
 
-/** The earth's mean radius in meters, which the great-circle formulas here take as a sphere's. */
+/** The mean radius of the earth in meters. The great-circle formulas in this module use it as the radius of a sphere. */
 export const EARTH_RADIUS = 6_371_008.8
 
-/** A unit distances are written in: kilometers, statute miles or nautical miles. */
+/** A unit of distance: kilometers, statute miles or nautical miles. */
 export type DistanceUnit = 'km' | 'mi' | 'nmi'
 
-/** How many meters one of each unit is. */
+/** The number of meters in one of each unit. */
 export const UNIT_METERS: Record<DistanceUnit, number> = { km: 1000, mi: 1609.344, nmi: 1852 }
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180
 const degrees = (radians: number) => (radians * 180) / Math.PI
 
-/** A bearing brought into 0 up to but not including 360 degrees. */
+/** A bearing changed to the range from 0 up to but not including 360 degrees. */
 export function normalizeBearing(bearing: number): number {
     const turned = bearing % 360
     return turned < 0 ? turned + 360 : turned === 0 ? 0 : turned
@@ -40,7 +40,7 @@ export function bearing(from: LngLat, to: LngLat): number {
     return normalizeBearing(degrees(Math.atan2(y, x)))
 }
 
-/** The position reached by going a distance in meters from a position on a bearing in degrees, along the great circle. */
+/** The position at a distance in meters from a position, on a bearing in degrees, along the great circle. */
 export function destination(from: LngLat, heading: number, meters: number): LngLat {
     const [lng1, lat1] = [radians(from[0]), radians(from[1])]
     const angle = meters / EARTH_RADIUS
@@ -51,8 +51,8 @@ export function destination(from: LngLat, heading: number, meters: number): LngL
 }
 
 /**
- * The great circle between two positions as `steps` + 1 positions, both ends included, so a line
- * drawn through them follows the earth rather than the map's projection.
+ * The great circle between two positions as `steps` + 1 positions, with both ends. A line through them
+ * follows the earth and not the projection of the map.
  */
 export function greatCircle(from: LngLat, to: LngLat, steps = 32): LngLat[] {
     const meters = distance(from, to)
@@ -89,8 +89,8 @@ const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + radians(lat) 
 const lngDelta = (from: number, to: number) => wrapLongitude(to - from)
 
 /**
- * The constant bearing from one position to another along the rhumb line, the line a straight
- * stroke on a Mercator map is, in degrees from north, 0 to 360.
+ * The constant bearing from one position to another along the rhumb line, in degrees from north, 0 to 360. A
+ * rhumb line is a straight line on a Mercator map.
  */
 export function rhumbBearing(from: LngLat, to: LngLat): number {
     const dy = mercatorY(to[1]) - mercatorY(from[1])
@@ -107,7 +107,7 @@ export function rhumbDistance(from: LngLat, to: LngLat): number {
     return Math.sqrt(dLat * dLat + q * q * dLng * dLng) * EARTH_RADIUS
 }
 
-/** The position halfway along the rhumb line between two positions: the middle of a straight stroke on a Mercator map. */
+/** The middle of the rhumb line between two positions. It is the middle of a straight line on a Mercator map. */
 export function rhumbMiddle(from: LngLat, to: LngLat): LngLat {
     const lng = from[0] + lngDelta(from[0], to[0]) / 2
     const y = (mercatorY(from[1]) + mercatorY(to[1])) / 2
@@ -115,25 +115,26 @@ export function rhumbMiddle(from: LngLat, to: LngLat): LngLat {
 }
 
 /**
- * The arc of a circle a distance in meters round a position, from one bearing clockwise to another,
- * as `steps` + 1 positions along it; from 0 to 360 it is the whole circle, closed.
+ * An arc of the circle around a position, as `steps` + 1 positions. The radius is in meters. The arc goes
+ * clockwise from one bearing to another, and from 0 to 360 it is the full, closed circle.
  */
 export function arc(center: LngLat, meters: number, from = 0, to = 360, steps = 64): LngLat[] {
     const sweep = to - from
     return Array.from({ length: steps + 1 }, (_, index) => destination(center, from + (sweep * index) / steps, meters))
 }
 
-/** A distance in meters in a unit. */
+/** Changes a distance in meters into a unit. */
 export function inUnit(meters: number, unit: DistanceUnit): number {
     return meters / UNIT_METERS[unit]
 }
 
-/** How a unit is written after a number. */
+/** The symbol of each unit after a number. */
 export const UNIT_SYMBOLS: Record<DistanceUnit, string> = { km: 'km', mi: 'mi', nmi: 'NM' }
 
 /**
- * A distance written in a unit and a locale: three significant figures below 100, whole above
- * (`4.27 km`, `38.1 km`, `412 km`), and whole meters for less than a kilometer.
+ * The text of a distance in a unit and a locale. It has three significant figures below 100, and no decimals
+ * from 100 up (`4.27 km`, `38.1 km`, `412 km`). In kilometers, a distance below one kilometer is in full
+ * meters.
  */
 export function formatDistance(meters: number, unit: DistanceUnit = 'km', locale = 'en-US'): string {
     if (unit === 'km' && meters < 1000) {
@@ -144,15 +145,15 @@ export function formatDistance(meters: number, unit: DistanceUnit = 'km', locale
     return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value)} ${UNIT_SYMBOLS[unit]}`
 }
 
-/** A bearing written as whole degrees, three digits wide: `047°`. */
+/** The text of a bearing in full degrees, with three digits: `047°`. */
 export function formatBearing(value: number): string {
     return `${String(Math.round(normalizeBearing(value)) % 360).padStart(3, '0')}°`
 }
 
-/** How a position is written: decimal degrees, or degrees, minutes and seconds. */
+/** The format of a position: decimal degrees, or degrees, minutes and seconds. */
 export type CoordinateFormat = 'decimal' | 'dms'
 
-/** The letters a position's hemispheres are written with. */
+/** The letters of the hemispheres in a position. */
 export interface Hemispheres {
     north: string
     south: string
@@ -179,8 +180,8 @@ function dms(value: number): string {
 }
 
 /**
- * A position written latitude first, each with its hemisphere: `60.3913° N, 5.3221° E`, or in
- * degrees, minutes and seconds: `60° 23′ 29″ N, 5° 19′ 20″ E`.
+ * The text of a position, with latitude first and a hemisphere for each number: `60.3913° N, 5.3221° E`. In
+ * degrees, minutes and seconds, it is `60° 23′ 29″ N, 5° 19′ 20″ E`.
  */
 export function formatCoordinates(
     [lng, lat]: LngLat,
@@ -196,8 +197,9 @@ export function formatCoordinates(
 }
 
 /**
- * The position written as "lat, lon" in decimal degrees (`60.39, 5.32`, `-33.9 18.4`), each part
- * optionally carrying its hemisphere letter (`60.39 N, 5.32 E`); null when it does not read as one.
+ * Reads a position from text in the form "lat, lon" in decimal degrees (`60.39, 5.32`, `-33.9 18.4`). Each
+ * part can have its hemisphere letter (`60.39 N, 5.32 E`). The result is null when the text is not a
+ * position.
  */
 export function parseCoordinates(text: string): LngLat | null {
     const parts = text
@@ -222,8 +224,8 @@ export function parseCoordinates(text: string): LngLat | null {
 }
 
 /**
- * A round length for a scale bar no longer than `maxMeters`: 1, 2 or 5 times a power of ten, in
- * the unit's own measure, given back in meters with what it is in the unit.
+ * A round length for a scale bar, with a maximum of `maxMeters`. In the unit, the length is 1, 2 or 5 times a
+ * power of ten. The result has the length in meters and in the unit.
  */
 export function roundScale(maxMeters: number, unit: DistanceUnit = 'km'): { meters: number; value: number; small: boolean } {
     const small = unit === 'km' && maxMeters < 1000

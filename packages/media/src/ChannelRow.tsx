@@ -12,33 +12,33 @@ import { CHANNEL_ROW_PART } from './ChannelRow.shared'
 
 export { CHANNEL_ROW_MESSAGES, CHANNEL_ROW_PART, CHANNEL_ROW_WORDS } from './ChannelRow.shared'
 
-/** The words the row says, each with an English default. */
+/** The words of the row, each with an English default. */
 export interface ChannelRowWords {
     follow: string
     following: string
-    /** The line under the name: `48.2K followers`. */
+    /** The line below the name: `48.2K followers`. */
     followers: (count: number) => string
 }
 
 export interface ChannelRowProps {
-    /** The channel's name. */
+    /** The name of the channel. */
     name: string
-    /** The channel's page, opened from its picture and its name. */
+    /** The page of the channel. The picture and the name are links to it. */
     href?: string
     image?: string
     color?: KindColor
-    /** How many follow it, written short under the name. */
+    /** The number of followers. It shows as a short number below the name. */
     followers?: number
-    /** The line under the name in the count's place, such as the count and how many videos. */
+    /** The line below the name in place of the count, such as the count and the number of videos. */
     detail?: ReactNode
     following?: boolean
-    /** Follow or Following was pressed; the button shows only when this is given. */
+    /** Called on a press of Follow or Following. The button shows only with this handler. */
     onFollowingChange?: (following: boolean) => void
-    /** `lg` heads the channel's own page: a large picture and the name as the page's title. */
+    /** `lg` is for the head of the channel's own page, with a large picture and the name as the title of the page. */
     size?: 'md' | 'lg'
     /**
-     * What the viewer does with what plays, such as `MediaActions`: at the line's end beside the
-     * channel where there is room, and on a line of its own under it where there is not.
+     * The actions of the viewer on the media, such as `MediaActions`. When there is room, they are at the end
+     * of the line beside the channel. When there is not, they are on their own line below it.
      */
     actions?: ReactNode
     words?: Partial<ChannelRowWords>
@@ -46,11 +46,13 @@ export interface ChannelRowProps {
 }
 
 /**
- * The channel a video comes from, under the video: its picture and name, which open its page, how
- * many follow it, and Follow, which turns to Following with a check once pressed and back on the
- * next press. The viewer's actions on the video (`MediaActions`) stand at the line's end while the
- * row is wide enough for both, and move under the channel on a narrow one, where they fold into
- * their More menu as the room runs out. `size="lg"` heads the channel's own page.
+ * The channel of a video, below the video. It shows the picture and the name, which open the page of the
+ * channel, the number of followers, and the Follow button. A press changes Follow to Following with a check,
+ * and the next press changes it back.
+ *
+ * The viewer's actions on the video (`MediaActions`) are at the end of the line while the row is wide enough
+ * for both. In a narrow row they move below the channel, and go into their More menu when there is not
+ * sufficient room. `size="lg"` is for the head of the channel's own page.
  */
 export function ChannelRow({
     name,

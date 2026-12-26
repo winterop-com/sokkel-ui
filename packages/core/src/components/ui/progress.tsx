@@ -13,9 +13,9 @@ const Said = createContext<string | undefined>(undefined)
 export type ProgressProps = ProgressPrimitive.Root.Props
 
 /**
- * A bar of how far something has come. Without a `format` its value is said as `formatPercent`
- * writes a share in the locale, rounded as every share in the library is: never `0%` once begun nor
- * `100%` before the end.
+ * A bar that shows the progress of a task. Without a `format`, a screen reader reads its value as
+ * `formatPercent` writes a share in the locale. It has the same rounding as every share in the
+ * library: never `0%` after the start, and never `100%` before the end.
  */
 function Progress({ className, children, value, min = 0, max = 100, format, getAriaValueText, ...props }: ProgressProps) {
     const locale = useLocale()

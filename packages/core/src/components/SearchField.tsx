@@ -11,17 +11,17 @@ import { SEARCH_FIELD_PART } from './SearchField.shared'
 
 export { SEARCH_FIELD_PART, SEARCH_FIELD_WORDS } from './SearchField.shared'
 
-/** The words a search field says. */
+/** The words of a search field. */
 export interface SearchFieldWords {
     clear: string
-    /** What the empty field shows, unless `placeholder` gives it. */
+    /** The text in the empty field, when there is no `placeholder`. */
     placeholder: string
 }
 
-/** A `data-*` attribute, passed through to the text input as it is. */
+/** A `data-*` attribute, which goes to the text input unchanged. */
 export type SearchFieldDataAttributes = { [name: `data-${string}`]: string | number | boolean | undefined }
 
-/** More for the text input: its id, role and handlers, and any `aria-*` or `data-*` attribute. */
+/** More props for the text input: its id, role and handlers, and any `aria-*` or `data-*` attribute. */
 export type SearchFieldInputProps = Pick<
     ComponentProps<'input'>,
     'id' | 'role' | 'autoComplete' | 'onClick' | 'onFocus' | 'onBlur' | 'onKeyDown'
@@ -32,45 +32,46 @@ export type SearchFieldInputProps = Pick<
 export interface SearchFieldProps {
     value: string
     onValueChange: (value: string) => void
-    /** The hint in the empty field; "Search" by default, the page around it naming what is searched. */
+    /** The hint in the empty field. The default is "Search", because the page around it tells what it searches. */
     placeholder?: string
     /**
-     * The field's name for assistive technology and in the shortcuts dialog, such as "Search jobs"
-     * where the placeholder stays "Search"; the placeholder when not given.
+     * The name of the field for assistive technology and in the shortcuts dialog. An example is
+     * "Search jobs" where the placeholder stays "Search". The default is the placeholder.
      */
     label?: string
-    /** Refuses typing, the clear button and the `/` key, and dims the field. */
+    /** Disables typing, the clear button and the `/` key, and dims the field. */
     disabled?: boolean
     /**
-     * Whether `/` focuses this field, bound through `useShortcuts` to this field's own input (no
-     * selector looks for it) and listed in the shortcuts dialog by `label`. Only one field on a
-     * page should take it; an app that answers `/` itself turns it off.
+     * Whether `/` moves the focus to this field. `useShortcuts` binds the key to this field's own
+     * input, without a selector, and the shortcuts dialog lists it by `label`. Use it for only one
+     * field on a page. If the app itself handles `/`, set it to false.
      */
     shortcut?: boolean
     className?: string
     words?: Partial<SearchFieldWords>
-    /** The text input itself, for a part built on the field that moves focus to it. */
+    /** The text input itself, for a part built on the field that moves the focus to it. */
     inputRef?: Ref<HTMLInputElement>
     /**
-     * More for the text input, for a part built on the field, such as a search whose results open
-     * under it: its role and state, handlers, and any `aria-*` or `data-*` attribute, such as a
-     * mark an app finds the box by. A key handler that calls `preventDefault` keeps the field's own
-     * Escape from running.
+     * More props for the text input, for a part built on the field, such as a search with results
+     * that open under it. They are its role and state, its handlers, and any `aria-*` or `data-*`
+     * attribute, such as a mark with which an app finds the box. A key handler that calls
+     * `preventDefault` stops the field's own Escape.
      */
     inputProps?: SearchFieldInputProps
 }
 
 /**
- * The one search box: a glyph, the text, a clear button once there is text, and the `/` key that
- * focuses it from anywhere on the page. Escape clears it, then leaves it.
+ * The library's search box. It has an icon, the text, and a clear button when there is text. The
+ * `/` key moves the focus to it from anywhere on the page. Escape clears the field, and the next
+ * Escape leaves it.
  *
- * `label` names the field where the placeholder is only "Search", as for a field whose page
- * already says what it searches. The `/` key is a binding on the field's own input, so it needs no
- * mark on the box; an app that finds the box itself can find `[data-slot=search-field] input`, or
- * mark the input with a `data-*` attribute through `inputProps`.
+ * `label` names the field where the placeholder is only "Search", as on a page that already tells
+ * what the field searches. The `/` key is a binding on the field's own input, so the box needs no
+ * mark for it. An app that must find the box can use `[data-slot=search-field] input`, or add a
+ * `data-*` attribute to the input through `inputProps`.
  *
- * A single border recolors on focus; there is no ring outside it, so a focused field shows one
- * outline, not two.
+ * On focus, the single border changes its color. There is no ring outside it, so a field with the
+ * focus shows one outline and not two.
  */
 export function SearchField({
     value,

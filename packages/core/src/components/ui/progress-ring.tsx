@@ -12,14 +12,14 @@ export interface ProgressRingProps {
     className?: string
 }
 
-/** The words a progress ring says; `label` gives its own. */
+/** The words of a progress ring. `label` replaces them. */
 export interface ProgressRingWords {
     label: string
 }
 
 /**
- * How far a piece of work has come, drawn as a ring that fills clockwise from the top: an upload,
- * a download. `value` runs from 0 to 1. For work with no known end, use `Spinner`.
+ * The progress of a task as a ring that fills clockwise from the top: an upload or a download.
+ * `value` is from 0 to 1. For work without a known end, use `Spinner`.
  */
 function ProgressRing({ value, label: givenLabel, className }: ProgressRingProps) {
     const words = useWords(PROGRESS_RING_PART)

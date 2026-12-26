@@ -13,19 +13,19 @@ import { BLOCK_PICKER_PART } from './BlockPicker.shared'
 
 export { BLOCK_PICKER_PART, BLOCK_PICKER_WORDS } from './BlockPicker.shared'
 
-/** The words a block picker says. */
+/** The words of a block picker. */
 export interface BlockPickerWords {
-    /** The search field's name. */
+    /** The name of the search field. */
     search: string
-    /** What the empty search field shows; the search field's name when left out. */
+    /** The text in the empty search field. The default is the name of the search field. */
     placeholder?: string
-    /** The list's name. */
+    /** The name of the list. */
     list: string
-    /** What it says when no block matches the search. */
+    /** The text when no block matches the search. */
     none: string
-    /** What it says when no block fits where the step would go. */
+    /** The text when no block fits in the place of the new step. */
     nothing: string
-    /** What it says while the blocks are still being read. */
+    /** The text while the blocks load. */
     loading: string
 }
 
@@ -35,17 +35,18 @@ export interface BlockPickerProps {
     blocks: readonly PipelineBlock[]
     groups: readonly BlockGroup[]
     onSelect: (block: PipelineBlock) => void
-    /** Called with false when a person closes it. */
+    /** Called with false when the user closes the picker. */
     onOpenChange?: (open: boolean) => void
-    /** Where the step would go, said over the search: "After validate". */
+    /** The place of the new step, as text above the search: "After validate". */
     title?: string
-    /** The blocks are still being read: it says so, and Enter picks nothing. */
+    /** Whether the blocks still load. The picker then shows this, and Enter chooses nothing. */
     loading?: boolean
-    /** Draws each block's description as a line of its own under its title. */
+    /** Shows the description of each block on its own line below the title. */
     showDescription?: boolean
     /**
-     * How wide the picker is drawn: `md` (16rem) by default, `lg` (20rem) or `xl` (24rem) for a longer
-     * placeholder or descriptions. Over a canvas it never grows past the canvas's own width.
+     * The width of the picker: `md` (16rem, the default), `lg` (20rem) or `xl` (24rem). Use a larger width
+     * for a longer placeholder or for descriptions. Above a canvas, the picker is never wider than the
+     * canvas.
      */
     width?: 'md' | 'lg' | 'xl'
     words?: Partial<BlockPickerWords>
@@ -53,10 +54,12 @@ export interface BlockPickerProps {
 }
 
 /**
- * A searchable list of blocks to choose one from, for a step about to be added: after a step,
- * between two, or at the end of a connection. The search takes the focus; the arrow keys move
- * through the list, Enter picks, and Escape clears the search, or closes once it is empty. Hand it only the blocks that fit where the
- * step would go. Place it with `GraphOverlay` to open it on a canvas.
+ * A searchable list of blocks, from which the user chooses one for a new step. The step can go after a step,
+ * between two steps, or at the end of a connection.
+ *
+ * The search gets the focus. The arrow keys move through the list, and Enter chooses a block. Escape clears
+ * the search, or closes the picker when the search is empty. Give the picker only the blocks that fit in the
+ * place of the new step. To open it on a canvas, put it in a `GraphOverlay`.
  */
 export function BlockPicker({
     blocks,

@@ -1,20 +1,21 @@
 import { cn } from '../lib/cn'
 
-/** A span of a text by its character offsets: from `start`, up to but not including `end`. */
+/** A span of a text by its character offsets, from `start` to `end`. The character at `end` is not included. */
 export interface HighlightRange {
     start: number
     end: number
 }
 
-/** A piece of a text, marked or not. */
+/** A piece of a text, with or without a mark. */
 export interface HighlightPart {
     text: string
     marked: boolean
 }
 
 /**
- * The text cut into pieces at the ranges, each piece marked or not. Ranges are held to the text,
- * empty ones are dropped, and ranges that overlap or touch are joined into one, in any order given.
+ * Cuts a text into pieces at the ranges, each piece with or without a mark. The ranges can be in
+ * any order. The function limits them to the text, removes empty ones, and joins ranges that
+ * overlap or touch.
  */
 export function highlightParts(text: string, ranges: readonly HighlightRange[]): HighlightPart[] {
     const held = ranges
@@ -41,7 +42,7 @@ export function highlightParts(text: string, ranges: readonly HighlightRange[]):
     return parts
 }
 
-/** How the marks are drawn: the accent's tint under its ink, or the terminal's accent on its ground. */
+/** How the marks look: the accent's tint under the accent's ink, or the terminal's accent on the terminal's background. */
 export type HighlightTone = 'accent' | 'terminal'
 
 const MARK: Record<HighlightTone, string> = {
@@ -56,21 +57,21 @@ export function highlightMark(tone: HighlightTone = 'accent'): string {
 
 export interface HighlightProps {
     text: string
-    /** Where the one marked span starts, with `end`. */
+    /** The start of the single marked span, together with `end`. */
     start?: number
-    /** Where the one marked span ends, not included. */
+    /** The end of the single marked span. The character at `end` is not included. */
     end?: number
-    /** Several marked spans, beside the one given by `start` and `end`. */
+    /** More marked spans, beside the one from `start` and `end`. */
     ranges?: readonly HighlightRange[]
     tone?: HighlightTone
     className?: string
 }
 
 /**
- * A text with spans of it marked, such as the words a search matched or the phrase a model picked
- * out. Give one span as `start` and `end`, or several as `ranges`; both are character offsets into
- * the text. The mark is the accent's tint under the accent's ink; `tone="terminal"` marks a text on
- * the terminal ground, such as a log.
+ * A text with marked spans, such as the words that a search matched or the phrase that a model
+ * picked out. Give one span as `start` and `end`, or more than one as `ranges`. All of them are
+ * character offsets into the text. The mark is the accent's tint under the accent's ink.
+ * `tone="terminal"` marks a text on the terminal background, such as a log.
  */
 export function Highlight({ text, start, end, ranges = [], tone = 'accent', className }: HighlightProps) {
     const all = start !== undefined && end !== undefined ? [{ start, end }, ...ranges] : ranges

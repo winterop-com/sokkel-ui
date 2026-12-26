@@ -1,21 +1,21 @@
 /**
- * How the player along the foot of a screen grows from its one line, as arithmetic over its own
- * height and width: the heights where things change and the sizes that scale between them.
+ * The growth of the audio player from its one line, calculated from its own height and width. The results are
+ * the heights at which the layout changes, and the sizes that scale between them.
  */
 
 /**
- * How the bar grows once it is dragged taller than its one line:
+ * The layout of the bar when the user drags it taller than its one line:
  *
- * - `rows`: what plays, the transport and the volume in a top row over a waveform as wide as the
- *   bar, with the cover across both rows.
- * - `panel`: the large now-playing panel, the cover flush and as tall as the bar, the words and the
- *   waveform over the transport.
- * - `stage`: a stage centered on the bar, the words over a wide waveform with the transport under
- *   it, between the cover and the volume.
+ * - `rows`: the top row has the current item, the playback buttons and the volume, above a waveform as wide
+ *   as the bar. The cover is across both rows.
+ * - `panel`: the large panel of the current item. The cover touches the edges and is as tall as the bar. The
+ *   words and the waveform are above the playback buttons.
+ * - `stage`: a stage, centered on the bar between the cover and the volume. The words are above a wide
+ *   waveform, and the playback buttons are below it.
  */
 export type MediaBarLayout = 'rows' | 'panel' | 'stage'
 
-/** The one-line bar's height, the least the bar is dragged to. */
+/** The height of the bar with one line, which is the minimum height of a drag. */
 export const LINE = 64
 
 /** The bar's own width from which it lays out on one row, the `@2xl` container size. */
@@ -94,9 +94,9 @@ export function glow(height: number): number {
 }
 
 /**
- * How much the words say in the room they have: the title and the artist on one line, the two on
- * two lines, the liner (a line in the accent over the title and the artist), and the liner at its
- * largest.
+ * The number of details in the words, for the available space. They are the title and the artist on one line,
+ * the two on two lines, the liner, and the liner at its largest. The liner is a line in the accent color
+ * above the title and the artist.
  */
 export type Tier = 'line' | 'pair' | 'liner' | 'poster'
 
@@ -159,9 +159,9 @@ export function rowsGrowth(height: number, width: number): RowsGrowth {
 }
 
 /**
- * The least height at which a wide `rows` bar draws its cover `cover` pixels across, such as a
- * height to start at; the bar's width must be at least four times the cover. Under the height the
- * layout grows from, it is that height.
+ * The minimum height at which a wide `rows` bar draws a cover of `cover` pixels, for example for the height
+ * at the start. The width of the bar must be at least four times that of the cover. The result is never less
+ * than the height at which the layout starts.
  */
 export function rowsHeightFor(cover: number): number {
     if (!Number.isFinite(cover)) return GROWS_FROM.rows

@@ -20,11 +20,11 @@ export interface ChannelHeaderAction {
     label: string
     icon: ReactNode
     onClick?: () => void
-    /** Drawn pressed, as while the panel it opens is showing. */
+    /** Shows the button as pressed, for example while the panel that it opens is visible. */
     pressed?: boolean
 }
 
-/** A view of the conversation, as a tab under the header: messages, files, pins. */
+/** A view of the conversation, as a tab below the header: messages, files, pins. */
 export interface ChannelHeaderTab {
     id: string
     label: string
@@ -34,9 +34,9 @@ export interface ChannelHeaderTab {
 export interface ChannelHeaderWords {
     channel: string
     private: string
-    /** Said for the member button: `12 members`. */
+    /** The name of the member button: `12 members`. */
     members: (count: number) => string
-    /** Said for the name when it opens the details. */
+    /** The name of the control that opens the details, from the name of the conversation. */
     details: (name: string) => string
     presence: Record<Presence, string>
     tabs: string
@@ -47,24 +47,24 @@ export interface ChannelHeaderProps {
     name: string
     topic?: ReactNode
     kind?: 'channel' | 'direct'
-    /** A channel only its members see, marked with a lock. */
+    /** A channel that only its members can see. It has a lock. */
     private?: boolean
-    /** For `direct`: the person's picture as a node; their initials on their color when none is given. */
+    /** For `direct`: the person's picture as a node. Without it, the initials show on the person's color. */
     avatar?: ReactNode
-    /** For `direct`: the person's picture as an address, drawn over their initials once it has loaded. */
+    /** For `direct`: the address of the person's picture. The picture replaces the initials after it loads. */
     image?: string
     /** For `direct`: whether the person is around. */
     presence?: Presence
-    /** Makes the name a button that opens the channel's or person's details. */
+    /** Makes the name a button that opens the details of the channel or the person. */
     onDetails?: () => void
-    /** Some of the members, as pictures or as people; the first three are shown. */
+    /** Some of the members, as pictures or as people. The header shows the first three. */
     members?: readonly (ReactNode | ChatPerson)[]
-    /** How many members there are, beside their faces. */
+    /** The number of members, beside their pictures. */
     memberCount?: number
     onMembers?: () => void
     actions?: readonly ChannelHeaderAction[]
     tabs?: readonly ChannelHeaderTab[]
-    /** The tab showing; the first one when not given. */
+    /** The current tab. The default is the first one. */
     tab?: string
     onTabChange?: (id: string) => void
     /** More actions at the end, after `actions`: a menu, a call button. */
@@ -74,11 +74,13 @@ export interface ChannelHeaderProps {
 }
 
 /**
- * The head of a conversation, as a team chat draws it: `#` (a lock when `private`) and the
- * channel's name, its topic muted after it, then the members as a stack of faces with their count
- * and the header's icon actions. A direct conversation (`kind="direct"`) shows the person's
- * picture and whether they are around instead of the `#`. The name keeps its width; the topic
- * gives way first and hides when the header is narrow. `tabs` adds a row of views under it.
+ * The head of a conversation in a team chat. It shows `#` (a lock when `private`) and the name of
+ * the channel, with the topic muted after it. Then come the members as a stack of pictures with
+ * their count, and the icon actions of the header. A direct conversation (`kind="direct"`) shows
+ * the person's picture and presence in place of the `#`.
+ *
+ * The name keeps its width. When the header is narrow, the topic gets shorter first, and then
+ * hides. `tabs` adds a row of views below the header.
  */
 export function ChannelHeader({
     name,

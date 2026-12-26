@@ -24,9 +24,9 @@ function packageFile(id: string): string | null {
 }
 
 /**
- * A Vite plugin for an app that draws maps: it leaves the maps package's `?worker&url` import of
- * maplibre's worker to the dev server, which the dev server's dependency prebundling cannot load.
- * Add it beside the app's other plugins: `plugins: [react(), tailwindcss(), mapsVite()]`.
+ * A Vite plugin for an app that draws maps. The dependency prebundling of the dev server cannot load the
+ * `?worker&url` import of maplibre's worker in the maps package. The plugin leaves this import to the dev
+ * server itself. Add it beside the other plugins of the app: `plugins: [react(), tailwindcss(), mapsVite()]`.
  */
 export function mapsVite(): Plugin {
     return {

@@ -14,7 +14,7 @@ export { EDIT_PREVIEW_PART, EDIT_PREVIEW_WORDS } from './EditPreview.shared'
 
 export type EditPreviewPane = 'edit' | 'preview'
 
-/** Which panes stand: the editor beside its preview, or one of them alone. */
+/** Which panes show: the editor beside its preview, or only one of them. */
 export type EditPreviewView = 'both' | EditPreviewPane
 
 export interface EditPreviewWords {
@@ -22,50 +22,63 @@ export interface EditPreviewWords {
     edit: string
     /** The preview pane's title, and its option in the switch. */
     preview: string
-    /** What the switch is called, for a screen reader. */
+    /** The name of the switch, for a screen reader. */
     switch: string
-    /** The edge between the panes, which drags to resize them. */
+    /** The edge between the panes. A person drags it to resize them. */
     resize: string
 }
 
 export interface EditPreviewProps {
     /** The editor, which fills its pane edge to edge. */
     edit: ReactNode
-    /** What the source makes, padded in its pane. */
+    /** The result of the source, with padding in its pane. */
     preview: ReactNode
-    /** Controls at the editing pane's head, such as a format menu; in the `pane` variant they stand beside the switch while it shows the editor. */
+    /**
+     * Controls in the head of the editing pane, such as a format menu. In the `pane` variant, they
+     * are beside the switch while it shows the editor.
+     */
     editActions?: ReactNode
     previewActions?: ReactNode
     pane?: EditPreviewPane
     defaultPane?: EditPreviewPane
     onPaneChange?: (pane: EditPreviewPane) => void
-    /** Which panes stand where the box is wide: both (the default), or the editor or the preview alone, as a reader chooses. */
+    /** Which panes show where the box is wide: both (the default), or only the editor or the preview, as a reader chooses. */
     view?: EditPreviewView
-    /** `cards` frames each pane under its title; `pane` sets the two edge to edge with a rule that drags between them, filling a pane of the app's, such as a note's body or a panel's options beside the panel. */
+    /**
+     * `cards` frames each pane under its title. `pane` puts the two panes edge to edge, with a line
+     * between them that a person can drag. Use it to fill a pane of the app, such as a note's body
+     * or a panel's options beside the panel.
+     */
     variant?: 'cards' | 'pane'
-    /** Remembers the share the panes are dragged to under this name in the browser's storage, in the `pane` variant. */
+    /** In the `pane` variant, stores the share of the panes under this name in the browser's storage. */
     id?: string
-    /** The preview fills its pane edge to edge too, as a frame or a canvas does. */
+    /** The preview also fills its pane edge to edge, as a frame or a canvas does. */
     flushPreview?: boolean
     className?: string
     words?: Partial<EditPreviewWords>
 }
 
 /**
- * A source and what it makes, as an editor beside its live preview: markdown and the page, a
- * template and the message. Where its own box is wide (48rem and more) the two panes stand side by
- * side, each titled; narrower, a switch above shows one pane at a time, Edit or Preview. Either way
- * the panes take the height the box has left, never under 20rem, and scroll within it, so give it a height (a flex
- * child with `flex-1`, or a class) and the editor and preview fill it.
+ * An editor beside a live preview of its source, such as markdown and the page, or a template and
+ * the message. Where its own box is 48rem or wider, the two panes are side by side, each with a
+ * title. In a narrower box, a switch above shows one pane at a time, Edit or Preview.
  *
- * The pane shown while narrow is held by the component unless the app passes `pane` and hears
- * `onPaneChange`. Both panes stay mounted while hidden, so the editor keeps its place and undo.
+ * In both cases, the panes take the height that the box has left, but at least 20rem, and scroll in
+ * it. Give the box a height, as a flex child with `flex-1` or with a class, and the editor and the
+ * preview fill it.
  *
- * `view` shows the editor or the preview alone at every width, for a reader who turns the other
- * off. `variant="pane"` fills a pane of the app's, such as a note's body under its header or a
- * panel's options beside the panel: the two stand edge to edge with no titles and the rule between
- * them drags (`SplitPane`, the share kept under `id`). Narrower than 40rem it shows one at a time
- * too, the switch in a strip across the top of the pane shown, with that pane's actions at its end.
+ * In a narrow box, the component keeps the shown pane itself unless the app passes `pane` and
+ * `onPaneChange`. Both panes stay mounted while hidden, so that the editor keeps its place and its
+ * undo history.
+ *
+ * `view` shows only the editor or only the preview at every width, for a reader who turns the other
+ * one off.
+ *
+ * `variant="pane"` fills a pane of the app, such as a note's body under its header or a panel's
+ * options beside the panel. The two panes are edge to edge with no titles. A person can drag the
+ * line between them (`SplitPane`, with the share stored under `id`). In a box narrower than 40rem,
+ * it also shows one pane at a time. The switch is then in a strip across the top of the shown pane,
+ * with that pane's actions at the strip's end.
  */
 export function EditPreview({
     edit,

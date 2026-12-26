@@ -6,53 +6,55 @@ import { USAGE_LINE_PART, usageSpeed, usageTime } from './UsageLine.shared'
 
 export { USAGE_LINE_MESSAGES, USAGE_LINE_PART, USAGE_LINE_WORDS, usageSpeed, usageTime } from './UsageLine.shared'
 
-/** The words a usage line says, and how it writes its figures. */
+/** The words of a usage line, and the format of its numbers. */
 export interface UsageLineWords {
-    /** After the tokens the prompt took: `412 in`. */
+    /** The text after the number of tokens in the prompt: `412 in`. */
     input: string
-    /** After the tokens written: `87 out`. */
+    /** The text after the number of tokens in the answer: `87 out`. */
     output: string
-    /** After the tokens written while the answer is still coming: `87 out so far`. */
+    /** The text after the number of tokens while the answer still streams: `87 out so far`. */
     soFar: string
-    /** Before the time to the first token: `first token 240 ms`. */
+    /** The text before the time to the first token: `first token 240 ms`. */
     firstToken: string
-    /** After the rate: `31.4 tok/s`. */
+    /** The text after the rate: `31.4 tok/s`. */
     rate: string
-    /** What the line is, for a screen reader. */
+    /** The name of the line for a screen reader. */
     label: string
-    /** A time as the line writes it: a whole number of milliseconds, or seconds to two decimals under ten and one above (`usageTime`). */
+    /** The format of a time: a whole number of milliseconds, or seconds with two decimals below ten and one from ten (`usageTime`). */
     time: (value: number, unit: 'ms' | 's') => string
-    /** A count of tokens as the line writes it. */
+    /** The format of a number of tokens. */
     count: (tokens: number) => string
-    /** A rate in tokens a second as the line writes it, rounded as `usageSpeed` rounds it. */
+    /** The format of a rate in tokens per second, with the rounding of `usageSpeed`. */
     speed: (rate: number) => string
 }
 
 export interface UsageLineProps {
-    /** The tokens the prompt took. */
+    /** The number of tokens in the prompt. */
     input?: number
-    /** The tokens written. */
+    /** The number of tokens in the answer. */
     output: number
-    /** Milliseconds from the request to the first token. */
+    /** The number of milliseconds from the request to the first token. */
     firstToken?: number
-    /** Tokens written a second, measured from the first token. */
+    /** The number of tokens per second, measured from the first token. */
     rate?: number
-    /** Milliseconds the whole answer took, or has taken so far. */
+    /** The duration of the full answer in milliseconds, or the time until now. */
     latency?: number
-    /** The answer is still coming: the count says so far. */
+    /** The answer still streams, and the count shows "so far". */
     live?: boolean
-    /** A last quiet fact, such as why the answer ended: `max tokens`. */
+    /** A last muted fact, such as why the answer ended: `max tokens`. */
     note?: string
     className?: string
     words?: Partial<UsageLineWords>
 }
 
 /**
- * What an answer cost and how fast it came, in one quiet line under it: the tokens in and out, the
- * time to the first token, the rate, and how long it took, the figures in the text color and their
- * units muted. Each figure is left out when it is not given, so a line can start with the count
- * alone while the answer streams and fill in as it ends. Times under a second are written in
- * milliseconds, then in seconds; a rate of a hundred or more as a whole number.
+ * The cost and the speed of an answer, in one muted line under it. It shows the tokens in and out,
+ * the time to the first token, the rate, and the duration. The numbers have the text color, and
+ * their units are muted.
+ *
+ * A number does not show when the app does not give it. Thus a line can start with only the count
+ * while the answer streams, and add the others when it ends. A time below a second is in
+ * milliseconds, and a longer one in seconds. A rate of one hundred or more is a whole number.
  */
 export function UsageLine({ input, output, firstToken, rate, latency, live = false, note, className, words: given }: UsageLineProps) {
     const words = useWords(USAGE_LINE_PART, given)

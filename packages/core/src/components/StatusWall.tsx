@@ -12,7 +12,7 @@ import { SERIES_HEIGHT, SERIES_WIDTH, STATUS_WALL_PART, WALL_STATUS_CSS, statusW
 
 export { STATUS_WALL_PART, STATUS_WALL_WORDS, WALL_STATUSES, WALL_STATUS_CSS, statusWallColumns, wallSeriesPath } from './StatusWall.shared'
 
-/** How a source on the wall is doing: answering, answering badly, not answering, or not known yet. */
+/** The state of a source on the wall: it answers, it answers with problems, it does not answer, or the state is not known yet. */
 export type WallStatus = 'up' | 'degraded' | 'down' | 'unknown'
 
 export interface StatusWallWords {
@@ -34,45 +34,50 @@ export interface StatusTileProps {
     /** The source's name. */
     name: ReactNode
     status: WallStatus
-    /** A quiet line over the name, such as the source's kind. */
+    /** A muted line above the name, such as the kind of the source. */
     caption?: ReactNode
-    /** Drawn before the name. */
+    /** The icon before the name. */
     icon?: ReactNode
-    /** The tile's one figure, such as its latency: `214`. */
+    /** The one number of the tile, such as its latency: `214`. */
     value?: ReactNode
-    /** The figure's unit: `ms`. */
+    /** The unit of the number: `ms`. */
     unit?: ReactNode
-    /** A line under the figure, such as why the source is degraded. */
+    /** A line under the number, such as why the source is degraded. */
     detail?: ReactNode
-    /** How many lines the detail may take before it is cut with an ellipsis: 1 by default, 2 for a detail that may wrap, such as a translated one. */
+    /**
+     * The maximum number of lines of the detail, before an ellipsis cuts it. The default is 1. Use 2
+     * for a detail that can wrap, such as a translated one.
+     */
     detailLines?: number
-    /** Readings over time, such as latency, drawn along the tile's foot in the status's color. */
+    /** Values over time, such as latency, as a line along the foot of the tile in the color of the status. */
     series?: readonly number[]
-    /** What the series shows, for a screen reader; without it the series is decoration. */
+    /** What the series shows, for a screen reader. Without it, the series is only a decoration. */
     seriesLabel?: string
-    /** A small chip at the head's end, such as the word Simulated. */
+    /** A small chip at the end of the head, such as the word Simulated. */
     flag?: ReactNode
-    /** When the source was last heard from, in milliseconds since the epoch, said as its freshness at the foot; left out, none is drawn. */
+    /** When the source last sent data, in milliseconds since the epoch. The foot shows it as an age. Without it, there is no age. */
     updatedAt?: number | null
-    /** The moment its freshness counts from; without it, the shared clock. */
+    /** The time from which the age counts. The default is the shared clock. */
     now?: number
-    /** Draws the tile as the one chosen. */
+    /** Shows the tile as the selected one. */
     selected?: boolean
-    /** Makes the whole tile one button. */
+    /** Makes the full tile one button. */
     onSelect?: () => void
-    /** Makes the whole tile one link, to the source's own page. */
+    /** Makes the full tile one link to the page of the source. */
     href?: string
     words?: Partial<StatusWallWords>
     className?: string
 }
 
 /**
- * One source on a status wall, read at a glance from across a room: its name under a quiet caption,
- * its status as a word with a dot, one large figure with its unit, a line of detail (more with
- * `detailLines`), and its readings over time faint along the foot. The status colors the tile's edge and a glow under it:
- * good while up, warning while degraded, critical and slowly pulsing while down, and no color with
- * a hollow dot while unknown. Given `onSelect` or `href` the whole tile is one control; `selected`
- * rings it.
+ * One source on a status wall, for a quick look from a distance. It has its name under a muted
+ * caption, its status as a word with a dot, and one large number with its unit. Below these are a
+ * line of detail (more with `detailLines`) and a light line of its values over time along the foot.
+ *
+ * The status sets the color of the tile's edge and of a glow under it. The color is good while up,
+ * warning while degraded, and critical with a slow pulse while down. While unknown, there is no
+ * color and the dot is hollow. With `onSelect` or `href`, the full tile is one control, and
+ * `selected` puts a ring around it.
  */
 export function StatusTile({
     name,
@@ -234,22 +239,26 @@ const TILE = { sm: '10rem', md: '14rem', lg: '18rem' } as const
 export interface StatusWallProps {
     /** The tiles. */
     children: ReactNode
-    /** What the wall shows, for a screen reader. */
+    /** The content of the wall, for a screen reader. */
     label: string
-    /** The narrowest a tile gets: 10rem (`sm`), 14rem (`md`, the default) or 18rem (`lg`). */
+    /** The minimum width of a tile: 10rem (`sm`), 14rem (`md`, the default) or 18rem (`lg`). */
     tile?: keyof typeof TILE
-    /** Lets the tiles given share the row, so a few in a wide room leave no empty columns at its end. */
+    /** Lets the tiles share the full row, so that a few tiles in a wide space leave no empty columns at the end. */
     fill?: boolean
-    /** At most this many tiles in a row, each at least its share of the row; still fewer where the room is narrow. */
+    /**
+     * The maximum number of tiles in a row. Each tile has at least its share of the row, and there
+     * are fewer tiles where the space is narrow.
+     */
     columns?: number
     className?: string
 }
 
 /**
- * A wall of status tiles: as many in a row as fit at the tile's narrowest (at most `columns`), each
- * as wide as its share of the row and as tall as the tallest beside it, wrapping onto more rows and
- * down to one column in a narrow room, never scrolling sideways. A row with room for more tiles than
- * it has keeps their places empty at its end, or with `fill` shares itself among the tiles given.
+ * A wall of status tiles, with as many in a row as fit at the minimum width of a tile (`columns` at
+ * most). Each tile is as wide as its share of the row and as tall as the tallest tile beside it. The
+ * tiles wrap onto more rows, down to one column in a narrow space, and never scroll sideways. If a
+ * row has space for more tiles than there are, it keeps their places empty at its end. With `fill`,
+ * the tiles share the full row.
  */
 export function StatusWall({ children, label, tile = 'md', fill = false, columns, className }: StatusWallProps) {
     return (

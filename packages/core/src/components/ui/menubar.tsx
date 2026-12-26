@@ -25,7 +25,7 @@ import { CheckIcon } from 'lucide-react'
 
 export type MenubarProps = MenubarPrimitive.Props
 
-/** A row of menus. It has Base UI's menu at once, so its menus are drawn real from the start, as the bar's keys need. */
+/** A row of menus. It loads the menu of Base UI at once, so its menus are real from the start, because the keys of the bar need this. */
 function Menubar({ className, ...props }: MenubarProps) {
     return (
         <menuPartsAtOnce.Provider value={MenuPrimitive}>

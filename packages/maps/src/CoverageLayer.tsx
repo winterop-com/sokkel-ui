@@ -16,47 +16,47 @@ import { CONE_FADE, CONE_FILL, SWEEP, SWEEP_EDGE, coverageData, sweepMesh } from
 
 export { CONE_FADE, CONE_FILL, SWEEP, SWEEP_EDGE, coverageData, ringDistance, sweepMesh } from './CoverageLayer.shared'
 
-/** What a sensor covers: a wedge from where it stands, turned to its bearing, as wide as its width and as long as its range. */
+/** The area that a sensor covers. It is a wedge from the position of the sensor, with a bearing, a width and a range. */
 export interface SensorCone {
-    /** Unique among the layer's cones. */
+    /** The id of the cone. It is unique among the cones of the layer. */
     id: string
-    /** Where the sensor stands: longitude, latitude. */
+    /** The position of the sensor: longitude, latitude. */
     position: LngLat
-    /** How far it reaches, in meters. */
+    /** The range of the sensor, in meters. */
     range: number
-    /** Which way the wedge's middle points, in degrees clockwise from north; north unless given. */
+    /** The direction of the middle of the wedge, in degrees clockwise from north. The default is north. */
     bearing?: number
-    /** How wide the wedge opens, in degrees; 360, the whole circle, unless given. */
+    /** The width of the wedge, in degrees. The default is 360, the full circle. */
     width?: number
-    /** The color it is drawn in; plain unless given. */
+    /** The color of the cone. The default is plain. */
     tone?: MapTone
 }
 
-/** Circles at given distances round a position, each written with its distance. */
+/** Circles at given distances around a position, each with its distance as text. */
 export interface RangeRings {
-    /** Unique among the layer's rings. */
+    /** The id of the rings. It is unique among the rings of the layer. */
     id: string
-    /** Their middle: longitude, latitude. */
+    /** The center of the rings: longitude, latitude. */
     position: LngLat
     /** The distances, in meters. */
     distances: readonly number[]
-    /** The color they are drawn in; plain unless given. */
+    /** The color of the rings. The default is plain. */
     tone?: MapTone
-    /** The bearing each ring's distance is written at, in degrees clockwise from north; north unless given. */
+    /** The bearing on each ring at which its distance shows, in degrees clockwise from north. The default is north. */
     labelBearing?: number
 }
 
-/** Sensors' cones and range rings as the map draws them, and the distances written on the rings. */
+/** The cones of the sensors and the range rings, prepared for the map, and the texts of the distances on the rings. */
 export interface CoverageData {
     shapes: PreparedData
     labels: PlacedText[]
 }
 
-/** A radar's beam turning round each cone: how long a turn takes, and how far behind it its glow fades. */
+/** A radar beam that turns around each cone: the time of one turn, and the width of the glow behind it. */
 export interface CoverageSweep {
-    /** How long one turn takes, in milliseconds. */
+    /** The time of one turn, in milliseconds. */
     period?: number
-    /** How wide the fading glow behind the beam's edge is, in degrees. */
+    /** The width of the glow behind the beam's edge, in degrees. The glow fades along this width. */
     trail?: number
 }
 
@@ -108,27 +108,27 @@ void main() {
 const STILL_PHASE = 0.3
 
 export interface CoverageLayerProps {
-    /** Unique among the map's layers. */
+    /** The id of the layer. It is unique among the layers of the map. */
     id: string
-    /** What sensors cover, each as a wedge fading out with distance. */
+    /** The areas that sensors cover. Each is a wedge that fades with distance. */
     cones?: readonly SensorCone[]
-    /** Circles at given distances, each written with its distance. */
+    /** Circles at given distances, each with its distance as text. */
     rings?: readonly RangeRings[]
-    /** How many bands a cone fades out over. */
+    /** The number of bands over which a cone fades. */
     bands?: number
-    /** The unit the rings' distances are written in; meters below a kilometer. */
+    /** The unit of the distances on the rings. In kilometers, a distance below one kilometer is in meters. */
     unit?: DistanceUnit
-    /** Writes each ring's distance on it. */
+    /** Whether each ring shows its distance. */
     labels?: boolean
     /** The colors of the tones, in place of their tokens. */
     colors?: Partial<Record<MapTone, string>>
-    /** How opaque the whole layer is, from 0 to 1. */
+    /** The opacity of the full layer, from 0 to 1. */
     opacity?: number
     visible?: boolean
     /**
-     * A radar's beam turning round each cone, a bright edge with a glow fading behind it, once each
-     * `period`; a sector's beam crosses it from one side to the other. It holds still where motion is
-     * reduced, and stops while the map is out of sight.
+     * A radar beam that turns around each cone, once in each `period`. It is a bright edge with a glow that
+     * fades behind it. The beam of a sector crosses it from one side to the other. The beam does not move
+     * with reduced motion, and stops while the map is not in view.
      */
     sweep?: boolean | CoverageSweep
 }
@@ -137,12 +137,15 @@ const NO_CONES: readonly SensorCone[] = []
 const NO_RINGS: readonly RangeRings[] = []
 
 /**
- * What sensors cover, under the tracks: each cone a wedge from where its sensor stands, turned to
- * its bearing and opened to its width (360 is a whole disc), in its tone, fading out with distance
- * to its range, inside a faint edge; and range rings, dashed circles at given distances round a
- * position, each written with its distance. With `sweep`, a beam turns round each cone, drawn by a
- * small shader over one mesh, so a frame sets only where the beam stands. The layer answers no
- * pointer, so what lies under it stays pickable.
+ * The areas that sensors cover and range rings, below the tracks. The parts of the layer are:
+ *
+ * - Each cone is a wedge from the position of its sensor, with its bearing, its width (360 is a full disc)
+ *   and its tone. It has a faint edge, and fades with distance until its range.
+ * - The range rings are dashed circles at given distances around a position, each with its distance as text.
+ * - With `sweep`, a beam turns around each cone. A small shader draws it on one mesh, so each frame only sets
+ *   the position of the beam.
+ *
+ * The layer does not react to the pointer, so the user can still choose the things below it.
  */
 export function CoverageLayer({
     id,

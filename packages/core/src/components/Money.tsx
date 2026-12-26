@@ -7,31 +7,31 @@ import { MONEY_PART } from './Money.shared'
 
 export { MONEY_MESSAGES, MONEY_PART, MONEY_WORDS } from './Money.shared'
 
-/** The words a sum says. */
+/** The words of a sum. */
 export interface MoneyWords {
-    /** A sum with the one it replaces, as a screen reader hears it: "Was $90.00, now $72.00". */
+    /** A sum with the previous sum that it replaces, for a screen reader: "Was $90.00, now $72.00". */
     was: (was: string, now: string) => string
 }
 
 export interface MoneyProps {
-    /** The sum in whole minor units of its currency: 7250 is 72.50 NOK. */
+    /** The sum as an integer in minor units of its currency: 7250 is 72.50 NOK. */
     value: number
     /** The currency, an ISO 4217 code: `NOK`, `USD`, `JPY`. */
     currency: string
     /**
-     * The sum this one replaces, in the same minor units: drawn before it struck through in the
-     * muted ink, and said as the former sum ("Was $90.00, now $72.00").
+     * The previous sum, in the same minor units. It shows before the current sum, struck through in
+     * the muted ink. A screen reader reads it as the previous sum ("Was $90.00, now $72.00").
      */
     was?: number
-    /** The digits after the decimal mark: the currency's own when left out (2 for NOK, 0 for JPY). */
+    /** The number of digits after the decimal mark. The default is that of the currency (2 for NOK, 0 for JPY). */
     exponent?: number
-    /** How the currency is named: its symbol by default, or a narrow symbol, its code, its name, or nothing. */
+    /** How the currency shows: its symbol (the default), a narrow symbol, its code, its name, or nothing. */
     display?: MoneyDisplay
-    /** When the sum is written with a sign: a minus alone by default, `always` for a change such as `+$4.00`. */
+    /** When the sum has a sign. By default, only a negative sum has one. `always` is for a change such as `+$4.00`. */
     sign?: MoneySign
-    /** A whole sum without its decimals: `kr 50` rather than `kr 50,00`. */
+    /** Omits the decimals of a sum without a fraction: `kr 50` and not `kr 50,00`. */
     trim?: boolean
-    /** The locale the sum is written in; the `LocaleProvider`'s by default. */
+    /** The locale for the format of the sum. The default is that of the `LocaleProvider`. */
     locale?: string
     words?: Partial<MoneyWords>
     className?: string
@@ -39,13 +39,13 @@ export interface MoneyProps {
 
 /**
  * A sum of money given in minor units, written in the locale with its currency's decimals and its
- * symbol or code, a negative sum with the minus sign (U+2212), in tabular figures and never broken
- * across lines, so a column of sums in a table or a ledger lines up. It is the value of a `Stat`, a
- * table's cell or a row's `aside`.
+ * symbol or code. A negative sum has the minus sign (U+2212). The figures are tabular and never
+ * break across lines, so that a column of sums in a table or a ledger aligns. Use it as the value
+ * of a `Stat`, a table's cell or a row's `aside`.
  *
- * `was` draws the sum it replaces before it, struck through in the muted ink, and the sum in the
- * foreground ink even in a muted aside, as a price lowered from 90 to 72; a screen reader hears both
- * in one phrase rather than two bare figures.
+ * `was` shows the previous sum before the current one, struck through in the muted ink. An example
+ * is a price that went from 90 to 72. The current sum is then in the foreground ink, also in a
+ * muted aside. A screen reader reads both in one phrase and not as two numbers with no context.
  */
 export function Money({ value, currency, was, exponent, display, sign, trim, locale, words: said, className }: MoneyProps) {
     const provided = useLocale()

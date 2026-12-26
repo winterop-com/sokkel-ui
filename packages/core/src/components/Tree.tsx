@@ -73,46 +73,55 @@ export {
     visibleRows,
 } from './Tree.shared'
 
-/** One node of a tree: what it answers with, what it is called, and what is under it. */
+/** One node of a tree: its id, its name, and the nodes under it. */
 export interface TreeNode {
     id: string
     label: string
-    /** A short fact at the row's right end: a count, a code. */
+    /** A short fact at the right end of the row: a count or a code. */
     meta?: ReactNode
-    /** What is under the node. A list, even an empty one, makes it a branch, such as an empty folder; none makes it a leaf. */
+    /**
+     * The nodes under this node. A list makes it a branch, also when the list is empty, such as an empty
+     * folder. Without a list, it is a leaf.
+     */
     children?: readonly TreeNode[]
-    /** Has children not given in `children`, which the tree's `loadChildren` brings when the node is first opened. */
+    /** The node has children that are not in `children`. `loadChildren` of the tree loads them when the node first opens. */
     hasChildren?: boolean
     /** An icon before the label, such as a folder or a file. */
     icon?: LucideIcon
-    /** The icon an open branch shows in place of `icon`, such as an open folder. */
+    /** The icon of an open branch in place of `icon`, such as an open folder. */
     openIcon?: LucideIcon
-    /** False keeps this row from being renamed in place where `onRename` lets the others be, as a group that keeps its name. */
+    /**
+     * With false, the user cannot rename this row where `onRename` lets them rename the others. An example
+     * is a group with a fixed name.
+     */
     renamable?: boolean
 }
 
-/** Where a node sits: the node and its ancestors, from the top level down to its parent. */
+/** The place of a node: the node and its ancestors, from the top level to its parent. */
 export interface TreeTrail {
     node: TreeNode
     ancestors: readonly TreeNode[]
 }
 
-/** How far a lazy node's children have come: asked for, here, or refused; once ended, with the `childrenVersion` asked at. */
+/**
+ * The state of the load of a lazy node's children: in progress, complete or failed. After the end, it has
+ * the `childrenVersion` of the request.
+ */
 export type TreeLoad =
     | { state: 'loading' }
     | { state: 'done'; children: readonly TreeNode[]; version?: string | number }
     | { state: 'failed'; version?: string | number }
 
-/** The children each lazy node has loaded so far, by its id. */
+/** The loaded children of each lazy node, by its id. */
 export type TreeLoads = ReadonlyMap<string, TreeLoad>
 // Defaults kept the same from render to render, so what is worked out from them is kept too.
 const NO_IDS: readonly string[] = []
 const NO_TRAILS: readonly TreeTrail[] = []
 
 /**
- * A visible row: the node, how deep it is, and its parent. A row with a `status` stands under its
- * node for children still loading or refused, or for an open branch with nothing in it; a row with
- * a `trail` is a search result.
+ * A visible row: the node, its level, and its parent. A row with a `status` is under its node, for
+ * children that still load or failed to load, or for an open branch without children. A row with a `trail`
+ * is a search result.
  */
 export interface TreeRow {
     node: TreeNode
@@ -123,7 +132,7 @@ export interface TreeRow {
 }
 
 export interface TreeWords {
-    /** The button at a row's end that opens its menu. */
+    /** The button at the end of a row that opens its menu. */
     actions: string
     loading: string
     failed: string
@@ -131,20 +140,24 @@ export interface TreeWords {
     searching: string
     searchFailed: string
     empty: string
-    /** The row under an open branch with nothing in it. */
+    /** The row under an open branch without children. */
     emptyBranch: string
-    /** Said to a screen reader once a row is moved from the keyboard: where it went, its place counted from 1. */
+    /**
+     * The announcement for a screen reader after a row moves from the keyboard. It gives the new branch
+     * and the place, and the first place is 1.
+     */
     moved: (item: string, into: string, place: number, count: number) => string
-    /** What `moved` calls the top level. */
+    /** The name of the top level in `moved`. */
     topLevel: string
-    /** The field a row's label becomes while it is renamed, for a screen reader. */
+    /** The name for a screen reader of the field that replaces a row's label during a rename. */
     rename: (item: string) => string
 }
 
 /**
- * A toggle at a row's end, such as show or lock in an editor's hierarchy: a quiet button with `icon`
- * while the node's `value` is true (set) and `iconOff` (else `icon`) while it is false, named by
- * `label`. It shows while the row is pointed at or has the focus, and stays in view while set.
+ * A toggle at the end of a row, such as show or lock in the hierarchy of an editor. It is a muted button
+ * with the name `label`. It has `icon` while the node's `value` is true (set), and `iconOff` (or else
+ * `icon`) while it is false. It shows while the pointer is on the row or the row has the focus, and always
+ * while it is set.
  */
 export interface TreeRowToggle {
     id: string
@@ -155,29 +168,38 @@ export interface TreeRowToggle {
     onValueChange: (node: TreeNode, value: boolean) => void
 }
 
-/** Where a row is held over another: before it, after it, or inside it (a branch only). */
+/** The place of a dragged row relative to another row: before it, after it, or inside it (only for a branch). */
 export type TreeDropPart = 'before' | 'after' | 'inside'
 
 /**
- * The order an app keeps a tree's levels in, beyond the order the reader gives them. `band` names
- * the run of rows a node keeps to in its level, such as folders before notes: a node is put only
- * among the rows of its own band, a place beside a row of another band is not offered, and every
- * place is counted among its band alone. `sorted` says the app sorts each band itself, by name or
- * by date: a node then goes only into a branch or to the top level, never beside a row, and never
- * back into the level it is in.
+ * The order in which an app keeps the levels of a tree, in addition to the order that the reader gives
+ * them.
+ *
+ * `band` names the group of rows to which a node belongs in its level, such as folders before notes. A
+ * node can go only among the rows of its own band. The tree does not offer a place beside a row of a
+ * different band, and every place counts only among the band.
+ *
+ * `sorted` tells that the app itself sorts each band, by name or by date. A node can then go only into a
+ * branch or to the top level. It can never go beside a row, or back into its current level.
  */
 export interface TreeOrder {
     band?: (node: TreeNode) => string
     sorted?: boolean
 }
 
-/** Where a node lands: the branch it goes into (null for the top level) and its place among the children it joins, counted without it. */
+/**
+ * The new place of a node: the branch that it goes into (null for the top level), and its place among the
+ * children there. The count leaves out the node itself.
+ */
 export interface TreeTarget {
     into: string | null
     index: number
 }
 
-/** The way a key moves a node: a place up or down its level, into the branch above it, or out beside its parent. */
+/**
+ * The direction in which a key moves a node. It is one place up or down in its level, into the branch
+ * above it, or out beside its parent.
+ */
 export type TreeKeyMove = 'up' | 'down' | 'in' | 'out'
 
 /** Rows beyond this many are drawn only while in view. */
@@ -499,12 +521,12 @@ function RenameField({
     )
 }
 
-/** What `onRename` gives back: a reason that refuses the name, or nothing as it is kept. */
+/** The result of `onRename`: a reason that refuses the name, or nothing when the app keeps it. */
 export type TreeRenameAnswer = string | null | undefined | void
 
-/** What a row's menu can do to its row. */
+/** What the menu of a row can do with its row. */
 export interface TreeRowControl {
-    /** Opens the row's label as a field to rename it, as F2 does; nothing without `onRename`. */
+    /** Changes the label of the row to a field to rename it, as F2 does. It does nothing without `onRename`. */
     rename: () => void
 }
 
@@ -516,142 +538,164 @@ export interface TreeProps {
     selected?: readonly string[]
     onSelectedChange?: (ids: string[]) => void
     /**
-     * How a plain press chooses in `multiple` mode. `toggle` (the default) draws a checkbox on each
-     * row, and a press adds or takes away its row as the box does. `replace` draws no boxes, rows
-     * chosen take the single mode's wash, and a press or Enter chooses its row alone, as an editor's
-     * hierarchy does. Either way Shift chooses the run from the last row pressed, in the order shown,
-     * and Cmd (Ctrl) adds or takes away one row.
+     * How a plain press selects in `multiple` mode.
+     *
+     * - `toggle` (the default): each row has a checkbox, and a press adds or removes its row as the box
+     *   does.
+     * - `replace`: there are no boxes, and selected rows have the light tint of the single mode. A press
+     *   or Enter selects only its row, as in the hierarchy of an editor.
+     *
+     * In both, Shift selects all rows from the last pressed row, in the shown order, and Cmd (Ctrl) adds
+     * or removes one row.
      */
     selectionBehavior?: 'toggle' | 'replace'
     /**
-     * Lets a row be renamed in place, by a double-click, F2 or a menu item that calls `rename`: Enter
-     * or leaving the field keeps the new name, Escape drops it. A reason given back, at once or from a
-     * promise, refuses the name, as a promise that rejects does with its error's message: the field
-     * stays open with the name, marked, and says the reason under it.
+     * Lets the user rename a row in place, with a double click, F2 or a menu item that calls `rename`.
+     * Enter or a blur of the field keeps the new name, and Escape cancels it.
+     *
+     * To refuse the name, return a reason, at once or from a promise. A promise that rejects also refuses
+     * it, with the message of its error. The field then stays open with the name and a mark, and shows the
+     * reason under it.
      */
     onRename?: (id: string, name: string) => TreeRenameAnswer | Promise<TreeRenameAnswer>
     /**
-     * Toggles at each row's end, such as show and lock, shown on hover and kept in view while set.
-     * Tab from the focused row reaches its toggles, Space or Enter flips one, and Shift+Tab goes back.
+     * Toggles at the end of each row, such as show and lock. They show on hover, and always while set. Tab
+     * from the focused row goes to its toggles, Space or Enter changes one, and Shift+Tab goes back.
      */
     rowToggles?: readonly TreeRowToggle[]
     query?: string
     defaultExpanded?: readonly string[]
-    /** Brings the children of a node marked `hasChildren`; a rejection shows a row to try again. */
+    /** Loads the children of a node with `hasChildren`. If the promise rejects, a row lets the user try again. */
     loadChildren?: (node: TreeNode) => Promise<readonly TreeNode[]>
     /**
-     * Which version of a node's children the tree holds, such as a count or the time they last
-     * changed: once it is another, the children `loadChildren` brought are dropped and load again,
-     * so a move, a rename or a delete among them is drawn.
+     * The version of a node's children, such as a count or the time of their last change. When it changes,
+     * the tree removes the children from `loadChildren` and loads them again. Thus a move, a rename or a
+     * delete among them shows.
      */
     childrenVersion?: (node: TreeNode) => string | number | undefined
-    /** Answers a query over the whole hierarchy with each match and its ancestors; without it the query searches the loaded nodes. */
+    /** Answers a query over the full hierarchy with each match and its ancestors. Without it, the query searches only the loaded nodes. */
     search?: (query: string) => Promise<readonly TreeTrail[]>
-    /** Where chosen nodes not loaded yet sit, so the parents above them show that they hold a choice. */
+    /** The places of selected nodes that are not loaded yet, so that the parents above them show that they contain a selected node. */
     trails?: readonly TreeTrail[]
     /**
-     * What a row's menu offers, opened from a button at its end or a right-click: rename, move, delete.
-     * With `onRename`, the row's `rename` opens its label as a field, so a Rename item renames in place.
+     * The items of a row's menu: rename, move, delete. A button at the end of the row or a right-click
+     * opens it. With `onRename`, the row's `rename` changes its label to a field, so that a Rename item
+     * renames in place.
      */
     actions?: (node: TreeNode, row: TreeRowControl) => DataAction[] | undefined
     /**
-     * Lets a row be moved: dragged into a branch or beside any row, to reorder its level, or moved
-     * from the keyboard with Alt (Option) and the arrows. Hears the node, the branch it goes into
-     * (null for the top level), and its place among the children it joins, counted without it;
-     * `moveTreeNode` applies it to a tree held whole.
+     * Lets the user move a row. A person can drag it into a branch, or beside any row to change the order
+     * of a level. From the keyboard, Alt (Option) with the arrow keys moves it.
+     *
+     * The callback gets the node, the branch that it goes into (null for the top level), and its place
+     * among the children there. The count leaves out the node itself. For an app that keeps its full tree,
+     * `moveTreeNode` applies the move.
      */
     onMove?: (id: string, into: string | null, index: number) => void
-    /** Whether a node may go into a branch or the top level, beyond the tree's own rule that nothing goes into itself. */
+    /**
+     * Whether a node can go into a branch or the top level. This is in addition to the tree's own rule
+     * that a node never goes into itself.
+     */
     canMove?: (id: string, into: string | null) => boolean
     /**
-     * Takes things dragged from another part inside the same `DragDrop`, such as a list's rows,
-     * dropped into a branch or beside a row: the thing's data, the branch (null for the top level)
-     * and the place among its children.
+     * Takes things that a person drags from another part inside the same `DragDrop`, such as the rows of a
+     * list. The drop can be into a branch or beside a row. The callback gets the data of the thing, the
+     * branch (null for the top level) and the place among its children.
      */
     onDrop?: (drag: DragData, into: string | null, index: number) => void
-    /** Which things from outside the tree `onDrop` and `nodeOf` take; every one without it. */
+    /** The things from outside the tree that `onDrop` and `nodeOf` take. Without it, they take every one. */
     accepts?: (drag: DragData) => boolean
     /**
-     * Which of the tree's own nodes a thing dragged from another part is, such as a note listed beside
-     * the tree: let go on the tree, it moves that node through `onMove`, counted out of its own level
-     * as a dragged row is, in place of reaching `onDrop`.
+     * The node of the tree that a thing from another part represents, such as a note in a list beside the
+     * tree. A drop on the tree then moves that node through `onMove`, and does not call `onDrop`. The
+     * count of the place leaves out the node, as for a dragged row.
      */
     nodeOf?: (drag: DragData) => string | undefined
     /**
-     * The order the app keeps each level in, such as folders before notes (`band`) or sorted by name
-     * (`sorted`): `onMove` then counts a place among the node's band, and a place the app's
-     * order would not keep is never offered.
+     * The order in which the app keeps each level, such as folders before notes (`band`) or sorted by name
+     * (`sorted`). `onMove` then counts a place among the band of the node, and the tree never offers a
+     * place that this order would change.
      */
     order?: TreeOrder
     /**
-     * Why a node cannot be chosen, such as a place outside a form's assignment, or `undefined` when
-     * it can. Such a row is drawn shut: quiet, with the reason at its end, never chosen, though a
-     * branch still opens to what is under it.
+     * Why the user cannot select a node, or `undefined` when they can. An example is a place outside the
+     * assignment of a form. Such a row is disabled: it is muted, with the reason at its end. A branch
+     * still opens to show the rows under it.
      */
     unavailable?: (node: TreeNode) => string | undefined
     /**
-     * Choosing a closed branch opens it, by a press or Enter, as a file tree opens the folder it
-     * shows; its arrow still closes it. Off, a branch opens only by its arrow and the Right key.
+     * Opens a closed branch when the user selects it with a press or Enter, as a file tree opens the
+     * folder that it shows. The arrow of the branch still closes it. With false, only its arrow and the
+     * right arrow key open a branch.
      */
     openOnChoose?: boolean
     /**
-     * Where a label too long for its row is cut: `end`, with an ellipsis at its end; or `middle`,
-     * before its tail, the part from its last separator (": ", " - ", " / ", ", ") or its last
-     * words, so a series ("Survey: Sheet 170", "Survey: Sheet 95") stays told apart. A label cut
-     * short gives its whole text on hover.
+     * Where to cut a label that is too long for its row. `end` puts an ellipsis at its end. `middle` puts
+     * it before the tail, which is the part from its last separator (": ", " - ", " / ", ", ") or its last
+     * words. Thus the user can tell the labels of a series apart ("Survey: Sheet 170", "Survey: Sheet
+     * 95"). A cut label shows its full text on hover.
      */
     cut?: 'end' | 'middle'
     words?: Partial<TreeWords>
-    /** What the tree is, for a screen reader. */
+    /** The name of the tree for a screen reader. */
     label: string
     className?: string
 }
 
 /**
- * A hierarchy a reader opens a level at a time: regions, folders, teams. The arrows move through
- * the visible rows, Right opens and Left closes or climbs to the parent, Enter or Space chooses.
- * While `query` is set, every match is shown under its ancestors with the match marked.
+ * A hierarchy that a reader opens one level at a time: regions, folders, teams. The up and down arrow keys
+ * move through the visible rows. The right arrow key opens a branch, and the left one closes it or goes to
+ * the parent. Enter or Space selects. With a `query`, every match shows under its ancestors, with the
+ * matching text marked.
  *
- * `selectionMode` is `single` (choose one row), `multiple` (several), or `none`. In `multiple` mode,
- * Shift with a press or the up and down arrows chooses the run from the last row pressed, in the
- * order shown, and Cmd (Ctrl) with a press adds or takes away one row; Space does so from the keyboard.
- * Each row draws a checkbox and a plain press flips it, unless `selectionBehavior="replace"`, where a
- * plain press or Enter chooses the row alone, as an editor's hierarchy does.
+ * `selectionMode` is `single` (select one row), `multiple` (several), or `none`. In `multiple` mode, Shift
+ * with a press or the up and down arrow keys selects all rows from the last pressed row. This uses the
+ * shown order. Cmd (Ctrl) with a press adds or removes one row, and Space does this from the keyboard.
  *
- * `onRename` lets a row be renamed in place, by a double-click, F2 or a menu item calling the row's
- * `rename`; a reason it gives back refuses the name and is said under the field. `rowToggles` puts toggles
- * such as show and lock at each row's end, in view on hover and while set; Tab from the focused row
- * reaches them.
+ * Each row has a checkbox, and a plain press changes it. With `selectionBehavior="replace"`, a plain press
+ * or Enter selects only that row, as in the hierarchy of an editor.
  *
- * For a hierarchy too large to hand over at once, a node marked `hasChildren` without `children`
- * loads them through `loadChildren` when it is first opened, with a loading row under it meanwhile
- * and a row to try again if the load fails. `search` answers a query over the whole hierarchy,
- * loaded or not: each match is listed with its path, and choosing one opens the tree down to it.
- * Past a few hundred visible rows, only those in view of the nearest scrolling box are drawn, so
- * tens of thousands stay smooth.
+ * `onRename` lets the user rename a row in place, with a double click, F2 or a menu item that calls the
+ * row's `rename`. A reason that it returns refuses the name and shows under the field. `rowToggles` adds
+ * toggles such as show and lock at the end of each row. They show on hover and while set, and Tab from the
+ * focused row goes to them.
  *
- * A single choice made outside the tree, such as a place picked on a map beside it, opens the tree
- * down to the chosen node and scrolls to it.
+ * If a hierarchy is too large to give at once, mark a node with `hasChildren` and leave out `children`.
+ * `loadChildren` then loads them when the node first opens. A loading row shows under it during the load,
+ * and a row to try again if the load fails.
  *
- * As a file tree, each node takes an `icon` (an open branch its `openIcon`), `actions` puts a menu
- * on each row, opened from a button at its end or a right-click, and `onMove` lets a row be dragged
- * into a branch (its middle) or beside a row (its upper or lower edge), a line showing where it
- * lands and a closed branch opening as a row is held over it. From the keyboard, Alt (Option) with
- * the up and down arrows moves the focused row a place in its level, with the right arrow into the
- * branch above it and with the left arrow out beside its parent. A node never goes into itself or
- * below itself, and `canMove` refuses more. Inside a `DragDrop` drawn around other parts, `onDrop`
- * takes their things, such as a list's files dropped into a folder, and `nodeOf` moves the node a
- * thing from another part stands for. An app that keeps its own order in each level, folders before
- * files or every level by name, says so in `order`, so places are counted in its terms and a drop
- * its order would undo is never offered.
+ * `search` answers a query over the full hierarchy, loaded or not. Each match shows with its path, and a
+ * selected match opens the tree down to it.
  *
- * `unavailable` shuts the rows a reader may not choose and says why on each, such as the places
- * outside what a form is assigned to; their branches still open to the rows under them.
+ * With more than a few hundred visible rows, the tree draws only those in view of the nearest scrolling
+ * box. Tens of thousands of rows thus stay smooth.
  *
- * `openOnChoose` opens a closed branch as it is chosen, as a file tree opens the folder it shows.
+ * A single selection can come from outside the tree, such as a place on a map beside it. The tree then
+ * opens down to the selected node and scrolls to it.
  *
- * A label too long for its row is cut with an ellipsis, and gives its whole text on hover; `cut`
- * set to `middle` keeps its tail in view instead, as a series of pages told apart at their ends needs.
+ * As a file tree, each node takes an `icon` (and an open branch its `openIcon`). `actions` gives each row
+ * a menu, which a button at its end or a right-click opens. `onMove` lets a person drag a row into a
+ * branch (on its middle) or beside a row (on its upper or lower edge). A line shows where it will go, and
+ * a closed branch opens while a row is held over it.
+ *
+ * From the keyboard, Alt (Option) with an arrow key moves the focused row. The up and down keys move it by
+ * one place in its level. The right key moves it into the branch above it, and the left key moves it out
+ * beside its parent.
+ *
+ * A node never goes into itself or below itself, and `canMove` can refuse more places. Inside a `DragDrop`
+ * around other parts, `onDrop` takes the things of those parts, such as files from a list into a folder.
+ * `nodeOf` moves the node that a thing from another part represents. If an app has its own order in each
+ * level, such as folders before files or every level by name, give it in `order`. The places then count in
+ * that order, and the tree never offers a drop that the order would change.
+ *
+ * `unavailable` disables the rows that a reader cannot select and shows why on each one, such as the
+ * places outside the assignment of a form. Their branches still open to show the rows under them.
+ * `openOnChoose` opens a closed branch when the user selects it, as a file tree opens the folder that it
+ * shows.
+ *
+ * An ellipsis cuts a label that is too long for its row, and the full text shows on hover. With `cut` as
+ * `middle`, the end of the label stays in view, for a series of pages whose names are different only at
+ * the end.
  */
 export function Tree({
     nodes,
@@ -1374,7 +1418,7 @@ export function Tree({
     )
 }
 
-/** What a row takes from the drag layer: its element, the press that starts a drag, and whether it is dragged now. */
+/** The props of a row from the drag layer: its element, the press that starts a drag, and whether a person drags it now. */
 export interface TreeRowDragProps {
     ref?: (element: HTMLElement | null) => void
     onPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void

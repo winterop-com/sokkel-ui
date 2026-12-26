@@ -12,29 +12,28 @@ import { LEGEND_COLLAPSE_BELOW, MAP_LEGEND_PART, legendNarrow, legendOpen, legen
 
 export { LEGEND_COLLAPSE_BELOW, MAP_LEGEND_PART, MAP_LEGEND_WORDS, legendNarrow, legendOpen, legendSwatch } from './MapLegend.shared'
 
-/** One line of a legend that keys something other than a scale, such as the selection's emphasis. */
+/** One line of a legend for something other than a scale, such as the emphasis of the selection. */
 export interface MapLegendEntry {
     label: string
-    /** Any CSS color, a token included: the swatch's fill. */
+    /** The fill of the swatch. It is any CSS color, which can be a token. */
     color: string
-    /** The swatch's edge, for what the map draws with an outline of its own color. */
+    /** The edge of the swatch, for a thing that the map draws with an outline in a different color. */
     edge?: string
     /**
-     * How much of `color` the inside of an area or a point carries, from 0 to 1, as a layer's `fill`
-     * draws it: the swatch is that wash over the card, inside an edge of `edge`, or of the full
-     * color when no edge is given.
+     * The opacity of `color` in an area or a point, from 0 to 1, as for the `fill` of a layer. The swatch has
+     * that light tint on the card. Its edge is `edge`, or the full color when there is no `edge`.
      */
     fill?: number
     /**
-     * A round swatch for points, a square one for areas or a stroke for lines, or a point's shape
-     * (`PointLayer`'s `shape`, a track's `mark`); the legend's `shape` when not given.
+     * The shape of the swatch: round for points, square for areas, or a stroke for lines. It can also be the
+     * shape of a point (`PointLayer`'s `shape`, a track's `mark`). The default is the legend's `shape`.
      */
     shape?: MapLegendShape
 }
 
 /**
- * What a legend's swatches stand for: areas, points or lines, or points in a shape a `PointLayer`
- * or a track's mark draws (a circle is a point).
+ * The meaning of a legend's swatches: areas, points or lines, or points in a shape that a `PointLayer` or a
+ * track's mark draws. A circle is a point.
  */
 export type MapLegendShape = 'area' | 'point' | 'line' | PointShape
 
@@ -64,13 +63,13 @@ function Count({ value }: { value: number | undefined }) {
     return <span className="ml-auto pl-3 text-muted-foreground tabular-nums">{value.toLocaleString(locale)}</span>
 }
 
-/** The words a legend says, its classes' among them. */
+/** The words of a legend, with those of its classes. */
 export interface MapLegendWords extends ClassWords {
-    /** What the button a collapsed legend shows says where the legend has no title. */
+    /** The text on the button of a collapsed legend, when the legend has no title. */
     legend: string
     /** The name of the button that collapses the legend again. */
     hide: string
-    /** The entry for features with no value, where `noData` is on and names none. */
+    /** The entry for features without a value, when `noData` is on and gives no label. */
     noData: string
 }
 
@@ -91,27 +90,27 @@ function useMapWidth(scope: HTMLElement | null): number | null {
 
 export interface MapLegendProps {
     title?: string
-    /** A line under the title, such as the period or the unit. */
+    /** A line below the title, such as the period or the unit. */
     description?: string
     scale?: ColorScale
-    /** Lines keyed by their own colors, after the scale's classes or in place of a scale. */
+    /** Lines with their own colors, after the classes of the scale or in place of a scale. */
     entries?: readonly MapLegendEntry[]
-    /** How a sequential or diverging scale is drawn; a categorical scale is always a list. */
+    /** The look of a sequential or diverging scale. A categorical scale is always a list. */
     layout?: 'ramp' | 'list'
-    /** Words under the two ends of a ramp, such as "Fewer" and "More". */
+    /** The words below the two ends of a ramp, such as "Fewer" and "More". */
     captions?: [string, string]
-    /** Whether the swatches stand for areas, points or lines. */
+    /** Whether the swatches show areas, points or lines. */
     shape?: MapLegendShape
-    /** Shows the no-data swatch, with this label or "No data". */
+    /** Shows the no-data swatch, with this label or with "No data". */
     noData?: boolean | string
-    /** How many features fall in each class (or each entry, without a scale), in order. */
+    /** The number of features in each class, in order. Without a scale, the number for each entry. */
     counts?: number[]
     noDataCount?: number
-    /** Draws the legend in its own card. */
+    /** Shows the legend in its own card. */
     framed?: boolean
     /**
-     * The width in pixels of the map a framed legend is in below which it starts collapsed to a
-     * button that opens it, so it does not cover a phone's map; `false` keeps it open at any width.
+     * The width of the map in pixels below which a framed legend starts collapsed to a button that opens it.
+     * Thus it does not cover the map on a phone. With `false`, the legend is open at any width.
      */
     collapseBelow?: number | false
     className?: string
@@ -119,19 +118,20 @@ export interface MapLegendProps {
 }
 
 /**
- * The key to a map's colors, in a card, or bare inside a panel that frames it already.
+ * The key to the colors of a map, in a card, or without a frame in a panel that already has one.
  *
- * A categorical scale is a list of swatches. A sequential or diverging scale is a stepped ramp
- * with its breaks under it, or the same list with each class's range written out. `noData` adds
- * the swatch a feature without a value is drawn in: hatched for areas, gray for points and lines. `counts`
- * puts the number of features in each class beside it, in the list.
+ * A categorical scale is a list of swatches. A sequential or diverging scale is a ramp in steps with its
+ * breaks below it. It can also be such a list, with the range of each class as text. `noData` adds the swatch
+ * for a feature without a value: hatched for areas, gray for points and lines. `counts` puts the number of
+ * features in each class beside the class, in the list.
  *
- * Without a scale, `entries` lists what the map's colors mean line by line, each swatch with its
- * own fill and edge: the selected area, the areas under it and the rest, from `AREA_EMPHASIS`.
+ * Without a scale, `entries` lists the meaning of the map's colors line by line, each with the fill and edge
+ * of its swatch. For example, `AREA_EMPHASIS` has the entries for the selected area, the areas below it and
+ * the others.
  *
- * On a map narrower than `collapseBelow` pixels, as on a phone, a framed legend starts collapsed to
- * a button with its title, which opens it; the open legend then has a button that collapses it
- * again. On a wider map, or outside one, it is always open, with neither button.
+ * On a map narrower than `collapseBelow` pixels, such as on a phone, a framed legend starts collapsed to a
+ * button with its title. The button opens the legend, which then has a button that collapses it again. On a
+ * wider map, or outside a map, the legend is always open and has no such button.
  */
 export function MapLegend({
     title,

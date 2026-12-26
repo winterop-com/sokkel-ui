@@ -35,17 +35,18 @@ export const ASSET_GRID_PART: WordsPart<AssetGridWords> = { id: 'assetGrid', wor
 export const ASSET_GRID_MESSAGES: WordMessages<AssetGridWords> = { drag: 'Drag {name}' }
 
 /**
- * What a dragged asset is to a drop target, such as a reference field or a viewport: the `kind` of
- * its `DragData`, whose `value` is `{ row: item }`, as a listing's rows carry theirs.
+ * The `kind` of a dragged asset in its `DragData`, for a drop target such as a reference field or a
+ * viewport. The `value` is `{ row: item }`, as for the rows of a listing.
  */
 export const ASSET_DRAG_KIND = 'asset'
 
-/** The narrowest a tile gets, in pixels, before a row holds one fewer, unless `tileSize` says otherwise. */
+/** The minimum width of a tile in pixels, before a row holds one tile fewer. `tileSize` replaces it. */
 export const ASSET_TILE_SIZE = 88
 
 /**
- * The place an arrow key moves to among `count` tiles laid `columns` to a row: Left and Right a
- * tile, Up and Down a row, Home and End the ends; it stays at an edge. Undefined for any other key.
+ * The place that a key moves to among `count` tiles, with `columns` tiles in a row. Left and Right
+ * move one tile, Up and Down move one row, and Home and End go to the ends. The place does not
+ * change at an edge. The result is undefined for any other key.
  */
 export function gridStep(key: string, at: number, count: number, columns: number): number | undefined {
     if (count === 0) return undefined

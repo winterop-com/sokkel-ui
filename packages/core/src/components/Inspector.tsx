@@ -19,7 +19,7 @@ export { COMPONENT_SECTION_PART, COMPONENT_SECTION_WORDS, INSPECTOR_PART, INSPEC
 
 export type { DataAction } from './DataTable'
 
-/** The words an inspector says. */
+/** The words of an inspector. */
 export interface InspectorWords {
     menu: string
     close: string
@@ -30,26 +30,26 @@ export interface InspectorWords {
 
 export interface InspectorProps {
     title: ReactNode
-    /** The thing's code, drawn under the title in the code face, with a copy button. */
+    /** The thing's code, under the title in the code face, with a copy button. */
     code?: string
-    /** A status line under the header, such as a status chip and the step it stopped at. */
+    /** A status line under the header, such as a status chip and the step where the thing stopped. */
     status?: ReactNode
-    /** Buttons for what can be done with the thing, under the header. */
+    /** Buttons under the header for the actions on the thing. */
     actions?: ReactNode
     /** Dropdown menu items behind the header's more button. */
     menu?: ReactNode
     /** Called with false when a person closes it. */
     onOpenChange?: (open: boolean) => void
-    /** The width in pixels, held from outside with `onSizeChange`. */
+    /** The width in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the left edge drags to resize the panel. */
+    /** Whether a person can drag the left edge to resize the panel. */
     resizable?: boolean
     minSize?: number
     maxSize?: number
-    /** The width the panel starts at and a double click on the edge returns to. */
+    /** The width that the panel starts at. A double click on the edge returns to it. */
     defaultSize?: number
-    /** Keeps the title to one line, cut short with an ellipsis, rather than wrapping. */
+    /** Keeps the title on one line, cut short with an ellipsis. Without it, the title wraps. */
     singleLine?: boolean
     className?: string
     words?: Partial<InspectorWords>
@@ -57,13 +57,15 @@ export interface InspectorProps {
 }
 
 /**
- * The panel beside a list that shows the chosen row: a header naming the thing (its name, then its
- * code in the code face with a copy button), the thing's actions, then titled sections. It starts
- * level with the list's top and runs to the bottom of the content.
+ * The panel beside a list that shows the chosen row. It has a header with the thing's name, and
+ * then its code in the code face with a copy button. The thing's actions are below, and then
+ * sections with titles. The panel starts level with the top of the list and continues to the bottom
+ * of the content.
  *
- * Its left edge drags to resize it, and a double click on the edge puts it back. Left to itself it
- * holds its own width, starting at `defaultSize`; `size` with `onSizeChange` holds it from outside,
- * and `resizable={false}` keeps it fixed. A long title wraps; `singleLine` keeps it to one line.
+ * A person can drag its left edge to resize it, and a double click on the edge resets the width.
+ * Without `size`, the panel keeps its own width and starts at `defaultSize`. With `size` and
+ * `onSizeChange`, the app controls the width. `resizable={false}` keeps it fixed. A long title
+ * wraps, and `singleLine` keeps it on one line.
  */
 export function Inspector({
     title,
@@ -166,7 +168,7 @@ export interface InspectorSectionProps {
     children: ReactNode
 }
 
-/** One titled section of an inspector: a small heading over its content. */
+/** One section of an inspector with a title: a small heading over its content. */
 export function InspectorSection({ title, children }: InspectorSectionProps) {
     return (
         <section className="flex flex-col gap-3">
@@ -176,11 +178,11 @@ export function InspectorSection({ title, children }: InspectorSectionProps) {
     )
 }
 
-/** The words a component section says. */
+/** The words of a component section. */
 export interface ComponentSectionWords {
     /** The header's more button, which opens `menu`. */
     menu: string
-    /** The box that turns the component on and off. */
+    /** The checkbox that turns the component on and off. */
     enabled: string
 }
 
@@ -188,18 +190,19 @@ export interface ComponentSectionProps {
     title: ReactNode
     /** The component's icon, before its title. */
     icon?: ReactNode
-    /** Whether the body shows, held from outside with `onOpenChange`. */
+    /** Whether the body shows, when the app controls it with `onOpenChange`. */
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     /**
-     * Whether the component is on, held from outside with `onEnabledChange`. Given either, the header
-     * draws a box that turns it on and off; off dims the body.
+     * Whether the component is on, when the app controls it with `onEnabledChange`. With this prop
+     * or its default, the header has a checkbox that turns the component on and off. When the
+     * component is off, the body is dimmed.
      */
     enabled?: boolean
     defaultEnabled?: boolean
     onEnabledChange?: (enabled: boolean) => void
-    /** What the header's more button offers, as a tree row's `actions` do. */
+    /** The items of the header's more button, in the same form as the `actions` of a tree row. */
     menu?: readonly DataAction[]
     className?: string
     words?: Partial<ComponentSectionWords>
@@ -212,11 +215,13 @@ function onControl(event: MouseEvent): boolean {
 }
 
 /**
- * One component of the thing an inspector shows, such as a light or an audio source: a header with a
- * chevron that folds the body, the component's icon and title, and its more menu. A press anywhere
- * on the header folds it, save on the box and the menu. With `enabled` or `defaultEnabled` the header
- * draws a box that turns the component on and off; while it is off the title is muted and the body
- * dimmed, still there to edit. The body holds the component's rows, such as `PropertyRow`s.
+ * One component of the thing that an inspector shows, such as a light or an audio source. Its
+ * header has a chevron that folds the body, the component's icon and title, and a more menu. A
+ * press anywhere on the header folds the body, except on the checkbox and the menu.
+ *
+ * With `enabled` or `defaultEnabled`, the header has a checkbox that turns the component on and
+ * off. While it is off, the title is muted and the body is dimmed, but a person can still edit it.
+ * The body contains the component's rows, such as `PropertyRow`s.
  */
 export function ComponentSection({
     title,

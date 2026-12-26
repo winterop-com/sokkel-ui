@@ -11,7 +11,7 @@ export const UNSAVED_CHANGES_WORDS: UnsavedChangesWords = {
 /** Where a catalog holds the words of the question a guarded dialog asks. */
 export const UNSAVED_CHANGES_PART: WordsPart<UnsavedChangesWords> = { id: 'unsavedChanges', words: UNSAVED_CHANGES_WORDS }
 
-/** What the question asks before the app leaves a page with unsaved changes. */
+/** The words of the question before the app leaves a page with unsaved changes. */
 export const LEAVE_WORDS: UnsavedChangesWords = {
     question: 'Leave without saving?',
     detail: 'What you changed on this page has not been saved.',
@@ -23,9 +23,9 @@ export const LEAVE_WORDS: UnsavedChangesWords = {
 export const LEAVE_PART: WordsPart<UnsavedChangesWords> = { id: 'leave', words: LEAVE_WORDS }
 
 /**
- * The leave question's state: `ask` opens it and answers once the person chooses, a second ask
- * while it is open waiting for the same answer; `answer` closes it, and `onAskingChange` hears
- * each opening and closing.
+ * The state of the leave question. `ask` opens it, and gives the answer when the person selects
+ * one. A second `ask` while it is open waits for the same answer. `answer` closes it, and
+ * `onAskingChange` gets each change of the open state.
  */
 export function leaveQuestion(onAskingChange: (asking: boolean) => void): LeaveQuestion {
     let pending: { promise: Promise<boolean>; resolve: (leave: boolean) => void } | undefined

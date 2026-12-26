@@ -8,29 +8,30 @@ import { Link } from './Link'
 export interface ListRowProps {
     /** The row's first line, in the body ink. */
     title: ReactNode
-    /** The second line under the title, in the muted ink: what failed, where, a count. */
+    /** The second line under the title, in the muted ink, such as what failed, a place or a count. */
     detail?: ReactNode
-    /** Drawn before the two lines at the icon size, such as a status icon, a dot, or a dot and a mark side by side. */
+    /** Content before the two lines at the icon size, such as a status icon, a dot, or a dot and a mark side by side. */
     icon?: ReactNode
-    /** Drawn at the row's end in the muted ink, such as a time or a chip. Plain content only when the row is pressable. */
+    /** Content at the row's end in the muted ink, such as a time or a chip. Use only plain content when a person can press the row. */
     aside?: ReactNode
-    /** Makes the whole row a button that opens what it names in place: a detail, a sheet. */
+    /** Makes the full row a button that opens the row's item on the same page, such as in a detail or a sheet. */
     onPress?: (event: MouseEvent<HTMLButtonElement>) => void
-    /** Makes the whole row a link to what it names, drawn through the app's `LinkProvider`. */
+    /** Makes the full row a link to its item. The app's `LinkProvider` draws the link. */
     href?: string
-    /** Marks the row whose detail is open, on the accent's wash. */
+    /** Marks the row whose detail is open, with the accent's light tint. */
     current?: boolean
-    /** Said on hover over the whole row: the whole of a title or detail cut short, or what a press opens. */
+    /** The text on hover over the row, such as the full text of a title that is cut short, or what a press opens. */
     tooltip?: string
-    /** Lets the title and the detail wrap onto more lines rather than end in an ellipsis. */
+    /** Lets the title and the detail wrap onto more lines. Without it, they end in an ellipsis. */
     wrap?: boolean
     /**
-     * One line and shorter: the detail beside the title rather than under it, for a dense list such as a
-     * health panel's. Below `md` the detail keeps a line of its own under the title, so a long title
-     * never hides it, and a dense row that presses stands a finger tall there, which holds both lines.
+     * Makes the row one shorter line, with the detail beside the title and not under it. Use it for
+     * a dense list, such as that of a health panel. Below `md`, the detail stays on its own line
+     * under the title, so that a long title never hides it. There, a dense row that a person can
+     * press has the height of a touch target, which has room for both lines.
      */
     dense?: boolean
-    /** Sets the title in the code face, for a code value: a job, a host, a key. */
+    /** Shows the title in the code face, for a code value such as a job, a host or a key. */
     mono?: boolean
     className?: string
 }
@@ -49,15 +50,20 @@ const PRESS =
     'cursor-pointer outline-none hover:bg-hover focus-visible:outline-focus focus-visible:-outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid aria-current:bg-accent aria-current:text-accent-foreground'
 
 /**
- * One row of a list that is not a table: a title over a muted second line, an optional `icon`
- * before them and an `aside` at the end. With `onPress` the whole row is a button, with `href` a
- * link, each the full width of the list, for a list whose rows each open their own detail, such as
- * the failed runs of a job. `current` marks the row whose detail is open. Both lines end in an
- * ellipsis inside the room they are given, or wrap with `wrap`; `tooltip` says something on hover
- * over the row. `dense` makes it one shorter line, the detail beside the title; below `md` the detail
- * goes under the title, so a long title leaves it room, and a row that presses stands a finger tall.
- * `mono` sets a title that is a code in the code face; `icon` may hold a dot and a mark side by side.
- * Rows go in `ListRows`, which sets them flush in a panel with `flush`.
+ * One row of a list that is not a table. It has a title above a muted second line, an optional
+ * `icon` before them and an `aside` at the end. With `onPress`, the full row is a button, and with
+ * `href` it is a link. Each row has the full width of the list. Use it for a list whose rows each
+ * open their own detail, such as the failed runs of a job. `current` marks the row whose detail is
+ * open.
+ *
+ * Both lines end in an ellipsis when they have no more room, or wrap with `wrap`. `tooltip` shows a
+ * text on hover over the row. `mono` shows a title that is a code in the code face. `icon` can be a
+ * dot and a mark side by side.
+ *
+ * `dense` makes the row one shorter line, with the detail beside the title. Below `md`, the detail
+ * goes under the title, so that a long title does not hide it. There, a row that a person can press
+ * has the height of a touch target. Put the rows in `ListRows`, which makes them flush in a panel
+ * with `flush`.
  */
 export function ListRow({
     title,
@@ -125,27 +131,30 @@ export function ListRow({
     )
 }
 
-/** The inset flush rows line up with: a panel's (`--density-panel-pad`), or a card's, as wide as a `Card`'s or a dashboard panel's padding. */
+/**
+ * The inset that flush rows align with. `panel` is the inset of a panel (`--density-panel-pad`).
+ * `card` is the inset of a card, as wide as the padding of a `Card` or a dashboard panel.
+ */
 export type ListRowsInset = 'panel' | 'card'
 
 export interface ListRowsProps {
     /** The rows, each a `ListRow`. */
     children: ReactNode
-    /** The list's name, said by a screen reader where no heading names it. */
+    /** The list's name for a screen reader, when no heading names the list. */
     label?: string
     /**
-     * Sets the rows flush in the panel or section that holds the list: square, padded to the
-     * panel's own inset, with a hairline between each two.
+     * Makes the rows flush in the panel or section around the list. They are square, have the
+     * panel's own inset as padding, and have a hairline between them.
      */
     flush?: boolean
-    /** Which padding flush rows line up with: the panel's by default, or a card's wider one. */
+    /** The padding that flush rows align with: that of the panel, which is the default, or the wider one of a card. */
     inset?: ListRowsInset
     className?: string
 }
 
 /**
- * A list of `ListRow`s, one under another, each in its own list item. `flush` sets them edge to
- * edge in a panel, lined up with its padding and parted by hairlines.
+ * A list of `ListRow`s, one under the other, each in its own list item. `flush` puts them edge to
+ * edge in a panel. They then align with the panel's padding and have hairlines between them.
  */
 export function ListRows({ children, label, flush = false, inset = 'panel', className }: ListRowsProps) {
     return (

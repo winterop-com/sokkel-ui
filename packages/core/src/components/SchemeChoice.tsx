@@ -10,7 +10,7 @@ export { SCHEMES_OFFERED, SCHEME_CHOICE_PART, SCHEME_CHOICE_WORDS } from './Sche
 export type { Scheme } from '../lib/appearance'
 
 export interface SchemeChoiceWords {
-    /** What the group is called, for a screen reader. */
+    /** The name of the group for a screen reader. */
     scheme: string
     system: string
     light: string
@@ -20,19 +20,20 @@ export interface SchemeChoiceWords {
 export interface SchemeChoiceProps {
     value: Scheme
     onValueChange: (value: Scheme) => void
-    /** The schemes offered, in their order; system, light and dark when not given. */
+    /** The schemes to select from, in their order. The default is system, light and dark. */
     schemes?: readonly Scheme[]
-    /** Stretches the control to its container. */
+    /** Makes the control as wide as its container. */
     fill?: boolean
     className?: string
     words?: Partial<SchemeChoiceWords>
 }
 
 /**
- * Light, dark, or following the device, as one segmented control: the scheme row of an app's
- * settings, beside `ThemeCards` for the theme. System comes first because it is the look before
- * anything is chosen, then light and dark. It holds no state; `onValueChange` answers with the
- * scheme chosen, which `useAppearance` or `useScheme` keeps and wears.
+ * A segmented control for the scheme: light, dark, or the scheme of the device. It is the scheme
+ * row in the settings of an app, beside `ThemeCards` for the theme. System is first because it is
+ * the look before the user selects one, and then light and dark. The control keeps no state.
+ * `onValueChange` gets the selected scheme, and `useAppearance` or `useScheme` keeps and applies
+ * it.
  */
 export function SchemeChoice({
     value,

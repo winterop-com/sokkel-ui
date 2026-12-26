@@ -13,50 +13,52 @@ export { TIME_FIELD_MESSAGES, TIME_FIELD_PART, TIME_FIELD_WORDS } from './TimeFi
 
 export type { EntryFieldProps } from './entry'
 
-/** The words a time field says; each bound and example is written as the field writes a time. */
+/** The words of a time field. The field gives each limit and example in its own time format. */
 export interface TimeFieldWords extends FieldWords {
-    /** Said when what is typed is not a time. */
+    /** The message when the typed text is not a time. */
     unreadable: string
-    /** How a time is written, from one written that way. */
+    /** How to write a time, with an example. */
     example: (sample: string) => string
-    /** Said of a time before `min`. */
+    /** The message for a time before `min`. */
     under: (min: string) => string
-    /** Said of a time after `max`. */
+    /** The message for a time after `max`. */
     over: (max: string) => string
-    /** The action that puts in the bound a time passed. */
+    /** The action that changes the time to the limit that it is outside. */
     use: (bound: string) => string
     /** The button that opens the list of times. */
     pick: string
     /** The button that empties the field. */
     clear: string
-    /** The 12-hour clock's words for before and after noon. */
+    /** The words of the 12-hour clock for before and after noon. */
     periods: readonly [string, string]
 }
 
 export interface TimeFieldProps extends EntryFieldProps<string> {
-    /** Written on a 24-hour clock (`14:30`) or a 12-hour one (`2:30 PM`); the value is the same. */
+    /** The clock of the text: 24-hour (`14:30`) or 12-hour (`2:30 PM`). The value is the same. */
     clock?: 12 | 24
-    /** Whether the time takes seconds: `HH:mm:ss`. */
+    /** Whether the time includes seconds: `HH:mm:ss`. */
     seconds?: boolean
-    /** The minutes between the times the list offers. */
+    /** The number of minutes between the times in the list. */
     step?: number
-    /** The zone the time is read in, written after it: `UTC`. Words only; the value carries no zone. */
+    /** The time zone of the time, which shows after it: `UTC`. It is only text, and the value has no time zone. */
     zone?: string
-    /** Whether the list of times is open, held from outside with `onOpenChange`. */
+    /** Whether the list of times is open, when the app controls it with `onOpenChange`. */
     open?: boolean
-    /** Whether the list starts open when `open` is not given. */
+    /** Whether the list is open at the start, when there is no `open`. */
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     words?: Partial<TimeFieldWords>
 }
 
 /**
- * A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The
- * value is a time on the wall clock with no zone, `HH:mm` (or `HH:mm:ss` with `seconds`), on
- * either clock. `930`, `9.30` and `9:30 pm` all read; text that is not a time makes the value null
- * and is said. A time outside `min` and `max` is kept and said, with an action that puts in the
- * bound, and the list offers only the times between them, every `step` minutes. `zone` names the
- * zone the time is read in after the input. An optional field empties with a clear button.
+ * A time of day that the user types on a 24-hour or a 12-hour clock, or selects from a list beside
+ * it. The value is a local time without a time zone, `HH:mm` (or `HH:mm:ss` with `seconds`), for
+ * both clocks. The field reads `930`, `9.30` and `9:30 pm`. For text that is not a time, the value
+ * is null and a message shows.
+ *
+ * A time outside `min` and `max` stays, with a message and an action that changes it to the limit.
+ * The list has only the times between them, one for every `step` minutes. `zone` shows the name of
+ * the time zone after the input. An optional field has a clear button.
  */
 export function TimeField({
     clock = 24,

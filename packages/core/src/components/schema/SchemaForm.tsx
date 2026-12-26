@@ -92,7 +92,7 @@ const ReferenceField = lazy(() => import('../ReferenceField').then((module) => (
 const SliderField = lazy(() => import('../SliderField').then((module) => ({ default: module.SliderField })))
 const VectorField = lazy(() => import('../VectorField').then((module) => ({ default: module.VectorField })))
 
-/** What a server said about a value it refused, at the path it concerns. */
+/** The message of a server about a value that it refused, with the path of the value. */
 export interface ServerIssue {
     path: Path
     text: string
@@ -101,67 +101,76 @@ export interface ServerIssue {
     actions?: readonly IssueAction[]
 }
 
-/** A secret already set where the app keeps it, at a `writeOnly` property: never read back, only replaced. */
+/**
+ * A secret that is already set in the app's own storage, for a `writeOnly` property. The form never
+ * reads it back, and can only replace it.
+ */
 export interface SealedSecret {
     path: Path
-    /** When it was set. */
+    /** When the secret was set. */
     setAt?: Date | string
 }
 
-/** The words a schema form says; `issueCritical` and `issueWarning` reach every issue mark it draws. */
+/** The words of a schema form. `issueCritical` and `issueWarning` apply to every issue mark in the form. */
 export interface SchemaFormWords extends IssueWords {
     /**
-     * An issue in words: the message, and what to do when the message alone does not say it. By
-     * default the form says it in `issues`, its issue words, which a catalog translates.
+     * An issue in words: the message, and what to do when the message alone does not tell it. By
+     * default, the form uses its issue words in `issues`, which a catalog translates.
      */
     say: (issue: SchemaIssue, schema: JsonSchema) => { text: string; detail?: string }
-    /** The words each issue is said in, unless `say` is given. */
+    /** The words for each issue, when there is no `say`. */
     issues?: Partial<SchemaIssueWords>
-    /** The action that puts in the value a fix offers, given the value as the schema writes it, or undefined for a list without its extras. */
+    /**
+     * The action that applies the value of a fix. It gets the value as the schema writes it, or
+     * undefined for a list without its extra items.
+     */
     use: (fix: string | undefined) => string
     add: string
     remove: string
     choose: string
     none: string
     notJson: string
-    /** A list's entry by its place, counted from 1. */
+    /** The name of a list's entry, from its place. The first place is 1. */
     item: (place: number) => string
-    /** A list entry's control named with its action and the entry: "Move up: Item 2". */
+    /** The name of a control of a list entry, with its action and the entry: "Move up: Item 2". */
     itemAction: (action: string, item: string) => string
     moveUp: string
     moveDown: string
-    /** Why the first entry's Move up is shut. */
+    /** Why Move up is disabled on the first entry. */
     first: string
-    /** Why the last entry's Move down is shut. */
+    /** Why Move down is disabled on the last entry. */
     last: string
-    /** Drawn after a required field's label when the form marks them with `requiredMark="word"`. */
+    /** The word after a required field's label, when the form marks required fields with `requiredMark="word"`. */
     required: string
-    /** What applies when a field with a schema `default` is left empty, for a form drawn with `fallbacks`, given the default as a string or as the schema writes it. */
+    /**
+     * The value that applies when a field with a schema `default` is empty, for a form with `fallbacks`.
+     * It gets the default as a string or as the schema writes it.
+     */
     fallback: (value: string) => string
-    /** Marks the value an unset field shows as its schema `default`, which applies until one is chosen. */
+    /** Marks the value of an unset field as its schema `default`, which applies until the user selects a value. */
     default: string
-    /** A map's column heads. */
+    /** The column heads of a map. */
     key: string
     value: string
-    /** A map row's key box and value box, named by the map's label and the row's place from 1. */
+    /** The names of the key box and the value box in a map row, with the map's label and the row's place. The first place is 1. */
     mapKey: (field: string, row: number) => string
     mapValue: (field: string, row: number) => string
-    /** A map row's Remove, named by the map's label and the row's key. */
+    /** The name of Remove in a map row, with the map's label and the row's key. */
     removeEntry: (field: string, key: string) => string
-    /** A map row's Remove while it has no key, named by the map's label and the row's place from 1. */
+    /** The name of Remove in a map row without a key, with the map's label and the row's place. The first place is 1. */
     removeRow: (field: string, row: number) => string
-    /** The choice that clears a select back to its schema default, given the default as shown. */
+    /** The choice that returns a select to its schema default. It gets the default as the select shows it. */
     useDefault: (value: string) => string
-    /** Said at a map that has a key twice; the second is not taken. */
+    /** The message at a map that has the same key two times. The map does not take the second one. */
     repeatedKey: string
-    /** The disclosure of a folded form's other fields, and its words once open. */
+    /** The button that shows the other fields of a folded form, and its words when they are open. */
     more: (count: number) => string
     fewer: string
-    /** The words of a `writeOnly` field's `SecretField`: Set, Replace and the rest. */
+    /** The words of the `SecretField` of a `writeOnly` field: Set, Replace and the others. */
     secret?: Partial<SecretFieldWords>
-    /** The name of the strip that marks where each issue sits (`IssueMarks`), said to a screen reader. */
+    /** The name of the strip that marks the place of each issue (`IssueMarks`), for a screen reader. */
     marks: string
-    /** The words of `SchemaIssueCount`: how many errors and warnings, said to a screen reader. */
+    /** The words of `SchemaIssueCount` for a screen reader: the number of errors and warnings. */
     count?: Partial<IssueCountWords>
 }
 
@@ -212,7 +221,10 @@ function setAt(value: unknown, path: Path, next: unknown): unknown {
     return copy
 }
 
-/** A list's removal or move: the list's place and each old index's new one, or null for taken out. */
+/**
+ * The change after an item of a list is removed or moved. It has the place of the list, and the new
+ * index for each old one, or null for a removed item.
+ */
 interface Move {
     list: string
     map: (index: number) => number | null
@@ -259,71 +271,77 @@ function useChecked(schema: JsonSchema, value: unknown, deferred?: DeferredValue
     }, [check, failed, schema, value, deferred])
 }
 
-/** Everything a form holds: the value, what has been touched, what the server said, and which issue is open. */
+/** The full state of a form: the value, the fields the user touched, the issues from the server, and the open issue. */
 export interface SchemaFormState {
     schema: JsonSchema
     value: unknown
     setValue: (value: unknown) => void
     set: (path: Path, value: unknown) => void
     /**
-     * The text typed into a field that holds JSON or a choice of scalar types, kept as typed while
-     * the value is the one it was typed over; a value changed from elsewhere since shows instead.
+     * The typed text of a field with JSON or a choice of scalar types. The form keeps it as the user
+     * typed it while the value under it stays the same. If the value changes from another place, that
+     * value shows instead.
      */
     draft: (path: Path) => string | undefined
-    /** Keeps the text typed at a path over the value there now, set first; undefined lets it go. */
+    /** Keeps the typed text at a path for the current value there, so set the value first. With undefined, removes the text. */
     setDraft: (path: Path, text: string | undefined) => void
-    /** Marks a number field whose typed text is not a number, which is said and stops the submit until it is one. */
+    /** Marks a number field whose typed text is not a number. The form shows this and stops the submit until the text is a number. */
     setUnread: (path: Path, unread: boolean) => void
-    /** A field's own refusal of what was typed, such as a map's key given twice: said at the field and stopping the submit until cleared with undefined. */
+    /**
+     * A field's own refusal of the typed text, such as the same key two times in a map. It shows at the
+     * field and stops the submit until a call with undefined clears it.
+     */
     hold: (path: Path, text: string | undefined) => void
-    /** Marks a field as left, so its issues show from now on. */
+    /** Marks that the user left a field, so that its issues show from now on. */
     touch: (path: Path) => void
-    /** The issues a field shows now, worst first. */
+    /** The issues that a field shows now, the worst first. */
     shown: (path: Path) => Issue[]
-    /** How many shown issues stop the submit, and how many are warnings. */
+    /** The number of shown issues that stop the submit, and the number of warnings. */
     count: { critical: number; warning: number }
     /**
-     * Shows every issue; true when nothing stops the submit, else focuses the first field that does.
-     * False while the checker is still loading, with every issue shown once it has.
+     * Shows every issue. It returns true when nothing stops the submit. Otherwise it returns false, and
+     * moves the focus to the first field with an issue that stops it. While the checker loads, it
+     * returns false, and every issue shows after the load.
      */
     submit: () => boolean
-    /** Whether the schema checker is still loading, so no issue is known yet. */
+    /** Whether the schema checker still loads, so that no issue is known yet. */
     checking: boolean
     /**
-     * Whether the value has an issue that stops the submit, shown yet or not, or the checker is
-     * still loading: a verb can be shut quietly while it is true.
+     * Whether the value has an issue that stops the submit, shown or not, or the checker still loads.
+     * Use it to disable a submit button without a message.
      */
     blocking: boolean
-    /** Focuses the first field with an issue and opens what it says. */
+    /** Moves the focus to the first field with an issue, and opens its message. */
     goToFirst: () => void
-    /** Every shown issue with its field's title, in the order the fields are drawn, for the count's list. */
+    /** Every shown issue with the title of its field, in the order of the fields, for the list of the count. */
     list: IssueEntry[]
     open: string | null
     setOpen: (at: string | null) => void
     /** The id of a field's control. */
     id: (path: Path) => string
     /**
-     * Takes an item out of a list, the marks kept by place (a field left, a draft, a refused value
-     * changed) moving with the items after it, so none lands on the wrong item.
+     * Removes an item from a list. The marks by place (a field that the user left, a draft, a changed
+     * value that the server refused) move with the items after it. Thus no mark goes to the wrong item.
      */
     removeItem: (path: Path, index: number) => void
-    /** Moves a list's item to another place, its marks with it. */
+    /** Moves an item of a list to another place, with its marks. */
     moveItem: (path: Path, from: number, to: number) => void
-    /** A key per item of the list at `path` that stays with the item as items are removed and moved. */
+    /** A key for each item of the list at `path`. The key stays with the item when items are removed and moved. */
     itemKeys: (path: Path, length: number) => readonly string[]
-    /** The secret already set at a path, if one is. */
+    /** The secret that is already set at a path, if there is one. */
     sealed: (path: Path) => SealedSecret | undefined
-    /** The moment a sealed secret's `setAt` is counted from; without it, the clock. */
+    /** The time from which the `setAt` of a sealed secret counts. The default is the clock. */
     now?: Date
     words: SchemaFormWords
 }
 
 /**
- * The state of a form drawn from a JSON Schema. A field's issues show once it has been left with
- * a value, or once the form has been submitted, and each goes the moment the value is put right.
- * What the server refused, passed as `issues`, shows at its field until that field is changed. The
- * checker, ajv, loads when the first form is drawn: the form takes input at once, and its issues
- * show as soon as the checker is there.
+ * The state of a form that comes from a JSON Schema. The issues of a field show after the user leaves it
+ * with a value, or after a submit of the form. An issue goes when the value becomes valid. Give the
+ * refusals of the server as `issues`: each one shows at its field until the user changes that field.
+ *
+ * The checker, ajv, loads when the first form shows. The form takes input at once, and its issues show
+ * when the checker is ready.
  */
 export function useSchemaForm(
     schema: JsonSchema,
@@ -341,31 +359,32 @@ export function useSchemaForm(
     }: {
         initial?: unknown
         /**
-         * Holds the value from outside, as a document edited elsewhere too: the form draws it and
-         * says each change through `onValueChange` rather than keeping its own. Leave it undefined for a
-         * form that holds its own value from `initial`.
+         * The value, when the app controls it, as for a document that is also edited in another place.
+         * The form shows it and reports each change through `onValueChange`, and does not keep its own
+         * value. Leave it undefined for a form that keeps its own value from `initial`.
          */
         value?: unknown
-        /** Hears each change to the value, held from outside or not. */
+        /** Called for each change to the value, whether the app controls it or not. */
         onValueChange?: (value: unknown) => void
         issues?: readonly ServerIssue[]
-        /** Starts as if submitted once, every issue shown. */
+        /** Starts the form as after a first submit, with every issue shown. */
         defaultSubmitted?: boolean
-        /** The field whose issues start open. */
+        /** The field whose issues are open at the start. */
         defaultOpen?: Path
         /**
-         * Leaves a value unchecked, and anything inside it, such as one holding a reference filled in
-         * later (`${steps.fetch.rows}` where a number goes). Keep it the same function between renders.
+         * Excludes a value, and anything inside it, from the checks. An example is a value with a
+         * reference that is filled in later (`${steps.fetch.rows}` in place of a number). Give the same
+         * function on each render.
          */
         deferred?: DeferredValue
         /**
-         * The secrets already set, by path: each `writeOnly` property among them shows as set and
-         * stays out of the value until it is replaced, so what is sent leaves it as it is. A
-         * required secret that is set asks for nothing more. Removing or moving a list's item carries
-         * its secrets with it, until `sealed` says something new.
+         * The secrets that are already set, by path. Each `writeOnly` property in this list shows as
+         * set. It is not in the value until the user replaces it, so a submit leaves it unchanged. A
+         * required secret that is set needs no input. When an item of a list is removed or moved, its
+         * secrets move with it, until `sealed` changes.
          */
         sealed?: readonly SealedSecret[]
-        /** The moment a sealed secret's `setAt` is counted from; without it, the clock. */
+        /** The time from which the `setAt` of a sealed secret counts. The default is the clock. */
         now?: Date
         words?: Partial<SchemaFormWords>
     } = {},
@@ -733,26 +752,26 @@ function showsDefault(at: JsonSchema, kind: Kind, value: unknown): boolean {
     return kind === 'enum' || kind === 'number' || kind === 'longtext' || kind === 'scalars' || kind === 'text'
 }
 
-/** What an app's own control for a schema field is given: where it is, what it holds, and how to change it. */
+/** The props of the app's own control for a schema field: its place, its value, and how to change it. */
 export interface SchemaFieldControl {
     path: Path
-    /** The field's schema, its references followed. */
+    /** The schema of the field, with its references resolved. */
     schema: JsonSchema
     value: unknown
     set: (value: unknown) => void
-    /** Marks the field as left, so its issues show; call it on blur. */
+    /** Marks that the user left the field, so that its issues show. Call it on blur. */
     touch: () => void
-    /** The id the field's label points at; give it to the control's input. */
+    /** The id that the field's label refers to. Give it to the input of the control. */
     id: string
     invalid: boolean
     readOnly: boolean
-    /** The field's name, for a control drawn without its own label, such as a list's item. */
+    /** The name of the field, for a control without its own label, such as an item of a list. */
     label?: string
 }
 
 /**
- * An app's own field in parts: the `control` the issue mark sits at the end of, a row `below` it
- * (a preview, a hint the app draws), and a `note` beside the label.
+ * The parts of the app's own field. The `control` has the issue mark at its end. The row `below` it is
+ * for a preview or a hint from the app. The `note` is beside the label.
  */
 export interface SchemaFieldParts {
     control: ReactNode
@@ -760,7 +779,7 @@ export interface SchemaFieldParts {
     note?: ReactNode
 }
 
-/** An app's own control for a field, or its parts, or undefined to draw the form's own. */
+/** The app's own control for a field, or its parts, or undefined for the form's own control. */
 export type SchemaFieldRenderer = (field: SchemaFieldControl) => ReactNode | SchemaFieldParts | undefined
 
 /** An app's answer as parts, a bare control taken as the control alone. */
@@ -1631,74 +1650,82 @@ function Fields({ form, path, schema: raw, fold = false }: { form: SchemaFormSta
 
 export interface SchemaFormProps {
     form: SchemaFormState
-    /** Marks each issue on a strip along the scroll area's edge while the form scrolls (`IssueMarks`). */
+    /** Marks each issue on a strip along the edge of the scroll area while the form scrolls (`IssueMarks`). */
     marks?: boolean
     /**
-     * An app's own control for a field, such as a file, a typed date, a searchable choice or code
-     * by its `contentMediaType`: called for each field, it answers a control or undefined for the
-     * form's own. The form keeps the label, the help and the issue marks around it.
+     * The app's own control for a field, such as a file, a typed date, a choice with a search, or code
+     * by its `contentMediaType`. The form calls it for each field. It returns a control, or undefined
+     * for the form's own control. The form keeps the label, the help and the issue marks around it.
      */
     field?: SchemaFieldRenderer
     /** How required fields are marked: a star in the label, or the word after it (`words.required`). */
     requiredMark?: RequiredMark
-    /** Says a field's schema `default` under it, as what applies when it is left empty (`words.fallback`). */
+    /** Shows a field's schema `default` under it, as the value that applies when the field is empty (`words.fallback`). */
     fallbacks?: boolean
     /**
-     * Shows the required fields and those already set when the form is first drawn, and puts the
-     * rest behind one disclosure ("3 more fields", `words.more`), opened by itself when one of them
-     * has an issue to show.
+     * Shows only the required fields and the fields that are already set when the form first shows. One
+     * button ("3 more fields", `words.more`) shows the others. The form opens them itself when one of
+     * them has an issue to show.
      */
     fold?: boolean
     /**
-     * `grid` lays the fields out in a form's rows, short ones two to a row when the form is wide
-     * enough. `inline` draws an inspector's compact rows (`PropertyGroup` of `PropertyRow`s): each
-     * field's name in a label column and its small control beside it, numbers scrubbed by their label,
-     * and each nested object a `ComponentSection` that folds. Lists, maps, long text and JSON keep
-     * their own blocks.
+     * The layout of the fields. `grid` puts them in the rows of a form, with two short fields in a row
+     * when the form is wide enough.
+     *
+     * `inline` uses the compact rows of an inspector (`PropertyGroup` of `PropertyRow`s). Each field's
+     * name is in a label column with a small control beside it, and a drag on the label changes a
+     * number. Each nested object is a `ComponentSection` that folds. Lists, maps, long text and JSON
+     * keep their own blocks.
      */
     layout?: SchemaFormLayout
-    /** The things a `reference` widget can point at, narrowed to its `x-accept` kinds. */
+    /** The things that a `reference` widget can refer to, limited to the kinds in its `x-accept`. */
     references?: readonly Reference[]
-    /** Answers a `reference` widget's search, in place of `references`, as `ReferenceField`'s `loadOptions` does. */
+    /** Answers the search of a `reference` widget, in place of `references`, as `loadOptions` of `ReferenceField` does. */
     loadReferences?: AsyncLoad<Reference>
-    /** A reference's icon, before its name in a `reference` widget, such as its kind's. */
+    /** The icon of a reference, before its name in a `reference` widget, such as the icon of its kind. */
     renderReferenceIcon?: (reference: Reference) => ReactNode
     className?: string
 }
 
-/** How a schema form lays out its fields: a form's grid, or an inspector's compact rows. */
+/** The layout of the fields in a schema form: the grid of a form, or the compact rows of an inspector. */
 export type SchemaFormLayout = 'grid' | 'inline'
 
 /**
- * A form drawn from a JSON Schema and held by `useSchemaForm`: a field for each property, in the
- * schema's order, labeled by its title with the key beside it (or by the key alone in mono), its
- * description as help. Strings, numbers, enums, booleans, nested objects, lists of values, lists of
- * objects, sets of choices, maps of scalars (a key and a value per row) and choices of scalar types
- * (one text box, read as the narrowest type it parses as) each get their own control; anything else
- * is edited as JSON. An unset field with a schema `default` shows it, muted, as what applies.
+ * A form from a JSON Schema, with its state in `useSchemaForm`. It has a field for each property, in the
+ * order of the schema. The label is the title with the key beside it, or only the key in the code face,
+ * and the help is the description. An unset field with a schema `default` shows it, muted, as the value
+ * that applies.
  *
- * What is wrong is checked against the schema, and said the way every form here says it: a colored
- * edge and a mark at the end of the input, which opens the message and a fix when one is plain.
- * Nothing is inserted between fields, so the form keeps its height. Put `SchemaIssueCount` beside
- * the submit verb. While the form scrolls, a strip along the scroll area's edge marks where each
- * issue sits.
+ * These types have their own controls, and the form edits all others as JSON:
  *
- * `requiredMark="word"` marks each required field with the word after its label rather than a star
- * in it, and `fallbacks` says each field's schema `default` under it, as what applies when it is
- * left empty.
+ * - strings, numbers, enums and booleans
+ * - nested objects, lists of values, lists of objects and sets of choices
+ * - maps of scalars, with a key and a value in each row
+ * - choices of scalar types: one text box, read as the narrowest type that the text parses as
  *
- * Some fields are drawn with a built-in widget, chosen by the schema:
+ * The form checks the value against the schema and shows a problem as every form in this library does.
+ * The edge has a color, and a mark at the end of the input opens the message, with a fix when one is
+ * clear. Nothing goes between the fields, so the form keeps its height. Put `SchemaIssueCount` beside
+ * the submit button. While the form scrolls, a strip along the edge of the scroll area marks the place
+ * of each issue.
+ *
+ * `requiredMark="word"` marks each required field with the word after its label and not with a star.
+ * `fallbacks` shows each field's schema `default` under it, as the value that applies when the field is
+ * empty.
+ *
+ * The schema gives some fields a built-in widget:
+ *
  * - a list of two to four numbers whose `minItems` and `maxItems` are the same is a `VectorField`;
- * - a string of `format: "color"` is a `ColorField`, with its alpha (`#rrggbbaa`) when `x-alpha` is
- *   true or the `pattern` takes eight hex digits;
+ * - a string of `format: "color"` is a `ColorField`, with its alpha (`#rrggbbaa`) when `x-alpha` is true
+ *   or the `pattern` takes eight hex digits;
  * - a number with `minimum`, `maximum` and `x-widget: "slider"` is an editable `SliderField`;
- * - a string with `x-widget: "reference"` is a `ReferenceField` that holds the id of what it points
- *   at, taking the kinds in `x-accept` from `references` (or `loadReferences`).
+ * - a string with `x-widget: "reference"` is a `ReferenceField` with the id of the thing that it refers
+ *   to. It takes the kinds in `x-accept` from `references` (or `loadReferences`).
  *
- * `x-widget` (`vector`, `color`, `slider` or `reference`) picks a widget the schema fits, and any
- * other value keeps the form's own control. The `field` renderer comes before all of them.
+ * `x-widget` (`vector`, `color`, `slider` or `reference`) selects a widget if the schema is correct for
+ * it. Any other value keeps the form's own control. The `field` renderer has priority over all widgets.
  *
- * `layout="inline"` draws the fields as an inspector's compact rows rather than a form's grid.
+ * `layout="inline"` shows the fields as the compact rows of an inspector and not as the grid of a form.
  */
 export function SchemaForm({
     form,
@@ -1749,11 +1776,11 @@ export function SchemaForm({
 
 export interface SchemaIssueCountProps {
     form: SchemaFormState
-    /** The count's words, over the form's own (`words.count` given to `useSchemaForm`). */
+    /** The words of the count. They replace the form's own words (`words.count` in `useSchemaForm`). */
     words?: Partial<IssueCountWords>
 }
 
-/** How many things stop the submit, for the footer beside the verb; pressing it opens the first. */
+/** The number of issues that stop the submit, for the footer beside the submit button. A press on it opens the first issue. */
 export function SchemaIssueCount({ form, words }: SchemaIssueCountProps) {
     return (
         <IssueCount

@@ -11,18 +11,22 @@ import { TEXT_LINK_PART } from './TextLink.shared'
 export { TEXT_LINK_PART, TEXT_LINK_WORDS } from './TextLink.shared'
 
 /**
- * How a link sits among what is around it: `default` in the primary ink, underlined on hover;
- * `inline` in the body ink and always underlined, for a link inside running text; `data` in the
- * body ink with a dotted underline, for a link that is a value in a table or a list; `aside` in
- * the muted ink, for a way onward beside the main content; `quiet` in the ink around it with no
- * underline until hovered, for a row's title or a heading that opens what it names, and for a link
- * on a ground of its own, such as a log's source on the terminal's.
+ * The look of a link in its surroundings.
+ *
+ * - `default`: the primary color, with an underline on hover.
+ * - `inline`: the color of the text, always with an underline, for a link inside a paragraph.
+ * - `data`: the color of the text with a dotted underline, for a link that is a value in a table or
+ *   a list.
+ * - `aside`: the muted color, for a link to more information beside the main content.
+ * - `quiet`: the color of the text around it, with no underline until hover. Use it for the title
+ *   of a row or a heading that opens the thing it names. Also use it for a link on a different
+ *   background, such as the source of a log on that of the terminal.
  */
 export type TextLinkVariant = 'default' | 'inline' | 'data' | 'aside' | 'quiet'
 
-/** The words a text link says. */
+/** The words of a text link. */
 export interface TextLinkWords {
-    /** Read after an external link's text, for a screen reader. */
+    /** The text that a screen reader reads after the text of an external link. */
     newTab: string
 }
 
@@ -70,22 +74,22 @@ function withMark(children: ReactNode, mark: ReactNode): ReactNode {
 interface TextLinkCommon {
     children: ReactNode
     variant?: TextLinkVariant
-    /** Drawn in the code face, as an id or a code is. */
+    /** Shows the link in the code face, as for an id or a code. */
     code?: boolean
     className?: string
 }
 
-/** A link to an address, drawn through the app's `LinkProvider`. */
+/** A link to an address, through the app's `LinkProvider`. */
 export interface TextLinkAnchorProps
     extends TextLinkCommon, Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'children' | 'className'> {
     href: string
-    /** Opens the address in a new tab, safely, with a trailing mark and words saying so. */
+    /** Opens the address safely in a new tab, with a mark at the end and words that tell this. */
     external?: boolean
     words?: Partial<TextLinkWords>
     onPress?: never
 }
 
-/** A button drawn as a link, for one that opens something in place: a panel, a row's detail. */
+/** A button with the look of a link, for one that opens something on the same page: a panel, or the detail of a row. */
 export interface TextLinkButtonProps
     extends TextLinkCommon, Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'children' | 'className' | 'type'> {
     onPress: (event: MouseEvent<HTMLButtonElement>) => void
@@ -100,14 +104,14 @@ const BASE =
     'rounded-mini underline-offset-2 outline-none focus-visible:outline-focus focus-visible:outline-solid focus-visible:outline-ring'
 
 /**
- * A link inside text or a value: a job named in a run's facts, a host in a table, a sentence's way
- * onward. `variant` sets how it sits among what is around it (`TextLinkVariant`), and `code` sets
- * it in the code face for an id.
+ * A link inside a text or a value, such as the name of a job in a sentence, or a host in a table.
+ * `variant` sets its look in its surroundings (`TextLinkVariant`), and `code` shows it in the code
+ * face for an id.
  *
- * With `href` it is a link, drawn through the app's `LinkProvider`; `external` opens it in a new
- * tab as a plain anchor, with a trailing mark held to the last word and words a screen reader reads. With `onPress` it is
- * a button drawn the same way, for a link that opens something in place; the attributes it is
- * given, `aria-expanded` among them, go onto the button.
+ * With `href`, it is a link through the app's `LinkProvider`. `external` opens it in a new tab as a
+ * plain anchor. The mark at its end stays with the last word, and a screen reader reads extra
+ * words. With `onPress`, it is a button with the same look, for a link that opens something on the
+ * same page. Its attributes, such as `aria-expanded`, go to the button.
  */
 export function TextLink(props: TextLinkProps) {
     if (props.onPress !== undefined) {

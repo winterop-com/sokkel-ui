@@ -22,20 +22,20 @@ import { CAMERA_CONTROL_PART } from './CameraControl.shared'
 
 export { CAMERA_CONTROL_PART, CAMERA_CONTROL_WORDS } from './CameraControl.shared'
 
-/** Where a camera turns: -1, 0 or 1 across (left to right) and down the picture (up to down). */
+/** Where a camera turns: -1, 0 or 1 across the picture (left to right) and down it (up to down). */
 export interface CameraMove {
     pan: -1 | 0 | 1
     tilt: -1 | 0 | 1
 }
 
-/** A place the camera keeps, to go back to with one press. */
+/** A position that the camera keeps. One press moves the camera back to it. */
 export interface CameraPreset {
     id: string
     name: string
 }
 
 export interface CameraControlWords {
-    /** What the pad is called. */
+    /** The name of the pad. */
     pad: string
     up: string
     down: string
@@ -45,26 +45,26 @@ export interface CameraControlWords {
     upRight: string
     downLeft: string
     downRight: string
-    /** The middle of the pad: the camera's home place. */
+    /** The middle of the pad: the home position of the camera. */
     home: string
     zoomIn: string
     zoomOut: string
-    /** The presets' group. */
+    /** The group of the presets. */
     presets: string
 }
 
 export interface CameraControlProps {
-    /** Called with a direction while one is held, and `null` once it is let go: the camera turns for as long as it is held. */
+    /** Called with a direction when the user holds it down, and with `null` on release. The camera turns until the release. */
     onMove: (move: CameraMove | null) => void
-    /** Called with 1 (in) or -1 (out) while a zoom is held, and 0 once it is let go. */
+    /** Called with 1 (in) or -1 (out) when the user holds a zoom button down, and with 0 on release. */
     onZoom?: (step: -1 | 0 | 1) => void
-    /** Called by the middle of the pad, and by Home while the pad has focus, to send the camera to its home place. */
+    /** Sends the camera to its home position. The middle of the pad calls it, and so does the Home key while the pad has the focus. */
     onHome?: () => void
     presets?: readonly CameraPreset[]
-    /** The preset the camera stands at, drawn as chosen. */
+    /** The preset of the current camera position. It shows as chosen. */
     preset?: string
     onPreset?: (id: string) => void
-    /** Turns every control off, such as while the camera is offline. */
+    /** Disables every control, for example while the camera is offline. */
     disabled?: boolean
     words?: Partial<CameraControlWords>
     className?: string
@@ -96,12 +96,16 @@ const KEYS: Record<string, CameraMove> = {
 const ZOOM_KEYS = new Set(['Enter', ' '])
 
 /**
- * The controls of a camera that turns and zooms: a pad of eight directions around a home button, a
- * zoom in and out beside it, and the camera's presets under them. A direction or a zoom acts for as
- * long as it is held, as a camera's own controls do: pressed, the camera starts to turn (`onMove`
- * with the direction), and let go, it stops (`onMove(null)`). The arrow keys do the same while the
- * pad has focus, two held together turning it on the diagonal between them, and Home sends it home;
- * Enter or Space held on a zoom button zooms. A preset sends the camera to a place it keeps.
+ * The controls of a camera that turns and zooms. A pad has eight directions around a home button.
+ * The zoom buttons are beside it, and the presets of the camera are below.
+ *
+ * A direction or a zoom acts while the user holds it down, as on the camera's own controls. On the
+ * press, the camera starts to turn (`onMove` with the direction). On the release, it stops
+ * (`onMove(null)`).
+ *
+ * While the pad has the focus, the arrow keys do the same. Two arrow keys together turn the camera
+ * on the diagonal between them, and Home sends it home. Enter or Space, when held on a zoom button,
+ * zooms. A preset sends the camera to a position that it keeps.
  */
 export function CameraControl({
     onMove,

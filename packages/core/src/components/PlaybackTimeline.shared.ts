@@ -14,13 +14,10 @@ export const PLAYBACK_TIMELINE_WORDS: PlaybackTimelineWords = {
 /** Where a catalog holds a playback timeline's words. */
 export const PLAYBACK_TIMELINE_PART: WordsPart<PlaybackTimelineWords> = { id: 'playbackTimeline', words: PLAYBACK_TIMELINE_WORDS }
 
-/** How near the live edge, in pixels, a drag lets go to return to live. */
+/** The distance from the live edge, in pixels, within which the end of a drag returns to live. */
 export const LIVE_SNAP = 8
 
-/**
- * The time a point on the axis stands for, or null for live: at or past the live edge, or within
- * `snap` pixels of it.
- */
+/** The time at a point on the axis, or null for live. It is live at or past the live edge, or within `snap` pixels of it. */
 export function scrubTime(x: number, width: number, from: number, to: number, live: number, snap: number = LIVE_SNAP): number | null {
     if (width <= 0) return null
     const at = from + (Math.min(Math.max(x, 0), width) / width) * (to - from)
@@ -29,7 +26,10 @@ export function scrubTime(x: number, width: number, from: number, to: number, li
     return Math.max(at, from)
 }
 
-/** A time moved by `by` milliseconds and held between the axis's start and the live edge, past which it is live (null). */
+/**
+ * A time moved by `by` milliseconds and limited to the range from the axis's start to the live
+ * edge. Past the live edge, the result is live (null).
+ */
 export function stepTime(value: number | null, by: number, from: number, live: number): number | null {
     const next = (value ?? live) + by
     if (next >= live) return null

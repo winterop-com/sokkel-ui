@@ -16,59 +16,62 @@ export { DATE_FIELD_MESSAGES, DATE_FIELD_PART, DATE_FIELD_WORDS } from './DateFi
 
 export type { EntryFieldProps } from './entry'
 
-/** The words a date field says; each bound and example is written in the field's format. */
+/** The words of a date field. Each limit and example is in the format of the field. */
 export interface DateFieldWords extends FieldWords {
-    /** Said when what is typed is not a date. */
+    /** The text when the typed text is not a date. */
     unreadable: string
-    /** How a date is written, from one written that way. */
+    /** An example of how to write a date, from a date in that form. */
     example: (sample: string) => string
-    /** Said of a date before `min`. */
+    /** The text for a date before `min`. */
     under: (min: string) => string
-    /** Said of a date after `max`. */
+    /** The text for a date after `max`. */
     over: (max: string) => string
-    /** The action that puts in the bound a date passed. */
+    /** The action that sets the date to the limit that it passed. */
     use: (bound: string) => string
     /** The button that opens the calendar. */
     pick: string
-    /** The button that empties the field. */
+    /** The button that clears the field. */
     clear: string
 }
 
 export interface DateFieldProps extends EntryFieldProps<string> {
-    /** How the date is written and read: `YYYY-MM-DD` by default, or such as `DD.MM.YYYY`. */
+    /** The format of the date, for reading and writing. The default is `YYYY-MM-DD`. Another example is `DD.MM.YYYY`. */
     format?: DateFormat
-    /** The day the calendar marks as today, as `YYYY-MM-DD`; the clock's day when omitted. */
+    /** The day that the calendar marks as today, as `YYYY-MM-DD`. The default is the day of the clock. */
     today?: string
-    /** The weekday the calendar's weeks start on: 1 for Monday, 0 for Sunday. */
+    /** The first day of the week in the calendar: 1 for Monday, 0 for Sunday. */
     weekStartsOn?: 0 | 1
-    /** The IANA zone a day is read in when `valueAs="instant"`: `Europe/Oslo`, `UTC`. */
+    /** The IANA zone of the day when `valueAs="instant"`: `Europe/Oslo`, `UTC`. */
     zone?: string
     /**
-     * What the value is: `day`, a day with no zone (`2026-11-09`); or `instant`, an ISO 8601
-     * instant, read as its day in `zone` and given as that day's first moment there
-     * (`2026-11-08T23:00:00Z` for 9 November in Oslo). The value, `min` and `max` are then instants.
+     * The type of the value. `day` is a day with no zone (`2026-11-09`). `instant` is an ISO 8601
+     * instant. The field reads it as its day in `zone`, and returns the first moment of that day
+     * there (`2026-11-08T23:00:00Z` for 9 November in Oslo). The value, `min` and `max` are then
+     * instants.
      */
     valueAs?: 'day' | 'instant'
-    /** Whether the calendar is open, held from outside with `onOpenChange`. */
+    /** Whether the calendar is open, when the app controls it with `onOpenChange`. */
     open?: boolean
-    /** Whether the calendar starts open when `open` is not given. */
+    /** Whether the calendar is open at the start, when there is no `open`. */
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     words?: Partial<DateFieldWords>
 }
 
 /**
- * A date typed in one format, with a calendar beside it to pick from. The value is a day with no
- * time and no zone, `YYYY-MM-DD`, whatever `format` the field is written in. What is typed is read
- * by that format alone (a pasted ISO date always reads), and written in it again once the field is
- * left; text that is not a date makes the value null and is said. A date outside `min` and
- * `max` is kept and said, with an action that puts in the bound, and the calendar offers none.
- * An optional field empties with a clear button. `valueAs="instant"` takes and gives an instant
- * instead, the day it falls on in `zone` and that day's first moment there.
+ * A field for a date that the user types in one format, or picks from a calendar beside it. The
+ * value is a day with no time and no zone, `YYYY-MM-DD`, for any `format` of the field. The field
+ * reads the typed text only in that format, but it always accepts a pasted ISO date. When the user
+ * leaves the field, it writes the date again in the format.
  *
- * The calendar, and the date library under it, load the first time the field is pointed at or
- * focused, so a page without a date field carries neither. Alt and the down arrow open it from the
- * input.
+ * Text that is not a date makes the value null, and the field says so. The field keeps a date
+ * outside `min` and `max` and says so, with an action that sets the date to the limit. The calendar
+ * offers no such date. An optional field has a clear button. With `valueAs="instant"`, the value is
+ * an instant: the field shows its day in `zone`, and returns the first moment of that day there.
+ *
+ * The calendar and its date library load the first time that the pointer or the focus gets to the
+ * field. Thus a page without a date field does not load them. Alt and the down arrow open the
+ * calendar from the input.
  */
 export function DateField({
     format = ISO_DATE,

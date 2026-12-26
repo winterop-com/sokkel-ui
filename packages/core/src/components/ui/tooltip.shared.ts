@@ -1,2 +1,2 @@
-/** How long a tooltip waits under a resting pointer, in milliseconds; keyboard focus shows it at once. */
+/** How long a tooltip waits while the pointer rests, in milliseconds. On keyboard focus, it shows at once. */
 export const TOOLTIP_DELAY = 500

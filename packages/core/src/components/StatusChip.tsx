@@ -9,7 +9,10 @@ import { useStatus, useStatusDot } from './StatusProvider'
 
 export type { HealthStatus, RunStatus, StatusColor, StatusDefinition, StatusMap } from '../lib/status'
 
-/** The states a status chip knows without being told: a run's, each in its own status color, and a health check's, in a kind color. */
+/**
+ * The states that a status chip knows by default. They are those of a run, each in its own status
+ * color, and those of a health check, in a kind color.
+ */
 export type Status = RunStatus | HealthStatus
 
 /** Each color as a chip: a faint wash of it with its ink, a skip as a dashed edge. */
@@ -34,22 +37,26 @@ const CHIP: Record<StatusColor, string> = {
 const LIVE = 'animate-live'
 
 export interface StatusChipProps extends Omit<ComponentProps<'span'>, 'children'> {
-    /** A run or health state, or any state the app names in `statuses` or a `StatusProvider`. */
+    /** A run or health state, or any state that the app names in `statuses` or a `StatusProvider`. */
     status: Status | (string & {})
-    /** The words, over the map's. */
+    /** The words of the chip, in place of those in the map. */
     label?: string
-    /** States for this chip alone, over the provider's. */
+    /** States for only this chip, with priority over those of the provider. */
     statuses?: StatusMap
-    /** A status dot before the word, the 8px `Dot` a status dot beside it draws; a live state's pulses (`live` on its definition; the running color by default). By default as the nearest `StatusProvider` says. */
+    /**
+     * Shows a status dot before the word, the same 8px `Dot` as in other parts. The dot of a live
+     * state pulses (`live` on its definition, and the running color by default). The default comes
+     * from the nearest `StatusProvider`.
+     */
     dot?: boolean
 }
 
 /**
- * A state as a small chip: the state's own color on a faint wash of it, the word lowercase. The
- * run states are known as they are; an app's own states (`draft`, `review`, `published`) take
- * their words and a color (good, critical, warning, info, neutral, or a run state's) from
- * `statuses` or a `StatusProvider` around the app. `label` overrides the word, for one chip that
- * says more, such as a count.
+ * A state as a small chip: the color of the state on a light tint of it, with the word in lower
+ * case. The chip knows the run states by default. The app's own states (`draft`, `review`,
+ * `published`) get their words and a color from `statuses` or from a `StatusProvider` around the
+ * app. The color is good, critical, warning, info, neutral, or that of a run state. `label`
+ * replaces the word, for one chip that shows more, such as a count.
  */
 export function StatusChip({ status, label, statuses, dot: given, className, ...props }: StatusChipProps) {
     const look = useStatus(status, statuses)

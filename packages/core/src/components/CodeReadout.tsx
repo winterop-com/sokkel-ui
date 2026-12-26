@@ -9,39 +9,41 @@ import { CODE_READOUT_PART, codeChunks, spokenCode } from './CodeReadout.shared'
 
 export { CODE_READOUT_PART, CODE_READOUT_WORDS, codeChunks, spokenCode } from './CodeReadout.shared'
 
-/** The words a read-out code says: the word for a code that no longer works, and its copy button's. */
+/** The words of a code readout: the word for a code that no longer works, and the words of its copy button. */
 export interface CodeReadoutWords extends CopyButtonWords {
-    /** Beside the label once the code no longer works. */
+    /** The word beside the label after the code stops working. */
     expired: string
 }
 
 export interface CodeReadoutProps {
-    /** The code, as it is typed: `481226`, `H4RB-7Q2X`. */
+    /** The code, as a person types it: `481226`, `H4RB-7Q2X`. */
     value: string
     /** What the code is for: "Pickup code", "Pairing code". */
     label: ReactNode
-    /** A line under the code: what to do with it, or how long it works. */
+    /** A line below the code: what to do with it, or how long it works. */
     note?: ReactNode
-    /** The characters in groups of this many with room between them, as `481 226`; one group without it. */
+    /** The number of characters in a group, with space between the groups, as in `481 226`. Without it there is one group. */
     group?: number
-    /** The code no longer works: drawn quiet, without its copy button, the word `expired` beside the label. */
+    /** The code no longer works. It is quiet and has no copy button, and the word `expired` is beside the label. */
     expired?: boolean
-    /** A button that copies the code. */
+    /** Adds a button that copies the code. */
     copy?: boolean
-    /** `lg` draws the code at the display size, the one thing on a screen to read out. */
+    /** `lg` draws the code at the display size, for a code that is the main thing on a screen. */
     size?: 'md' | 'lg'
-    /** `plain` sits in whatever holds it; `tile` is a card of its own, as a `Stat` tile is. */
+    /** `plain` has no box of its own. `tile` is a separate card, as a `Stat` tile is. */
     variant?: 'plain' | 'tile'
     words?: Partial<CodeReadoutWords>
     className?: string
 }
 
 /**
- * A short code shown to be read out or typed by hand elsewhere, such as a pairing or a pickup code:
- * large in the code face, its characters spaced and, with `group`, set in groups, with its label
- * over it, a button that copies it at the label's end, and a `note` under it. A screen reader hears it one character at
- * a time. `expired` draws a code that no longer works quiet, without the copy button, and says so
- * beside the label. For a secret shown once and then kept, `SecretReveal` is the part.
+ * A short code that a person reads aloud or types by hand elsewhere, such as a pairing or a pickup code. The
+ * code is large and in the code face, with space between its characters. With `group`, the characters are in
+ * groups. The label is above the code, with a copy button at its end, and a `note` is below. A screen reader
+ * reads the code one character at a time.
+ *
+ * `expired` is for a code that no longer works. The code is then quiet, has no copy button, and says so
+ * beside the label. For a secret that shows one time and is then kept, use `SecretReveal`.
  */
 export function CodeReadout({
     value,

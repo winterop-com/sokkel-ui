@@ -1,18 +1,24 @@
-/** How a steps slide draws the steps after the current one: dimmed in their places, or hidden there until reached. */
+/**
+ * How a steps slide draws the steps after the current one. `dimmed` shows them dimmed in their places.
+ * `hidden` hides them until the slide gets to them.
+ */
 export type StepsSlideLater = 'dimmed' | 'hidden'
 
-/** The ways a steps slide draws its later steps, in order. */
+/** The ways in which a steps slide draws its later steps, in order. */
 export const STEPS_SLIDE_LATER: readonly StepsSlideLater[] = ['dimmed', 'hidden']
 
-/** Where a step stands against the current one: done, current, or still to come; every one is `done` with none current. */
+/** The state of a step relative to the current one: done, current or later. Without a current step, every step is `done`. */
 export type StepState = 'done' | 'current' | 'later'
 
-/** Each of `count` steps' state with step `current` (counted from 0) the current one, or every one done when it is undefined. */
+/**
+ * The state of each of `count` steps. `current` is the current step, counted from 0. When it is undefined,
+ * every step is done.
+ */
 export function stepStates(count: number, current: number | undefined): StepState[] {
     return Array.from({ length: Math.max(0, count) }, (_, index) =>
         current === undefined ? 'done' : index < current ? 'done' : index === current ? 'current' : 'later',
     )
 }
 
-/** More steps than this and the steps slide draws them a size down, so they still fit the stage. */
+/** The number of steps above which the steps slide uses a smaller size, so that they still fit the stage. */
 export const ROOMY_STEPS = 4

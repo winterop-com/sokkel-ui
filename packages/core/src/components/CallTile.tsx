@@ -12,11 +12,11 @@ import { CALL_TILE_PART } from './CallTile.shared'
 export { CALL_TILE_PART, CALL_TILE_WORDS } from './CallTile.shared'
 
 export interface CallTileWords {
-    /** The muted mark's name, beside the person's name. */
+    /** The name of the muted mark, beside the person's name. */
     muted: string
-    /** The raised hand's name, beside the person's name. */
+    /** The name of the raised hand, beside the person's name. */
     handRaised: string
-    /** The ring's name while they speak. */
+    /** The name of the ring while the person speaks. */
     speaking: string
 }
 
@@ -37,32 +37,33 @@ const GROUND: Record<KindColor, string> = {
 }
 
 export interface CallTileProps {
-    /** The person's name, at the tile's foot. */
+    /** The person's name, at the bottom of the tile. */
     name: string
-    /** Their picture, centered while there is no video. */
+    /** The person's picture, in the center while there is no video. */
     image?: string
-    /** Their color: the tile's ground and their initials' wash. Without it the ground is the call's own. */
+    /** The person's color, for the ground of the tile and the ground of the initials. Without it, the tile has the ground of the call. */
     color?: KindColor
-    /** Their microphone is off: a struck microphone before the name. */
+    /** The person's microphone is off. A microphone with a line through it shows before the name. */
     muted?: boolean
-    /** Their hand is raised: a hand before the name. */
+    /** The person's hand is raised. A hand shows before the name. */
     handRaised?: boolean
-    /** They are speaking now: a ring inside the tile's edge. */
+    /** The person speaks now. A ring shows inside the edge of the tile. */
     speaking?: boolean
-    /** Their video (a `video`, or a still), filling the tile in place of the picture, cropped to it. */
+    /** The person's video (a `video`, or a still image). It fills the tile in place of the picture, and the tile crops it. */
     children?: ReactNode
     className?: string
     words?: Partial<CallTileWords>
 }
 
 /**
- * One person on a call: a 16:9 tile on the call's dark ground, their video filling it (`children`)
- * or their picture centered, sized to the tile, and their name at its foot on a dark chip with a
- * struck microphone while muted and a hand while raised. With `color` the ground wears the person's
- * own color, so each tile reads as theirs at a glance; while `speaking` a ring in the good color
- * runs inside its edge, over the video too. Tiles sit in a grid (`Columns`) on the call's picture,
- * the call bar floating over its foot. Nothing in a tile is selectable, so a press, a double press
- * or a drag on it never highlights the name.
+ * One person on a call, as a 16:9 tile on the dark ground of the call. The video (`children`) fills
+ * the tile. Without a video, the person's picture is in the center, at a size that fits the tile. The
+ * name is at the bottom on a dark chip, with a crossed microphone while muted and a hand while raised.
+ *
+ * With `color`, the ground has the person's own color, so that each tile is easy to recognize. While
+ * `speaking`, a ring in the good color is inside the edge, also on top of the video. Tiles are in a
+ * grid (`Columns`) on the call's picture, and the call bar floats on top of its bottom. The user
+ * cannot select anything in a tile, so a press, a double press or a drag never highlights the name.
  */
 export function CallTile({
     name,

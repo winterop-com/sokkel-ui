@@ -62,9 +62,9 @@ export interface GlProgram {
 }
 
 /**
- * Triangles to draw: the attributes of each vertex one after another, and three vertex indices a
- * triangle. Positions on the Mercator square are stored as offsets from `origin`, so 32-bit floats
- * keep them apart at any zoom; the origin is added back in 64 bits, in the projection's matrices.
+ * Triangles for the map: the attributes of each vertex in sequence, and three vertex indices for each
+ * triangle. The positions on the Mercator square are offsets from `origin`, so that 32-bit floats are
+ * sufficiently exact at any zoom. The matrices of the projection add the origin again in 64 bits.
  */
 export interface GlMesh {
     vertices: Float32Array

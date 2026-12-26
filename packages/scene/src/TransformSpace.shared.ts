@@ -2,7 +2,7 @@ import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 
 import type { TransformSpaceWords } from './TransformSpace'
 
-/** The axes a handle moves along: the world's, or the object's own, turned with it. */
+/** The axes along which a handle moves: those of the world, or those of the object, which turn with it. */
 export type TransformSpaceValue = 'world' | 'local'
 
 export const TRANSFORM_SPACE_WORDS: TransformSpaceWords = { label: 'Space', world: 'World', local: 'Local' }

@@ -1,17 +1,17 @@
 import type { CSSProperties } from 'react'
 
-/** The inks a viewer may pick for captions, each a `--caption-*` token. */
+/** The inks that a viewer can choose for captions, each a `--caption-*` token. */
 export type CaptionColor = 'white' | 'yellow' | 'green' | 'cyan' | 'magenta'
 
-/** What stands behind caption text: nothing, a see-through box, or a solid one. */
+/** The background of caption text: none, a translucent box, or a solid box. */
 export type CaptionBackground = 'none' | 'translucent' | 'solid'
 
-/** What holds caption text against a bright picture: an outline, a drop shadow, or nothing. */
+/** What makes caption text clear on a bright picture: an outline, a drop shadow, or nothing. */
 export type CaptionEdge = 'outline' | 'shadow' | 'none'
 
 /** How captions look. */
 export interface CaptionStyle {
-    /** The text's size as a share of the usual (`--caption-size`): 1 is the usual, 0.5 half of it. */
+    /** The size of the text as a share of the usual size (`--caption-size`). 1 is the usual size, and 0.5 is half of it. */
     size: number
     color: CaptionColor
     background: CaptionBackground
@@ -19,24 +19,28 @@ export interface CaptionStyle {
 }
 
 /**
- * What a viewer chose for captions, kept between videos: how they look and which track is on.
- * `track` is the chosen track's key (`captionTrackKey`), null when captions are off, and absent
- * while the viewer has chosen none, so the track marked `default` shows.
+ * A viewer's choices for captions, which are kept between videos: how the captions look and which
+ * track is on. `track` is the key of the chosen track (`captionTrackKey`), and null when captions
+ * are off. It is absent while the viewer has not chosen a track, and then the track marked
+ * `default` shows.
  */
 export interface CaptionSettings extends CaptionStyle {
     track?: string | null
 }
 
-/** The sizes the captions menu offers, as shares of the usual. */
+/** The sizes in the captions menu, as shares of the usual size. */
 export const CAPTION_SIZES: readonly number[] = [0.5, 0.75, 1, 1.5, 2]
 export const CAPTION_COLORS: readonly CaptionColor[] = ['white', 'yellow', 'green', 'cyan', 'magenta']
 export const CAPTION_BACKGROUNDS: readonly CaptionBackground[] = ['none', 'translucent', 'solid']
 export const CAPTION_EDGES: readonly CaptionEdge[] = ['outline', 'shadow', 'none']
 
-/** Captions as the library draws them until told otherwise: words on the picture, outlined, with no box. */
+/** The library's default look for captions: outlined words on the picture, with no box. */
 export const CAPTION_STYLE: CaptionStyle = { size: 1, color: 'white', background: 'none', edge: 'outline' }
 
-/** The key `VideoPlayer` keeps a viewer's caption settings under, after the app's prefix, unless the app hands it a store. */
+/**
+ * The key under which `VideoPlayer` keeps a viewer's caption settings, after the app's prefix. It
+ * is not used when the app gives the player a store.
+ */
 export const CAPTIONS_KEY = 'video.captions'
 
 /** The smallest and largest share of the usual size a kept setting may ask for. */
@@ -53,16 +57,16 @@ const isColor = oneOf(CAPTION_COLORS)
 const isBackground = oneOf(CAPTION_BACKGROUNDS)
 const isEdge = oneOf(CAPTION_EDGES)
 
-/** Whether a kept value can be read as caption settings at all: an object, whatever fields it has. */
+/** Whether a stored value can be read as caption settings. It must be an object, with any fields. */
 export function isCaptionChoice(value: unknown): value is Partial<CaptionSettings> {
     return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /**
- * The settings captions are drawn with: each field the viewer chose that is still one the player
- * offers, and the app's defaults, then the library's, for the rest. A field kept by an older
- * version, or by hand, that is not one of the options falls back alone, so one bad field never
- * loses the others.
+ * The settings that the captions use. Each field is the viewer's choice if the player still offers
+ * it. Otherwise it is the app's default, and then the library's default. A stored field from an
+ * older version, or one that was changed by hand, can have a value that is not an option. Only that
+ * field then uses its default, so that one incorrect field never loses the others.
  */
 export function captionSettings(chosen: unknown, defaults: Partial<CaptionStyle> = {}): CaptionSettings {
     const base: CaptionStyle = {
@@ -82,15 +86,19 @@ export function captionSettings(chosen: unknown, defaults: Partial<CaptionStyle>
     return settings
 }
 
-/** What a track is remembered by: its language where it has one, as the same language is chosen again on the next video, else its label. */
+/**
+ * The key that identifies a stored track. It is the track's language when it has one, so that the
+ * next video uses the same language. Otherwise it is its label.
+ */
 export function captionTrackKey(track: { label: string; lang?: string }): string {
     return track.lang !== undefined && track.lang !== '' ? track.lang : track.label
 }
 
 /**
- * Which of `tracks` to show: the one the viewer chose (by its key, or failing that by the language
- * the key names, so `en` finds `en-GB`), none when they turned captions off, and the track marked
- * `default` when they have chosen none or the chosen one is not offered here. -1 is none.
+ * The index of the track in `tracks` to show. It is the track that the viewer chose, by its key, or
+ * else by the language in the key, so that `en` finds `en-GB`. When the viewer turned captions off,
+ * no track shows. The track marked `default` shows when the viewer has not chosen one, or when the
+ * chosen one is not available here. -1 is none.
  */
 export function chosenCaptionTrack(
     tracks: readonly { label: string; lang?: string; default?: boolean }[],
@@ -138,10 +146,10 @@ function groundOf(background: CaptionBackground): string {
 }
 
 /**
- * The CSS a cue is drawn with: `text` for its lines, sized against the player's width (the player
- * is a size container) and never under `--caption-size-min`, with its ink and its edge; `box` for
- * the words of each line, the background behind them. Every color is a token, so a theme can
- * change them.
+ * The CSS for a cue. `text` is for its lines, with its ink and its edge. Their size depends on the
+ * player's width, because the player is a size container, and is never below `--caption-size-min`.
+ * `box` is for the words of each line, with the background behind them. Every color is a token, so
+ * that a theme can change it.
  */
 export function captionCss(style: CaptionStyle): { text: CSSProperties; box: CSSProperties } {
     return {

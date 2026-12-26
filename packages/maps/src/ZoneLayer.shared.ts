@@ -6,13 +6,16 @@ import { TONE_PROPERTY, toneOf, type MapTone, MAP_TONE_COLORS } from './tone'
 import type { MapLegendEntry } from './MapLegend'
 import type { Zone, ZoneFill, ZoneEdge, ZoneData } from './ZoneLayer'
 
-/** A zone label's box, centered on the zone's middle: about six pixels a letter of the 2xs text, and its padding. */
+/**
+ * The box of a zone's label, centered on the middle of the zone. The width is approximately six pixels for
+ * each letter of the 2xs text, and the padding.
+ */
 export const zoneLabelBox = (point: RenderedPoint): PixelBox => {
     const half = (point.text.length * 6 + 8) / 2
     return [point.x - half, point.y - 8, point.x + half, point.y + 8]
 }
 
-/** How much of its tone a solid zone's inside carries at rest, under the pointer and selected. */
+/** The opacity of the fill of a solid zone: normal, below the pointer and selected. */
 export const ZONE_FILL = { rest: 0.18, hover: 0.24, selected: 0.3 } as const
 
 const finite = (position: readonly number[]): boolean =>
@@ -26,7 +29,7 @@ function closedRing(ring: readonly (readonly number[])[]): LngLat[] | null {
     return first[0] === last[0] && first[1] === last[1] ? (read.length < 4 ? null : read) : [...read, first]
 }
 
-/** A zone's area as a GeoJSON geometry with every ring closed, or null when it has no ring it can draw. */
+/** The area of a zone as a GeoJSON geometry with closed rings, or null when it has no ring that can be drawn. */
 export function zoneGeometry(area: Zone['area']): Polygon | MultiPolygon | null {
     if (Array.isArray(area)) {
         const ring = closedRing(area as readonly LngLat[])
@@ -63,8 +66,8 @@ function ringCentroid(ring: readonly LngLat[]): { area: number; center: LngLat }
 }
 
 /**
- * The sign of a `line-offset` that moves a line off a zone's edge to its outside: -1 when its
- * outline runs counterclockwise on the map, 1 when clockwise.
+ * The sign of a `line-offset` that moves a line from the edge of a zone to its outside. It is -1 when the
+ * outline goes counterclockwise on the map, and 1 when it goes clockwise.
  */
 export function zoneOutward(geometry: Polygon | MultiPolygon): 1 | -1 {
     const ring = (geometry.type === 'Polygon' ? geometry.coordinates[0] : geometry.coordinates[0][0]) as LngLat[]
@@ -74,15 +77,15 @@ export function zoneOutward(geometry: Polygon | MultiPolygon): 1 | -1 {
     return twice >= 0 ? -1 : 1
 }
 
-/** Where a zone's label stands: the middle of its outline's area, or of its largest part's. */
+/** The position of a zone's label: the middle of the area in its outline, or of its largest part. */
 export function zoneCenter(geometry: Polygon | MultiPolygon): LngLat {
     const outers = (geometry.type === 'Polygon' ? [geometry.coordinates[0]] : geometry.coordinates.map((rings) => rings[0])) as LngLat[][]
     return outers.map(ringCentroid).reduce((largest, each) => (each.area > largest.area ? each : largest)).center
 }
 
 /**
- * Zones made ready to draw, each zone's fill and edge its own or the layer's. A zone whose area
- * cannot be read is left out and counted.
+ * Prepares zones for the map. The fill and edge of a zone are its own, or those of the layer. The result does
+ * not include a zone whose area is not readable, but counts it.
  */
 export function zoneData(zones: readonly Zone[], fill: ZoneFill = 'solid', edge: ZoneEdge = 'solid'): ZoneData {
     const features: Feature[] = []
@@ -130,8 +133,8 @@ export function zoneData(zones: readonly Zone[], fill: ZoneFill = 'solid', edge:
 }
 
 /**
- * A legend line keying zones of a tone as the map draws them: a light wash, diagonal lines or only
- * the edge, inside an edge of the tone.
+ * A legend line for the zones of a tone, with the same look as on the map. It is a light tint, diagonal lines
+ * or no fill, with an edge in the tone.
  */
 export function zoneLegendEntry(label: string, tone: MapTone, fill: ZoneFill = 'solid', color = MAP_TONE_COLORS[tone]): MapLegendEntry {
     const ground =
@@ -143,5 +146,5 @@ export function zoneLegendEntry(label: string, tone: MapTone, fill: ZoneFill = '
     return { label, color: ground, edge: color, shape: 'area' }
 }
 
-/** A zone's glow: how wide, how soft and how strong it is, standing just outside the edge. */
+/** The width, blur and opacity of a zone's glow, which is just outside the edge. */
 export const ZONE_GLOW = { width: 10, blur: 8, opacity: 0.55 } as const

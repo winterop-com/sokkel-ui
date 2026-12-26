@@ -14,7 +14,7 @@ export interface ShowMoreWords {
 }
 
 export interface ShowMoreProps {
-    /** How many lines show while it is folded. */
+    /** The number of lines that show while the text is folded. */
     lines?: number
     head?: ReactNode
     actions?: ReactNode
@@ -28,14 +28,15 @@ export interface ShowMoreProps {
 }
 
 /**
- * A block of text held to a few lines, with Show more under it to read the rest and Show less to
- * fold it again: a description, a prompt, a long note. The control shows only when the text runs
- * past its lines, and is looked for again whenever the block's width changes.
+ * A block of text that shows only a few lines until the reader opens it. Show more under it shows
+ * the remaining text, and Show less folds it again. Use it for a description, a prompt or a long
+ * note. The control shows only when the text is longer than its lines. The block checks this again
+ * when its width changes.
  *
- * `head` is a line over the text, such as a count of views and an age or the settings a prompt ran
- * with; `actions` sit at the block's right end, such as an edit button. `variant="well"` draws it
- * on the muted ground in a rounded box, as a description under a video sits. Open is held by the
- * block unless the app passes `open` and hears `onOpenChange`.
+ * `head` is a line above the text, such as a number of views and an age, or the settings of a
+ * prompt. `actions` are at the right end of the block, such as an edit button. `variant="well"`
+ * puts the block on the muted background in a round box, such as for the description under a video.
+ * The block keeps its open state, unless the app controls it with `open` and `onOpenChange`.
  */
 export function ShowMore({
     lines = 2,

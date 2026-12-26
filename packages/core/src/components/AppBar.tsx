@@ -11,16 +11,18 @@ import { TopBar, type TopBarProps } from './TopBar'
 export type AppBarProps = TopBarProps & {
     children?: ReactNode
     className?: string
-    /** The desktop window the screen stands in, when its native title bar is hidden; leave it off in a browser. */
+    /** The desktop window of the screen, when its native title bar is hidden. Do not set it in a browser. */
     desktop?: DesktopWindow
 }
 
 /**
- * The app's bar along the top of a screen drawn without `Shell`, such as a page a dialog opens
- * over or a screen of its own: the app's mark, the trail to the screen, the search and the
- * actions, in the bar the shell draws, so the screen reads as the same app. `children` are drawn
- * over the bar, such as a `PageProgress` along its foot. With `desktop` it is the window's title
- * strip, as the shell's is: it drags the window and leaves room for the window's buttons.
+ * The app's bar along the top of a screen without `Shell`, such as a page behind a dialog or a
+ * separate screen. It holds the app's mark, the trail to the screen, the search and the actions. It
+ * is the same bar that the shell draws, so the screen looks like part of the same app.
+ *
+ * `children` show on top of the bar, such as a `PageProgress` along its bottom edge. With
+ * `desktop`, the bar is the title strip of the window, as in the shell. It drags the window and
+ * leaves space for the window's buttons.
  */
 export function AppBar({ children, className, desktop, ...bar }: AppBarProps) {
     const lights = useTrafficLights(desktop)

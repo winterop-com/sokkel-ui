@@ -70,7 +70,7 @@ function MessageScrollerItem({ className, scrollAnchor = false, ...props }: Mess
     )
 }
 
-/** The words a message scroller's jump button says to a screen reader, by the end it goes to. */
+/** The words of the jump button in a message scroller for a screen reader, one for each end that it goes to. */
 export interface MessageScrollerWords {
     toEnd: string
     toStart: string

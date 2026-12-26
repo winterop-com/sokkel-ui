@@ -10,14 +10,14 @@ import { AUDIO_PLAYER_PART } from './AudioPlayer.shared'
 
 export { AUDIO_PLAYER_PART, AUDIO_PLAYER_WORDS } from './AudioPlayer.shared'
 
-/** The words the player says, each with an English default. */
+/** The words of the player, each with an English default. */
 export interface AudioPlayerWords {
     play: string
     pause: string
     seek: string
 }
 
-/** How the player sits: on whatever holds it, or in a quiet card of its own, as a clip in a message. */
+/** Where the player is: directly on the surface around it, or in its own quiet card, such as a clip in a message. */
 export type AudioPlayerVariant = 'plain' | 'card'
 
 const VARIANT: Record<AudioPlayerVariant, string> = {
@@ -29,29 +29,29 @@ export interface AudioPlayerProps {
     src: string
     /** The recording's levels from start to end, each from 0 to 1. */
     waveform?: readonly number[]
-    /** The length in seconds, when the app knows it: shown before the audio has loaded. */
+    /** The length in seconds, when the app knows it. It shows before the audio has loaded. */
     duration?: number
-    /** What the recording is, for a screen reader: its file name, or "Read aloud". */
+    /** The name of the recording for a screen reader, such as its file name or "Read aloud". */
     label?: string
     variant?: AudioPlayerVariant
     preload?: 'none' | 'metadata' | 'auto'
-    /** Whether starting it pauses the other sounds the library plays, and another starting pauses it. */
+    /** Whether the start of this player pauses the other sounds of the library, and the start of another sound pauses this player. */
     exclusive?: boolean
     words?: Partial<AudioPlayerWords>
-    /** The `<audio>` element, for whatever the screen around the player needs from it. */
+    /** The `<audio>` element, for other parts of the screen that need it. */
     audioRef?: Ref<HTMLAudioElement>
     className?: string
 }
 
 /**
- * A recording in one line: play and pause, the scrubber, and the time played and still to play. The
- * scrubber is the recording's waveform when `waveform` is given, and the media slider otherwise.
- * For a clip sent in a message, a voice note, or an answer read aloud; a track to listen to in full
- * belongs in `MediaBar`.
+ * A recording on one line, with play and pause, the scrubber, the time played and the time left.
+ * The scrubber is the recording's waveform when `waveform` is given, and otherwise the media
+ * slider. Use it for a clip in a message, a voice note, or an answer that is read aloud. For a
+ * track to listen to in full, use `MediaBar`.
  *
- * It plays `src` through its own `<audio>`. Starting it pauses whatever else the library is playing,
- * another player, a video or the `MediaBar`, so one sound is heard at a time; `exclusive={false}`
- * lets it play alongside.
+ * It plays `src` through its own `<audio>`. When it starts, it pauses all other sounds of the
+ * library, such as another player, a video or the `MediaBar`. Thus only one sound plays at a time.
+ * With `exclusive={false}`, it can play together with other sounds.
  */
 export function AudioPlayer({
     src,

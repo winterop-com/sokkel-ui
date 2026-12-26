@@ -68,7 +68,7 @@ export { MAP_MESSAGES, MAP_PART, MAP_WORDS, loadMapEngine, pitchAtZoom } from '.
 
 export type { MapCorner } from './context'
 
-/** The words the map's own controls and messages say. */
+/** The words of the map's own controls and messages. */
 export interface MapWords {
     zoomIn: string
     zoomOut: string
@@ -78,40 +78,40 @@ export interface MapWords {
     globe: string
     flat: string
     basemap: string
-    /** The control that saves the map as a PNG image. */
+    /** The name of the control that saves the map as a PNG image. */
     export: string
-    /** Said while the map engine loads, once the wait is long enough to show. */
+    /** The text while the map engine loads. It shows only when the load takes some time. */
     loading: string
     unavailable: string
-    /** Said when the map engine could not be fetched. */
+    /** The text when the map engine did not load. */
     failed: string
-    /** The button under `failed` that fetches the engine again. */
+    /** The name of the button below `failed` that loads the engine again. */
     retry: string
-    /** The note under the map when its layers left out features whose geometry they could not read. */
+    /** The note below the map when its layers did not draw some features, because they could not read the geometry. */
     unreadable: (count: number) => string
 }
 
-/** How the map is projected: flat, or as a globe. */
+/** The projection of the map: flat, or a globe. */
 export type MapProjection = 'mercator' | 'globe'
 
-/** Which of the map's own controls it draws in its top right corner. */
+/** The map's own controls in its top right corner. */
 export interface MapControls {
-    /** Zoom in and out. */
+    /** The buttons that zoom in and out. */
     zoom?: boolean
-    /** Back to everything the layers draw, or to `bounds`. */
+    /** The button that goes back to everything that the layers draw, or to `bounds`. */
     fit?: boolean
     fullscreen?: boolean
     /** A toggle between the flat map and the globe. */
     projection?: boolean
-    /** A button that saves the map as drawn as a PNG image, named by `file`. */
+    /** A button that saves the current map as a PNG image. `file` gives its name. */
     export?: boolean
 }
 
 const CONTROLS: Required<MapControls> = { zoom: true, fit: true, fullscreen: true, projection: false, export: false }
 
-/** What a map offers its app: the map as drawn, as a PNG image. */
+/** The functions of a map for its app: the current map as a PNG image. */
 export interface MapHandle {
-    /** The map as drawn, with the basemap's credits written in its corner, as a PNG `data:` URL. */
+    /** Gives the current map as a PNG `data:` URL, with the credits of the basemap in its corner. */
     png: () => Promise<string>
 }
 
@@ -121,7 +121,7 @@ export interface MapCamera {
     zoom: number
 }
 
-/** Where the map looks: its center and zoom, and the box it shows, west, south, east and north. */
+/** The current view of the map: its center and zoom, and the box that it shows (west, south, east and north). */
 export interface MapViewport extends MapCamera {
     bounds: Bounds
 }
@@ -129,21 +129,25 @@ export interface MapViewport extends MapCamera {
 /** How the map flies to the selected feature when the selection changes. */
 export interface SelectionFlight {
     /**
-     * Whether a feature picked on the map itself is flown to as well, which brings it to the middle.
-     * Without it only a selection made outside the map flies, such as a row picked in a list beside it.
+     * Whether the map also flies to a feature that the user selects on the map itself, which puts it in the
+     * middle. By default, the map flies only for a selection outside the map, such as a row in a list beside
+     * it.
      */
     picks?: boolean
-    /** The zoom a flight ends at when the map is further out; a map already closer in keeps its zoom. */
+    /**
+     * The zoom at the end of a flight, when the map is zoomed out more than this. A map that is already
+     * zoomed in more keeps its zoom.
+     */
     zoom?: number
 }
 
-/** How the map leans toward the horizon as it is zoomed in. */
+/** The pitch of the map toward the horizon when it zooms in. */
 export interface ZoomPitch {
-    /** The zoom the map starts to lean at; 10 by default. */
+    /** The zoom at which the pitch starts. The default is 10. */
     from?: number
-    /** The zoom from which it leans all the way; 14 by default. */
+    /** The zoom from which the map has the full pitch. The default is 14. */
     to?: number
-    /** How far it leans there, in degrees from straight down; 45 by default. */
+    /** The full pitch, in degrees from straight down. The default is 45. */
     pitch?: number
 }
 
@@ -172,116 +176,122 @@ const MORPH_MS = 1100
 const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export interface MapViewProps {
-    /** What the map is called, for a screen reader. */
+    /** The name of the map, for a screen reader. */
     label: string
-    /** The basemap drawn, when the caller holds the choice; a light and dark pair follows the scheme. */
+    /** The basemap, when the app controls the choice. A light and dark pair follows the color scheme. */
     basemap?: Basemap | SchemeBasemaps
     /**
-     * The basemap the map opens on, when it holds the choice itself. A light and dark pair follows
-     * the document's scheme until someone picks a basemap; the default is the light and dark
-     * street maps.
+     * The basemap at the start, when the map controls the choice itself. A light and dark pair follows the
+     * color scheme of the document until the user chooses a basemap. The default is the light and dark street
+     * maps.
      */
     defaultBasemap?: Basemap | SchemeBasemaps
     /**
-     * Basemaps offered in the control stack, every preset by default; with fewer than two there is
-     * no switcher. The map draws only a basemap it offers: the default when it is offered, the first
-     * one offered otherwise, and with none offered the ground alone, which reaches no network.
+     * The basemaps in the control stack. The default is all presets. With fewer than two, there is no
+     * switcher.
+     *
+     * The map draws only a basemap from this list. It draws the default basemap when that is in the list, and
+     * the first one in the list when it is not. With an empty list, the map draws only its background, and
+     * uses no network.
      */
     basemaps?: Basemap[]
     onBasemapChange?: (basemap: Basemap) => void
     /**
-     * The basemap drawn in place of the chosen one when it cannot be had: its style or every tile
-     * of it fails to load, or the browser is offline. `WORLD_BASEMAP` (from `world`) draws the
-     * countries from geometry the package carries, with no network; the ground alone by default.
+     * The basemap in place of the chosen one, when that is not available. This is so when its style or all
+     * its tiles fail to load, or when the browser is offline. `WORLD_BASEMAP` (from `world`) draws the
+     * countries from geometry in the package, without a network. The default is only the background.
      */
     fallbackBasemap?: Basemap
-    /** How opaque the basemap's tiles and place names are, from 0 to 1. */
+    /** The opacity of the basemap's tiles and place names, from 0 to 1. */
     basemapOpacity?: number
-    /** Whether the basemap's tiles and place names are drawn; the ground always is. */
+    /** Whether the map draws the tiles and place names of the basemap. It always draws the background. */
     basemapVisible?: boolean
     /**
-     * The projection, when the caller holds it. A change rolls the flat map up into the globe, or
-     * back out of it, over about a second; under `prefers-reduced-motion` it changes at once.
+     * The projection, when the app controls it. A change rolls the flat map into the globe, or the globe into
+     * the flat map, in approximately one second. With `prefers-reduced-motion`, it changes immediately.
      */
     projection?: MapProjection
-    /** The projection the map opens in when it holds it itself; the `projection` control toggles it. */
+    /** The projection at the start, when the map controls it itself. The `projection` control toggles it. */
     defaultProjection?: MapProjection
     onProjectionChange?: (projection: MapProjection) => void
-    /** Draws meridians and parallels every 15 degrees over the basemap. */
+    /** Draws meridians and parallels every 15 degrees on top of the basemap. */
     graticule?: boolean
     /**
-     * What the map frames instead of everything its layers draw, such as the selected feature and
-     * what lies under it. A change of bounds is a new subject: the map eases to it even after the
-     * reader has moved it.
+     * The area that the map fits in place of everything that its layers draw, such as the selected feature
+     * and the things below it. When the bounds change, the map eases to them, also after the user moved the
+     * map.
      */
     bounds?: Bounds
-    /** A fixed opening camera, which turns fitting to the data off. */
+    /** A fixed camera at the start. With it, the map does not fit the data. */
     camera?: MapCamera
-    /** The deepest zoom a fit goes to. */
+    /** The maximum zoom of a fit. */
     maxFitZoom?: number
     /**
-     * How large the basemap's own names and symbols are drawn, as a multiple of their size: 2 on a
-     * wall at 3840 by 2160 draws them as at 1920 by 1080, beside legends and pins that grow with the
-     * root type. 1 by default.
+     * The size of the basemap's own names and symbols, as a multiple of their normal size. The default is 1.
+     * For example, 2 on a wall display of 3840 by 2160 draws them as at 1920 by 1080. They then fit with
+     * legends and pins that grow with the root font size.
      */
     labelScale?: number
     /**
-     * The id of the selected feature, when the caller holds the selection; or of a thing whose parts
-     * the layers name by their `group`, every part of it then drawn selected.
+     * The id of the selected feature, when the app controls the selection. It can also be the id of a thing
+     * whose parts the layers name with their `group`. All parts of that thing then show as selected.
      */
     selected?: string | null
     defaultSelected?: string | null
     /**
-     * Called with what is selected and its feature: a press on a feature that is a part of a thing
-     * selects the thing, with the feature pressed; a thing selected otherwise comes with its first part.
+     * Called with the id of the selection and its feature. A press on a feature that is a part of a thing
+     * selects the thing, and gives the pressed feature. When a thing is selected in another way, the feature
+     * is its first part.
      */
     onSelectedChange?: (id: string | null, feature: Feature | null) => void
     /**
-     * Flies to the selected feature when the selection changes: a short way is eased and a long way
-     * flown, zooming out over the ground between. Only a selection made outside the map flies, such
-     * as a row picked in a list beside it, and only when the feature is out of view, behind a corner's
-     * overlay or further out than `zoom`; `picks` flies to a feature picked on the map too. The camera
-     * is held from then on. Under `prefers-reduced-motion` the map jumps there.
+     * Flies to the selected feature when the selection changes. The map eases over a short distance. Over a
+     * long distance it flies, and zooms out on the way. After that, it does not fit its layers automatically.
+     * With `prefers-reduced-motion`, the map jumps to the feature.
+     *
+     * The map flies only for a selection outside the map, such as a row in a list beside it. With `picks`, it
+     * also flies to a feature that the user selects on the map. It flies only when the feature is not in
+     * view, is behind the overlay of a corner, or is zoomed out more than `zoom`.
      */
     flyToSelected?: boolean | SelectionFlight
     /**
-     * Whether the map glides on after a drag lets go of it, slowing to a stop; without it the map
-     * stops where it is let go. Read once, when the map is made.
+     * Whether the map continues to move after a drag, and slows to a stop. Without it, the map stops at the
+     * end of the drag. The map reads this one time, when it is made.
      */
     momentum?: boolean
     /**
-     * Leans the map toward the horizon as it is zoomed in, so the ground close up is seen at an
-     * angle: level from afar, and by 45 degrees from zoom 14, or as the option says.
+     * Tilts the map toward the horizon when it zooms in, so that a near view is at an angle. The map is level
+     * when it is zoomed out. From zoom 14 the pitch is 45 degrees, or the value of the option.
      */
     pitchWithZoom?: boolean | ZoomPitch
     /** Called with the position of every click on the map. */
     onMapClick?: (at: LngLat) => void
     /**
-     * Called with where the map looks once it is drawn and each time it comes to rest after a move,
-     * a fit or a resize, as an app that fetches what is in view needs.
+     * Called with the current view after the map is drawn, and each time that it stops after a move, a fit or
+     * a resize. An app can use it to load the data that is in view.
      */
     onViewChange?: (view: MapViewport) => void
-    /** Which of the map's own controls are drawn: zoom, fit and full screen, none, or a choice. */
+    /** The map's own controls: zoom, fit and full screen (`true`), none (`false`), or a choice. */
     controls?: boolean | MapControls
-    /** Whether the map pans, zooms and answers clicks. */
+    /** Whether the map pans, zooms and reacts to clicks. */
     interactive?: boolean
     /**
-     * Whether the reader may turn the map from north, by dragging with the right button or with
-     * Control, by two fingers or by the keyboard; a `MapCompass` shows the bearing and turns it back.
-     * Read once, when the map is made.
+     * Whether the user can turn the map away from north. The user does it with a drag of the right button or
+     * with Control, with two fingers, or with the keyboard. A `MapCompass` shows the bearing and turns the
+     * map back. The map reads this one time, when it is made.
      */
     rotate?: boolean
-    /** Draws the map in its own bordered, rounded frame; off for a map filling a panel that frames it already. */
+    /** Draws the map in its own round frame with a border. Set it to false for a map that fills a panel with its own frame. */
     framed?: boolean
     /**
-     * Lines under the map, such as how it frames a selection that has no geometry of its own. A
-     * line counting the features the layers could not read is added after them.
+     * Lines below the map, such as how it fits a selection that has no geometry of its own. After them, the
+     * map adds a line with the number of features that the layers could not read.
      */
     notes?: readonly ReactNode[]
     words?: Partial<MapWords>
-    /** The exported image's file name, without its extension. */
+    /** The file name of the exported image, without its extension. */
     file?: string
-    /** Filled with the map's export while it is drawn, for an app's own menu. */
+    /** A ref to the map's export while the map is drawn, for the app's own menu. */
     handle?: Ref<MapHandle | null>
     className?: string
     /** Layers and overlays. */
@@ -465,29 +475,36 @@ function inView(map: MapLibreMap, stage: HTMLElement, corners: Record<MapCorner,
 }
 
 /**
- * A maplibre map over a basemap, with its layers and overlays as children.
+ * A maplibre map with a basemap, and with its layers and overlays as children.
  *
- * It opens on the light or dark street map by the document's scheme, with the basemap's place
- * names drawn above the data, and offers every preset basemap in its control stack. It fits
- * everything its layers draw (or `bounds`), clear of the overlays in its corners, until someone
- * moves it, and eases to new `bounds` when they change; follows the document's `.dark` class and
- * `data-theme`, redrawing in the new tokens; and holds the selected feature itself or takes it
- * from `selected`. Notes run under the map, with a count of the features its layers could not
- * read. Once the map has drawn everything it was given and nothing is moving or loading, the
- * frame carries `data-map-idle`. maplibre loads the first time a map comes near the screen, so a
- * map below the fold costs nothing until it is scrolled to (`loadMapEngine` fetches it ahead);
- * until it arrives the frame shows its ground, with a spinner once the wait is long.
- * Its full screen control goes through `lib/fullscreen`: the browser's full screen, or in a desktop
- * shell the window's own once the app hands it over, keeping the same canvas and camera.
- * `fallbackBasemap` is drawn while the chosen basemap cannot be had: offline, or when its style or
- * all of its tiles fail. The `export` control, or `handle` for an app's own menu, saves the map as
- * drawn as a PNG, with the basemap's credits in its corner.
- * Its camera glides on after a drag is let go of (`momentum`), flies to a feature selected outside
- * it (`flyToSelected`) and leans toward the horizon close in (`pitchWithZoom`). A change of
- * `projection` rolls the flat map up into the globe, or back out of it, bringing the camera to
- * where the globe is seen whole and back to the zoom it had; the globe glows round its rim before
- * stars that drift as it turns and fade as it grows. Under `prefers-reduced-motion` every one of
- * these is a jump.
+ * **Basemap.** The map starts with the light or dark street map, by the color scheme of the document. The
+ * place names of the basemap are above the data. The control stack offers every preset basemap. The map draws
+ * `fallbackBasemap` while the chosen basemap is not available: offline, or when its style or all its tiles
+ * fail.
+ *
+ * **View.** The map fits everything that its layers draw (or `bounds`), without the areas below the overlays
+ * in its corners, until the user moves it. It eases to new `bounds` when they change. The camera continues to
+ * move after a drag (`momentum`), and flies to a feature that is selected outside the map (`flyToSelected`).
+ * It tilts toward the horizon when it zooms in (`pitchWithZoom`).
+ *
+ * **Globe.** A change of `projection` rolls the flat map into the globe, or the globe into the flat map. For
+ * the globe, the camera goes to a view of the full globe, and for the flat map it goes back to its earlier
+ * zoom. The globe has a glow around its edge, in front of stars that move when it turns and fade when it
+ * grows. With `prefers-reduced-motion`, all these movements are jumps.
+ *
+ * **State.** The map controls the selected feature itself, or gets it from `selected`. It follows the
+ * document's `.dark` class and `data-theme`, and draws again with the new tokens. Notes are below the map,
+ * with the number of features that its layers could not read. When the map has drawn all its content and
+ * nothing moves or loads, the frame has the attribute `data-map-idle`.
+ *
+ * **Load.** maplibre loads when a map first comes near the screen. Thus a map farther down the page loads
+ * nothing until the user scrolls to it. `loadMapEngine` loads it earlier. Until it loads, the frame shows its
+ * background, and a spinner when the load takes some time.
+ *
+ * **Controls.** The full screen control uses `lib/fullscreen`, and keeps the same canvas and camera. It uses
+ * the full screen of the browser. In a desktop shell, it uses that of the window after the app supplies it.
+ * The `export` control saves the current map as a PNG with the credits of the basemap in its corner. `handle`
+ * does the same for the app's own menu.
  */
 export function MapView({
     label,
@@ -1456,7 +1473,7 @@ export interface MapOverlayProps {
     children: ReactNode
 }
 
-/** Puts its children in a corner of the map, stacked under whatever is there already. */
+/** Puts its children in a corner of the map, below the content that is already there. */
 export function MapOverlay({ corner, children }: MapOverlayProps) {
     const { corners } = useMapContext()
     return createPortal(children, corners[corner])

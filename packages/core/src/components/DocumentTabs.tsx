@@ -14,19 +14,19 @@ export interface DocumentTab {
     id: string
     label: string
     icon?: LucideIcon
-    /** Holds changes not saved yet: a dot stands in the close button's place until the tab is pointed at. */
+    /** The document has changes that are not saved. A dot replaces the close button until the pointer is on the tab. */
     dirty?: boolean
-    /** A longer name shown on hover, such as the document's folder and name. */
+    /** A longer name that shows on hover, such as the document's folder and name. */
     title?: string
 }
 
-/** The words the tabs say. */
+/** The words of the tabs. */
 export interface DocumentTabsWords {
-    /** What the strip is called, for a screen reader. */
+    /** The name of the strip, for a screen reader. */
     label: string
     /** A tab's close button. */
     close: (label: string) => string
-    /** The dot of a tab with changes not saved yet. */
+    /** The dot of a tab with changes that are not saved. */
     unsaved: string
 }
 
@@ -35,20 +35,23 @@ export interface DocumentTabsProps {
     /** The tab shown, or null for none. */
     active: string | null
     onActiveChange: (id: string) => void
-    /** Closes a tab, from its close button or a middle click; without it tabs have no close. */
+    /** Closes a tab, from its close button or a middle click. Without it, tabs have no close button. */
     onRemove?: (id: string) => void
-    /** Controls at the strip's end, outside its scrolling: a new document, a menu of recent ones. */
+    /** Controls at the strip's end that do not scroll with the tabs, such as a new document or a menu of recent documents. */
     end?: ReactNode
     className?: string
     words?: Partial<DocumentTabsWords>
 }
 
 /**
- * The documents open in a work area, a tab each, as an editor shows them: the icon, the name cut
- * short to fit, and a close button, which a tab with unsaved changes shows as a dot until pointed
- * at. The shown tab stands on the content's ground, joined to it, under a line in the primary ink. A middle click closes a tab; the
- * arrow keys, Home and End move along the strip and show the tab reached. Past the room it has,
- * the strip scrolls sideways, keeping the shown tab in view, while `end` stays at its end.
+ * The open documents in a work area, with one tab for each, as in an editor. A tab has the icon,
+ * the name, cut short to fit, and a close button. If the tab has unsaved changes, a dot replaces
+ * the close button until the pointer is on the tab. The shown tab has the background of the content
+ * and joins it, under a line in the primary ink.
+ *
+ * A middle click closes a tab. The arrow keys, Home and End move along the strip and show the tab
+ * that they reach. If the tabs do not fit, the strip scrolls sideways and keeps the shown tab in
+ * view. `end` stays at the strip's end.
  */
 export function DocumentTabs({ tabs, active, onActiveChange, onRemove, end, className, words: given }: DocumentTabsProps) {
     const words = useWords(DOCUMENT_TABS_PART, given)

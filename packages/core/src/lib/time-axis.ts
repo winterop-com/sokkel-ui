@@ -1,4 +1,4 @@
-/** A time on an axis: an ISO 8601 text or milliseconds since the epoch. */
+/** A time on an axis: ISO 8601 text, or milliseconds since the epoch. */
 export type TimelineTime = string | number
 
 const MINUTE = 60_000
@@ -16,7 +16,10 @@ export function timelineMs(time: TimelineTime): number {
     return typeof time === 'number' ? time : Date.parse(time)
 }
 
-/** How far a zone's clock is ahead of UTC at a moment, in milliseconds. */
+/**
+ * The offset of the clock of a time zone from UTC at a moment, in milliseconds. It is positive when
+ * the zone is ahead of UTC.
+ */
 export function zoneOffset(ms: number, timeZone: string | undefined): number {
     if (timeZone === undefined) return -new Date(ms).getTimezoneOffset() * MINUTE
     const parts = new Intl.DateTimeFormat('en-US', {
@@ -33,7 +36,10 @@ export function zoneOffset(ms: number, timeZone: string | undefined): number {
     return wall - (ms - (ms % MINUTE))
 }
 
-/** The ticks along an axis from `from` to `to` that fit `width` pixels: the step and each tick's time, on the zone's clock. */
+/**
+ * The ticks along an axis from `from` to `to` that fit in `width` pixels: the step, and the time of
+ * each tick, on the clock of the time zone.
+ */
 export function timelineTicks(from: number, to: number, width: number, timeZone?: string): { step: number; ticks: number[] } {
     const span = Math.max(to - from, 1)
     const most = Math.max(Math.floor(width / TICK_ROOM), 2)
@@ -47,19 +53,22 @@ export function timelineTicks(from: number, to: number, width: number, timeZone?
     return { step, ticks }
 }
 
-/** Whether a time is the zone's midnight, where a tick names its day rather than its hour. */
+/** Whether a time is midnight in the time zone. A tick there shows its day and not its hour. */
 export function isMidnight(at: number, timeZone?: string): boolean {
     return (at + zoneOffset(at, timeZone)) % DAY === 0
 }
 
-/** How a tick is labeled at a step: a tick at the zone's midnight, or any tick of a step of a day or more, by its day; the others by their time. */
+/**
+ * Returns the function that labels a tick at a step. A tick at midnight in the time zone shows its
+ * day, and so does every tick when the step is a day or more. The other ticks show their time.
+ */
 export function tickLabeler(locale: string, timeZone: string | undefined, step: number): (at: number) => string {
     const day = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone })
     const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone })
     return (at) => (step >= DAY || isMidnight(at, timeZone) ? day.format(at) : time.format(at))
 }
 
-/** The share of the axis a time stands at, from 0 to 1, held to it. */
+/** The place of a time on the axis as a share from 0 to 1. A time outside the axis gives the nearest end. */
 export function axisShare(at: number, from: number, to: number): number {
     return Math.min(Math.max((at - from) / Math.max(to - from, 1), 0), 1)
 }

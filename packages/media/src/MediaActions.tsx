@@ -20,31 +20,34 @@ import { MEDIA_ACTIONS_PART } from './MediaActions.shared'
 
 export { MEDIA_ACTIONS_MESSAGES, MEDIA_ACTIONS_PART, MEDIA_ACTIONS_WORDS } from './MediaActions.shared'
 
-/** What the viewer thinks of what plays: liked, disliked, or neither. */
+/** The viewer's rating of the current media: liked, disliked, or neither. */
 export type MediaRating = 'like' | 'dislike' | null
 
-/** One action on what plays, such as Share or Save, which moves into More when the row has no room for it. */
+/** One action on the current media, such as Share or Save. It moves into More when the row has no room for it. */
 export interface MediaAction {
     id: string
-    /** What the action says, in the row and as its entry in More. */
+    /** The label of the action, in the row and in More. */
     label: string
     icon?: ReactNode
     onSelect?: () => void
     disabled?: boolean
-    /** On or off, for an action that toggles, such as Saved: pressed in the row, checked in More. */
+    /**
+     * On or off, for an action that toggles, such as Saved. When it is on, it shows as pressed in the row,
+     * and with a check in More.
+     */
     pressed?: boolean
-    /** Drawn in the row in place of the plain button, such as a `DownloadButton`. */
+    /** The content in the row in place of the plain button, such as a `DownloadButton`. */
     render?: ReactNode
-    /** Drawn in More in place of the plain entry; the plain entry calls `onSelect`. */
+    /** The content in More in place of the plain entry. The plain entry calls `onSelect`. */
     menu?: ReactNode
 }
 
-/** The words the cluster says, each with an English default. */
+/** The words of the actions, each with an English default. */
 export interface MediaActionsWords {
     like: string
     dislike: string
     more: string
-    /** The like count as the like button writes it: `4.1K`. */
+    /** The text of the like count on the like button: `4.1K`. */
     count: (count: number) => string
 }
 
@@ -53,15 +56,21 @@ const GAP = 8
 
 export interface MediaActionsProps {
     rating?: MediaRating
-    /** How many liked it, written short on the like button. */
+    /** The number of likes. It shows as a short number on the like button. */
     likes?: number
-    /** Like or dislike was pressed: the new rating, null when the one held was pressed again. The pair shows only when this is given. */
+    /**
+     * Called on a press of like or dislike with the new rating. The rating is null when the user presses the
+     * current rating again. The two buttons show only with this handler.
+     */
     onRatingChange?: (rating: MediaRating) => void
-    /** The actions after the like pair, in order; those the row has no room for move, from the last, into More. */
+    /**
+     * The actions after the like and dislike buttons, in order. The actions for which there is no room move
+     * into More, starting with the last.
+     */
     actions?: readonly MediaAction[]
-    /** Entries that are always in More, after the actions moved there, such as Report or the stats. */
+    /** Entries that are always in More, such as Report or the stats. They come after the actions that moved there. */
     menu?: ReactNode
-    /** Opens More on the first render, for a still view of it. */
+    /** Opens More on the first render, for a static view of it. */
     defaultMoreOpen?: boolean
     words?: Partial<MediaActionsWords>
     className?: string
@@ -110,12 +119,16 @@ function moreButton(label: string) {
 }
 
 /**
- * What the viewer does with a video or an episode, in one row under it: like and dislike joined,
- * the like count on the first, then the app's actions (Share, Save, Download) as outlined buttons,
- * and More. The row is measured on itself, so the actions it has no room for move from the last into
- * More, as a plain entry, a checked one for a toggle or the action's own `menu`, and come back out as
- * it widens; `menu` holds entries that are always in More. Beside a `ChannelRow`'s channel it stands
- * at the line's end; on a line of its own it starts at the left.
+ * The viewer's actions on a video or an episode, in one row below it. First are like and dislike in one
+ * group, with the like count on the first. Then come the app's actions (Share, Save, Download) as outlined
+ * buttons, and More.
+ *
+ * The row measures its own width. The actions for which there is no room move into More, starting with the
+ * last, and come back when the row gets wider. In More, an action is a plain entry, an entry with a check for
+ * a toggle, or the action's own `menu`. `menu` contains entries that are always in More.
+ *
+ * Beside the channel in a `ChannelRow`, the actions are at the end of the line. On their own line, they start
+ * at the left.
  */
 export function MediaActions({
     rating = null,

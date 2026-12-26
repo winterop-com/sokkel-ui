@@ -7,23 +7,29 @@ import { NumberField, NUMBER_FIELD_PART, type NumberFieldProps, type NumberField
 export interface MoneyFieldProps extends Omit<NumberFieldProps, 'integer' | 'places' | 'prefix' | 'suffix' | 'format' | 'parse'> {
     /** The currency, an ISO 4217 code: `NOK`, `USD`, `JPY`. */
     currency: string
-    /** The digits after the decimal mark, and so the minor units in one: the currency's own when left out (2 for NOK, 0 for JPY). */
+    /**
+     * The number of digits after the decimal mark, which also sets the number of minor units in one
+     * unit. The default is that of the currency (2 for NOK, 0 for JPY).
+     */
     exponent?: number
-    /** How the currency is named beside the number, before or after it as the locale writes it: its symbol by default, or its code, or nothing. */
+    /** How the currency shows beside the number, before or after it as in the locale: its symbol (the default), its code, or nothing. */
     display?: Exclude<MoneyDisplay, 'name'>
-    /** The locale the sum is written and read in; the `LocaleProvider`'s by default. */
+    /** The locale that writes and reads the sum. The default is that of the `LocaleProvider`. */
     locale?: string
-    /** How far the arrow keys and the stepper move the sum, in minor units: one whole unit by default (100 for NOK). */
+    /** How far the arrow keys and the stepper move the sum, in minor units. The default is one major unit (100 for NOK). */
     step?: number
 }
 
 /**
- * A sum of money typed in, held in whole minor units of its currency (øre, cents, yen): `value`,
- * `min`, `max` and `step` are all minor units, so 7250 NOK is written `72.50`. The sum is written in
- * the locale's marks and groups with the currency's decimals, worked out from the currency or given
- * as `exponent`, and the currency's symbol or code stands before or after it as the locale writes it.
- * A sum finer than one minor unit is said and not taken, and a bound is said with its currency.
- * Everything else is `NumberField`'s: the stepper, the arrow keys, scrub and the sizes.
+ * A sum of money that a person types. The value is an integer in minor units of its currency (øre,
+ * cents, yen). `value`, `min`, `max` and `step` are all in minor units, so 7250 NOK shows as
+ * `72.50`.
+ *
+ * The sum has the locale's marks and groups. Its number of decimals comes from the currency, or
+ * from `exponent`. The currency's symbol or code is before or after it, as in the locale. The field
+ * shows an issue for a sum with a fraction of a minor unit and does not accept it. The message for
+ * a bound includes the currency. All other functions are those of `NumberField`: the stepper, the
+ * arrow keys, scrub and the sizes.
  */
 export function MoneyField({
     currency,

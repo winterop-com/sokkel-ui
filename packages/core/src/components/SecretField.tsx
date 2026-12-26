@@ -18,14 +18,17 @@ import { SECRET_FIELD_PART } from './SecretField.shared'
 
 export { SECRET_FIELD_MESSAGES, SECRET_FIELD_PART, SECRET_FIELD_WORDS } from './SecretField.shared'
 
-/** The words a secret field says. */
+/** The words of a secret field. */
 export interface SecretFieldWords extends FieldWords {
-    /** Said of a secret that is set, when the app does not say when. */
+    /** The text for a secret that is set, when the app does not give the time. */
     set: string
-    /** Said of a secret set at a time, given that time said relative to now (a live node, put in the message's place). */
+    /** The text for a secret that was set at a known time. It gets that time relative to now, as a live node to put in the message. */
     setWhen: (when: ReactNode) => ReactNode
     replace: string
-    /** Replace's name, given the field's label as it reads mid-sentence, so two sealed secrets are told apart: "Replace password". */
+    /**
+     * The name of Replace. It gets the field's label as it reads in the middle of a sentence:
+     * "Replace password". Thus a screen reader can tell the difference between two sealed secrets.
+     */
     replaceLabel: (label: string) => string
     cancel: string
     show: string
@@ -40,9 +43,9 @@ function midSentence(label: string): string {
 export interface SecretFieldProps {
     id: string
     label: string
-    /** A short note beside the label: a unit, a format, a default. */
+    /** A short note beside the label: a unit, a format or a default. */
     hint?: string
-    /** A sentence between the label and the input: what the question asks. */
+    /** A sentence between the label and the input that explains the question. */
     description?: string
     /** A sentence under the input. */
     help?: string
@@ -54,59 +57,62 @@ export interface SecretFieldProps {
     issues?: readonly Issue[]
     issueOpen?: boolean
     /**
-     * Where the issues are said: behind the issue mark at the input's end (`mark`), or as lines under
-     * the input in their ink (`below`), for a short form where the reason is the one thing to read.
+     * Where the issues show. `mark` puts them behind the issue mark at the input's end. `below` puts
+     * them as lines under the input in their ink, for a short form where the reason is the only thing
+     * to read.
      */
     issuePlacement?: IssuePlacement
 
     onIssueOpenChange?: (open: boolean) => void
     /**
-     * The new secret typed, or undefined while there is none: the one set is left as it is, or,
-     * with nothing set, none is given. Never the secret already set, which is not read back.
+     * The new secret that the user typed, or undefined while there is none. Undefined leaves the
+     * current secret unchanged, or gives no secret if none is set. It is never the secret that is
+     * already set, because the field does not read that back.
      */
     value?: string
     onValueChange?: (value: string | undefined) => void
-    /** A secret is already set where the app keeps it: the field shows it as set, sealed, until Replace. */
+    /** A secret is already set in the app's own storage. The field shows it as set and sealed until the user presses Replace. */
     sealed?: boolean
-    /** When the secret was set, said relative to `now`. */
+    /** When the secret was set. It shows relative to `now`. */
     setAt?: Date | string
-    /** The moment `setAt` is counted from; without it, the clock. */
+    /** The time from which `setAt` counts. The default is the clock. */
     now?: Date
-    /** Starts open for a new secret, as if Replace was pressed. */
+    /** Starts the field open for a new secret, as after a press on Replace. */
     defaultReplacing?: boolean
     placeholder?: string
     /**
-     * What the browser may fill in: `new-password` by default, for a secret being set;
-     * `current-password` for a box that asks for one already held, as a sign-in or a confirm does.
+     * What the browser can fill in. The default is `new-password`, for a secret that the user sets.
+     * Use `current-password` for a box that asks for an existing one, as in a sign-in or a confirm.
      */
     autoComplete?: HTMLInputAutoCompleteAttribute
-    /** Set in the code face, as keys and tokens are. */
+    /** Shows the text in the code face, as for keys and tokens. */
     mono?: boolean
     readOnly?: boolean
     /**
-     * Why the secret cannot be changed now: given, the field is shut and says why on hover, focus and
-     * a tap, and the reason is its description, as a shut button's is.
+     * Why the user cannot change the secret now. With a reason, the field is disabled and shows the
+     * reason on hover, on focus and on a tap. The reason is also its description, as for a disabled
+     * button.
      */
     reason?: ReactNode
     disabled?: boolean
     onBlur?: () => void
-    /** Classes for the field, such as its span in a grid; for the input's frame when `bare`. */
+    /** Classes for the field, such as its span in a grid. With `bare`, they are for the frame of the input. */
     className?: string
-    /** Drawn without its label and issue mark, for a form that draws its own around it: `label` names the input. */
+    /** Shows the field without its label and issue mark, for a form that draws its own around it. `label` names the input. */
     bare?: boolean
     words?: Partial<SecretFieldWords>
 }
 
 /**
- * A secret a form sets but never reads back, such as a connection's token or password. With nothing
- * set it is a masked input with Show. With a secret already set (`sealed`) it says so, masked, and
- * when it was set when `setAt` is given, and leaves it as it is unless Replace is pressed: Replace
- * opens an empty input for the new secret, and Cancel (or Escape) seals it again, dropping what was
- * typed.
+ * A secret that a form sets but never reads back, such as the token or password of a connection. When
+ * no secret is set, it is a masked input with Show. When a secret is already set (`sealed`), the
+ * field shows that, masked, and with `setAt` also when it was set. The secret stays unchanged unless
+ * the user presses Replace. Replace opens an empty input for the new secret. Cancel (or Escape) seals
+ * the field again and removes the typed text.
  *
- * The value is the new secret, or undefined for none, so a form tells a secret left unchanged from
- * a new one and leaves it out of what it sends. `SchemaForm` draws a property marked `writeOnly`
- * with it, sealed where `useSchemaForm`'s `sealed` says a secret is set.
+ * The value is the new secret, or undefined for none. Thus a form can tell an unchanged secret from a
+ * new one, and leave it out of the submit. `SchemaForm` uses this field for a `writeOnly` property.
+ * The field is sealed where `sealed` of `useSchemaForm` tells that a secret is set.
  */
 export function SecretField({
     id,

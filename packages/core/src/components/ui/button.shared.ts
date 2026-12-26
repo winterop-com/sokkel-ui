@@ -29,7 +29,7 @@ export const drawn = cva(
                     'size-(--density-control-sm) rounded-[min(var(--control-radius),12px)] in-data-[slot=button-group]:rounded-control max-md:min-h-finger max-md:min-w-finger',
                 'square-lg': 'size-(--density-control-lg) max-md:min-h-finger max-md:min-w-finger',
             },
-            /** The critical tint under the pointer, on any variant, for a button that destroys. */
+            /** The critical tint under the pointer, on any variant, for a button that deletes or destroys. */
             destructiveHover: {
                 true: 'not-aria-disabled:hover:bg-critical/10 not-aria-disabled:hover:text-critical-ink',
                 false: '',
@@ -43,7 +43,7 @@ export const drawn = cva(
     },
 )
 
-/** A button's classes, for an element drawn as a button that is not one. */
+/** The classes of a button, for another element with the look of a button. */
 export function buttonVariants({ variant, size, square, destructiveHover }: ButtonVariants = {}): string {
     const step = size ?? 'md'
     return drawn({ variant, size: square === true ? `square-${step}` : step, destructiveHover })

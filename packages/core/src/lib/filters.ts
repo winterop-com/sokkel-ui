@@ -1,18 +1,19 @@
 /**
- * Filters on a listing: what a `FilterBar` holds, and how rows are matched against it in the
- * browser. A server applies the same filters itself from the state the app hands it.
+ * Filters on a listing: the value of a `FilterBar`, and the functions that match rows in the
+ * browser. A server applies the same filters itself, from the state that the app sends.
  */
 
-/** What a field holds, which decides the operators it offers and the editor it opens. */
+/** The type of a field's value, which decides its operators and its editor. */
 export type FilterType = 'text' | 'set' | 'number' | 'date'
 
 /**
- * How a filter compares: `is`, `isNot` and `contains` for text; `oneOf` and `noneOf` for a set;
- * `between`, `atLeast` and `atMost` for a number; `between`, `after` and `before` for a date.
+ * The comparison of a filter. For text, it is `is`, `isNot` or `contains`. For a set, it is `oneOf`
+ * or `noneOf`. For a number, it is `between`, `atLeast` or `atMost`. For a date, it is `between`,
+ * `after` or `before`.
  */
 export type FilterOperator = 'is' | 'isNot' | 'contains' | 'oneOf' | 'noneOf' | 'between' | 'atLeast' | 'atMost' | 'after' | 'before'
 
-/** The operators each type offers, the first the one a new filter starts with. */
+/** The operators of each type. A new filter starts with the first one. */
 export const FILTER_OPERATORS: Readonly<Record<FilterType, readonly FilterOperator[]>> = {
     text: ['contains', 'is', 'isNot'],
     set: ['oneOf', 'noneOf'],
@@ -21,9 +22,9 @@ export const FILTER_OPERATORS: Readonly<Record<FilterType, readonly FilterOperat
 }
 
 /**
- * One filter: the field it is on, how it compares, and what with. Values are strings, so a filter
- * keeps and travels as it is: a number in plain decimals (`60`), a date as `YYYY-MM-DD`. `between`
- * holds its two ends, either one empty for an open end; a set holds the values chosen.
+ * One filter: its field, its comparison and its values. The values are strings, so an app can store
+ * and send a filter as it is. A number is in plain decimals (`60`), and a date is `YYYY-MM-DD`.
+ * `between` holds its two ends, and an empty end is open. A set holds the chosen values.
  */
 export interface Filter {
     field: string
@@ -31,18 +32,18 @@ export interface Filter {
     values: readonly string[]
 }
 
-/** A field's value in a row, as `filterRows` reads it: text, a number, a date, or the values of a set. */
+/** The value of a field in a row, as `filterRows` reads it: text, a number, a date, or the values of a set. */
 export type FilterValue = string | number | Date | readonly string[] | null | undefined
 
-/** What `filterRows` needs of a field: its id, its type, and how to read it from a row. */
+/** The information about a field that `filterRows` needs: its id, its type, and how to read it from a row. */
 export interface FilterRule<T> {
     id: string
     type: FilterType
-    /** The field's value in a row; a field without one leaves the rows as they are. */
+    /** Returns the value of the field in a row. A field without it does not filter the rows. */
     value?: (row: T) => FilterValue
 }
 
-/** Whether a filter says enough to filter by: a value, one end of a range, or a chosen value. */
+/** Whether a filter has enough data to filter: a value, one end of a range, or a chosen value. */
 export function filterComplete(filter: Filter): boolean {
     const [first = '', second = ''] = filter.values
     switch (filter.operator) {
@@ -56,7 +57,7 @@ export function filterComplete(filter: Filter): boolean {
     }
 }
 
-/** The filters that say enough to filter by, as a server should be asked for them. */
+/** The filters with enough data to filter. Send these to a server. */
 export function activeFilters(filters: readonly Filter[]): Filter[] {
     return filters.filter(filterComplete)
 }
@@ -68,7 +69,10 @@ function numberOf(value: string | number | Date | null | undefined): number | un
     return Number.isFinite(number) ? number : undefined
 }
 
-/** A day as `YYYY-MM-DD`: a date in local time, a string as its first ten characters, a number as milliseconds. */
+/**
+ * A day as `YYYY-MM-DD`. A date uses the local time, a string gives its first ten characters, and a
+ * number is in milliseconds.
+ */
 export function dayOf(value: string | number | Date | null | undefined): string | undefined {
     if (value === null || value === undefined || value === '') return undefined
     if (typeof value === 'string') return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : undefined
@@ -89,10 +93,14 @@ function textsOf(value: FilterValue): string[] {
 const fold = (text: string) => text.trim().toLocaleLowerCase('en-US')
 
 /**
- * Whether a row's value passes one filter. Text compares without case; a set passes `oneOf` when
- * any of its values was chosen; a number or a day passes a range with its ends included, `after`
- * and `before` leaving the day itself out. A value a range cannot read fails it. A filter that
- * does not say enough passes everything.
+ * Whether the value of a row passes one filter.
+ *
+ * - Text compares without the case of the letters.
+ * - A set passes `oneOf` when any of its values is chosen.
+ * - A number or a day passes a range that includes its ends. `after` and `before` exclude the day
+ *   itself.
+ * - A value that the range cannot read fails.
+ * - A filter without enough data passes everything.
  */
 export function matchesFilter(value: FilterValue, filter: Filter, type: FilterType): boolean {
     if (!filterComplete(filter)) return true
@@ -141,8 +149,8 @@ export function matchesFilter(value: FilterValue, filter: Filter, type: FilterTy
 }
 
 /**
- * The rows that pass every filter, in their order, for a listing filtered in the browser. A filter
- * on a field the app did not name, or on one without a `value`, leaves the rows as they are.
+ * The rows that pass every filter, in their order, for a listing that the browser filters. A filter
+ * has no effect if its field is not in the list of the app, or has no `value`.
  */
 export function filterRows<T>(rows: readonly T[], filters: readonly Filter[], fields: readonly FilterRule<T>[]): T[] {
     const rules = activeFilters(filters).flatMap((filter) => {
@@ -161,21 +169,24 @@ function filterKey(filter: Filter): string {
     return JSON.stringify([filter.field, filter.operator, set ? [...values].filter((value) => value !== '').sort() : values])
 }
 
-/** Whether two lists of filters filter alike: the same complete filters, in any order. */
+/** Whether two lists of filters have the same effect. They have the same complete filters, in any order. */
 export function sameFilters(a: readonly Filter[], b: readonly Filter[]): boolean {
     const keys = (filters: readonly Filter[]) => activeFilters(filters).map(filterKey).sort()
     const [left, right] = [keys(a), keys(b)]
     return left.length === right.length && left.every((key, index) => key === right[index])
 }
 
-/** A new filter on a field, with the first of the operators it offers and no value yet. */
+/** A new filter on a field, with the first of its operators and no value. */
 export function newFilter(field: string, type: FilterType, operators: readonly FilterOperator[] = FILTER_OPERATORS[type]): Filter {
     return { field, operator: operators[0] ?? FILTER_OPERATORS[type][0], values: [] }
 }
 
 /**
- * A filter moved to another operator, keeping what still fits: the chosen values between a set's
- * operators, the first end between a range and a bound, and the text between text operators.
+ * Changes the operator of a filter and keeps the values that still apply:
+ *
+ * - the chosen values, between the operators of a set
+ * - the first end, between a range and a limit
+ * - the text, between the text operators
  */
 export function withOperator(filter: Filter, operator: FilterOperator): Filter {
     if (operator === filter.operator) return filter

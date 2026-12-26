@@ -11,10 +11,11 @@ declare module '@winterop-com/sokkel-ui/lib/plugins' {
 }
 
 /**
- * The health-data standards' languages as a plugin: installed with `registerPlugins([fhir])`, a
- * `CodeEditor` takes `language="fhirpath"` and `language="cql"`, and `languageForMediaType` reads
- * `text/fhirpath`, `application/fhirpath`, `text/cql`, `text/cql-expression` and `application/cql`
- * as them.
+ * The languages of the health-data standards as a plugin. Install it with `registerPlugins([fhir])`.
+ *
+ * - A `CodeEditor` then accepts `language="fhirpath"` and `language="cql"`.
+ * - `languageForMediaType` reads `text/fhirpath`, `application/fhirpath`, `text/cql`, `text/cql-expression`
+ *   and `application/cql` as these languages.
  */
 export const fhir: SokkelPlugin = {
     name: 'fhir',

@@ -17,10 +17,13 @@ export const SERVER_MENU_PART: WordsPart<ServerMenuWords> = { id: 'serverMenu', 
 /** A server menu's phrases as ICU messages in English, for the catalog. */
 export const SERVER_MENU_MESSAGES: WordMessages<ServerMenuWords> = { checkedAt: 'Checked {ago}' }
 
-/** The colors a server is well in: a quiet face says nothing while its state is drawn in one of them. */
+/** The colors that mean the server is healthy. With `quiet`, the face shows no words while its state has one of these colors. */
 export const SERVER_WELL: ReadonlySet<StatusColor> = new Set(['good', 'succeeded'])
 
-/** A server's states with their words and colors: up, down and checking, then the app's own, which may change those three. */
+/**
+ * The states of a server with their words and colors. They are up, down and checking, then the
+ * app's own states, which can change those three.
+ */
 export function serverStates(words: Pick<ServerMenuWords, 'up' | 'down' | 'checking'>, states?: StatusMap): StatusMap {
     return {
         up: { label: words.up, color: 'succeeded' },

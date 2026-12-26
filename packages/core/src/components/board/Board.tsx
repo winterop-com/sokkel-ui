@@ -33,26 +33,26 @@ export {
     landingBefore,
 } from './Board.shared'
 
-/** A card dropped somewhere: which card, the zone it left and the zone it lands in, and where. */
+/** The drop of a card: the card, the zone that it leaves, the zone that it lands in, and its place there. */
 export interface BoardMove {
     card: string
     from: string
     to: string
-    /** The card it lands before, or null for the end of the zone. */
+    /** The card after the landing place, or null for the end of the zone. */
     before: string | null
-    /** Its place among the zone's other cards. */
+    /** The place of the card among the zone's other cards. */
     index: number
 }
 
-/** The card being dragged and where it would land. */
+/** The dragged card and where it would land. */
 export interface BoardDragState {
     card: string
-    /** The zone it would land in; null where it would go back, as over its own place or a refused one. */
+    /** The zone that the card would land in. It is null where the card would go back, as over its own place or a refused place. */
     zone: string | null
     before: string | null
 }
 
-/** A column being dragged and where it would land: beside the column `at`, or back where it was while `at` is null. */
+/** A dragged column and where it would land. This is beside the column `at`, or back in its place while `at` is null. */
 export interface BoardColumnDragState {
     column: string
     at: string | null
@@ -70,22 +70,22 @@ interface BoardScope {
 const BoardContext = createContext<BoardScope | null>(null)
 const ZoneContext = createContext<{ id: string; locked: boolean } | null>(null)
 
-/** The card being dragged and where it would land, for a card or a zone to draw itself by. */
+/** Gives the dragged card and where it would land, so that a card or a zone can draw itself. */
 export function useBoardDrag(): BoardDragState | null {
     return useContext(BoardContext)?.drag ?? null
 }
 
-/** The drop zone a card sits in. */
+/** Gives the drop zone of a card. */
 export function useBoardZone(): string | null {
     return useContext(ZoneContext)?.id ?? null
 }
 
-/** The column being dragged and where it would land, for a column to draw itself by. */
+/** Gives the dragged column and where it would land, so that a column can draw itself. */
 export function useBoardColumnDrag(): BoardColumnDragState | null {
     return useContext(BoardContext)?.columnDrag ?? null
 }
 
-/** What the nearest `Board`'s columns drag as, or null where it does not move them. */
+/** Gives the drag kind of the columns in the nearest `Board`, or null where the board does not move them. */
 export function useBoardColumnKind(): string | null {
     return useContext(BoardContext)?.columnKind ?? null
 }
@@ -99,27 +99,29 @@ interface Place {
 export interface BoardProps {
     onMove?: (move: BoardMove) => void
     /**
-     * Whether a card may land where a move would put it. A refused place shows no line, and a card
-     * let go there goes back. A locked zone or column refuses every card without it.
+     * Whether a card can land in the place of a move. A refused place shows no line, and a card dropped
+     * there goes back. A locked zone or column refuses every card without this function.
      */
     canDrop?: (move: BoardMove) => boolean
     /**
-     * Moves a column from one place to another among the board's `BoardColumn`s, both counted from
-     * 0 in the order they are drawn. With it a column drags by its head, and from the keyboard by
-     * the grip in its head, the arrows carrying it beside the next column; a locked column keeps
-     * its place, and no column moves across it. The board holds no order of its own.
+     * Moves a column from one place to another among the board's `BoardColumn`s. Both places count from
+     * 0, in the order on the screen. With it, the user drags a column by its head. From the keyboard, the
+     * user picks up the grip in the head, and the arrows move the column beside the next one. A locked
+     * column keeps its place, and no column moves across it. The board keeps no order of its own.
      */
     onColumnMove?: (from: number, to: number) => void
-    /** The width of a column, and of a lane's cell. */
+    /** The width of a column, and of a cell in a lane. */
     columnWidth?: string
     /**
-     * Lays the board out in lanes: its children (a `BoardHeads`, then the `BoardLane`s) stacked 4
-     * apart. Without it the children are the columns, side by side 12 apart and as tall as the board.
+     * Shows the board in lanes. The children are then a `BoardHeads` and the `BoardLane`s, one below the
+     * other, with a gap of 4. Without it, the children are the columns, side by side, with a gap of 12
+     * and as tall as the board.
      */
     lanes?: boolean
     /**
-     * How tall the columns stand: `stretch` (the default) makes each as tall as the board, or on a
-     * board of no set height as the tallest; `start` keeps each only as tall as its cards.
+     * The height of the columns. With `stretch` (the default), each column is as tall as the board. On a
+     * board with no set height, each is as tall as the tallest column. With `start`, each column is only
+     * as tall as its cards.
      */
     align?: BoardAlign
     children: ReactNode
@@ -127,21 +129,24 @@ export interface BoardProps {
 }
 
 /**
- * A board of cards in drop zones, the ground a board's columns or lanes stand on. It lays its
- * columns out side by side, 12 apart and as tall as the board, or with `lanes` its column heads and
- * lanes stacked; it scrolls sideways when they are wider than the room, and moves cards by drag and drop.
+ * A board of cards in drop zones, for columns or lanes. The columns are side by side, with a gap of 12,
+ * and as tall as the board. With `lanes`, the column heads and the lanes are one below the other. The
+ * board scrolls sideways when its content is too wide. The user moves cards by drag and drop.
  *
- * A mouse drags once it has moved a few pixels with the button held; a finger holds still for
- * a moment first, so a swipe still scrolls; a card's grip picks it up from the keyboard with
- * Space or Enter, the arrows carrying it between cards and columns. While a card is dragged a copy
- * of it follows the pointer, the card itself fades in place, a line shows where it would land, and
- * the board scrolls when the pointer nears an edge. Escape cancels. On release `onMove` says where
- * it landed; the board holds no order of its own, so the app moves the card in its state.
+ * - A mouse starts a drag after it moves a few pixels with the button down.
+ * - A finger must first stay still for a moment, so that a swipe still scrolls.
+ * - From the keyboard, Space or Enter on the grip picks up a card, and the arrows move it between cards
+ *   and columns.
  *
- * Cards are `BoardCard`s, or any content in a `BoardItem`, inside a `BoardDrop`. Anything inside a
- * card marked `data-no-drag`, such as its menu, keeps its own press. A `locked` card stays where it
- * is, a `locked` zone or column neither gives nor takes a card, and `canDrop` refuses any other
- * place, so no line shows where a card cannot go.
+ * During a drag, a copy of the card follows the pointer, and the card itself fades in its place. A line
+ * shows where the card would land, and the board scrolls when the pointer is near an edge. Escape cancels
+ * the drag. On release, `onMove` gives the landing place. The board keeps no order of its own, so the app
+ * must move the card in its state.
+ *
+ * Cards are `BoardCard`s, or any content in a `BoardItem`, inside a `BoardDrop`. A press on an element
+ * with `data-no-drag` inside a card, such as its menu, does not start a drag. A `locked` card stays in
+ * its place, and no card leaves or enters a `locked` zone or column. `canDrop` refuses any other place,
+ * and no line shows there.
  */
 export function Board({
     onMove,
@@ -292,20 +297,22 @@ function cardsIn(root: HTMLElement | null, zone: string): string[] {
 export interface BoardDropProps {
     id: string
     children?: ReactNode
-    /** What an empty zone says, such as "No items". */
+    /** The content of an empty zone, such as "No items". */
     empty?: ReactNode
-    /** What a screen reader calls the zone as a card is carried over it; its id without it. */
+    /** The name of the zone for a screen reader when a card moves over it. The default is the id. */
     label?: string
-    /** Neither gives nor takes a card: its cards stay, and none lands in it. */
+    /** Locks the zone: its cards stay, and no other card lands in it. */
     locked?: boolean
     className?: string
 }
 
 /**
- * Where cards lie and land: a column's list, or one cell of a lane. Its `id` is what a move
- * names; a board with lanes gives each cell an id that says both its lane and its column. While
- * a card is over it, it washes, and a line at its end shows a card landing last. A `locked` zone
- * neither gives nor takes a card.
+ * A zone that holds cards and accepts dropped cards: the list of a column, or one cell of a lane. A move
+ * names the zone by its `id`. On a board with lanes, give each cell an id that names both its lane and
+ * its column.
+ *
+ * While a card is over the zone, the zone has a light ground. A line at its end shows that the card would
+ * land last. No card leaves or enters a `locked` zone.
  */
 export function BoardDrop({ id, children, empty, label, locked = false, className }: BoardDropProps) {
     const board = useContext(BoardContext)
@@ -354,13 +361,13 @@ interface ItemHandle {
 const ItemContext = createContext<ItemHandle | null>(null)
 
 export interface BoardItemProps extends Omit<HTMLAttributes<HTMLElement>, 'id'> {
-    /** What a move names the card by. */
+    /** The id of the card in a move. */
     id: string
-    /** What a screen reader and the card's grip call it. */
+    /** The name of the card for a screen reader and for its grip. */
     label: string
-    /** What follows the pointer while it is dragged: the card drawn again, without its drag. */
+    /** Draws the copy that follows the pointer during a drag: the card again, without its own drag. */
     preview?: () => ReactNode
-    /** Stays where it is: it does not drag, and draws no grip. */
+    /** Keeps the card in its place. It does not drag, and has no grip. */
     locked?: boolean
     as?: ElementType
     children?: ReactNode
@@ -368,10 +375,10 @@ export interface BoardItemProps extends Omit<HTMLAttributes<HTMLElement>, 'id'> 
 }
 
 /**
- * Anything a board moves as a card: pressed anywhere it drags, and picked up from the keyboard by
- * the `BoardGrip` inside it. It fades while it is dragged, and a line above it shows a card
- * landing before it. A `locked` card, or any card of a locked zone, stays where it is. `BoardCard`
- * is one.
+ * Any content that a board moves as a card. The user can drag it from any point, or pick it up from the
+ * keyboard with the `BoardGrip` inside it. It fades during the drag, and a line above it shows that
+ * another card would land before it. A `locked` card, or any card of a locked zone, stays in its place.
+ * `BoardCard` is a `BoardItem`.
  */
 export function BoardItem({ id, label, preview, locked = false, as: Tag = 'div', children, className, ...props }: BoardItemProps) {
     const board = useContext(BoardContext)
@@ -411,19 +418,19 @@ export function BoardItem({ id, label, preview, locked = false, as: Tag = 'div',
 }
 
 export type BoardGripProps = Omit<DragGripProps, 'handle' | 'label'> & {
-    /** Its name; `move` of the card's label without it. */
+    /** The name of the grip. The default is `move` with the card's label. */
     label?: string
-    /** Names the grip from the card's label, where `label` is not given. */
+    /** Makes the name of the grip from the card's label, when there is no `label`. */
     move?: (card: string) => string
 }
 
-/** The words a board's grip says. */
+/** The words of a board's grip. */
 export interface BoardGripWords {
     /** The grip's name, from the card's label. */
     move: (card: string) => string
 }
 
-/** The grip of the `BoardItem` it is drawn in: what a keyboard picks the card up by. */
+/** The grip of the `BoardItem` around it. The keyboard picks up the card with it. */
 export function BoardGrip({ label, move, ...props }: BoardGripProps) {
     const words = useWords(BOARD_GRIP_PART)
     const item = useContext(ItemContext)
@@ -432,13 +439,13 @@ export function BoardGrip({ label, move, ...props }: BoardGripProps) {
 }
 
 export interface BoardHeadsProps {
-    /** The columns' heads, a `BoardColumnHead` each, in the columns' order. */
+    /** The heads of the columns, one `BoardColumnHead` each, in the order of the columns. */
     children: ReactNode
 }
 
 /**
- * The column heads of a board with lanes: a row over the lanes that stays in view as the board
- * scrolls down, each head over its column with a rule under it.
+ * The column heads of a board with lanes, in a row above the lanes. The row stays in view when the board
+ * scrolls down. Each head is above its column, with a rule under it.
  */
 export function BoardHeads({ children }: BoardHeadsProps) {
     return (
@@ -450,7 +457,7 @@ export function BoardHeads({ children }: BoardHeadsProps) {
     )
 }
 
-/** The words a board lane says. */
+/** The words of a board lane. */
 export interface BoardLaneWords {
     collapse: string
     expand: string
@@ -459,7 +466,7 @@ export interface BoardLaneWords {
 export interface BoardLaneProps {
     title: ReactNode
     count?: number
-    /** How many columns the board has, so the lane's cells line up under their heads. */
+    /** The number of columns on the board, so that the lane's cells align under their heads. */
     columns: number
     collapsed?: boolean
     onCollapsedChange?: (collapsed: boolean) => void
@@ -468,9 +475,9 @@ export interface BoardLaneProps {
 }
 
 /**
- * One lane of a board with swimlanes: a header across the board with the lane's title and how
- * many cards it holds, then its cells, one `BoardDrop` per column. The header stays in view as
- * the board scrolls sideways, and folds the lane away.
+ * One lane of a board with swimlanes. A header across the board shows the lane's title and its number of
+ * cards. The cells follow, with one `BoardDrop` for each column. The header stays in view when the board
+ * scrolls sideways, and it folds the lane.
  */
 export function BoardLane({ title, count, columns, collapsed = false, onCollapsedChange, children, words: given }: BoardLaneProps) {
     const words = useWords(BOARD_LANE_PART, given)

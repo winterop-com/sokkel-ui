@@ -3,10 +3,10 @@ import type { Check, CheckNode, CheckStatus } from './CheckList'
 const SEVERITY: Record<CheckStatus, number> = { ok: 0, warn: 1, fail: 2 }
 
 /**
- * The checks as a two-level tree by each check's `group`: a check nests under the top-level check
- * its groups lead up to, a group's group included. A check naming a group that is not in the list,
- * or whose groups run in a circle, stays at the top level rather than being dropped, and the order
- * is the order given.
+ * The checks as a tree of two levels, by the `group` of each check. A check goes below the
+ * top-level check that its groups lead to, also through the group of a group. A check stays at the
+ * top level when its group is not in the list, or when its groups form a circle. The order does not
+ * change.
  */
 export function checkTree(checks: readonly Check[]): CheckNode[] {
     const byName = new Map(checks.map((check) => [check.name, check]))
@@ -32,7 +32,7 @@ export function checkTree(checks: readonly Check[]): CheckNode[] {
     return nodes
 }
 
-/** The worst status among some checks, `ok` for none. */
+/** The worst status of some checks. It is `ok` when there are none. */
 export function worstStatus(checks: readonly Check[]): CheckStatus {
     return checks.reduce<CheckStatus>((worst, check) => (SEVERITY[check.status] > SEVERITY[worst] ? check.status : worst), 'ok')
 }

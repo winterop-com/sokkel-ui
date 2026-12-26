@@ -12,22 +12,22 @@ import { MAP_COMPASS_PART } from './MapCompass.shared'
 
 export { MAP_COMPASS_MESSAGES, MAP_COMPASS_PART, MAP_COMPASS_WORDS } from './MapCompass.shared'
 
-/** The words a compass says. */
+/** The words of a compass. */
 export interface MapCompassWords {
-    /** The button's name: what a press does, and the bearing the map is turned to. */
+    /** The name of the button: the action of a press, and the bearing of the map. */
     resetNorth: (bearing: string) => string
 }
 
 export interface MapCompassProps {
-    /** The corner it stands in; the top right, under the map's own controls, by default. */
+    /** The corner of the map for the compass. The default is the top right, below the map's own controls. */
     corner?: MapCorner
     words?: Partial<MapCompassWords>
 }
 
 /**
- * A compass among the map's buttons: its needle points north as the map is turned, and a press
- * turns the map back to north. A map turns only with `rotate` on its `MapView`; without it the
- * needle stays up.
+ * A compass among the buttons of the map. Its needle points north when the map turns, and a press turns the
+ * map back to north. A map turns only with `rotate` on its `MapView`. Without it, the needle always points
+ * up.
  */
 export function MapCompass({ corner = 'top-right', words }: MapCompassProps) {
     const { map, scope, corners } = useMapContext()

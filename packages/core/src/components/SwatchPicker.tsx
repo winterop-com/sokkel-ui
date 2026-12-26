@@ -9,36 +9,39 @@ import { SWATCH_PICKER_SIZES, type SwatchPickerSize } from './SwatchPicker.share
 
 export { SWATCH_PICKER_SIZES, type SwatchPickerSize } from './SwatchPicker.shared'
 
-/** One picture to choose. */
+/** One picture to select. */
 export interface SwatchOption {
     value: string
     label: string
-    /** The picture: an image's address (a URL or a data URI), or a node drawn in the tile's picture box. */
+    /** The picture: the address of an image (a URL or a data URI), or a node in the picture box of the tile. */
     image: string | ReactNode
 }
 
 export interface SwatchPickerProps {
-    /** The value of the chosen picture, held from outside with `onValueChange`. */
+    /** The value of the selected picture, when the app controls it with `onValueChange`. */
     value?: string
     defaultValue?: string
     onValueChange?: (value: string) => void
     options: readonly SwatchOption[]
-    /** How wide a tile is at least: `sm` 64, `md` 88 and `lg` 128 pixels, the row's rest shared evenly. */
+    /**
+     * The minimum width of a tile: `sm` is 64, `md` is 88 and `lg` is 128 pixels. The tiles share
+     * the remaining space of the row equally.
+     */
     size?: SwatchPickerSize
-    /** What the choice is called, for a screen reader. */
+    /** The name of the choice for a screen reader. */
     label?: string
     disabled?: boolean
     className?: string
 }
 
 /**
- * One of a few pictures to choose, such as a sky, a basemap or a backdrop: a tile each, its picture
- * over its name, as many to a row as the box holds. The chosen picture is ringed in the primary
- * color and its name in the foreground.
+ * A choice of one from a few pictures, such as a sky, a basemap or a backdrop. Each one is a tile
+ * with its picture above its name, and a row has as many as fit the box. The selected picture has a
+ * ring in the primary color, and its name has the foreground color.
  *
- * It is a radio group: the arrow keys move between the tiles and choose, and Tab enters at the
- * chosen one. Left to itself it holds the choice from `defaultValue`; `value` with `onValueChange`
- * holds it from outside.
+ * It is a radio group. The arrow keys move between the tiles and select one, and Tab goes to the
+ * selected one. By default, it keeps the choice itself, and starts at `defaultValue`. The app can
+ * control it with `value` and `onValueChange`.
  */
 export function SwatchPicker({
     value,

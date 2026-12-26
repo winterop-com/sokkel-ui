@@ -28,5 +28,5 @@ export const CALL_BAR_WORDS: CallBarWords = {
     reactionBar: {},
 }
 
-/** Where a catalog holds a call bar's words; its reaction bar's are that bar's own. */
+/** Where a catalog holds a call bar's words. The words of its reaction bar are in the entry for that bar. */
 export const CALL_BAR_PART: WordsPart<CallBarWords> = { id: 'callBar', words: CALL_BAR_WORDS }

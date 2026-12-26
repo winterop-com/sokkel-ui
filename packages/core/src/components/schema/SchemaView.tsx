@@ -19,7 +19,7 @@ export interface SchemaViewWords {
     readOnly: string
     deprecated: string
     empty: string
-    /** The words each field's rules are said in: `at least 1`, `up to 64 characters`. */
+    /** The words for the rules of each field: `at least 1`, `up to 64 characters`. */
     rules?: Partial<SchemaRuleWords>
 }
 
@@ -161,16 +161,17 @@ function Fields({
 
 export interface SchemaViewProps {
     schema: JsonSchema
-    /** How many levels of nested fields start open. */
+    /** The number of levels of nested fields that are open at the start. */
     open?: number
     words?: Partial<SchemaViewWords>
     className?: string
 }
 
 /**
- * A JSON Schema as a person reads it: each field's name in the code face, `*` when required, its
- * type in words, its description, then its allowed values, default and rules. Objects and arrays
- * of objects fold open, to `open` levels at first; local `$ref`s and `allOf` are followed.
+ * A JSON Schema in a form that a person can read. Each field has its name in the code face, `*`
+ * when it is required, its type in words and its description. After these are its allowed values,
+ * its default and its rules. Objects and arrays of objects can fold, and `open` levels are open at
+ * the start. It resolves local `$ref`s and `allOf`.
  */
 export function SchemaView({ schema, open = 1, words: given, className }: SchemaViewProps) {
     const words: ViewWords = { ...useWords(SCHEMA_VIEW_PART, given), rules: useWords(SCHEMA_RULE_PART, given?.rules) }

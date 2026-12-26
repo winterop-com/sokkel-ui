@@ -12,8 +12,8 @@ const BARE = 'field-sizing-content w-full min-w-0 resize-none bg-transparent out
 export type TextareaProps = React.ComponentProps<'textarea'> & { bare?: boolean }
 
 /**
- * A text area that grows with its text. `bare` drops its border, background and focus ring, for a
- * text area inside another frame, such as a message composer, which draws them instead.
+ * A text area that grows with its text. `bare` removes its border, background and focus ring. Use
+ * it for a text area inside another frame that draws them, such as a message composer.
  */
 function Textarea({ className, bare = false, ...props }: TextareaProps) {
     return <textarea data-slot="textarea" className={cn(bare ? BARE : [FRAMED, INVALID_EDGE], className)} {...props} />

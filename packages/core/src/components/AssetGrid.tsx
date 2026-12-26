@@ -19,38 +19,38 @@ export { ASSET_DRAG_KIND, ASSET_GRID_MESSAGES, ASSET_GRID_PART, ASSET_GRID_WORDS
 export interface AssetItem {
     id: string
     name: string
-    /** What it is, which picks its icon where it has no `thumbnail`. */
+    /** The type of the asset. It sets the icon when there is no `thumbnail`. */
     kind: FileKind
-    /** A picture of it, as a URL or a data URI. */
+    /** A picture of the asset, as a URL or a data URI. */
     thumbnail?: string
 }
 
-/** How the assets are laid out: tiles, or a list's rows. */
+/** The layout of the assets: tiles, or the rows of a list. */
 export type AssetView = 'grid' | 'list'
 
-/** The words an asset grid says, each with an English default. */
+/** The words of an asset grid, each with an English default. */
 export interface AssetGridWords {
-    /** What the view switch is, for a screen reader. */
+    /** The name of the view switch, for a screen reader. */
     view: string
     grid: string
     list: string
-    /** The list view's column heads. */
+    /** The column heads of the list view. */
     name: string
     kind: string
-    /** Said while there are no assets, unless `empty` gives what shows. */
+    /** The text while there are no assets, unless the prop `empty` replaces it. */
     empty: string
-    /** A tile's grip, for the asset it drags. */
+    /** The name of a tile's grip, from the asset that it drags. */
     drag: (name: string) => string
-    /** Each kind's name, in the list view's kind column. */
+    /** The name of each kind, in the kind column of the list view. */
     kinds: Record<FileKind, string>
 }
 
 export interface AssetTileProps {
     item: AssetItem
     selected?: boolean
-    /** Holds the grid's one tab stop. */
+    /** Whether this tile is the one tab stop of the grid. */
     current?: boolean
-    /** Drags the asset to a target elsewhere on the page, inside a `DragDrop` the app draws around both. */
+    /** Lets the user drag the asset to a target elsewhere on the page. The app must put a `DragDrop` around both. */
     draggable?: boolean
     onPress?: (item: AssetItem, press: RangePress) => void
     onOpen?: (item: AssetItem) => void
@@ -59,9 +59,10 @@ export interface AssetTileProps {
 }
 
 /**
- * One asset as a tile: its picture, or its kind's icon on a wash where it has none, and its name
- * under it. With `draggable` it drags as a whole to a target such as a reference field, and from
- * the keyboard by the grip in its corner, shown on hover or focus.
+ * One asset as a tile, with its name below. The tile shows the asset's picture, or the icon of its
+ * kind on a light ground when there is no picture. With `draggable`, the user can drag the full tile
+ * to a target such as a reference field. From the keyboard, the user drags it by the grip in its
+ * corner, which shows on hover or focus.
  */
 export function AssetTile({
     item,
@@ -144,49 +145,57 @@ function TileFace({
 
 export interface AssetGridProps {
     items: readonly AssetItem[]
-    /** What the assets are, for a screen reader: the folder they are in. */
+    /** The name of the assets for a screen reader: the folder that they are in. */
     label: string
-    /** The assets chosen, held from outside with `onSelectedChange`. */
+    /** The selected assets, when the app controls them with `onSelectedChange`. */
     selected?: readonly string[]
-    /** The assets chosen at the start when `selected` is not given. */
+    /** The selected assets at the start, when there is no `selected`. */
     defaultSelected?: readonly string[]
     onSelectedChange?: (ids: string[]) => void
-    /** Tiles or a list, held from outside with `onViewChange`. */
+    /** Tiles or a list, when the app controls it with `onViewChange`. */
     view?: AssetView
-    /** The view at the start when `view` is not given. */
+    /** The view at the start, when there is no `view`. */
     defaultView?: AssetView
-    /** Hears the view switch, which shows in the bar given this or `defaultView`. */
+    /** Called when the view changes. The view switch shows in the bar only with this or `defaultView`. */
     onViewChange?: (view: AssetView) => void
-    /** The narrowest a tile gets, in pixels, before a row holds one fewer. */
+    /** The minimum width of a tile in pixels, before a row holds one tile fewer. */
     tileSize?: number
-    /** Opens an asset, by a double-click or Enter. */
+    /** Opens an asset, on a double-click or Enter. */
     onOpen?: (item: AssetItem) => void
     /**
-     * Lets an asset be dragged to a target elsewhere on the page, such as a reference field or a
-     * viewport, inside a `DragDrop` the app draws around both: as `ASSET_DRAG_KIND`, carrying the
-     * asset as `{ row }`.
+     * Lets the user drag an asset to a target elsewhere on the page, such as a reference field or a
+     * viewport. The app must put a `DragDrop` around both. The asset drags as `ASSET_DRAG_KIND`, with
+     * the value `{ row }`.
      */
     draggable?: boolean
-    /** The app's tools at the start of the bar over the assets, such as kind filters and a tile size. */
+    /** The app's tools at the start of the bar above the assets, such as kind filters and a tile size. */
     toolbar?: ReactNode
-    /** What shows while there are no assets, in place of `words.empty`. */
+    /** The content while there are no assets, in place of `words.empty`. */
     empty?: ReactNode
     className?: string
     words?: Partial<AssetGridWords>
 }
 
 /**
- * A project's assets, as tiles as many to a row as the box holds, or as a list. A tile shows its
- * picture, or its kind's icon where it has none (`FileTypeIcon`), and its name.
+ * The assets of a project as tiles, or as a list. A row holds as many tiles as fit in the box. A tile
+ * shows its picture and its name. When there is no picture, it shows the icon of its kind
+ * (`FileTypeIcon`).
  *
- * A press chooses a tile alone, Cmd (Ctrl) with a press adds or takes one away, and Shift chooses
- * the run from the last tile pressed; from the keyboard the arrows move, Shift with them extends
- * the run, Space adds or takes away, and Enter opens, as a double-click does (`onOpen`). The list
- * view is a `DataTable` list with a box on each row, where Shift and Cmd choose as they do in a table.
+ * With the pointer:
  *
- * `toolbar` puts the app's tools in a bar over the assets, such as kind filters and a tile size;
- * the view switch stands at its end given `onViewChange` or `defaultView`. With `draggable`, an asset
- * drags out to a target inside the same `DragDrop`, such as a reference field or a viewport.
+ * - A press selects one tile alone.
+ * - Cmd (Ctrl) with a press adds a tile or removes it.
+ * - Shift with a press selects the run from the last pressed tile.
+ * - A double-click opens the asset (`onOpen`).
+ *
+ * With the keyboard, the arrows move, and Shift with an arrow extends the run. Space adds or removes a
+ * tile, and Enter opens it. The list view is a `DataTable` list with a checkbox on each row. There,
+ * Shift and Cmd select as they do in a table.
+ *
+ * `toolbar` puts the app's tools in a bar above the assets, such as kind filters and a tile size. The
+ * view switch is at the end of the bar, if the app gives `onViewChange` or `defaultView`. With
+ * `draggable`, the user can drag an asset to a target inside the same `DragDrop`, such as a reference
+ * field or a viewport.
  */
 export function AssetGrid({
     items,

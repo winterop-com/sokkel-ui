@@ -6,23 +6,29 @@ import { rowsThatFit } from './use-fit-rows.shared'
 
 export { rowsThatFit } from './use-fit-rows.shared'
 
-/** What `useFitRows` answers: the room to measure, how many rows to draw, and how many it leaves out. */
+/** The result of `useFitRows`: the ref for the space, the number of rows to draw, and the number of hidden rows. */
 export interface FitRows<T extends HTMLElement> {
-    /** Set on the room the rows stand in: its height is what they fit. */
+    /** Set this on the element that holds the rows. Its height decides how many rows fit. */
     ref: (element: T | null) => void
-    /** How many rows to draw, from the first. */
+    /** The number of rows to draw, from the first. */
     shown: number
-    /** How many it leaves out, with the app's `more`: said in a last line when above zero. */
+    /** The number of hidden rows, which includes the app's `more`. When it is more than zero, show it in a last line. */
     hidden: number
-    /** Every row and the last line are drawn to be measured, before the screen is painted. */
+    /**
+     * Whether this render is for the measurement. It draws every row and the last line before the browser
+     * paints the screen.
+     */
     measuring: boolean
 }
 
 /**
- * Draws only the rows that fit a room's height, as a board on a wall that never scrolls: the room
- * carries `ref`, each row `data-fit-row`, and the line saying how many more `data-fit-more`. On each
- * change of the room's height or of `rows` it draws every row and the line once, measures them before
- * the screen is painted, and keeps as many as fit above the line. Off (`enabled` false) it draws them all.
+ * Draws only the rows that fit in the height of a space, for a board on a wall that never scrolls. Set
+ * `ref` on the space, `data-fit-row` on each row, and `data-fit-more` on the line that counts the hidden
+ * rows.
+ *
+ * When the height or `rows` changes, the hook draws every row and the line one time and measures them
+ * before the browser paints the screen. It then keeps the rows that fit above the line. With `enabled`
+ * false, it draws all rows.
  */
 export function useFitRows<T extends HTMLElement>(rows: readonly unknown[], enabled: boolean, more = 0): FitRows<T> {
     const [room, setRoom] = useState<T | null>(null)

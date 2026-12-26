@@ -18,25 +18,25 @@ export { TRACK_LIST_MESSAGES, TRACK_LIST_PART, TRACK_LIST_WORDS, TRACK_WINDOW_FR
 export interface Track {
     id: string
     title: ReactNode
-    /** A second line under the title, such as the artist where it differs from the album's. */
+    /** A second line below the title, such as the artist when it is different from that of the album. */
     subtitle?: ReactNode
-    /** The number at the row's start, such as the track's place on its album. */
+    /** The number at the start of the row, such as the place of the track on its album. */
     number?: ReactNode
-    /** A picture at the row's start, in place of the number. */
+    /** A picture at the start of the row, in place of the number. */
     artwork?: ReactNode
-    /** A quiet column before the length, such as the album; it folds away when the list is narrow. */
+    /** A quiet column before the length, such as the album. It does not show when the list is narrow. */
     meta?: ReactNode
-    /** Length in seconds. */
+    /** The length in seconds. */
     duration: number
-    /** The disc of a set it is on, counted from 1; a list over more than one disc is headed by each. */
+    /** The disc of the track in a set, counted from 1. A list with more than one disc has a head for each. */
     disc?: number
 }
 
-/** The words the list says, each with an English default. */
+/** The words of the list, each with an English default. */
 export interface TrackListWords {
     play: (title: string) => string
     playing: string
-    /** The head over a disc's tracks, such as "Disc 2". */
+    /** The head above the tracks of a disc, such as "Disc 2". */
     disc: (disc: number) => string
 }
 
@@ -45,43 +45,46 @@ function manyDiscs(tracks: readonly Track[]): boolean {
     return new Set(tracks.map((track) => track.disc ?? 1)).size > 1
 }
 
-/** What the current row shows of how far it has played: the time left in place of its length, or a line along its foot. */
+/** How the current row shows its progress: the time left in place of its length, or a line along its bottom. */
 export type TrackProgress = 'left' | 'bar'
 
 export interface TrackListProps {
     tracks: readonly Track[]
-    /** The id of the row that is playing or paused. */
+    /** The id of the current row, which plays or is paused. */
     current?: string
     playing?: boolean
-    /** Seconds played into the current row, which `progress` shows. */
+    /** The number of played seconds in the current row, for `progress`. */
     position?: number
     progress?: TrackProgress
-    /** Whether the current row is kept in view as it changes. */
+    /** Whether the list keeps the current row in view when it changes. */
     follow?: boolean
     onPlay?: (track: Track) => void
-    /** A row's own controls, drawn at its end. */
+    /** Gives the controls of a row, which show at its end. */
     actions?: (track: Track) => ReactNode
     variant?: 'boxed' | 'plain'
     artwork?: 'square' | 'wide'
-    /** Draws each row's element in place of a plain `li`, given its props, as a list that drags does to make its rows draggable. */
+    /**
+     * Draws the element of each row in place of a plain `li`, with the props of the row. A list with drag
+     * uses it to make its rows draggable.
+     */
     row?: ComponentType<TrackRowProps>
     /**
-     * Makes a row a link to its own page, such as an episode's or a song's, drawn through the app's
-     * `LinkProvider`; a track it gives no address stays a row that plays. With `onPlay` too, the
-     * row's number or picture is the button that plays it.
+     * Makes a row a link to its own page, such as that of an episode or a song, through the app's
+     * `LinkProvider`. A track for which it gives no address stays a row that plays. With `onPlay` as well,
+     * the number or the picture of the row is the button that plays it.
      */
     href?: (track: Track) => string | undefined
     /**
-     * Whether only the rows in view are drawn, and a few around them, for a list of thousands; by
-     * default once the list is longer than `TRACK_WINDOW_FROM`. The current row and the one with the
-     * focus are always drawn.
+     * Whether the list draws only the rows in view, and a few around them, for a list with thousands of rows.
+     * By default, this is so when the list is longer than `TRACK_WINDOW_FROM`. The list always draws the
+     * current row and the row with the focus.
      */
     windowed?: boolean
     className?: string
     words?: Partial<TrackListWords>
 }
 
-/** What a list's `row` is given: the `li`'s own props, and the track it holds with its place. */
+/** The props for a list's `row`: the props of the `li`, and the track of the row with its index. */
 export type TrackRowProps = ComponentProps<'li'> & { track: Track; index: number }
 
 function PlainRow({ track: _track, index: _index, ...props }: TrackRowProps) {
@@ -95,41 +98,43 @@ const FIRST_ROWS = 40
 const Windowed = lazy(() => import('./track-window').then((module) => ({ default: module.windowedTrackList(React) })))
 
 /**
- * A list of tracks or episodes: the number or a small picture, the title over an optional second
- * line, a quiet meta column, and the length in the code face at the end.
+ * A list of tracks or episodes. Each row has the number or a small picture, and the title above an optional
+ * second line. At the end are a quiet meta column and the length in the code face.
  *
- * The `current` row is marked for assistive technology and drawn in the accent ink, its number
- * replaced by a speaker while `playing` and by a play glyph while paused. `boxed`, the default,
- * draws the list in its own bordered surface; `plain` leaves it on the ground it is placed on,
- * as a side panel wants. `artwork` sets the picture's shape: square for covers, wide for video
- * frames. `actions` draws a row's own controls at its end, after the length, such as adding the
- * track to the queue and a `StarButton`; they stay in view rather than waiting for a hover, so a
- * starred row shows its star. Pointing at a row's track washes the whole row, its actions
- * included, so the row reads as the one a press plays.
+ * **Look.** `boxed` (the default) draws the list in its own surface with a border. `plain` leaves it on the
+ * background of its place, such as a side panel. `artwork` sets the shape of the picture: square for covers,
+ * wide for video frames. When the pointer is on the track of a row, the full row has a light tint, also its
+ * actions. This shows that a press plays that row.
  *
- * The current row is kept in view in the box that scrolls the list, or the page: brought to the
- * middle on the first draw and whenever it changes, only when it is out of view, and never while
- * the reader is scrolling or just after; `follow={false}` leaves the scrolling to the reader. With
- * the `position` played into it, `progress` shows how far the current row has played: `left` the
- * time still to play in place of its length, `bar` a line along its foot.
+ * **Current row.** The `current` row has the accent ink and a mark for assistive technology. Its number
+ * changes to a speaker while `playing`, and to a play icon while paused. With the `position` in the row,
+ * `progress` shows how much has played. `left` is the time left in place of the length, and `bar` is a line
+ * along the bottom.
  *
- * An album of several discs gives each track its `disc`: the list then puts a head ("Disc 1",
- * "Disc 2") over the first track of each disc it reaches, in the order the tracks are given. A
- * list on one disc draws no head.
+ * **Follow.** The current row stays in view in the box that scrolls the list, or in the page. On the first
+ * draw and on each change, the list scrolls it to the middle, but only when it is out of view. It never does
+ * this while the user scrolls or immediately after. With `follow={false}`, only the user scrolls.
  *
- * `href` makes a row a link to its own page, such as an episode's: a press on the row opens it,
- * and with `onPlay` its number or picture is a button of its own that plays it, as `MediaCard`'s
- * cover links and its play button plays.
+ * **Actions.** `actions` gives a row its own controls at its end, after the length. Examples are a button
+ * that adds the track to the queue, and a `StarButton`. They always show, so a row with a star shows its
+ * star.
  *
- * A list longer than `TRACK_WINDOW_FROM` rows, or any with `windowed`, draws only the rows in view
- * of the box that scrolls it (or the page) and a few either side, each at its place, so a library of
- * thousands scrolls as lightly as an album; the current row and the focused one are always drawn, so
- * following and the keyboard keep their row. The window loads the first time a list is windowed, so
- * a short list never fetches it.
+ * **Discs.** For an album with more than one disc, give each track its `disc`. The list then has a head
+ * ("Disc 1", "Disc 2") above the first track of each disc, in the given order of the tracks. A list with one
+ * disc has no head.
  *
- * A row draws again only when what it shows changes, so a `position` reported many times a second
- * draws the current row alone; `onPlay`, `actions`, `href` and `row` kept the same between draws
- * (made once, or with `useCallback`) keep it that way.
+ * **Links.** `href` makes a row a link to its own page, such as that of an episode. A press on the row opens
+ * the page. With `onPlay` as well, its number or picture is a separate button that plays it, as in a
+ * `MediaCard`.
+ *
+ * **Long lists.** Some lists draw only the rows in view and a few on each side, each at its place. This is so
+ * with more than `TRACK_WINDOW_FROM` rows, or with `windowed`. Thus a library with thousands of tracks
+ * scrolls as fast as an album. The list always draws the current row and the row with the focus. The code for
+ * this loads with the first such list, so a short list never loads it.
+ *
+ * **Speed.** A row draws again only when its content changes. Thus a `position` that changes many times in a
+ * second draws only the current row. For this, keep `onPlay`, `actions`, `href` and `row` the same between
+ * draws (made one time, or with `useCallback`).
  */
 export function TrackList({
     tracks,

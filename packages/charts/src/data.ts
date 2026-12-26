@@ -1,12 +1,12 @@
 import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 
-/** One row of the data a chart draws: a record of named fields, as a table's rows are. */
+/** One row of the data for a chart: a record of named fields, as in a table. */
 export type Row = Readonly<Record<string, unknown>>
 
-/** How the values that fall in one place are combined into one figure. */
+/** How to combine the values in one place into one figure. */
 export type Aggregate = 'sum' | 'count' | 'avg' | 'min' | 'max' | 'median' | 'p90'
 
-/** A field's value as a number, or null where it is missing or not a number. */
+/** The value of a field as a number, or null when it is missing or not a number. */
 export function numberOf(value: unknown): number | null {
     if (typeof value === 'number') return Number.isFinite(value) ? value : null
     if (typeof value === 'string' && value.trim() !== '') {
@@ -29,7 +29,10 @@ function dateLabel(date: Date): string {
     return `${day} ${two(hours)}:${two(minutes)}${seconds === 0 ? '' : `:${two(seconds)}`}`
 }
 
-/** A field's value as a label: what a category, a series or a slice is called. A date reads by its local day, and its time when not midnight. */
+/**
+ * The value of a field as a label, for the name of a category, a series or a slice. A date shows its
+ * local day, and its time when that is not midnight.
+ */
 export function labelOf(value: unknown): string {
     if (value === null || value === undefined) return ''
     if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : dateLabel(value)
@@ -37,8 +40,8 @@ export function labelOf(value: unknown): string {
 }
 
 /**
- * The least and greatest of some numbers, or null when there are none. A loop rather than a spread
- * into `Math.min`, which runs out of stack from about 125,000 values.
+ * The minimum and maximum of some numbers, or null when there are none. This is a loop, because a
+ * spread into `Math.min` fails for lack of stack from about 125,000 values.
  */
 export function extent(values: Iterable<number>): [number, number] | null {
     let low = Infinity
@@ -50,7 +53,7 @@ export function extent(values: Iterable<number>): [number, number] | null {
     return low > high ? null : [low, high]
 }
 
-/** The value at a fraction of the way through sorted numbers, interpolated between neighbors. */
+/** The value at a fraction of the way through sorted numbers. Between two numbers, it interpolates. */
 export function quantile(sorted: readonly number[], at: number): number | null {
     if (sorted.length === 0) return null
     const index = (sorted.length - 1) * at
@@ -59,7 +62,7 @@ export function quantile(sorted: readonly number[], at: number): number | null {
     return sorted[low] + (sorted[high] - sorted[low]) * (index - low)
 }
 
-/** The values combined into one figure; `count` counts them, the rest need at least one. */
+/** Combines the values into one figure. `count` counts them, and every other method needs a minimum of one value. */
 export function aggregate(values: readonly number[], how: Aggregate): number | null {
     if (how === 'count') return values.length
     if (values.length === 0) return null
@@ -71,7 +74,10 @@ export function aggregate(values: readonly number[], how: Aggregate): number | n
     return quantile(sorted, how === 'median' ? 0.5 : 0.9)
 }
 
-/** The distinct labels of a field, in the order the rows first give them, or in `order` where it names them. */
+/**
+ * The different labels of a field, in the order of the rows. The labels that `order` names come
+ * first, in that order.
+ */
 export function distinct(rows: readonly Row[], field: string, order?: readonly string[]): string[] {
     const seen = new Set<string>()
     for (const row of rows) seen.add(labelOf(row[field]))
@@ -80,38 +86,38 @@ export function distinct(rows: readonly Row[], field: string, order?: readonly s
     return [...order.filter((name) => seen.has(name)), ...found.filter((name) => !order.includes(name))]
 }
 
-/** One named run of figures, one per category. */
+/** One series of figures with its name, one figure for each category. */
 export interface Series {
     name: string
     values: (number | null)[]
 }
 
-/** What a chart of categories draws: the categories along one axis and a series of figures for each. */
+/** The data of a chart of categories: the categories along one axis, and series with a figure for each category. */
 export interface Pivot {
     categories: string[]
     series: Series[]
 }
 
-/** How rows become categories and series. */
+/** How to change rows into categories and series. */
 export interface PivotSpec {
     rows: readonly Row[]
-    /** The field whose labels are the categories. */
+    /** The field with the labels for the categories. */
     x: string
-    /** The field, or fields, whose numbers are drawn; without one the rows are counted. */
+    /** The field, or fields, with the numbers. Without it, the function counts the rows. */
     y?: string | readonly string[]
-    /** The field whose labels split the rows into series. */
+    /** The field with the labels that split the rows into series. */
     series?: string
-    /** How each group's values are combined, or one way for each `y` field in order. */
+    /** How to combine the values of each group, or one method for each `y` field in order. */
     aggregate?: Aggregate | readonly Aggregate[]
-    /** Categories in this order first, then any others as the rows give them. */
+    /** The categories that come first, in this order. The others follow in the order of the rows. */
     order?: readonly string[]
-    /** Series in this order first, then any others. */
+    /** The series that come first, in this order. The others follow. */
     seriesOrder?: readonly string[]
-    /** What the one series is called where rows are counted; `PIVOT_WORDS.count` (`Count`) by default. */
+    /** The name of the only series when the function counts the rows. The default is `PIVOT_WORDS.count` (`Count`). */
     count?: string
 }
 
-/** The words a pivot names what it makes with: the one series where rows are counted, unless `count` is given. */
+/** The words of a pivot: the name of the only series when it counts the rows, unless the app gives `count`. */
 export interface PivotWords {
     count: string
 }
@@ -121,7 +127,10 @@ export const PIVOT_WORDS: PivotWords = { count: 'Count' }
 /** Where a catalog holds a pivot's words. */
 export const PIVOT_PART: WordsPart<PivotWords> = { id: 'pivot', words: PIVOT_WORDS }
 
-/** How the `index`th `y` field is combined: its own way where `how` lists one per field, the sum where none is given. */
+/**
+ * How to combine the `index`th `y` field. If `how` has one method for each field, it is that field's
+ * method. The default is the sum.
+ */
 export function aggregateAt(how: Aggregate | readonly Aggregate[] | undefined, index: number): Aggregate {
     if (how === undefined) return 'sum'
     if (typeof how === 'string') return how
@@ -129,9 +138,10 @@ export function aggregateAt(how: Aggregate | readonly Aggregate[] | undefined, i
 }
 
 /**
- * The rows grouped by category, and by series where `series` names a field, each group's `y`
- * combined by `aggregate`: the sum where a `y` is given and the count where none is. Several `y`
- * fields make one series each, each combined its own way where `aggregate` lists one per field.
+ * Groups the rows by category, and by series when `series` names a field. `aggregate` combines the
+ * `y` values of each group. The default is the sum with a `y`, and the count without one. With more
+ * than one `y` field, each field is a series. Each can have its own method when `aggregate` has one
+ * for each field.
  */
 export function pivot({ rows, x, y, series, aggregate: how, order, seriesOrder, count = PIVOT_WORDS.count }: PivotSpec): Pivot {
     const categories = distinct(rows, x, order)
@@ -179,7 +189,11 @@ export function pivot({ rows, x, y, series, aggregate: how, order, seriesOrder, 
     }
 }
 
-/** Each category's figures as shares of that category's total, in percent; a negative figure is a negative share of the sizes added up, so no share passes 100. */
+/**
+ * The figures of each category as shares of the total of that category, in percent. The total is the
+ * sum of the sizes without their signs, and a negative figure gives a negative share. Thus no share
+ * is more than 100.
+ */
 export function asShares(series: readonly Series[]): Series[] {
     const totals = series[0]?.values.map((_, index) => series.reduce((sum, entry) => sum + Math.abs(entry.values[index] ?? 0), 0)) ?? []
     return series.map((entry) => ({
@@ -188,12 +202,12 @@ export function asShares(series: readonly Series[]): Series[] {
     }))
 }
 
-/** A figure written for a tooltip or a label in a locale: grouped thousands, at most two decimals. */
+/** Writes a figure for a tooltip or a label in a locale, with grouped thousands and a maximum of two decimals. */
 export const formatNumber = (value: number, locale = 'en-US'): string => value.toLocaleString(locale, { maximumFractionDigits: 2 })
 
 const compacts = new Map<string, Intl.NumberFormat>()
 
-/** A figure written short for an axis' ticks in a locale: `1.2K` for 1,200. */
+/** Writes a figure in a short form for the ticks of an axis in a locale: `1.2K` for 1,200. */
 export function formatCompact(value: number, locale = 'en-US'): string {
     let compact = compacts.get(locale)
     if (compact === undefined) {
@@ -204,8 +218,9 @@ export function formatCompact(value: number, locale = 'en-US'): string {
 }
 
 /**
- * A figure written for a value axis' tick in a locale: short from ten up, `1.2K` for 1,200, and with
- * up to two decimals below, so the ticks of a small range (0.05 apart) never read the same.
+ * Writes a figure for a tick of a value axis in a locale. From ten up, the form is short: `1.2K` for
+ * 1,200. Below ten, it has a maximum of two decimals, so that the ticks of a small range (0.05
+ * apart) are always different.
  */
 export const formatTick = (value: number, locale = 'en-US'): string =>
     Math.abs(value) < 10 ? formatNumber(value, locale) : formatCompact(value, locale)

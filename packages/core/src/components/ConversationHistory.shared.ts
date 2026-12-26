@@ -34,13 +34,13 @@ function startOfDay(now: number): number {
     return day.getTime()
 }
 
-/** Where a conversation is listed: pinned ones first, then today's, then the rest. */
+/** The group of a conversation: first the pinned ones, then those of today, then the others. */
 export function conversationGroup(entry: ConversationEntry, now: number): Group {
     if (entry.pinned === true) return 'pinned'
     return entry.time >= startOfDay(now) ? 'today' : 'earlier'
 }
 
-/** The time a conversation shows, in a locale: the hour today, the day this year, the date before. */
+/** The time of a conversation, in a locale: the hour for today, the day for this year, and the date for an earlier year. */
 export function conversationTime(time: number, now: number, locale = 'en-US'): string {
     if (time >= startOfDay(now)) return new Date(time).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
     const sameYear = new Date(time).getFullYear() === new Date(now).getFullYear()

@@ -12,14 +12,15 @@ export const CODE_WORDS: CodeWords = {
 export const CODE_PART: WordsPart<CodeWords> = { id: 'code', words: CODE_WORDS }
 
 /**
- * What typing makes of a code before it is checked: lower case, and spaces and underscores as
- * hyphens. "Nightly Export" becomes "nightly-export"; nothing a person typed on purpose is removed.
+ * The change that a code field makes to typed text before the check. It makes the text lower case,
+ * and turns spaces and underscores into hyphens. "Nightly Export" becomes "nightly-export". It does
+ * not remove any character that a person typed on purpose.
  */
 export function normalizeCode(text: string): string {
     return text.toLowerCase().replace(/[\s_]+/g, '-')
 }
 
-/** Why a code is refused, said as the one thing to change, or null when it is a code. */
+/** Why a code is refused, as the one thing to change. The result is null when the code is valid. */
 export function codeProblem(code: string, words: CodeWords = CODE_WORDS): string | null {
     if (code === '') return null
     if (!/^[a-z]/.test(code)) return words.startWithLetter

@@ -11,16 +11,16 @@ import { PROPERTY_LABEL_WIDTH } from './PropertyRow.shared'
 export { PROPERTY_LABEL_WIDTH } from './PropertyRow.shared'
 
 export interface PropertyGroupProps {
-    /** The width of every row's label column, in steps of the spacing scale: 24 (6rem) by default. */
+    /** The width of the label column of every row, in steps of the spacing scale. The default is 24 (6rem). */
     labelWidth?: number
     children: ReactNode
     className?: string
 }
 
 /**
- * Property rows stacked close, as in an inspector's section, every label column the same width so
- * every control starts at the same line. The width is a CSS variable the rows read, so a row nested
- * anywhere inside the group takes it.
+ * Property rows close together, as in a section of an inspector. All the label columns have the
+ * same width, so that all the controls start at the same line. The width is a CSS variable that the
+ * rows read. Thus a row at any depth inside the group uses it.
  */
 export function PropertyGroup({ labelWidth = PROPERTY_LABEL_WIDTH, children, className }: PropertyGroupProps) {
     return (
@@ -37,9 +37,9 @@ export function PropertyGroup({ labelWidth = PROPERTY_LABEL_WIDTH, children, cla
 export interface PropertyRowProps {
     /** The property's name, in the label column. */
     label: ReactNode
-    /** The control's id, which the label names; without it the label is text beside a group of controls. */
+    /** The control's id, which the label refers to. Without it, the label is text beside a group of controls. */
     htmlFor?: string
-    /** The row's height: `sm` a small control's, `xs` an extra small one's. */
+    /** The row's height: `sm` is that of a small control, and `xs` is that of an extra small one. */
     size?: 'xs' | 'sm'
     /** The control, which fills the rest of the row. */
     children: ReactNode
@@ -47,13 +47,15 @@ export interface PropertyRowProps {
 }
 
 /**
- * A compact row of an inspector: the property's name in a label column of a fixed width that its
- * `PropertyGroup` sets (6rem alone), never wrapping and cut short with an ellipsis, and its control
- * filling the rest. A `NumberField` with `scrub` drawn `bare` in it hands the row its handle, so a
- * drag sideways on the label changes the number. On a phone a `sm` row's label is a finger tall and
- * its control is centered in a column at least as tall, so a one-line control (a switch, a number, a
- * select) sits on the label's line, and a taller one (a vector's stacked axes, a text area) keeps the
- * label beside its first line.
+ * A compact row of an inspector. The property's name is in a label column with a fixed width, which
+ * its `PropertyGroup` sets (6rem without a group). The name never wraps, and is cut short with an
+ * ellipsis. The control fills the rest of the row. A `NumberField` with `scrub` and `bare` gives
+ * its handle to the row, so that a sideways drag on the label changes the number.
+ *
+ * On a phone, the label of a `sm` row has the height of a touch target. Its control is centered in
+ * a column of at least that height. Thus a one-line control (a switch, a number, a select) aligns
+ * with the label. For a taller control (a vector's stacked axes, a text area), the label stays
+ * beside its first line.
  */
 export function PropertyRow({ label, htmlFor, size = 'sm', children, className }: PropertyRowProps) {
     const [scrub, setScrub] = useState<ScrubHandleProps>()

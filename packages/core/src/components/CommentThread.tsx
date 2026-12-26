@@ -23,28 +23,28 @@ export {
     COMMENT_THREAD_WORDS,
 } from './CommentThread.shared'
 
-/** One comment under a post or a video, and the replies to it, nested to any depth. */
+/** One comment below a post or a video, and its replies, at any depth. */
 export interface ThreadComment {
     id: string
     author: string
-    /** The author's picture, drawn over their initials once it has loaded. */
+    /** The author's picture. It replaces the initials after it loads. */
     image?: string
     color?: KindColor
-    /** When it was written, as the app says it (`3 weeks ago`), or a `RelativeTime` that says it and keeps it current. */
+    /** The time of the comment in the app's own words (`3 weeks ago`), or a `RelativeTime`, which keeps the words current. */
     time: ReactNode
     /** The full date and time, on hover. */
     timeTitle?: string
     body: ReactNode
-    /** How many liked it, as the app writes it: `1.2k`. */
+    /** The number of likes, as the app writes it: `1.2k`. */
     likes?: number | string
     liked?: boolean
     disliked?: boolean
-    /** Pinned to the top by the thread's owner, said over the comment. */
+    /** The owner of the thread pinned the comment to the top. A line above the comment says so. */
     pinned?: boolean
-    /** Written by the owner of what is commented on, marked beside the name. */
+    /** The author is the owner of the post or the video. A mark beside the name says so. */
     creator?: boolean
     edited?: boolean
-    /** The reactions given to it, drawn under it with their counts, with `onReaction`. */
+    /** The reactions to the comment, below it with their counts, with `onReaction`. */
     reactions?: readonly ChatReaction[]
     replies?: readonly ThreadComment[]
 }
@@ -52,12 +52,12 @@ export interface ThreadComment {
 export interface CommentThreadWords {
     like: string
     dislike: string
-    /** The react button's name, with `onReaction`. */
+    /** The name of the react button, with `onReaction`. */
     react: string
     reply: string
-    /** The more button's name, before its menu. */
+    /** The name of the more button, which opens the menu. */
     actions: string
-    /** The mark beside the name of the owner of what is commented on. */
+    /** The mark beside the name of the owner of the post or the video. */
     creator: string
     pinned: (by: string | undefined) => string
     edited: string
@@ -72,11 +72,11 @@ export interface CommentComposerWords {
 }
 
 export interface CommentComposerProps {
-    /** Who is writing, drawn as their picture. */
+    /** The person who writes. Their picture shows. */
     author: string
     image?: string
     color?: KindColor
-    /** `sm` for a reply's field, under the comment it answers. */
+    /** `sm` for the field of a reply, below the comment that it answers. */
     size?: 'sm' | 'md'
     autoFocus?: boolean
     onSubmit?: (text: string) => void
@@ -86,10 +86,12 @@ export interface CommentComposerProps {
 }
 
 /**
- * A field to write a comment in, beside the writer's picture. It grows with the text, and its
- * Cancel and Comment buttons show once something is written, or always while `onCancel` is given,
- * as a reply's field opened from a comment. Comment hands the text to `onSubmit` and empties the
- * field; Cancel empties it and calls `onCancel`. Enter with Ctrl or Command sends it too.
+ * A field to write a comment in, beside the writer's picture. It grows with the text. The Cancel and
+ * Comment buttons show when there is text. With `onCancel`, they always show, as in the field of a
+ * reply.
+ *
+ * Comment gives the text to `onSubmit` and clears the field. Cancel clears the field and calls
+ * `onCancel`. Enter with Ctrl or Command also sends the comment.
  */
 export function CommentComposer({
     author,
@@ -172,10 +174,12 @@ interface ItemProps {
 export type CommentItemProps = ItemProps & { comment: ThreadComment; depth?: number }
 
 /**
- * One comment of a thread: the author's picture, their name with a creator mark and the time, what
- * they wrote, the like, dislike and reply buttons, and a menu at its right. A pinned comment says
- * so over the name. Replies fold under it behind a count, each drawn the same way at a smaller
- * picture, to any depth. Reply opens a field under the comment when `onReply` is given.
+ * One comment of a thread. It shows the author's picture and name with a creator mark, the time and
+ * the text. It also has the like, dislike and reply buttons, and a menu at the right. A pinned
+ * comment says so above the name.
+ *
+ * The replies fold below the comment behind a count. Each has the same layout with a smaller
+ * picture, at any depth. With `onReply`, Reply opens a field below the comment.
  */
 export function CommentItem({
     comment,
@@ -339,17 +343,21 @@ export type CommentThreadProps = ItemProps & {
 }
 
 /**
- * The comments under a post or a video, as a list: each with its author, time, likes and menu, the
- * pinned one first as given, and replies folded under their comment behind a count. The likes and
- * replies are the app's: `onLike` and `onDislike` hear a press and the app hands back the comment
- * with `liked` or `disliked` set, and `onReply` (with the `viewer` who writes) opens a field under a
- * comment and hears what was written. `onReaction` adds a react button that opens the reaction
- * bar and draws each comment's `reactions` with their counts, a press giving or taking back one.
- * `menu` gives a comment's menu items, or nothing for no menu.
- * `openReplies` names comments whose replies start open.
+ * The comments below a post or a video, as a list. Each comment has its author, time, likes and
+ * menu, and its replies fold below it behind a count. The order is the given one, so put the pinned
+ * comment first.
  *
- * Put a `CommentComposer` above it for a new comment, and a count with a sort in a `Toolbar` above
- * that.
+ * The app keeps the likes and the replies:
+ *
+ * - `onLike` and `onDislike` get a press, and the app gives back the comment with `liked` or
+ *   `disliked` set.
+ * - `onReply` (with the `viewer` who writes) opens a field below a comment and gets the text.
+ * - `onReaction` adds a react button that opens the reaction bar. The `reactions` of each comment
+ *   show with their counts, and a press adds or removes the user's own.
+ *
+ * `menu` gives the menu items of a comment, or nothing for no menu. `openReplies` names the comments
+ * whose replies are open at the start. Put a `CommentComposer` above the thread for a new comment,
+ * and a count with a sort in a `Toolbar` above that.
  */
 export function CommentThread({
     comments,

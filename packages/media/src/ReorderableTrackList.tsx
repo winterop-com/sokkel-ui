@@ -9,18 +9,21 @@ export { REORDERABLE_TRACK_LIST_MESSAGES, REORDERABLE_TRACK_LIST_PART, REORDERAB
 
 export type { Track } from './TrackList'
 
-/** The words a reorderable list says beyond a track list's, each with an English default. */
+/** The words of a reorderable list in addition to those of a track list, each with an English default. */
 export interface ReorderableTrackListWords extends TrackListWords {
-    /** The grip's name: what a drag or the arrow keys on it move. */
+    /** The name of the grip, which tells what a drag of it or the arrow keys move. */
     move: (title: string) => string
-    /** Said to a screen reader once a row is moved from the keyboard, with its new place counted from 1. */
+    /** The announcement for a screen reader after the keyboard moves a row. `place` is the new place, counted from 1. */
     moved: (title: string, place: number, count: number) => string
 }
 
 export interface ReorderableTrackListProps extends Omit<TrackListProps, 'words' | 'row' | 'windowed'> {
-    /** Moves the track at `from` to `to`, both indexes into `tracks`; the list draws the order it is given. */
+    /** Moves the track at `from` to `to`. Both are indexes in `tracks`. The list draws the order that the app gives. */
     onMove: (from: number, to: number) => void
-    /** What a target outside the list takes its rows as, such as a playlist in the rail; each carries its `Track`. Only the list takes them without it. */
+    /**
+     * The kind of the rows for a target outside the list, such as a playlist in the rail. Each drag contains
+     * the `Track` of its row. Without a kind, the user can drop rows only in the list.
+     */
     kind?: string
     words?: Partial<ReorderableTrackListWords>
 }
@@ -33,14 +36,18 @@ function SortableRow({ track, index: _index, ...props }: TrackRowProps) {
 }
 
 /**
- * A track list the listener puts in their own order, such as a playlist or what a queue plays
- * next: a `TrackList` whose rows each end in a grip after their own `actions`. Dragging the grip
- * (a finger holds it a moment first) lifts a copy of the row and moves the rest aside to show
- * where it lands, scrolling the box around it at its edges; letting go calls `onMove(from, to)`,
- * and Escape puts it back. With the grip focused, the up and down arrows move the row one place,
- * the focus following it, and a screen reader is told its new place; Space or Enter picks it up to
- * carry it further. It draws no disc heads, an order of one's own having no discs, and draws every
- * row however long the list, so each can be carried past the rest.
+ * A track list that the user puts in a different order, such as a playlist or the next items of a queue. It
+ * is a `TrackList` in which each row ends in a grip, after its own `actions`.
+ *
+ * A drag of the grip lifts a copy of the row, and the other rows move to show its new place. A finger must
+ * first hold the grip for a moment. At the edges, the drag scrolls the box around the list. A drop calls
+ * `onMove(from, to)`, and Escape puts the row back.
+ *
+ * When the grip has the focus, the up and down arrows move the row one place. The focus follows the row, and
+ * a screen reader announces the new place. Space or Enter picks up the row to move it farther.
+ *
+ * The list shows no disc heads, because the user's own order has no discs. It draws every row, also in a long
+ * list, so that the user can move a row past all others.
  */
 export function ReorderableTrackList({ tracks, onMove, kind, actions, words: given, ...list }: ReorderableTrackListProps) {
     const words = useWords(REORDERABLE_TRACK_LIST_PART, given)

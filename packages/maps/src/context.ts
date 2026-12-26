@@ -9,7 +9,7 @@ import type { LabelRegistry } from './layer'
 
 export { ID_PROPERTY } from './context.shared'
 
-/** A corner of the map, where controls, legends and other overlays stack. */
+/** A corner of the map, for controls, legends and other overlays, one below the other. */
 export type MapCorner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 
 /** What a layer tells the map about itself: what to query for hits, and what it draws. */

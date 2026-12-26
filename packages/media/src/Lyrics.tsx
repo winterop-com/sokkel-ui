@@ -10,37 +10,38 @@ import { LYRICS_PART } from './Lyrics.shared'
 
 export { LYRICS_PART, LYRICS_WORDS } from './Lyrics.shared'
 
-/** The words the lyrics say, each with an English default. */
+/** The words of the lyrics, each with an English default. */
 export interface LyricsWords {
-    /** The name of the region the lyrics fill. */
+    /** The name of the region that contains the lyrics. */
     label: string
-    /** What stands in for lyrics with no lines. */
+    /** The text for lyrics without lines. */
     none: string
 }
 
 export interface LyricsProps {
     lyrics: string | ParsedLyrics
-    /** Seconds from the start of what plays. */
+    /** The number of seconds from the start of the current track. */
     position?: number
     onSeek?: (seconds: number) => void
-    /** Whether timed lyrics keep the line being sung in the middle. */
+    /** Whether timed lyrics keep the current line in the middle. */
     follow?: boolean
     className?: string
     words?: Partial<LyricsWords>
 }
 
 /**
- * The lyrics of what plays, filling the box it is given and scrolling within it, as a panel beside
- * the player or the fullscreen view in the visualizer's place (`MediaBar`'s `lyrics`).
+ * The lyrics of the current track. They fill their box and scroll in it. Put them in a panel beside the
+ * player, or in the fullscreen view in place of the visualizer (`lyrics` of `MediaBar`).
  *
- * Timed lyrics follow `position`: the line being sung is inked and kept in the middle of the box,
- * the others faint, and before the first line the first waits there. Pressing a line seeks to it
- * through `onSeek`. While the reader scrolls, and for a few seconds after, the lyrics stay where
- * they put them; pressing a line follows again at once. Untimed lyrics read as a page from the
- * top, verse by verse, and follow nothing.
+ * Timed lyrics follow `position`. The current line has the full ink and stays in the middle of the box, and
+ * the other lines are faint. Before the first line starts, that line is in the middle. A press on a line
+ * seeks to it through `onSeek`. While the user scrolls, and for a few seconds after, the lyrics do not move
+ * by themselves. A press on a line starts the follow again immediately.
  *
- * `lyrics` takes LRC or plain text, read by `parseLyrics`, or lines it has already read. The
- * lines grow with the box: larger once it is as wide as a tablet.
+ * Lyrics without times are a page that starts at the top, verse by verse, and follow nothing.
+ *
+ * `lyrics` is LRC or plain text, which `parseLyrics` reads, or lines that the app has already read. The lines
+ * are larger when the box is as wide as a tablet.
  */
 export function Lyrics({ lyrics, position = 0, onSeek, follow = true, className, words }: LyricsProps) {
     const said = useWords(LYRICS_PART, words)

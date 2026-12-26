@@ -9,19 +9,23 @@ export { createStore, setStoredPrefix } from './use-stored.shared'
 export { type Store, type StoredOptions } from '../lib/stored'
 
 /**
- * State kept in `localStorage` as JSON under `key`, so it outlasts a reload: a panel's width, a
- * folded section, a chosen tab. It reads back `initial` when nothing is kept, what is kept does
- * not parse, or `check` refuses it, and a kept value as `normalize` repairs it, such as a width
- * clamped to the room allowed now; holds the value in memory when storage is missing or refused;
- * and follows a change made under the same key anywhere: another `useStored` in the page, a store
- * made by `createStore` with that key, or another tab.
+ * State that stays in `localStorage` as JSON under `key`, so it is still there after a reload.
+ * Examples are the width of a panel, a folded section, or a chosen tab.
  *
- * The key takes the app's prefix, set once with `setStoredPrefix('tidevann.')`, or `prefix` here.
- * The setter takes a value or a function of the current one; `reset` forgets the kept value, so
- * `initial` shows again.
+ * - The value is `initial` when nothing is stored, when the stored text does not parse, or when
+ *   `check` refuses it.
+ * - `normalize` repairs a stored value, such as a width that is larger than the space available
+ *   now.
+ * - When the storage is missing or refused, the value stays in memory.
+ * - The value follows each change under the same key: from another `useStored` in the page, from a
+ *   store made by `createStore` with that key, or from another tab.
  *
- * Not for secrets: the value is kept as plain text that any script on the page can read, so a
- * token, a password or a key never goes in it.
+ * The key gets the prefix of the app, which `setStoredPrefix('tidevann.')` sets one time, or
+ * `prefix` here. The setter takes a value or a function of the current one. `reset` removes the
+ * stored value, so that `initial` shows again.
+ *
+ * Do not use it for secrets. The value is plain text that any script on the page can read. Thus
+ * never put a token, a password or a key in it.
  */
 export function useStored<V>(
     key: string,

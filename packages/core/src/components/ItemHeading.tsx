@@ -9,38 +9,45 @@ import { codeBreaks, identityOf } from './ItemHeading.shared'
 
 export { codeBreaks, identityOf } from './ItemHeading.shared'
 
-/** What a thing's heading says: its name, else its code, and the code beside or under it only when the name is not it. */
+/**
+ * The content of a thing's heading: its name, or its code when it has no name. The code is beside
+ * or under the heading only when the heading is the name.
+ */
 export interface Identity {
     heading: ReactNode
-    /** The code to show apart from the heading; undefined when the code is the heading or there is none. */
+    /** The code to show apart from the heading. It is undefined when the code is the heading or there is no code. */
     code?: string
-    /** The heading is the code, so it is drawn in the code face. */
+    /** The heading is the code, so it shows in the code face. */
     codeIsHeading: boolean
 }
 
 export interface ItemHeadingProps {
-    /** The thing's name; with none, the code is the heading. */
+    /** The thing's name. Without it, the code is the heading. */
     name?: ReactNode
-    /** The thing's addressable code, drawn in the code face. */
+    /** The code that addresses the thing, in the code face. */
     code?: string
-    /** `stacked` sets the code under the name; `inline` beside it, on one line. */
+    /** `stacked` puts the code under the name. `inline` puts it beside the name, on one line. */
     variant?: 'stacked' | 'inline'
-    /** `panel` for a card, a list's detail or a side panel; `dialog` for a dialog's or a sheet's head. */
+    /** `panel` is for a card, a list's detail or a side panel. `dialog` is for the head of a dialog or a sheet. */
     size?: 'panel' | 'dialog'
     /**
-     * The heading element, by where the heading sits in the page's outline; `span` where a heading
-     * already holds it, as a dialog's or a sheet's title does. `h2` for a panel, `span` for a dialog.
+     * The heading element, from the place of the heading in the page's outline. Use `span` when the
+     * heading is inside another heading, such as the title of a dialog or a sheet. The default is
+     * `h2` for a panel and `span` for a dialog.
      */
     as?: 'h1' | 'h2' | 'h3' | 'h4' | 'span'
-    /** A word before the name in the heading's own face, never the code's: the "Edit" of a dialog's "Edit nightly-export". */
+    /**
+     * A word before the name in the heading's own face, never in the code face. An example is the
+     * "Edit" of a dialog's "Edit nightly-export".
+     */
     lead?: ReactNode
-    /** A glyph before the name, saying what kind of thing it is. */
+    /** An icon before the name, which shows what kind of thing it is. */
     glyph?: ReactNode
-    /** Chips after the name (after the code when `inline`), such as a status and tags. */
+    /** Chips after the name, such as a status and tags. With `inline`, they are after the code. */
     chips?: ReactNode
-    /** One line under the heading, cut short with the whole of it on hover. */
+    /** One line under the heading. If it is cut short, it shows its full text on hover. */
     description?: ReactNode
-    /** How many lines the name may take before it is cut short; one by default. */
+    /** The maximum number of lines for the name. A longer name is cut short. The default is one. */
     lines?: TitleLines
     className?: string
 }
@@ -50,15 +57,15 @@ const GLYPH = { panel: "[&_svg:not([class*='size-'])]:size-4", dialog: "[&_svg:n
 const SMALL = { panel: 'text-xs', dialog: 'text-sm' } as const
 
 /**
- * The heading of one thing, as `ItemCard` draws it: its name, or its code when it has none, with
- * the code drawn once in the code face, under the name (`stacked`) or beside it on one line
- * (`inline`). A `glyph` may lead it, `chips` follow the name, and a one-line `description` sits
- * under it. `size` fits it to a panel or to a dialog's head.
+ * The heading of one thing, as `ItemCard` draws it. It is the thing's name, or its code when it has
+ * no name. The code shows only once, in the code face, under the name (`stacked`) or beside it on
+ * one line (`inline`). A `glyph` can be before the name, `chips` come after it, and a `description`
+ * of one line is under it. `size` adapts the heading to a panel or to the head of a dialog.
  *
- * A name, a code or a description cut short says the whole of it on hover. Inline, the name gives
- * way before the code, which keeps at least half the row. With `as="span"`, the default at
- * `size="dialog"`, every part is a `span`, so the heading is valid inside another heading, such as
- * `DialogShell`'s title.
+ * A name, a code or a description that is cut short shows its full text on hover. With `inline`,
+ * the name shrinks before the code, and the code keeps at least half the row. With `as="span"`, the
+ * default at `size="dialog"`, every part is a `span`. Thus the heading is valid inside another
+ * heading, such as the title of `DialogShell`.
  */
 export function ItemHeading({
     name,

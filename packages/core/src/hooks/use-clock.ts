@@ -33,10 +33,10 @@ function subscribe(period: number, listener: () => void): () => void {
 }
 
 /**
- * The time on a clock that ticks every `period` milliseconds while anything reads it, shared by every
- * reader of that period: a thousand marks that read the time each second run one timer between them,
- * and it stops once the last one is gone. `null` reads no clock and answers null, for a part given
- * its time from outside.
+ * The time on a clock that ticks every `period` milliseconds while a component reads it. All readers
+ * of the same period share it. Thus a thousand marks that read the time each second run one timer
+ * together, and the timer stops when the last one unmounts. `null` reads no clock and returns null,
+ * for a part that gets its time from the app.
  */
 export function useClock(period: number | null): Date | null {
     const subscribeTo = useCallback((listener: () => void) => (period === null ? () => undefined : subscribe(period, listener)), [period])

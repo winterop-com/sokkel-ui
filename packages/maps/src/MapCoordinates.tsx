@@ -12,47 +12,47 @@ import { MAP_COORDINATES_PART, scaleBar } from './MapCoordinates.shared'
 
 export { MAP_COORDINATES_PART, MAP_COORDINATES_WORDS, scaleBar } from './MapCoordinates.shared'
 
-/** The words a coordinate readout says. */
+/** The words of a coordinate readout. */
 export interface MapCoordinatesWords {
-    /** What the readout is, for a screen reader. */
+    /** The name of the readout, for a screen reader. */
     label: string
-    /** Said in place of a position while the cursor is off the map. */
+    /** The text in place of a position while the pointer is not on the map. */
     offscreen: string
-    /** The letters of the hemispheres a position is written with. */
+    /** The letters of the hemispheres in a position. */
     north: string
     south: string
     east: string
     west: string
 }
 
-/** A scale bar's round length for a map at a zoom: its width in pixels and what it says. */
+/** The round length of a scale bar for a map at a zoom: its width in pixels and its text. */
 export interface ScaleBar {
     width: number
     text: string
 }
 
 export interface MapCoordinatesProps {
-    /** The corner it stands in; the bottom left by default. */
+    /** The corner of the map for the readout. The default is the bottom left. */
     corner?: MapCorner
-    /** How the position is written: decimal degrees, or degrees, minutes and seconds. */
+    /** The format of the position: decimal degrees, or degrees, minutes and seconds. */
     format?: CoordinateFormat
     /**
-     * Writes the position in place of `format`, for a reference the maps package does not know,
-     * such as an MGRS grid reference from the tracking add-on's `toMgrs`.
+     * Writes the position in place of `format`, for a reference that the maps package does not know. An
+     * example is an MGRS grid reference from the tracking add-on's `toMgrs`.
      */
     formatPosition?: (position: LngLat) => string
-    /** Draws a scale bar before the position. */
+    /** Shows a scale bar before the position. */
     scale?: boolean
-    /** The unit the scale bar is written in. */
+    /** The unit of the scale bar. */
     unit?: DistanceUnit
     className?: string
     words?: Partial<MapCoordinatesWords>
 }
 
 /**
- * Where the cursor is on the map, latitude first (`60.3913° N, 5.3221° E`), or Offscreen while it
- * is off the map, after a scale bar of a round length that follows the zoom. It stands in a corner
- * of the map, the bottom left by default.
+ * The position of the pointer on the map, with latitude first (`60.3913° N, 5.3221° E`), or Offscreen while
+ * the pointer is not on the map. A scale bar with a round length comes before it and follows the zoom. The
+ * readout is in a corner of the map, at the bottom left by default.
  */
 export function MapCoordinates({
     corner = 'bottom-left',

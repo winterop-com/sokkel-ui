@@ -1,7 +1,7 @@
 import { writeCount } from '../../lib/numbers'
 import type { WordMessages, WordsPart } from '../../lib/words'
 
-/** The parts of a JSON Schema this library reads; anything else is carried through untouched. */
+/** The parts of a JSON Schema that this library reads. All other parts stay unchanged. */
 export interface JsonSchema {
     $ref?: string
     $defs?: Record<string, JsonSchema>
@@ -36,7 +36,7 @@ export interface JsonSchema {
     [key: string]: unknown
 }
 
-/** A schema with its local `$ref` followed, against the root's `$defs` or `definitions`. */
+/** A schema after its local `$ref` is resolved, with the `$defs` or `definitions` of the root. */
 export function resolve(schema: JsonSchema, root: JsonSchema): JsonSchema {
     let current = schema
     for (let hops = 0; current.$ref !== undefined && hops < 16; hops += 1) {
@@ -91,9 +91,9 @@ function choiceLabel(variants: JsonSchema[], root: JsonSchema, word: string): st
 }
 
 /**
- * A schema's type in a few words: `string, email`, `array of Address`, `integer or null`, `string or
- * number`. A `$ref` is followed for its type; only an object it names reads by its `$defs` key, and a
- * target with no type reads `any`.
+ * A schema's type in a few words: `string, email`, `array of Address`, `integer or null`,
+ * `string or number`. For a `$ref`, the type is that of its target. Only an object uses its `$defs`
+ * key as its name, and a target without a type is `any`.
  */
 export function typeLabel(schema: JsonSchema, root: JsonSchema): string {
     const name = refName(schema)
@@ -115,15 +115,15 @@ export function typeLabel(schema: JsonSchema, root: JsonSchema): string {
     return nullable ? `${label} or null` : label
 }
 
-/** A value as a schema writes it: strings quoted, everything else as JSON. */
+/** A value as a schema writes it: strings in quotation marks, all other values as JSON. */
 export function literal(value: unknown): string {
     return typeof value === 'string' ? JSON.stringify(value) : (JSON.stringify(value) ?? String(value))
 }
 
-/** What a length or a count is of: a string's characters or a list's items. */
+/** The unit of a length or a count: the characters of a string or the items of a list. */
 export type SchemaUnit = 'character' | 'item'
 
-/** The words a schema's rules are said in (`constraints`), each a few words beside its field. */
+/** The words for the rules of a schema (`constraints`), each a few words beside its field. */
 export interface SchemaRuleWords {
     /** A value from one number to another. */
     range: (low: number, high: number) => string
@@ -131,15 +131,15 @@ export interface SchemaRuleWords {
     atMost: (limit: number) => string
     moreThan: (limit: number) => string
     lessThan: (limit: number) => string
-    /** A length or a count held to one number. */
+    /** A length or a count that must be one number. */
     exactly: (count: number, unit: SchemaUnit) => string
     /** A length or a count from one number to another. */
     countRange: (low: number, high: number, unit: SchemaUnit) => string
     countAtLeast: (count: number, unit: SchemaUnit) => string
     countUpTo: (count: number, unit: SchemaUnit) => string
-    /** A string held to a pattern, given the pattern. */
+    /** A string that must match a pattern. It gets the pattern. */
     matches: (pattern: string) => string
-    /** An object that takes no fields but its own. */
+    /** An object that takes only its own fields. */
     closed: string
 }
 
@@ -194,7 +194,7 @@ export const SCHEMA_RULE_MESSAGES: WordMessages<SchemaRuleWords> = {
     matches: 'matches {pattern}',
 }
 
-/** The rules on a value, each said in a few words: `at least 1`, `up to 64 characters`, `matches ^[a-z]`. */
+/** The rules for a value, each in a few words: `at least 1`, `up to 64 characters`, `matches ^[a-z]`. */
 export function constraints(schema: JsonSchema, words: SchemaRuleWords = SCHEMA_RULE_WORDS): string[] {
     const out: string[] = []
     const { minimum: low, maximum: high, exclusiveMinimum: lowOpen, exclusiveMaximum: highOpen } = schema
@@ -215,7 +215,7 @@ export function constraints(schema: JsonSchema, words: SchemaRuleWords = SCHEMA_
     return out
 }
 
-/** The schema whose fields a row opens into: an object's own, or an array's items'. */
+/** The schema with the fields that a row shows when it opens: that of an object, or that of an array's items. */
 export function childSchema(schema: JsonSchema, root: JsonSchema): JsonSchema | undefined {
     const resolved = resolve(schema, root)
     if (resolved.properties !== undefined) return resolved

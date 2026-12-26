@@ -14,38 +14,38 @@ import { Textarea } from './ui/textarea'
 export interface TextFieldProps {
     id: string
     label: string
-    /** A short note beside the label: a unit, a format, a default. */
+    /** A short note beside the label: a unit, a format or a default. */
     hint?: string
-    /** The hint names a key, so it is drawn in the code face. */
+    /** The hint is the name of a key, so it shows in the code face. */
     keyHint?: boolean
-    /** A sentence between the label and the input: what the question asks. */
+    /** A sentence between the label and the input that explains the question. */
     description?: string
     /** A sentence under the input. */
     help?: string
     required?: boolean
     /** How `required` is marked: a star in the label, or the word after it. */
     requiredMark?: RequiredMark
-    /** What applies when the field is left empty, under the input: "Default is 30 minutes". */
+    /** The value that applies when the field is empty, under the input: "Default is 30 minutes". */
     fallback?: string
     /** Why the value is refused, as one critical issue. */
     error?: string | null
     issues?: readonly Issue[]
     /**
-     * Where the issues are said: behind the issue mark at the input's end (`mark`), or as lines under
-     * the input in their ink (`below`), for a short form where the reason is the one thing to read.
+     * Where the issues show. `mark` puts them behind the issue mark at the input's end. `below` puts them
+     * as lines under the input in their ink, for a short form where the reason is the only thing to read.
      */
     issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
-    /** The value set in the code face, for keys and addresses. */
+    /** Shows the value in the code face, for keys and addresses. */
     mono?: boolean
-    /** The label names a key, so it is drawn in the code face too. */
+    /** The label is the name of a key, so it also shows in the code face. */
     monoLabel?: boolean
     numeric?: boolean
     multiline?: boolean
-    /** A text area's height in lines. */
+    /** The height of a text area in lines. */
     rows?: number
-    /** The most lines a text area grows to with its text; past them it scrolls. */
+    /** The maximum number of lines of a text area, which grows with its text. After that, it scrolls. */
     maxRows?: number
     type?: string
     value?: string
@@ -56,32 +56,35 @@ export interface TextFieldProps {
     autoComplete?: string
     readOnly?: boolean
     /**
-     * The app is working on the value, such as adding or saving it: the text is held read only, with a
-     * spinner at the control's end, and the focus stays in it.
+     * The app processes the value, for example to add or save it. The text is read only, a spinner shows
+     * at the control's end, and the focus stays in the field.
      */
     busy?: boolean
     /**
-     * Why the value cannot be changed now: given, the field is shut and says why on hover, focus and
-     * a tap, and the reason is its description, as a shut button's is.
+     * Why the user cannot change the value now. With a reason, the field is disabled and shows the reason
+     * on hover, on focus and on a tap. The reason is also its description, as for a disabled button.
      */
     reason?: ReactNode
     disabled?: boolean
     onValueChange?: (value: string) => void
-    /** Enter pressed in a one-line input, unless it is busy. */
+    /** Called when the user presses Enter in an input with one line, unless it is busy. */
     onEnter?: () => void
     /**
-     * Told a text area's text when `submitKey` sends it, for the app to send and empty. Not while the
-     * field is busy, read only or shut, nor by the Enter that ends a word an input method composes.
+     * Called with the text of a text area when `submitKey` submits it. The app then sends the text and
+     * empties the field. It is not called while the field is busy, read only or disabled. It is also not
+     * called for the Enter that ends a word in an input method.
      */
     onSubmit?: (value: string) => void
     /**
-     * What sends a text area's text to `onSubmit`: `enter`, with or without ⌘ or Ctrl, where
-     * Shift+Enter starts a line, and so does Enter on a touch screen, which has no Shift to hold, so
-     * a button beside the field sends it there; or `modEnter`, ⌘+Enter or Ctrl+Enter alone, Enter
-     * starting a line, for a text that runs to paragraphs.
+     * The key that submits the text of a text area to `onSubmit`.
+     *
+     * - `enter`: Enter, with or without ⌘ or Ctrl. Shift+Enter starts a new line. On a touch screen, which
+     *   has no Shift, Enter also starts a new line, so add a submit button beside the field.
+     * - `modEnter`: only ⌘+Enter or Ctrl+Enter. Enter starts a new line. Use it for a text with several
+     *   paragraphs.
      */
     submitKey?: 'enter' | 'modEnter'
-    /** Escape pressed in a one-line input, such as to drop an edit, unless it is busy. */
+    /** Called when the user presses Escape in an input with one line, for example to cancel an edit, unless it is busy. */
     onEscape?: () => void
     onBlur?: () => void
     /** Classes for the field, such as its span in a grid. */
@@ -90,13 +93,15 @@ export interface TextFieldProps {
 }
 
 /**
- * A labeled text input: a `Field` with its input inside, wired together. The label names the
- * input, the help line describes it, and an issue marks it invalid and draws its edge, so a form
- * states each of these once. `multiline` makes it a text area that grows with its text, up to
- * `maxRows` lines and then scrolling; `mono` sets the value in the code face for keys and
- * addresses, `monoLabel` the label too, and `numeric` sets it in figures that line up. `busy` holds
- * the value read only with a spinner at the control's end while the app adds or saves it. A text area with
- * `onSubmit` is sent by Enter, or by ⌘+Enter alone with `submitKey` `modEnter`.
+ * A text input with a label. It is a `Field` with its input inside. The label names the input, and the
+ * help line describes it. An issue marks the input as invalid and gives its edge a color. A form thus
+ * gives each of these only one time.
+ *
+ * `multiline` makes it a text area that grows with its text up to `maxRows` lines, and then scrolls.
+ * `mono` shows the value in the code face for keys and addresses, and `monoLabel` also the label.
+ * `numeric` uses digits of equal width. `busy` makes the value read only, with a spinner at the control's
+ * end while the app adds or saves it. Enter submits a text area with `onSubmit`, or only ⌘+Enter with
+ * `submitKey` `modEnter`.
  */
 export function TextField({
     id,

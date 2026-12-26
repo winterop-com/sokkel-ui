@@ -5,39 +5,41 @@ import { refresher } from './use-refresh.shared'
 
 export { refresher } from './use-refresh.shared'
 
-/** How an app refreshes by itself: how often, and whether it is held a while. */
+/** How an app refreshes automatically: the interval, and whether the refresh is paused. */
 export interface RefreshOptions {
-    /** Seconds between refreshes; 0 is never. `RefreshControl`'s `interval`. */
+    /** The seconds between refreshes, with 0 for never. It is the `interval` of `RefreshControl`. */
     interval: number
-    /** Holds refreshing by itself, keeping the interval for when it resumes. `RefreshControl`'s `paused`. */
+    /** Pauses the automatic refresh and keeps the interval for later. It is the `paused` of `RefreshControl`. */
     paused?: boolean
 }
 
-/** Where a refresh stands: whether one runs now, and when the last one ended, in milliseconds since the epoch. */
+/** The state of a refresh: whether one runs now, and the end of the last one, in milliseconds since the epoch. */
 export interface RefreshState {
     refreshing: boolean
     updated?: number
 }
 
-/** What `useRefresh` gives back: a refresh now, for `RefreshControl`'s `onRefresh`, and where it stands. */
+/** The result of `useRefresh`: a function to refresh now, for `onRefresh` of `RefreshControl`, and the state. */
 export interface Refresh extends RefreshState {
     refresh: () => void
 }
 
-/** The timer behind `useRefresh`, outside React: a refresh now, a clock that refreshes, and its stop. */
+/** The timer behind `useRefresh`, outside React. It has a function to refresh now, a clock, and a function to stop it. */
 export interface Refresher {
     refresh: () => void
-    /** Refreshes every `interval` seconds unless paused, in place of the clock before. */
+    /** Refreshes every `interval` seconds, unless paused. It replaces the earlier clock. */
     every: (interval: number, paused: boolean) => void
     stop: () => void
 }
 
 /**
- * Refreshes what an app shows on `RefreshControl`'s interval and pause, so no app writes the effect
- * itself: `run` (which may answer a promise) every `interval` seconds unless `paused`, and at once
- * on `refresh`, one at a time and never while the page is hidden, and at once when the page shows
- * again if a refresh fell due while it was hidden. `refreshing` holds while it runs,
- * for the control's spin, and `updated` says when the last refresh ended.
+ * Refreshes the content of an app with the interval and pause of `RefreshControl`, so that no app must
+ * write the effect. It calls `run`, which can return a promise, every `interval` seconds unless
+ * `paused`, and immediately on `refresh`.
+ *
+ * Only one refresh runs at a time, and none runs while the page is hidden. If a refresh was due during
+ * that time, it runs immediately when the page shows again. `refreshing` is true while a refresh runs,
+ * for the spinner of the control. `updated` is the time of the end of the last refresh.
  *
  *     const live = useRefresh(load, { interval, paused })
  *     <RefreshControl onRefresh={live.refresh} refreshing={live.refreshing} interval={interval} ... />

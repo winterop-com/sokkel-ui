@@ -2,7 +2,7 @@ import type { WordsPart, WordMessages } from '../lib/words'
 import { writeCount } from '../lib/numbers'
 import type { QuickReaction, ChatReaction, ReactionBarWords, ReactionChipsWords } from './ReactionBar'
 
-/** The quick reactions a bar offers unless the app gives its own. */
+/** The default quick reactions of a bar, when the app gives none. */
 export const QUICK_REACTIONS: readonly QuickReaction[] = [
     { emoji: '❤️', name: 'red heart' },
     { emoji: '\u{1F44D}', name: 'thumbs up' },
@@ -16,9 +16,9 @@ export const QUICK_REACTIONS: readonly QuickReaction[] = [
 ]
 
 /**
- * Adds your reaction `emoji` to a message's reactions, or takes it back when it is already yours:
- * the count moves by one, a reaction no one gives any more is dropped, and a new one is added at
- * the end under the emoji as its id.
+ * Adds your reaction `emoji` to a message's reactions, or removes it when it is already yours. The
+ * count changes by one. A reaction that nobody gives any more is removed. A new reaction goes at
+ * the end, with the emoji as its id.
  */
 export function toggleReaction<R extends ChatReaction>(reactions: readonly R[], emoji: string, name: string = emoji): (R | ChatReaction)[] {
     const at = reactions.findIndex((reaction) => reaction.id === emoji || reaction.icon === emoji)
@@ -54,7 +54,7 @@ export const REACTION_CHIPS_PART: WordsPart<ReactionChipsWords> = {
 /** A row of reactions' phrases as ICU messages in English, for the catalog. */
 export const REACTION_CHIPS_MESSAGES: WordMessages<ReactionChipsWords> = { count: '{label}, {count}' }
 
-/** The emoji a person gave, from reactions whose id or icon is one. */
+/** The emoji that a person gave, from the reactions whose id or icon is an emoji. */
 export function mineOf(reactions: readonly ChatReaction[]): string[] {
     return reactions
         .filter((reaction) => reaction.mine === true)

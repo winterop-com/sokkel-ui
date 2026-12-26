@@ -15,100 +15,107 @@ import { LINE_GAP, linesOf } from './GraphNode.shared'
 
 export { LINE_GAP, NODE_HEIGHT, NODE_HEIGHT_SHORT, NODE_MAX_WIDTH, NODE_MIN_WIDTH, formatDuration, graphNodeSize } from './GraphNode.shared'
 
-/** What one node box says. */
+/** The content of one node box. */
 export interface GraphNodeData extends Record<string, unknown> {
-    /** The node's key, drawn in the code face. */
+    /** The key of the node, in the code face. */
     code: string
-    /** A human title; without one, the code is the title. */
+    /** A title for people. The default title is the code. */
     name?: string
-    /** What sort of thing the node is, on the code line after the code. */
+    /** The kind of the node, on the code line after the code. */
     kind?: string
-    /** A run state, or a state the app names in the status map, drawn in the color the map gives it. */
+    /** A run state, or a state that the app names in the status map. The box shows it in the color from the map. */
     status?: Status | (string & {})
     duration_ms?: number
-    /** How far along the node is, from 0 to 1, drawn as a line along its foot. */
+    /** The progress of the node, from 0 to 1, as a line along the bottom of the box. */
     progress?: number
-    /** A glyph ahead of the title. */
+    /** An icon before the title. */
     icon?: ComponentType<{ className?: string }>
-    /** `round` draws the box with wider corners, to tell a second kind of node apart without color. */
+    /** `round` gives the box wider corners, to show a second kind of node without color. */
     shape?: 'box' | 'round'
-    /** What is wrong with the node, as a form field says it: the box takes the worst issue's edge, and a mark opens the list. */
+    /** The problems of the node, as for a form field. The box gets the edge of the worst issue, and a mark opens the list. */
     issues?: readonly Issue[]
     formatDuration?: (ms: number) => string
-    /** What pointing at the box says, such as what the step is doing now; it follows each word's own title too. */
+    /** The text on hover over the box, such as what the step does now. It comes after the title of the word below the pointer. */
     hint?: string
-    /** What pointing at the code line says in place of its words, such as what a source listens to. */
+    /** The text on hover over the code line, in place of its words, such as the input that a source waits for. */
     lineHint?: string
-    /** Where data enters rather than a step that runs: the box is dashed on the canvas's ground. */
+    /** Marks a node where data enters, and not a step that runs. The box is dashed and has the background of the canvas. */
     source?: boolean
-    /** A count before the status dot, such as how many items a fan-out has. */
+    /** A count before the status dot, such as the number of items in a fan-out. */
     count?: string
-    /** A glyph ahead of the count, such as one that says it is a fan-out. */
+    /** An icon before the count, such as one for a fan-out. */
     countIcon?: ComponentType<{ className?: string }>
-    /** What pointing at the count says, in place of the box's `hint`. */
+    /** The text on hover over the count, in place of the box's `hint`. */
     countTitle?: string
-    /** Where the count sits: on the title line before the status dot (the default), or at the end of the code line. */
+    /** The position of the count: on the title line before the status dot (the default), or at the end of the code line. */
     countPlacement?: 'title' | 'line'
     /**
-     * A fan-out's items as chips under the two lines, each with its state's dot, its label and an
-     * optional note; they wrap onto more lines and the box grows taller.
+     * The items of a fan-out, as chips below the two lines. Each chip has the dot of its state, its label and
+     * an optional note. The chips wrap onto more lines, and the box gets taller.
      */
     items?: readonly GraphNodeItem[]
-    /** One line in place of the chips, such as counts by state once there are too many, or what the fan-out waits for. */
+    /**
+     * One line in place of the chips. Examples are the counts by state when there are too many items, or what
+     * the fan-out waits for.
+     */
     itemsSummary?: string
     /**
-     * Other words the code line may come to say, or an item's note at its widest: the box keeps room
-     * for the widest, so it does not grow, and the graph is not laid out again, as a run goes on.
+     * Other words that the code line can show later, or an item's note at its maximum width. The box reserves
+     * space for the widest of them. Thus the box does not grow during a run, and the graph is not laid out
+     * again.
      */
     reserve?: readonly string[]
-    /** A short word at the end of the title line, such as "edited", in a quiet tone or an issue's. */
+    /** A short word at the end of the title line, such as "edited", in a quiet tone or the tone of an issue. */
     badge?: GraphNodeBadge
-    /** The badges the box may come to wear: the title line keeps room for the widest, so one arriving moves nothing. */
+    /** The badges that the box can have later. The title line reserves space for the widest, so a new badge moves nothing. */
     reserveBadges?: readonly string[]
-    /** Keeps room for an issue mark while the box has none, so an issue arriving moves nothing. */
+    /** Reserves space for an issue mark while the box has none, so a new issue moves nothing. */
     reserveIssue?: boolean
     /**
-     * Keeps room for a status dot, and the line under the title for its duration, while the box has
-     * no status, so a status arriving or leaving moves nothing, as a state machine's current state does.
+     * Reserves space for a status dot while the box has no status, and for the duration on the line below the
+     * title. Thus a status that comes or goes moves nothing, as with the current state of a state machine.
      */
     reserveStatus?: boolean
 }
 
-/** A short word on a node box's title line. */
+/** A short word on the title line of a node box. */
 export interface GraphNodeBadge {
     label: string
     /**
-     * Neutral by default. A critical or warning badge also gives the box the edge an issue of its tone
-     * gives, so a step that cannot run reads so on the graph without an issue of its own.
+     * The default is neutral. A critical or warning badge also gives the box the edge of an issue with that
+     * tone. Thus the graph shows a step that cannot run, also when the step has no issue.
      */
     tone?: 'neutral' | 'critical' | 'warning'
-    /** What pointing at the badge says. */
+    /** The text on hover over the badge. */
     title?: string
 }
 
-/** One item of a fan-out, drawn as a chip inside its node. */
+/** One item of a fan-out, as a chip in its node. */
 export interface GraphNodeItem {
     id: string
     label: string
     status?: Status | (string & {})
-    /** A short word after the label, such as a retry's countdown. */
+    /** A short word after the label, such as the countdown to a retry. */
     note?: string
-    /** The note at its widest, such as a countdown's longest; the chip keeps room for it, so a changing note moves nothing. */
+    /**
+     * The note at its maximum width, such as the longest text of a countdown. The chip reserves space for it,
+     * so a change of the note moves nothing.
+     */
     reserve?: string
 }
 
-/** The node kind React Flow draws a node box for. */
+/** The node kind for which React Flow draws a node box. */
 export type GraphNodeKind = Node<GraphNodeData, 'box'>
 
 /**
- * The narrowest and widest a graph draws its node boxes, each sized from its words between the two.
- * Past the widest a box's words end in an ellipsis and the whole of them shows on pointing; the same
- * number for both draws every box at one width.
+ * The minimum and maximum width of the node boxes in a graph. The width of each box comes from its words,
+ * between these limits. In a box at the maximum width, an ellipsis cuts the words, and the full text shows on
+ * hover. With the same number for both, all boxes have one width.
  */
 export interface NodeWidthBounds {
-    /** 96 when left out. */
+    /** The default is 96. */
     min?: number
-    /** 280 when left out. */
+    /** The default is 280. */
     max?: number
 }
 
@@ -166,11 +173,13 @@ export interface GraphHandlesProps {
 }
 
 /**
- * Where a node's edges end. React Flow routes an edge only to a handle, so a box keeps two, on the
- * sides its graph's direction gives them; in a view they are invisible and connect nothing, and on
- * an editable canvas they are the ports a connection is drawn between. On a canvas whose editing
- * takes `onAppend`, the output port grows into an add button while the node is hovered or chosen:
- * a click on it adds the next step, and a drag from it still connects.
+ * The two handles of a node, where its edges end. React Flow routes an edge only to a handle, so a box has
+ * two. The direction of the graph sets the sides that they are on.
+ *
+ * In a view, the handles are invisible and the user cannot connect them. On an editable canvas, they are the
+ * ports between which the user draws a connection. On a canvas whose `editing` has `onAppend`, the output
+ * port becomes an add button while the node is hovered or chosen. A click on it adds the next step, and a
+ * drag from it still makes a connection.
  */
 export function GraphHandles({ selected = false }: GraphHandlesProps) {
     const down = useGraphDirection() === 'down'
@@ -225,10 +234,10 @@ export interface GraphNodeBoxProps {
 }
 
 /**
- * One node as a box: the title (the name, or else the code in the code face) with an optional glyph
- * and a status dot, then the code and kind on a mono line with the duration at its right, and a
- * progress line along the foot. A status's color is the only color it wears; selection is a
- * neutral ring.
+ * One node as a box. The first line has the title, an optional icon and a status dot. The title is the name,
+ * or the code in the code face when there is no name. The second line has the code and the kind in the mono
+ * face, with the duration at its right. The progress line is along the bottom. The only color of the box is
+ * that of its status, and a chosen box has a neutral ring.
  */
 export function GraphNodeBox({ data, selected = false, className }: GraphNodeBoxProps) {
     const { title, named, line, duration } = linesOf(data)
@@ -418,7 +427,7 @@ function GraphNodeChip({ item }: { item: GraphNodeItem }) {
 
 export type GraphNodeProps = NodeProps<GraphNodeKind>
 
-/** A node box as React Flow's node component, with the handles its edges end at. */
+/** A node box as a node component of React Flow, with the handles for its edges. */
 export function GraphNode({ data, selected }: GraphNodeProps) {
     return (
         <>

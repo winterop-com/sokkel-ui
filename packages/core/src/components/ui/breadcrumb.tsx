@@ -11,7 +11,7 @@ import { BREADCRUMB_PART } from './breadcrumb.shared'
 
 export { BREADCRUMB_PART, BREADCRUMB_WORDS } from './breadcrumb.shared'
 
-/** The words a breadcrumb says: its landmark's name and the folded crumbs' name. */
+/** The words of a breadcrumb: the name of its landmark and the name of the folded crumbs. */
 export interface BreadcrumbWords {
     label: string
     more: string

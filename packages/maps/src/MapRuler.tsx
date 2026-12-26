@@ -14,15 +14,15 @@ import { MAP_RULER_PART, measure, rulerShape } from './MapRuler.shared'
 
 export { MAP_RULER_MESSAGES, MAP_RULER_PART, MAP_RULER_WORDS, measure, rulerShape } from './MapRuler.shared'
 
-/** The words a ruler says. */
+/** The words of a ruler. */
 export interface MapRulerWords {
-    /** The button that turns the ruler on and off. */
+    /** The name of the button that turns the ruler on and off. */
     measure: string
-    /** The measurement as its chip says it: the distance, then the bearing from the first point. */
+    /** The text of the measurement on its chip: the distance, and then the bearing from the first point. */
     measured: (distance: string, bearing: string) => string
 }
 
-/** What a ruler measured: its two ends, the distance between them in meters and the bearing from the first. */
+/** The measurement of a ruler: its two ends, the distance between them in meters, and the bearing from the first point. */
 export interface Measurement {
     from: LngLat
     to: LngLat
@@ -31,29 +31,31 @@ export interface Measurement {
 }
 
 export interface MapRulerProps {
-    /** Whether the ruler is on, when the caller holds it. */
+    /** Whether the ruler is on, when the app controls it. */
     active?: boolean
-    /** Whether the ruler opens on, when it holds that itself. */
+    /** Whether the ruler is on at the start, when it controls this itself. */
     defaultActive?: boolean
     onActiveChange?: (active: boolean) => void
-    /** The two points it opens measuring between, while it is on. */
+    /** The two points of the measurement at the start, while the ruler is on. */
     defaultPoints?: [LngLat, LngLat]
-    /** The unit the distance is written in: kilometers by default, miles or nautical miles. */
+    /** The unit of the distance: kilometers (the default), miles or nautical miles. */
     unit?: DistanceUnit
-    /** Called with each finished measurement, and with null when it is cleared. */
+    /** Called with each finished measurement, and with null when the user clears it. */
     onMeasure?: (measurement: Measurement | null) => void
-    /** The corner its button stands in; the top right, under the map's own controls, by default. */
+    /** The corner of the map for the button. The default is the top right, below the map's own controls. */
     corner?: MapCorner
-    /** Draws the button that turns it on and off; off for an app that holds `active` from its own toolbar. */
+    /** Shows the button that turns the ruler on and off. Set it to false when the app controls `active` from its own toolbar. */
     button?: boolean
     words?: Partial<MapRulerWords>
 }
 
 /**
- * A ruler over the map: while it is on, a click sets its first point, the line follows the cursor
- * to wherever the second click sets the other, and a chip at the line's middle says the distance
- * along the great circle and the bearing from the first point (`38.1 km · 047°`). A third click
- * starts again, and Escape clears it. Clicks measure rather than select while it is on.
+ * A ruler on top of the map, for the distance and bearing between two points. While it is on, clicks measure
+ * and do not select.
+ *
+ * The first click sets the first point, and the line then follows the pointer. The second click sets the
+ * other point. A chip at the middle of the line shows the distance along the great circle and the bearing
+ * from the first point (`38.1 km · 047°`). A third click starts again, and Escape clears the measurement.
  */
 export function MapRuler({
     active,

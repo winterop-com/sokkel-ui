@@ -11,14 +11,14 @@ import { CAPABILITY_PICKER_PART } from './CapabilityPicker.shared'
 
 export { CAPABILITY_PICKER_PART, CAPABILITY_PICKER_WORDS } from './CapabilityPicker.shared'
 
-/** One thing to pick: addressed by its code, titled by its name, and what it can do. */
+/** One item in the picker: its code is the id, its name is the title, and its capabilities say what it can do. */
 export interface PickerItem {
     code: string
     name?: string
     description?: string
-    /** The heading it is listed under. */
+    /** The heading above the item. */
     group?: string
-    /** The capability ids it has. */
+    /** The ids of the item's capabilities. */
     capabilities: readonly string[]
     icon?: ReactNode
 }
@@ -55,11 +55,14 @@ export interface CapabilityPickerProps {
 }
 
 /**
- * A list to pick one thing from, narrowed two ways: a search over code, name and description, and
- * capability chips that keep only what has every chip chosen. Each chip counts what it would leave,
- * and one that would leave nothing is disabled. Rows are grouped, keep the identity rule (the name,
- * else the code in mono, and the code always shown), and carry their own capabilities. The arrow
- * keys move through the rows and Enter picks.
+ * A list from which the user picks one item, with two filters. One is a search in the code, the
+ * name and the description. The other is a set of capability chips, which keep only the items that
+ * have every chosen capability. Each chip shows how many items it would leave, and is disabled when
+ * it would leave none.
+ *
+ * The rows are in groups. The title of a row is the name, or the code in mono when there is no
+ * name, and the code always shows. Each row also shows its own capabilities. The arrow keys move
+ * through the rows, and Enter picks one.
  */
 export function CapabilityPicker({
     items,

@@ -12,52 +12,57 @@ import { MAP_SEARCH_PART, placeGroups } from './MapSearch.shared'
 
 export { MAP_SEARCH_PART, MAP_SEARCH_WORDS, placeGroups } from './MapSearch.shared'
 
-/** The words a place search says; the search's own (searching, nothing matches, retry) as `Search` takes them. */
+/** The words of a place search. The other words (searching, no match, retry) are the words of `Search`. */
 export interface MapSearchWords {
-    /** What the field says while empty, and its name. */
+    /** The text in the empty field, and the name of the field. */
     placeholder: string
-    /** The heading over the places found. */
+    /** The heading above the places in the results. */
     places: string
 }
 
-/** A place the app's search found: a result as a search lists it, and where it is. */
+/** A place from the app's search: a search result, and its position. */
 export interface MapPlace extends SearchResult {
-    /** Where it stands, flown to unless it has bounds. */
+    /** The position to which the map flies, unless the place has bounds. */
     position?: LngLat
-    /** What it covers, such as a city or a region: the map frames it. */
+    /** The area of the place, such as a city or a region. The map fits this area. */
     bounds?: Bounds
 }
 
 /**
- * Answers what is typed with the places it names, at once or as a promise; the signal aborts when a
- * newer query replaces this one. The app brings the geocoder.
+ * Finds the places for the typed text, immediately or as a promise. The signal aborts when a newer query
+ * replaces this one. The app supplies the geocoder.
  */
 export type MapPlaceSearch = (query: string, signal: AbortSignal) => readonly MapPlace[] | Promise<readonly MapPlace[]>
 
 export interface MapSearchProps {
     search: MapPlaceSearch
-    /** Called with each place chosen, after the map starts toward it. */
+    /** Called with each chosen place, after the map starts to move toward it. */
     onSelect?: (place: MapPlace) => void
-    /** The corner it stands in; the top left by default, with `MapGoTo`. */
+    /** The corner of the map for the search. The default is the top left, with `MapGoTo`. */
     corner?: MapCorner
-    /** The zoom it flies to for a place with a position alone, unless the map is in closer already; and the deepest it frames bounds at. */
+    /**
+     * The zoom for a place that has only a position, unless the map is already zoomed in more. It is also the
+     * maximum zoom when the map fits bounds.
+     */
     zoom?: number
-    /** Milliseconds of quiet typing before the search is asked again. */
+    /** The number of milliseconds without typing before the search runs again. */
     debounce?: number
-    /** Characters needed before the search is asked. */
+    /** The minimum number of characters before the search runs. */
     minQuery?: number
     className?: string
     words?: Partial<MapSearchWords>
-    /** The search's own words, as `Search` takes them. */
+    /** The words of the search itself, as for `Search`. */
     searchWords?: Partial<SearchWords>
 }
 
 /**
- * A place search over the map: what is typed goes to the app's own `search`, as `Search` asks it
- * (after a pause in typing, an older query aborted), and the places it answers are listed under the
- * field with their line and fact. Choosing one flies the map there, framing a place's `bounds` or
- * going to its `position`, and holds the camera from then on; the field keeps the place's name.
- * The results are drawn inside the map, so they show in its full screen too.
+ * A place search on top of the map. The typed text goes to the app's own `search` after a pause in the
+ * typing, and an older query is aborted, as in `Search`. The places show in a list below the field, each with
+ * its line and its fact.
+ *
+ * When the user chooses a place, the map flies there. It fits the `bounds` of the place or goes to its
+ * `position`, and after that it does not fit its layers automatically. The field keeps the name of the place.
+ * The results are drawn in the map, so they also show in its full screen.
  */
 export function MapSearch({
     search,

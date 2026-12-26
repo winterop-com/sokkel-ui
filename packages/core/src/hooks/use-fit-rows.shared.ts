@@ -1,7 +1,8 @@
 /**
- * How many rows fit a room, given each row's bottom edge from the room's top and the height of the
- * line saying how many more there are: every row when all fit and nothing is left out beyond them
- * (`more` 0), else as many as fit above that line.
+ * The number of rows that fit in a space. `bottoms` holds the bottom edge of each row from the top
+ * of the space. `line` is the height of the line that counts the hidden rows. If all rows fit and
+ * there are no other hidden rows (`more` is 0), the result is every row. If not, it is the number
+ * of rows that fit above that line.
  */
 export function rowsThatFit(bottoms: readonly number[], room: number, line: number, more = 0): number {
     const last = bottoms.at(-1)

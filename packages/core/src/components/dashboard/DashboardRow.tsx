@@ -11,14 +11,14 @@ import { DASHBOARD_ROW_PART } from './DashboardRow.shared'
 
 export { DASHBOARD_ROW_MESSAGES, DASHBOARD_ROW_PART, DASHBOARD_ROW_WORDS } from './DashboardRow.shared'
 
-/** The words a dashboard row; `panels` counts what a collapsed row holds says. */
+/** The words of a dashboard row. `panels` gives the number of panels in a collapsed row. */
 export interface DashboardRowWords {
     panels: (count: number) => string
 }
 
 export interface DashboardRowProps {
     title: ReactNode
-    /** How many panels the row holds, said while it is collapsed. */
+    /** The number of panels in the row, which shows while the row is collapsed. */
     count?: number
     defaultOpen?: boolean
     open?: boolean
@@ -31,9 +31,9 @@ export interface DashboardRowProps {
 }
 
 /**
- * A collapsible group of a dashboard's panels under a heading, such as Overview or Latency. A
- * collapsed row says how many panels it holds. Its panels sit in a grid of their own, dense when
- * asked.
+ * A group of a dashboard's panels below a heading, such as Overview or Latency, that the user can
+ * collapse. A collapsed row shows its number of panels. The panels are in a separate grid, which
+ * can be dense.
  */
 export function DashboardRow({
     title,

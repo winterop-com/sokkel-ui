@@ -11,5 +11,5 @@ export const NO_ACCESS_WORDS: NoAccessWords = {
 /** Where a catalog holds the no-access screen's words. */
 export const NO_ACCESS_PART: WordsPart<NoAccessWords> = { id: 'noAccess', words: NO_ACCESS_WORDS }
 
-/** The first letter of a name, by code point, so a name that starts outside the basic plane keeps its whole letter. */
+/** The first letter of a name, by code point. Thus a name that starts with a character outside the basic plane keeps its full letter. */
 export const initialOf = (name: string): string => ([...name.trim()][0] ?? '').toUpperCase()

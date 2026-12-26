@@ -5,18 +5,18 @@ import { isInternalLink } from './Link.shared'
 
 export { isInternalLink } from './Link.shared'
 
-/** What a link is drawn from: an anchor's own attributes, its ref among them. */
+/** The props of a link: the attributes of an anchor, with its ref. */
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
     ref?: Ref<HTMLAnchorElement>
 }
 
-/** A link to draw through the app's router, its `href` always given. */
+/** The props of a link that the app's router draws. The `href` is always given. */
 export type RoutedLinkProps = LinkProps & { href: string }
 
 /**
- * Draws a link as the app's router draws one. It spreads every prop it is given onto the anchor it
- * draws, `ref`, `className` and `onClick` among them, so the link stays a real link and the
- * library's own handlers still run.
+ * Draws a link with the app's router. It must spread every prop that it gets onto its anchor, also
+ * `ref`, `className` and `onClick`. Thus the link stays a real link, and the library's own handlers
+ * still run.
  */
 export type LinkRender = (props: RoutedLinkProps) => ReactNode
 
@@ -24,9 +24,9 @@ export interface LinkProviderProps {
     /** Draws every internal link inside, such as `(props) => <RouterLink to={props.href} {...props} />`. */
     render: LinkRender
     /**
-     * Which links go through `render`; the others are plain anchors. By default `isInternalLink`, which
-     * takes every path on the page's origin: leave out here the ones the server answers and the router
-     * does not own, such as `/docs`.
+     * Decides which links go through `render`. The others are plain anchors. The default is
+     * `isInternalLink`, which takes every path on the page's origin. Use this prop to exclude the
+     * paths that the server answers and the router does not own, such as `/docs`.
      */
     internal?: (props: RoutedLinkProps) => boolean
     children: ReactNode
@@ -40,15 +40,15 @@ interface LinkSettings {
 const LinkContext = createContext<LinkSettings | null>(null)
 
 /**
- * Sets how every link the library draws inside it is drawn, once at the app's root: an app with a
- * client router passes `render` drawing its router's link, so a press on a place, a crumb, a card
- * or a link in text moves without a reload, while each stays a real anchor that a middle click,
- * Cmd-click or "Copy link address" treat as one.
+ * Sets how the library draws every link inside it. Use it once, at the app's root. An app with a
+ * client router passes a `render` that draws its router's link. Then a press on a place, a crumb, a
+ * card or a link in text moves without a reload. Each link is still a real anchor for a middle
+ * click, Cmd-click or "Copy link address".
  *
- * Only internal links go through `render` (`isInternalLink`): a link opening a new tab, a
- * download, or an address on another origin stays a plain anchor. `internal` replaces that test,
- * so an app's renderer can take external links too. A provider inside another replaces it for the
- * part of the page it wraps. With no provider, every link is a plain anchor.
+ * Only internal links go through `render` (`isInternalLink`). A link that opens a new tab, a
+ * download, or an address on another origin stays a plain anchor. `internal` replaces that test, so
+ * that an app's renderer can also take external links. A provider inside another one replaces it
+ * for its own part of the page. Without a provider, every link is a plain anchor.
  */
 export function LinkProvider({ render, internal = isInternalLink, children }: LinkProviderProps) {
     const settings = useMemo(() => ({ render, internal }), [render, internal])
@@ -56,9 +56,9 @@ export function LinkProvider({ render, internal = isInternalLink, children }: Li
 }
 
 /**
- * The function drawing a link as the nearest `LinkProvider` says: through its `render` when the
- * link is internal, as a plain anchor otherwise or with no provider. For a part that hands out a
- * render function, where `Link` itself does not fit.
+ * The function that draws a link as the nearest `LinkProvider` sets it. An internal link goes
+ * through the provider's `render`. An external link, or a link with no provider, is a plain anchor.
+ * Use it for a part that takes a render function, where you cannot use `Link` itself.
  */
 export function useLink(): (props: LinkProps) => ReactNode {
     const settings = useContext(LinkContext)
@@ -76,8 +76,9 @@ export function useLink(): (props: LinkProps) => ReactNode {
 }
 
 /**
- * An anchor drawn as the app's `LinkProvider` says: its router's link for an internal address, a
- * plain anchor otherwise. Every link the library draws is one; it takes an anchor's attributes.
+ * An anchor that the app's `LinkProvider` draws. For an internal address, it is the link of the
+ * app's router, and for all others a plain anchor. The library draws all its links with it. It
+ * takes the attributes of an anchor.
  */
 export function Link(props: LinkProps) {
     return useLink()(props)

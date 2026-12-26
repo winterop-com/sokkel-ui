@@ -7,25 +7,25 @@ import { useMapContext, type MapCorner } from './context'
 import { ControlButton } from './control'
 
 export interface MapLayerToggleProps {
-    /** What the layer is, as the button's name and its tooltip: "Zones", "Traffic". */
+    /** The name of the layer, for the name and the tooltip of the button: "Zones", "Traffic". */
     label: string
-    /** The layer's mark, drawn in the button. */
+    /** The icon of the layer, in the button. */
     icon: ReactNode
-    /** Whether the layer is shown, when the app holds it: hand the same to the layer's `visible`. */
+    /** Whether the layer shows, when the app controls it. Give the same value to the `visible` of the layer. */
     visible?: boolean
-    /** Whether the layer is shown at first, when the toggle holds it. */
+    /** Whether the layer shows at the start, when the toggle controls it. */
     defaultVisible?: boolean
-    /** Called with whether the layer is to be shown, at every press. */
+    /** Called on every press, with true when the layer must show. */
     onVisibleChange?: (visible: boolean) => void
-    /** The corner it stands in; the top right, under the map's own controls, by default. */
+    /** The corner of the map for the button. The default is the top right, below the map's own controls. */
     corner?: MapCorner
 }
 
 /**
- * A button among the map's controls that shows or hides one layer: the layer's icon on the
- * controls' card ground and shadow, pressed while the layer is shown, so its state reads at a glance
- * over any basemap, with the layer's name as its tooltip. The app hands `visible` to the layer; for
- * many layers with their opacity, `MapLayerList` is the panel.
+ * A button among the controls of the map that shows or hides one layer. It has the icon of the layer on the
+ * card background and shadow of the controls, and the name of the layer as its tooltip. It shows as pressed
+ * while the layer shows, so its state is clear on any basemap. The app gives `visible` to the layer. For many
+ * layers with their opacity, use the `MapLayerList` panel.
  */
 export function MapLayerToggle({
     label,

@@ -13,7 +13,7 @@ export { API_LINK_PART, API_LINK_WORDS } from './ApiLink.shared'
 export interface ApiLinkWords {
     copy: string
     copied: string
-    /** Said after the path to a screen reader when the chip opens the address. */
+    /** The words after the path for a screen reader when the chip opens the address. */
     opens: string
 }
 
@@ -30,7 +30,7 @@ export interface ApiLinkProps {
     path: string
     href?: string
     copyValue?: string
-    /** The whole chip opens `href` (or the path) in a new tab, in place of the copy button. */
+    /** The full chip opens `href` (or the path) in a new tab. It replaces the copy button. */
     open?: boolean
     className?: string
     words?: Partial<ApiLinkWords>
@@ -40,12 +40,13 @@ const CHIP = 'inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-ch
 const PATH = 'min-w-0 truncate font-mono text-xs'
 
 /**
- * A small chip naming the request behind a screen, its method and path: `GET /api/jobs/nightly-export`.
- * A press on the copy button copies the method and the path, or `copyValue` when given, such as the
- * full address or a curl line. With `href` the path is a link, to the API's reference or the raw
- * response. With `open` the whole chip is one link that opens `href`, or the path when there is
- * none, in a new tab, and there is nothing to copy. The path truncates in a narrow room, its whole
- * text on hover.
+ * A small chip that names the request behind a screen by its method and path:
+ * `GET /api/jobs/nightly-export`. The copy button copies the method and the path. If the app gives
+ * `copyValue`, the button copies that, such as the full address or a curl line.
+ *
+ * With `href` the path is a link, to the API's reference or the raw response. With `open` the full chip
+ * is one link in a new tab, and there is no copy button. The link opens `href`, or the path when there
+ * is no `href`. The path truncates in a narrow space, and shows its full text on hover.
  */
 export function ApiLink({ method = 'GET', path, href, copyValue, open = false, className, words: given }: ApiLinkProps) {
     const words = useWords(API_LINK_PART, given)

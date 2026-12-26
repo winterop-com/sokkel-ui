@@ -21,27 +21,27 @@ export {
     suggestContacts,
 } from './AddressInput.shared'
 
-/** One recipient: the address, and the name to show in its place when there is one. */
+/** One recipient: the address, and the optional name that shows in its place. */
 export interface Address {
     address: string
     name?: string
 }
 
-/** Someone the field suggests as the address is typed: their name, their address and their picture. */
+/** A person that the field suggests while the user types an address: the name, the address and the picture. */
 export interface Contact {
     name: string
     address: string
-    /** Their picture, drawn over their initials once it has loaded. */
+    /** The person's picture. It replaces the initials after it loads. */
     picture?: string
 }
 
 export interface AddressInputWords extends IssueWords {
     placeholder: string
-    /** The list of contacts offered under the field. */
+    /** The name of the contact list under the field. */
     suggestions: string
     remove: (who: string) => string
     invalid: string
-    /** The field's issue when addresses are not shaped like addresses. */
+    /** The field's issue when some addresses do not have the form of an address. */
     issue: (count: number) => string
     removeInvalid: string
 }
@@ -49,21 +49,24 @@ export interface AddressInputWords extends IssueWords {
 export interface AddressInputProps {
     value: readonly Address[]
     onValueChange: (value: Address[]) => void
-    /** The typing input's id, for a `Field`'s label to name it. */
+    /** The id of the text input, for the label of a `Field`. */
     id?: string
     /** A short label inside the field before the chips: `To`, `Cc`. */
     label?: ReactNode
     bare?: boolean
-    /** People the app knows; typing offers those that match, and picking one adds their address with their name. */
+    /**
+     * People that the app knows. While the user types, the field offers those that match. A choice adds the
+     * person's address with the name.
+     */
     contacts?: readonly Contact[]
-    /** Text already typed on the first render, as a draft reopened mid-word. */
+    /** Text that is already typed at the first render, as in a draft that opens again in the middle of a word. */
     defaultText?: string
-    /** Whether an address is acceptable; a chip that is not is marked. */
+    /** Whether an address is acceptable. The field marks a chip that is not. */
     valid?: (address: string) => boolean
     autoFocus?: boolean
-    /** Issues beyond the field's own, such as a server's refusal of an address. */
+    /** Issues in addition to the field's own, such as an address that a server refuses. */
     issues?: readonly Issue[]
-    /** Whether the issue mark's message is open, for a form's count to open it. */
+    /** Whether the message of the issue mark is open. The issue count of a form can open it. */
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
     className?: string
@@ -71,22 +74,24 @@ export interface AddressInputProps {
 }
 
 /**
- * A field of recipients: each one a chip, and the text after them where the next is typed. Enter,
- * a comma, a semicolon or leaving the field turns the text into chips; a paste of several
- * addresses turns into several; Backspace in the empty text takes the last chip back, so a chip's remove button is
- * left out of the tab order.
+ * A field for the recipients of a message, with a chip for each one. The user types the next recipient in the
+ * text after the chips. Enter, a comma, a semicolon or a move out of the field turns the text into chips. A
+ * paste of several addresses makes several chips. Backspace in the empty text removes the last chip, so the
+ * remove button of a chip is not in the tab order.
  *
- * A chip shows the name when there is one, the address on hover, and is marked when the address is
- * not shaped like one. Then the field takes the library's issue mark at its end, saying which
- * addresses are wrong and offering to remove them, with any `issues` the app adds, such as a
- * server's refusal; the form shows the count beside its verb with `IssueCount`, and the field never
- * grows a message under it. `bare` drops the field's own frame for the rule under its row, for a
- * form whose rows are divided by rules, such as a message being written.
+ * A chip shows the name if there is one, and the address on hover. The field marks a chip that does not have
+ * the form of an address. Then the field shows the library's issue mark at its end. The mark names the wrong
+ * addresses and offers to remove them, together with any `issues` from the app, such as a server's refusal.
+ * The form shows the count beside its submit button with `IssueCount`, and the field never adds a message
+ * below itself.
  *
- * With `contacts`, what is typed offers the people who match under the field, each with their
- * picture, name and address, best match first; the arrow keys move through them, Enter or Tab takes
- * the one marked and Escape closes the list, and a press on one takes it. The field holds only
- * addresses, so an address no contact has is still typed in full.
+ * `bare` removes the field's own frame and leaves the rule under its row. Use it for a form with rules
+ * between its rows, such as a message editor.
+ *
+ * With `contacts`, the field lists the people who match the typed text, with the best match first. Each one
+ * shows a picture, a name and an address. The arrow keys move through the list, Enter or Tab takes the marked
+ * person, and Escape closes the list. A press on a person also takes that person. The field holds only
+ * addresses, so the user can always type a full address that no contact has.
  */
 export function AddressInput({
     value,

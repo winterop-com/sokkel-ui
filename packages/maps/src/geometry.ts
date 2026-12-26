@@ -32,10 +32,12 @@ function visit(geometry: Geometry | null, each: (position: Position) => void): v
 const wrapped = (lng: number) => (lng >= -180 && lng <= 180 ? lng : ((((lng + 180) % 360) + 360) % 360) - 180)
 
 /**
- * The west and east that hold every span of longitude, each a west and an east no more than 360
- * degrees further. Where more than half the world lies empty between them, they are held across the
- * antimeridian, the east then past 180: islands either side of it are held by 177 to 181.5 rather
- * than by the whole world.
+ * The west and east limits that contain every span of longitude. Each span is a west and an east that is not
+ * more than 360 degrees farther.
+ *
+ * When more than half of the world between the spans is empty, the limits go across the antimeridian, and the
+ * east is then past 180. For example, the limits for islands on the two sides of it are 177 to 181.5, and not
+ * the full world.
  */
 export function longitudeSpan(spans: readonly (readonly [number, number])[]): [number, number] | null {
     if (spans.length === 0) return null
@@ -62,7 +64,10 @@ export function longitudeSpan(spans: readonly (readonly [number, number])[]): [n
     return [first[0], last[1]]
 }
 
-/** The extent of every feature in the collections, or null when none has coordinates; its east is past 180 where it crosses the antimeridian. */
+/**
+ * The extent of all features in the collections, or null when none has coordinates. Its east is past 180 when
+ * it goes across the antimeridian.
+ */
 export function boundsOf(collections: readonly FeatureCollection[]): Bounds | null {
     let west = Infinity
     let south = Infinity
@@ -86,7 +91,7 @@ export function boundsOf(collections: readonly FeatureCollection[]): Bounds | nu
     return [span[0], south, span[1], north]
 }
 
-/** The extent of the features whose ids are given, or null when none of them has coordinates. */
+/** The extent of the features with the given ids, or null when none of them has coordinates. */
 export function boundsOfIds(collection: FeatureCollection, ids: Iterable<string>): Bounds | null {
     const wanted = new Set(ids)
     const features = collection.features.filter((feature) => feature.id !== undefined && wanted.has(String(feature.id)))
@@ -108,9 +113,9 @@ function isPolygon(value: unknown): boolean {
 }
 
 /**
- * Whether a geometry can be drawn: a known type whose positions are finite numbers with a latitude
- * a map has, whose lines have two positions and whose rings four. A missing geometry is a feature
- * with no place, not one that cannot be read.
+ * Whether a map can draw a geometry. Its type must be known, and its positions must be finite numbers with a
+ * latitude that is possible on a map. A line must have two positions, and a ring must have four. A missing
+ * geometry is a feature without a place, and does not count as unreadable.
  */
 export function isReadable(geometry: Geometry | null | undefined): boolean {
     if (geometry === null || geometry === undefined) return true
@@ -136,7 +141,7 @@ export function isReadable(geometry: Geometry | null | undefined): boolean {
     }
 }
 
-/** The union of extents, or null when there are none; across the antimeridian where that is narrower. */
+/** The union of extents, or null when there are none. It goes across the antimeridian when that is narrower. */
 export function unionBounds(extents: readonly (Bounds | null)[]): Bounds | null {
     const present = extents.filter((extent): extent is Bounds => extent !== null)
     const span = longitudeSpan(present.map((extent) => [extent[0], extent[2]]))
@@ -232,9 +237,11 @@ function lineMiddle(line: Position[]): LngLat {
 }
 
 /**
- * Where a popup about a feature points: a point's own position, a spot inside the largest
- * part of a polygon, near its centroid, or halfway along the longest part of a line; null for a
- * geometry with no positions.
+ * The position that a popup about a feature points at. It is null for a geometry without positions.
+ *
+ * - For a point, it is the position of the point.
+ * - For a polygon, it is a place in its largest part, near the centroid.
+ * - For a line, it is the middle of its longest part.
  */
 export function anchorOf(feature: Feature): LngLat | null {
     const geometry = feature.geometry
@@ -256,13 +263,13 @@ export function anchorOf(feature: Feature): LngLat | null {
     return extent === null ? null : [(extent[0] + extent[2]) / 2, (extent[1] + extent[3]) / 2]
 }
 
-/** What a geometry is drawn as: a filled and outlined area, a line, or a point. */
+/** The way that the map draws a geometry: an area with a fill and an outline, a line, or a point. */
 export type GeometryKind = 'area' | 'line' | 'point'
 
-/** The order a map draws the kinds in, bottom first, so lines lie over areas and points over both. */
+/** The order in which a map draws the kinds, from the bottom. Thus lines are above areas, and points are above both. */
 export const GEOMETRY_KINDS: readonly GeometryKind[] = ['area', 'line', 'point']
 
-/** What a single geometry is drawn as, or null for no geometry and for a collection of several. */
+/** The kind of a single geometry. It is null for no geometry and for a collection. */
 export function kindOf(geometry: Geometry | null): GeometryKind | null {
     switch (geometry?.type) {
         case 'Polygon':
@@ -279,17 +286,19 @@ export function kindOf(geometry: Geometry | null): GeometryKind | null {
     }
 }
 
-/** One kind's part of a geometry, as `splitByKind` gives it. */
+/** The part of a geometry with one kind, from `splitByKind`. */
 export interface GeometryPart {
     kind: GeometryKind
     geometry: Geometry
 }
 
 /**
- * A geometry split by what it is drawn as, one part per kind, in drawing order. A single geometry is
- * its own one part. A collection's members, nested collections included, are gathered by kind, and
- * several of a kind are joined into one multi geometry: points into a MultiPoint, lines into a
- * MultiLineString, areas into a MultiPolygon. No geometry, or an empty collection, has no parts.
+ * A geometry split by kind, with one part for each kind, in the order of drawing. A single geometry is one
+ * part. No geometry, or an empty collection, gives no parts.
+ *
+ * The members of a collection, also those in nested collections, are grouped by kind. More than one member of
+ * a kind become one multi geometry. Points become a MultiPoint, lines become a MultiLineString, and areas
+ * become a MultiPolygon.
  */
 export function splitByKind(geometry: Geometry | null): GeometryPart[] {
     if (geometry === null) return []
@@ -338,7 +347,7 @@ function joined(kind: GeometryKind, parts: Geometry[]): Geometry {
     }
 }
 
-/** The area of a polygon's or multipolygon's outer rings, in square degrees; zero for anything else. */
+/** The area of the outer rings of a polygon or multipolygon, in square degrees. It is zero for all other geometries. */
 export function areaOf(feature: Feature): number {
     const geometry = feature.geometry
     if (geometry === null) return 0
@@ -358,7 +367,7 @@ function segmentDistance([x, y]: Position, [ax, ay]: Position, [bx, by]: Positio
     return px * px + py * py
 }
 
-/** A line with every point closer than `tolerance` to the line through its neighbors dropped (Douglas-Peucker). */
+/** A line without the points that are nearer than `tolerance` to the line through their neighbors (Douglas-Peucker). */
 export function simplifyLine(line: Position[], tolerance: number): Position[] {
     if (line.length <= 2 || tolerance <= 0) return line
     const keep = new Uint8Array(line.length)
@@ -390,7 +399,7 @@ function simplifyRing(ring: Position[], tolerance: number): Position[] {
     return simpler.length < 4 ? ring : simpler
 }
 
-/** A geometry with its lines and rings simplified to `tolerance` degrees; points stay as they are. */
+/** A geometry with its lines and rings simplified to `tolerance` degrees. Points do not change. */
 export function simplifyGeometry(geometry: Geometry | null, tolerance: number): Geometry | null {
     if (geometry === null || tolerance <= 0) return geometry
     switch (geometry.type) {
@@ -413,8 +422,8 @@ export function simplifyGeometry(geometry: Geometry | null, tolerance: number): 
 }
 
 /**
- * The tolerance `simplify: true` uses for a collection: none while its geometry is light, and a
- * five-thousandth of its extent's larger side once it holds more positions than a map draws smoothly.
+ * The tolerance for a collection with `simplify: true`. It is zero while the collection has no more positions
+ * than `budget`. With more positions, it is 1/5000 of the larger side of the extent.
  */
 export function autoTolerance(collection: FeatureCollection, budget = 200_000): number {
     let count = 0

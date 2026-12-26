@@ -15,13 +15,13 @@ import { PRODUCED, runLink } from './RunGraph.shared'
 
 export { runLink } from './RunGraph.shared'
 
-/** One step of a run: the pipeline's step, with how far it got. */
+/** One step of a run: the step of the pipeline, with its progress. */
 export interface RunStep
     extends PipelineStep, Pick<GraphNodeData, 'hint' | 'lineHint' | 'source' | 'count' | 'items' | 'itemsSummary' | 'reserve'> {
-    /** A run state, or a state the app names in the status map. */
+    /** A run state, or a state that the app names in the status map. */
     status: Status | (string & {})
     duration_ms?: number
-    /** How far the step has come, from 0 to 1, drawn along its foot in its state's color. */
+    /** The progress of the step, from 0 to 1, along the bottom of its box in the color of its state. */
     progress?: number
 }
 
@@ -59,10 +59,11 @@ function useHandovers(steps: readonly RunStep[]): ReadonlySet<string> {
 export type RunGraphProps = GraphViewProps & { steps: RunStep[]; formatDuration?: (ms: number) => string }
 
 /**
- * A run of a pipeline as a graph: each step with its status, its duration and its progress, a
- * fan-out's items inside its box, and edges that carry where the run went (see `runLink`). Boxes
- * keep room for a duration and for the words in `reserve`, so a step changing state or saying more
- * moves no node; only a change of steps, their words or their items does.
+ * A run of a pipeline as a graph. Each step shows its status, its duration and its progress, and the items of
+ * a fan-out are in its box. The edges show the path of the run (see `runLink`).
+ *
+ * A box reserves space for a duration and for the words in `reserve`. Thus a step that changes its state or
+ * shows more words moves no node. Only a change of the steps, their words or their items moves nodes.
  */
 export function RunGraph({
     steps,

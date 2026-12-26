@@ -12,20 +12,20 @@ import { GRAPH_TOOLBAR_PART } from './GraphToolbar.shared'
 
 export { GRAPH_TOOLBAR_MESSAGES, GRAPH_TOOLBAR_PART, GRAPH_TOOLBAR_WORDS } from './GraphToolbar.shared'
 
-/** The words a graph toolbar says. */
+/** The words of a graph toolbar. */
 export interface GraphToolbarWords {
-    /** The toolbar's accessible name. */
+    /** The accessible name of the toolbar. */
     label: string
     undo: string
     redo: string
-    /** Lays the graph out again. */
+    /** The name of the button that lays out the graph again. */
     layout: string
     zoomIn: string
     zoomOut: string
     fit: string
-    /** How many things have a problem. */
+    /** The number of items with a problem, as text. */
     issues: (count: number) => string
-    /** What it says when nothing has one. */
+    /** The text when no item has a problem. */
     clean: string
 }
 
@@ -40,22 +40,24 @@ const BUTTON =
     'flex size-7 shrink-0 items-center justify-center rounded-chip text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-solid focus-visible:-outline-offset-focus focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5'
 
 export interface GraphToolbarButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'title'> {
-    /** What the button does: its accessible name, and its tooltip without `tooltip`. */
+    /** The action of the button. It is the accessible name, and also the tooltip when there is no `tooltip`. */
     label: string
-    /** What the tooltip says in place of the label, where the short name needs more said. */
+    /** The text of the tooltip in place of the label, when the short name is not sufficient. */
     tooltip?: ReactNode
-    /** The keys that do the same, drawn as a key in the tooltip. */
+    /** The keys for the same action. The tooltip shows them as a key. */
     shortcut?: string
-    /** Which side the tooltip opens on; below by default, as the bar sits over the canvas's top. */
+    /** The side on which the tooltip opens. The default is below, because the bar is at the top of the canvas. */
     side?: 'top' | 'bottom' | 'left' | 'right'
     children: ReactNode
 }
 
 /**
- * A button of the app's in a graph toolbar, drawn as the toolbar's own: a glyph, named by `label`,
- * with a tooltip saying the label, or `tooltip` in its place, and the `shortcut` that does the same.
- * It takes a ref and any button attribute, so it can be a menu's trigger. In the zoom cluster, a
- * canvas's `extraControls`, use `GraphControlButton`, which is drawn flush as the cluster's own.
+ * A button of the app in a graph toolbar, with the look of the toolbar's own buttons. It is an icon with the
+ * name `label`. Its tooltip shows the label, or `tooltip` in its place, and the `shortcut` for the same
+ * action.
+ *
+ * The button accepts a ref and any button attribute, so it can be the trigger of a menu. In the zoom buttons
+ * of a canvas (`extraControls`), use `GraphControlButton`, which has the look of those buttons.
  */
 export function GraphToolbarButton({ label, tooltip, shortcut, side = 'bottom', className, children, ...rest }: GraphToolbarButtonProps) {
     const said = tooltip === undefined || tooltip === '' ? label : tooltip
@@ -81,13 +83,13 @@ export interface GraphToolbarProps {
     onRedo?: () => void
     canUndo?: boolean
     canRedo?: boolean
-    /** Lays the graph out again; no button without it. */
+    /** Lays out the graph again. Without it, there is no button. */
     onLayout?: () => void
-    /** How many things have a problem; the count is not shown without it. */
+    /** The number of items with a problem. Without it, the toolbar shows no count. */
     issues?: number
-    /** The count was pressed, to go to the first problem. */
+    /** Called on a press of the count, to go to the first problem. */
     onIssues?: () => void
-    /** False leaves zoom and fit out, for a canvas that keeps its own zoom buttons in its corner. */
+    /** With false, there are no buttons for zoom and fit, for a canvas that has its own zoom buttons in its corner. */
     zoom?: boolean
     /** The app's own buttons, after the tools. */
     children?: ReactNode
@@ -96,11 +98,13 @@ export interface GraphToolbarProps {
 }
 
 /**
- * The tools of a graph editor in one bar: undo and redo, a tidy layout, the view's zoom and fit,
- * and how many steps have a problem, with the app's own buttons after them. Each group shows only
- * when it is given something to do; zoom and fit show when the bar is drawn over a canvas, as its
- * `toolbar`, and while the canvas has nothing on it the view's buttons step aside. The canvas's own zoom buttons can then be hidden with `controls={false}`,
- * or these left out with `zoom={false}`, as when the corner's cluster carries the app's buttons too.
+ * The tools of a graph editor in one bar. They are undo and redo, a new layout, the zoom and fit of the view,
+ * and the number of steps with a problem. The app's own buttons come after them.
+ *
+ * Each group shows only when it has something to do. Zoom and fit show when the bar is the `toolbar` of a
+ * canvas. While that canvas is empty, they do not show. To prevent two sets of zoom buttons, hide those of
+ * the canvas with `controls={false}`, or those of the bar with `zoom={false}`. Use `zoom={false}`, for
+ * example, when the buttons in the corner of the canvas include the app's own.
  */
 export function GraphToolbar({
     onUndo,

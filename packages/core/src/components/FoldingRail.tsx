@@ -13,54 +13,57 @@ import { FOLDING_RAIL_PART } from './FoldingRail.shared'
 
 export { FOLDING_RAIL_PART, FOLDING_RAIL_WORDS } from './FoldingRail.shared'
 
-/** The words a folding rail says. */
+/** The words of a folding rail. */
 export interface FoldingRailWords {
     /** The head's button that folds the rail to its strip. */
     fold: string
-    /** The strip's name, said with the rail's title, for the press that unfolds it. */
+    /** The name of the strip, together with the rail's title, for the press that unfolds it. */
     unfold: string
     resize: string
 }
 
 export interface FoldingRailProps {
-    /** The rail's name: its head's title, and written down the strip it folds to. */
+    /** The rail's name. It is the title in the head, and it is written down the strip when the rail is folded. */
     title: string
-    /** What the rail holds, scrolling under its head. */
+    /** The content of the rail, which scrolls under its head. */
     rail: ReactNode
     /** The main content beside the rail, such as an editor. */
     children: ReactNode
-    /** Which side of the main content the rail stands on; the end when not given. */
+    /** The side of the main content that has the rail. The default is the end. */
     side?: 'start' | 'end'
     /** Controls in the rail's head before its fold button. */
     actions?: ReactNode
-    /** Whether the rail is folded to its strip, held from outside with `onFoldedChange`. */
+    /** Whether the rail is folded to its strip, when the app controls it with `onFoldedChange`. */
     folded?: boolean
     /** Whether the rail starts folded, when `folded` is not given. */
     defaultFolded?: boolean
     onFoldedChange?: (folded: boolean) => void
-    /** The rail's width in pixels, held from outside with `onSizeChange`. */
+    /** The rail's width in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the rail's inner edge drags to resize it. */
+    /** Whether a person can drag the rail's inner edge to resize it. */
     resizable?: boolean
     minSize?: number
     maxSize?: number
-    /** The width in pixels the rail starts at and a double click on its edge returns to. */
+    /** The width in pixels that the rail starts at. A double click on its edge returns to it. */
     defaultSize?: number
     className?: string
     words?: Partial<FoldingRailWords>
 }
 
 /**
- * Main content with a rail beside it that resizes and folds: runnable examples beside an editor, a
- * request builder's presets. The rail's head names it and holds its fold button; folded, it is a
- * narrow strip with its title written down it, and a press anywhere on the strip unfolds it. Its
- * inner edge drags to resize it and a double click puts it back.
+ * Main content with a rail beside it that a person can resize and fold. Examples are runnable
+ * examples beside an editor, or the presets of a request builder. The rail's head shows its name
+ * and its fold button. A folded rail is a narrow strip with its title written down it, and a press
+ * anywhere on the strip unfolds it. A person drags the inner edge to resize the rail, and a double
+ * click on the edge resets the width.
  *
- * Left to itself the rail holds its own width from `defaultSize` and whether it is folded from
- * `defaultFolded`; `size` with `onSizeChange` and `folded` with `onFoldedChange` hold them from
- * outside, and `resizable={false}` keeps the width fixed. In a container too narrow for both the
- * rail goes under the main content at its full width, folding to a bar with its title.
+ * Without `size` and `folded`, the rail keeps its own width from `defaultSize` and its own folded
+ * state from `defaultFolded`. With `size` and `onSizeChange`, and with `folded` and
+ * `onFoldedChange`, the app controls them. `resizable={false}` keeps the width fixed.
+ *
+ * In a container that is too narrow for both, the rail is under the main content at full width. It
+ * then folds to a bar with its title.
  */
 export function FoldingRail({
     title,

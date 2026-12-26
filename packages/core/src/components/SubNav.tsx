@@ -19,8 +19,8 @@ const SHOWN = {
 } as const
 
 /**
- * The words a sub navigation column says: its edge's name (`resize`, and `show` while it is
- * folded), and what is said as the edge folds it and opens it again.
+ * The words of a sub navigation column. They are the name of its edge (`resize`, or `show` while it
+ * is folded), and the announcements when the edge folds and opens it.
  */
 export interface SubNavWords {
     resize: string
@@ -30,38 +30,40 @@ export interface SubNavWords {
 }
 
 export interface SubNavProps {
-    /** A group label over the content, such as "Folders". */
+    /** A group label above the content, such as "Folders". */
     title?: string
     /** A search field at the top, beside `actions`. */
     search?: ReactNode
     /** Controls at the end of the top line, such as a button that adds a page. */
     actions?: ReactNode
     children: ReactNode
-    /** The column's name for a screen reader, when it has no `title`. */
+    /** The name of the column for a screen reader, when it has no `title`. */
     label?: string
-    /** The breakpoint the column shows from. */
+    /** The breakpoint from which the column shows. */
     from?: keyof typeof SHOWN
-    /** The width in pixels, held from outside with `onSizeChange`. */
+    /** The width in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the right edge drags to resize the column. */
+    /** Whether a person can drag the right edge to resize the column. */
     resizable?: boolean
     minSize?: number
     maxSize?: number
-    /** The width in pixels the column starts at and a double click on the edge returns to. */
+    /** The width in pixels at the start. A double click on the edge returns to it. */
     defaultSize?: number
     /**
-     * Whether the column is shown or folded away, held from outside with `onOpenChange`, so the
-     * app's toggle (a ribbon's press, a button in the top bar) brings it back. Folded, it eases to
-     * no width, keeps its content as it was, and opens again at its last width.
+     * Whether the column shows or is folded, when the app controls it with `onOpenChange`. The
+     * app's own toggle (a button in a ribbon or in the top bar) can then open it again. A folded
+     * column moves to a width of zero, keeps the state of its content, and opens again at its last
+     * width.
      */
     open?: boolean
-    /** Whether the column starts shown, when it holds `open` itself. */
+    /** Whether the column shows at the start, when it controls `open` itself. */
     defaultOpen?: boolean
     /**
-     * Hears the column folded by its edge or opened from its folded edge. Given, the edge folds the
-     * column: a drag well past `minSize` (the width under the pointer below half of it) fades the
-     * column and a release folds it, and the left arrow on the edge at the narrowest folds it too.
+     * Called when a person folds the column by its edge or opens it from its folded edge. With it,
+     * the edge can fold the column. A drag far below `minSize` (a width under the pointer of less
+     * than half of it) fades the column, and a release then folds it. At the minimum width, the
+     * left arrow key on the edge also folds it.
      */
     onOpenChange?: (open: boolean) => void
     className?: string
@@ -69,23 +71,26 @@ export interface SubNavProps {
 }
 
 /**
- * The second column beside the rail: what the app's section holds, such as a tree of folders, a
- * section's pages or a month to pick a day from. It sits on the rail's ground with a strong rule
- * at its right, holds `title` (a group label) or `search` at its top with `actions` beside them,
- * and scrolls its content under them.
+ * The second column beside the rail, with the content of the app's section. Examples are a tree of
+ * folders, the pages of a section, or a month in which to select a day. It has the background of
+ * the rail and a strong line at its right. At its top are `title` (a group label) or `search`, with
+ * `actions` beside them, and its content scrolls under them.
  *
- * Below the `from` breakpoint it is not drawn, and the page reaches the same places another way.
- * Its right edge drags to resize it, and a double click on the edge puts it back. Left to itself
- * it holds its own width from `defaultSize`; `size` with `onSizeChange` holds it from outside, and
- * `resizable={false}` keeps it fixed.
+ * Below the `from` breakpoint it does not show, and the page must have another way to the same
+ * places. A drag on its right edge resizes it, and a double click on the edge resets it. By
+ * default, it keeps its own width, and starts at `defaultSize`. The app can control the width with
+ * `size` and `onSizeChange`, and `resizable={false}` makes it fixed.
  *
- * With `onOpenChange` it folds away as an editor's sidebar does: dragged well past its narrowest
- * (the width under the pointer below half of `minSize`) it fades, and released there it folds,
- * keeping the width it had before the drag; at the narrowest, the left arrow on its edge folds it
- * too. Folded, its edge stays a keyboard stop at its place, whose Enter, Space or right arrow open
- * it again, and the pointer passes through to whatever lies under it, the app's toggle being the
- * pointer's way back. A fold or an opening through the edge is said to a screen reader. `open`
- * holds whether it is shown from outside; `defaultOpen` starts it folded.
+ * With `onOpenChange`, it can fold as the sidebar of an editor does. It fades in a drag far below
+ * its minimum (a width under the pointer of less than half of `minSize`). A release there folds it,
+ * and it keeps the width from before the drag. At the minimum width, the left arrow key on its edge
+ * also folds it.
+ *
+ * While it is folded, its edge stays a tab stop in its place, and Enter, Space or the right arrow
+ * key opens the column again. The pointer goes through the edge to the content under it, so for the
+ * pointer, the app's toggle opens the column. A screen reader announces when the edge folds or
+ * opens the column. With `open`, the app controls whether it shows. `defaultOpen` can start it
+ * folded.
  */
 export function SubNav({
     title,

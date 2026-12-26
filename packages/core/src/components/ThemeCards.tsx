@@ -14,30 +14,31 @@ export { THEME_CARDS_PART, THEME_CARDS_WORDS } from './ThemeCards.shared'
 export type { ThemeOption } from '../lib/appearance'
 
 export interface ThemeCardsWords {
-    /** What the group is called, for a screen reader. */
+    /** The name of the group for a screen reader. */
     theme: string
 }
 
 export interface ThemeCardsProps {
-    /** The chosen theme, by the name `data-theme` takes. */
+    /** The selected theme, by its name in `data-theme`. */
     value: string
     onValueChange: (value: string) => void
-    /** The themes offered; every theme in the tokens when not given. */
+    /** The themes to select from. The default is every theme in the tokens. */
     themes?: readonly ThemeOption[]
     className?: string
     words?: Partial<ThemeCardsWords>
 }
 
 /**
- * The themes as cards to choose one from, each a small page drawn in its own theme: its background,
- * a card on it with its border, a line of text in its foreground and one in its muted text, and its
- * brand, with the theme's name under it. Each card wears its theme's real tokens with
- * `data-theme-scope`, in the scheme the page wears, so a theme that changes surfaces and lines
- * shows them as plainly as one that changes the accent.
+ * The themes as cards, from which the user selects one. Each card is a small page in its own theme,
+ * with the name of the theme under it. It shows the background and a card with its border. It also
+ * shows a line of text in the foreground color, one in the muted color, and the brand color. Each
+ * card uses the real tokens of its theme with `data-theme-scope`, in the scheme of the page. Thus a
+ * theme that changes surfaces and lines shows them as clearly as one that changes the accent.
  *
- * It is a radio group: the arrow keys move between the cards and choose, Tab enters at the chosen
- * one, and the chosen card is ringed and checked. It holds no state; `onValueChange` answers with
- * the theme chosen. Beside `SchemeChoice` it makes the two settings rows of an app's look.
+ * It is a radio group. The arrow keys move between the cards and select one, and Tab goes to the
+ * selected one. The selected card has a ring and a check. The group keeps no state, and
+ * `onValueChange` gets the selected theme. With `SchemeChoice`, it makes the two settings rows for
+ * the look of an app.
  */
 export function ThemeCards({ value, onValueChange, themes = THEMES, className, words: given }: ThemeCardsProps) {
     const words = useWords(THEME_CARDS_PART, given)

@@ -19,44 +19,44 @@ import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 
 import type { LonLat, TrackProperties } from './track'
 
-/** What happened. */
+/** The kind of an incident. */
 export type IncidentKind = 'earthquake' | 'tsunami' | 'cyclone' | 'flood' | 'volcano' | 'drought' | 'wildfire' | 'weather' | 'other'
 
-/** How grave it is, in CAP's words; `unknown` when a feed does not say. */
+/** The severity of an incident, in the words of CAP. It is `unknown` when a feed gives none. */
 export type IncidentSeverity = 'minor' | 'moderate' | 'severe' | 'extreme' | 'unknown'
 
-/** An area as GeoJSON holds one: rings of positions, the first of each polygon its outline and the rest its holes. */
+/** An area, as in GeoJSON: rings of positions. The first ring of each polygon is its outline, and the others are its holes. */
 export type IncidentArea = { type: 'Polygon'; coordinates: number[][][] } | { type: 'MultiPolygon'; coordinates: number[][][][] }
 
-/** One thing that happened at a place and a time. */
+/** One event at a place and a time. */
 export interface Incident {
-    /** Stable across updates of its feed, and unique within it. */
+    /** The id of the incident. It is unique in its feed, and does not change when the feed updates. */
     id: string
-    /** Where it is; the middle of its area for one that covers an area. */
+    /** The position of the incident. For an incident with an area, it is the middle of the area. */
     lon: number
     lat: number
-    /** When it happened, or when it takes effect, in milliseconds since the epoch. */
+    /** The time when the incident occurs or takes effect, in milliseconds since the epoch. */
     at: number
-    /** When it ends, for one that lasts: the last hour a warning holds for. */
+    /** The end of an incident that lasts, such as the last hour of a warning. */
     until?: number
     kind: IncidentKind
     severity: IncidentSeverity
-    /** An earthquake's magnitude. */
+    /** The magnitude of an earthquake. */
     magnitude?: number
-    /** What a map or a list writes for it. */
+    /** The text for the incident on a map or in a list. */
     label: string
-    /** A page that says more. */
+    /** A page with more information. */
     url?: string
-    /** The area it covers, for one that covers an area. */
+    /** The area of the incident, if it has one. */
     area?: IncidentArea
-    /** When its feed last changed it, in milliseconds since the epoch. */
+    /** The time of the feed's last change to the incident, in milliseconds since the epoch. */
     updatedAt?: number
-    /** Which feed it came from. */
+    /** The feed that contained the incident. */
     source?: string
     properties?: TrackProperties
 }
 
-/** Every kind, in the order the words list them. */
+/** All kinds, in the order of the words. */
 export const INCIDENT_KINDS: readonly IncidentKind[] = [
     'earthquake',
     'tsunami',
@@ -69,10 +69,10 @@ export const INCIDENT_KINDS: readonly IncidentKind[] = [
     'other',
 ]
 
-/** Every severity, from the least grave; `unknown` stands first, below `minor`. */
+/** All severities, from the lowest. `unknown` is first, below `minor`. */
 export const INCIDENT_SEVERITIES: readonly IncidentSeverity[] = ['unknown', 'minor', 'moderate', 'severe', 'extreme']
 
-/** The order incidents are listed in, most pressing first. */
+/** The order of incidents in a list, with the most urgent first. */
 export const SEVERITY_ORDER: readonly IncidentSeverity[] = ['extreme', 'severe', 'moderate', 'minor', 'unknown']
 
 export interface IncidentWords {
@@ -97,18 +97,18 @@ export const INCIDENT_WORDS: IncidentWords = {
 
 export const INCIDENT_PART: WordsPart<IncidentWords> = { id: 'incident', words: INCIDENT_WORDS }
 
-/** Compares two severities by `SEVERITY_ORDER`, for `sort`: the graver first. */
+/** Compares two severities by `SEVERITY_ORDER`, for `sort`. The higher severity is first. */
 export function compareSeverity(a: IncidentSeverity, b: IncidentSeverity): number {
     return SEVERITY_ORDER.indexOf(a) - SEVERITY_ORDER.indexOf(b)
 }
 
-/** Whether a severity is at least as grave as another; `unknown` is below every other. */
+/** Whether a severity is equal to or higher than another. `unknown` is below all others. */
 export function atLeast(severity: IncidentSeverity, floor: IncidentSeverity): boolean {
     return INCIDENT_SEVERITIES.indexOf(severity) >= INCIDENT_SEVERITIES.indexOf(floor)
 }
 
 export interface IncidentOptions {
-    /** The incidents' `source`; `usgs`, `gdacs` and `metalerts` by default. */
+    /** The `source` of the incidents. The default is `usgs`, `gdacs` or `metalerts`. */
     source?: string
 }
 
@@ -141,22 +141,22 @@ const placed = (lon: unknown, lat: unknown): boolean => finite(lon) && finite(la
 /** The features of a GeoJSON feature collection, as records. */
 const features = (payload: unknown): Record<string, unknown>[] => list(record(payload).features).map(record)
 
-/** One event of a USGS summary feed; only the fields read here are named. */
+/** One event of a USGS summary feed. The type has only the fields that this module reads. */
 export interface UsgsQuake {
     id: string
     properties: {
         mag?: number | null
         place?: string | null
-        /** When it happened, in milliseconds since the epoch. */
+        /** The time of the event, in milliseconds since the epoch. */
         time?: number | null
         updated?: number | null
         url?: string | null
         /** The PAGER alert level: `green`, `yellow`, `orange` or `red`. */
         alert?: string | null
         status?: string | null
-        /** 1 when the event is in an oceanic region and large enough to raise a tsunami. */
+        /** 1 when the event is in an oceanic region and large enough to cause a tsunami. */
         tsunami?: number | null
-        /** How significant the event is, from 0 to 1000 and above. */
+        /** The significance of the event, from 0 to 1000 and above. */
         sig?: number | null
         magType?: string | null
         /** `earthquake`, `quarry blast`, `explosion` and others. */
@@ -164,7 +164,7 @@ export interface UsgsQuake {
         title?: string | null
         [field: string]: unknown
     }
-    /** Longitude, latitude and depth in kilometers. */
+    /** The longitude, the latitude and the depth in kilometers. */
     geometry: { type: 'Point'; coordinates: number[] } | null
     [field: string]: unknown
 }
@@ -179,8 +179,8 @@ export interface UsgsFeed {
 const BY_COLOR: Readonly<Record<string, IncidentSeverity>> = { green: 'minor', yellow: 'moderate', orange: 'severe', red: 'extreme' }
 
 /**
- * How grave an earthquake is by its magnitude alone: `minor` below 5, `moderate` below 6, `severe`
- * below 7 and `extreme` from 7; `unknown` without a magnitude.
+ * The severity of an earthquake from only its magnitude. It is `minor` below 5, `moderate` below 6, `severe`
+ * below 7 and `extreme` from 7. Without a magnitude, it is `unknown`.
  */
 export function quakeSeverity(magnitude: number | undefined): IncidentSeverity {
     if (!finite(magnitude)) return 'unknown'
@@ -190,9 +190,9 @@ export function quakeSeverity(magnitude: number | undefined): IncidentSeverity {
 }
 
 /**
- * The events of a USGS earthquake summary feed as incidents. An event's severity is its PAGER alert
- * level where the USGS has given one (green, yellow, orange, red), and `quakeSeverity` of its
- * magnitude otherwise. An event that is not an earthquake (a quarry blast, an explosion) is `other`.
+ * Changes the events of a USGS earthquake summary feed into incidents. The severity of an event is its PAGER
+ * alert level, if the USGS gave one (green, yellow, orange, red). If not, it is the `quakeSeverity` of its
+ * magnitude. An event that is not an earthquake (a quarry blast, an explosion) is `other`.
  */
 export function parseUsgsQuakes(feed: UsgsFeed, options: IncidentOptions = {}): Incident[] {
     const incidents: Incident[] = []
@@ -236,7 +236,7 @@ export function parseUsgsQuakes(feed: UsgsFeed, options: IncidentOptions = {}): 
     return incidents
 }
 
-/** One event of a GDACS event list; only the fields read here are named. */
+/** One event of a GDACS event list. The type has only the fields that this module reads. */
 export interface GdacsEvent {
     geometry: { type: string; coordinates: unknown } | null
     properties: {
@@ -254,7 +254,7 @@ export interface GdacsEvent {
         iscurrent?: string
         country?: string
         iso3?: string
-        /** In UTC, written without a zone. */
+        /** The start in UTC, written without a time zone. */
         fromdate?: string
         todate?: string
         datemodified?: string
@@ -283,11 +283,13 @@ const GDACS_KINDS: Readonly<Record<string, IncidentKind>> = {
 }
 
 /**
- * The events of a GDACS event list as incidents, one for each event: its type gives the kind and its
- * alert level the severity (Green `minor`, Orange `severe`, Red `extreme`). An event's own measure
- * (a cyclone's wind, a drought's area) is kept in `properties` as `measure`, `unit` and
- * `measureText`; an earthquake's is its `magnitude` as well. Only an event's point is read: a list
- * that also draws each event's area gives the event once.
+ * Changes the events of a GDACS event list into incidents, with one for each event. The type of an event
+ * gives the kind, and its alert level gives the severity (Green is `minor`, Orange is `severe`, Red is
+ * `extreme`).
+ *
+ * The event's own measure (the wind of a cyclone, the area of a drought) is in `properties` as `measure`,
+ * `unit` and `measureText`. For an earthquake, it is also the `magnitude`. The function reads only the point
+ * of an event. Thus a list that also has the area of each event gives the event only one time.
  */
 export function parseGdacs(feed: GdacsFeed, options: IncidentOptions = {}): Incident[] {
     const incidents = new Map<string, Incident>()
@@ -343,22 +345,22 @@ export function parseGdacs(feed: GdacsFeed, options: IncidentOptions = {}): Inci
     return [...incidents.values()]
 }
 
-/** One warning of MetAlerts; only the fields read here are named. */
+/** One warning of MetAlerts. The type has only the fields that this module reads. */
 export interface MetAlert {
     geometry: IncidentArea | null
     properties: {
         /** The CAP identifier. */
         id?: string
-        /** The area warned, by name. */
+        /** The name of the area of the warning. */
         area?: string
         /** A level, a color and CAP's severity: `2; yellow; Moderate`. */
         awareness_level?: string
         awareness_type?: string
         certainty?: string
         description?: string
-        /** What is warned of: `gale`, `rain`, `snow`, `ice`, `forestFire` and others. */
+        /** The subject of the warning: `gale`, `rain`, `snow`, `ice`, `forestFire` and others. */
         event?: string
-        /** The event as the warning's language says it. */
+        /** The name of the event in the language of the warning. */
         eventAwarenessName?: string
         geographicDomain?: string
         instruction?: string
@@ -366,25 +368,28 @@ export interface MetAlert {
         riskMatrixColor?: string
         /** CAP's severity: `Minor`, `Moderate`, `Severe` or `Extreme`. */
         severity?: string
-        /** `Actual` for a real warning; `Test`, `Exercise` and others for the rest. */
+        /** `Actual` for a real warning. Other values are `Test`, `Exercise` and others. */
         status?: string
         title?: string
-        /** `Alert`, `Update` or `Cancel`; a cancellation withdraws the warnings it references. */
+        /** `Alert`, `Update` or `Cancel`. A cancellation removes the warnings in its references. */
         type?: string
-        /** CAP's references: the earlier warnings this one updates or cancels, each as sender, identifier and time. */
+        /**
+         * The references of CAP: the earlier warnings that this one updates or cancels. Each has a sender, an
+         * identifier and a time.
+         */
         references?: string | string[]
         web?: string
         [field: string]: unknown
     }
-    /** When the warning holds: its first and last instants. */
+    /** The time of the warning: its first and last instants. */
     when?: { interval?: string[] }
     [field: string]: unknown
 }
 
-/** MetAlerts' answer: a GeoJSON feature collection of warnings. */
+/** The answer of MetAlerts: a GeoJSON feature collection of warnings. */
 export interface MetAlertsFeed {
     features: MetAlert[]
-    /** The language the warnings are written in. */
+    /** The language of the warnings. */
     lang?: string
     lastChange?: string
     [field: string]: unknown
@@ -442,7 +447,7 @@ function ringMiddle(ring: readonly LonLat[]): { size: number; middle: LonLat } {
     return { size: Math.abs(twice / 2), middle: [wrapped(x / (3 * twice)), y / (3 * twice)] }
 }
 
-/** Where an area's marker stands: the middle of its outline, or of its largest part's. */
+/** The position for the marker of an area: the middle of its outline, or of the outline of its largest part. */
 export function areaMiddle(area: IncidentArea): LonLat | undefined {
     const outlines = polygons(area).map((rings) => ringMiddle(rings[0]))
     if (outlines.length === 0) return undefined
@@ -452,8 +457,8 @@ export function areaMiddle(area: IncidentArea): LonLat | undefined {
 const cancels = (properties: Record<string, unknown>): boolean => text(properties.type)?.toLowerCase() === 'cancel'
 
 /**
- * The ids of the warnings a feed's cancellations withdraw: every identifier their references name.
- * An app that keeps warnings from earlier answers drops these from what it kept.
+ * The ids of the warnings that the cancellations in a feed remove, which are all identifiers in their
+ * references. An app that stores warnings from earlier answers must remove these from its store.
  */
 export function cancelledMetAlerts(feed: MetAlertsFeed): string[] {
     const ids = new Set<string>()
@@ -474,11 +479,14 @@ export function cancelledMetAlerts(feed: MetAlertsFeed): string[] {
 }
 
 /**
- * The warnings of MetAlerts as incidents of kind `weather`, each with the area it warns as `area` and
- * standing at that area's middle. A warning's severity is CAP's (`Moderate` for yellow, `Severe` for
- * orange, `Extreme` for red), `at` is when it starts to hold and `until` when it stops. What it warns
- * of is `properties.event`. A warning that is not `Actual` (a test, an exercise) is left out, as is a
- * cancellation and every warning in the feed that it withdraws.
+ * Changes the warnings of MetAlerts into incidents of the kind `weather`. The `area` of each is the area of
+ * the warning, and its position is the middle of that area.
+ *
+ * The severity is that of CAP (`Moderate` for yellow, `Severe` for orange, `Extreme` for red). `at` is the
+ * start of the warning, and `until` is its end. `properties.event` is the subject of the warning.
+ *
+ * The result does not include a warning that is not `Actual` (a test, an exercise). It also does not include
+ * a cancellation, or the warnings in the feed that a cancellation removes.
  */
 export function parseMetAlerts(feed: MetAlertsFeed, options: IncidentOptions = {}): Incident[] {
     const incidents: Incident[] = []
@@ -537,9 +545,9 @@ export function parseMetAlerts(feed: MetAlertsFeed, options: IncidentOptions = {
     return incidents
 }
 
-/** An incident's area as a map's zone layer takes one: an id, the area and a label. */
+/** The area of an incident in the form for a map's zone layer: an id, the area and a label. */
 export interface IncidentZone {
-    /** The incident's id, so a selection on the map names the incident. */
+    /** The id of the incident, so that a selection on the map gives the incident. */
     id: string
     area: IncidentArea
     label: string
@@ -547,7 +555,7 @@ export interface IncidentZone {
     severity: IncidentSeverity
 }
 
-/** The incidents that cover an area, as zones for a map; an incident without an area gives none. */
+/** The incidents with an area, as zones for a map. An incident without an area gives no zone. */
 export function incidentZones(incidents: readonly Incident[]): IncidentZone[] {
     return incidents.flatMap((incident) =>
         incident.area === undefined
@@ -557,8 +565,9 @@ export function incidentZones(incidents: readonly Incident[]): IncidentZone[] {
 }
 
 /**
- * The incidents that hold at a time: those that have started and, for one that lasts, not yet ended.
- * One without an end holds for `lasting` milliseconds after it happened, and for good without it.
+ * The incidents at a time. They have started and, for an incident that lasts, have not ended. An incident
+ * without an end lasts for `lasting` milliseconds after its start, or without a limit when there is no
+ * `lasting`.
  */
 export function incidentsAt(incidents: readonly Incident[], now: number, lasting?: number): Incident[] {
     return incidents.filter((incident) => {

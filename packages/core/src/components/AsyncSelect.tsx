@@ -47,45 +47,45 @@ export interface AsyncSelectWords {
     search: string
     loading: string
     empty: string
-    /** Says what to type when nothing is asked until a few characters are in. */
+    /** Tells the user to type, when no request goes out before a minimum number of characters. */
     typeMore: (characters: number) => string
     failed: string
     retry: string
-    /** The line under the list while the next page loads. */
+    /** The line below the list while the next page loads. */
     loadingMore: string
-    /** The row that makes an option of the typed text. */
+    /** The row that makes an option from the typed text. */
     create: (text: string) => string
-    /** Said when the app could not make the option. */
+    /** The text when the app could not make the option. */
     createFailed: string
-    /** A chosen value's remove button, with several values. */
+    /** The remove button of a chosen value, when there are several values. */
     remove: (label: string) => string
 }
 
-/** Where the next page of options starts, as the app's loader names it: a page number, an offset, a token. */
+/** Where the next page of options starts, in the terms of the app's loader: a page number, an offset or a token. */
 export type AsyncCursor = string | number
 
-/** One page of options, and where the next one starts. */
+/** One page of options, and where the next page starts. */
 export interface AsyncPage<T> {
     items: readonly T[]
-    /** Handed back to `load` for the next page; none when this page is the last. */
+    /** Goes back to `load` for the next page. There is none on the last page. */
     next?: AsyncCursor | null
 }
 
 /**
- * Answers a query with its options: all of them, or a page and where the next starts. `cursor` is
+ * Returns the options for a query: all of them, or a page and the start of the next one. `cursor` is
  * absent for the first page. The signal aborts when a newer query replaces this one.
  */
 export type AsyncLoad<T> = (query: string, signal: AbortSignal, cursor?: AsyncCursor) => Promise<readonly T[] | AsyncPage<T>>
 
-/** Where the options for a query stand: those loaded, where the next page starts, and what runs or failed. */
+/** The state of the options for a query: the loaded options, the start of the next page, and what loads or failed. */
 export interface AsyncAnswer<T> {
     items: readonly T[]
     next: AsyncCursor | undefined
-    /** What is loading now: the first page, the next one, or nothing. */
+    /** What loads now: the first page, the next one, or nothing. */
     loading: 'first' | 'more' | null
     /** What failed and why. */
     failed: { at: 'first' | 'more'; reason: string } | null
-    /** Whether the first page has answered. */
+    /** Whether the answer for the first page has arrived. */
     answered: boolean
 }
 
@@ -100,35 +100,39 @@ interface AsyncSelectBase<T> {
     id?: string
     itemKey: (item: T) => string
     itemLabel: (item: T) => string
-    /** How an option is drawn in the list; its label alone otherwise. */
+    /** Draws an option in the list. Without it, the list shows only the label. */
     renderItem?: (item: T) => ReactNode
     /**
-     * A second word for an option, such as its code, beside its label, or under it where the list is
-     * narrow; in the code face, in the list and beside the chosen value.
+     * A second word for an option, such as its code, in the code face. In the list it is beside the
+     * label, or below it where the list is narrow. It also shows beside the chosen value.
      */
     itemDetail?: (item: T) => ReactNode
-    /** A mark before an option's label, such as its kind's icon, in the list, the chosen value and its chip. */
+    /** A mark before the label of an option, such as the icon of its kind. It shows in the list, in the chosen value and in its chip. */
     itemMark?: (item: T) => ReactNode
-    /** A figure at the option's end, such as how many rows it holds. */
+    /** A figure at the end of the option, such as its number of rows. */
     itemMeta?: (item: T) => ReactNode
-    /** Sets `itemMeta` in the code face, for a code at the row's end rather than a figure. */
+    /** Puts `itemMeta` in the code face, for a code at the end of the row and not a figure. */
     monoMeta?: boolean
-    /** Shows `itemMeta` at the end of the chosen value too, with one value. */
+    /** Also shows `itemMeta` at the end of the chosen value, in a select with one value. */
     metaInValue?: boolean
-    /** Sets the options' labels in the code face, in the list, the chosen value and its chips: names that are codes. */
+    /**
+     * Puts the labels of the options in the code face, for names that are codes. This applies to the
+     * list, the chosen value and its chips.
+     */
     mono?: boolean
-    /** Shows the value and takes no input: no list opens, and a chip has no remove button. */
+    /** Shows the value and accepts no input. No list opens, and a chip has no remove button. */
     disabled?: boolean
-    /** Shows the value, focusable, but takes no change: no list opens, and a chip has no remove button. */
+    /** Shows the value and can have the focus, but accepts no change. No list opens, and a chip has no remove button. */
     readOnly?: boolean
     /**
-     * Makes an option of the typed text, given when the app allows it: the list then ends in a row
-     * that offers it while no option is called that, and the option made is chosen.
+     * Makes an option from the typed text. Give it when the app allows new options. The list then
+     * ends in a row that offers the new option, while no option has that name. The select chooses
+     * the option after the app makes it.
      */
     onCreate?: (text: string) => T | Promise<T>
-    /** Milliseconds of quiet typing before a load. */
+    /** The pause in typing before a load, in milliseconds. */
     debounce?: number
-    /** Characters needed before anything is loaded. */
+    /** The minimum number of characters before a load. */
     minQuery?: number
     defaultOpen?: boolean
     defaultQuery?: string
@@ -142,64 +146,74 @@ export interface AsyncSelectOneProps<T> extends AsyncSelectBase<T> {
     value: T | null
     onValueChange: (value: T | null) => void
     /**
-     * Draws the closed select as an icon button named `label` in place of the field, for a part that
-     * shows the chosen value itself, such as `ReferenceField`.
+     * Draws the closed select as an icon button with the name `label`, in place of the field. Use it
+     * for a part that shows the chosen value itself, such as `ReferenceField`.
      */
     pickButton?: { icon: ReactNode; label: string }
-    /** What the list opens under and takes its least width from; the field, or the pick button, otherwise. */
+    /** The element that the list opens under and takes its minimum width from. The default is the field, or the pick button. */
     anchor?: RefObject<HTMLElement | null>
 }
 
 export interface AsyncSelectManyProps<T> extends AsyncSelectBase<T> {
-    /** Chooses several values, each shown as a chip in the field with its remove button. */
+    /** Lets the user choose several values. Each one is a chip in the field with its own remove button. */
     multiple: true
     value: readonly T[]
     onValueChange: (value: T[]) => void
 }
 
-/** Where the options come from: a search the app answers, or a list held here. */
+/** The source of the options: a search that the app answers, or a list that the component holds. */
 export type AsyncSelectSource<T> =
     | {
-          /** Answers a query with its options, or a page of them; scrolling near the list's end loads the next. */
+          /** Returns the options for a query, or a page of them. A scroll near the end of the list loads the next page. */
           load: AsyncLoad<T>
           items?: never
           filter?: never
       }
     | {
           load?: never
-          /** Every option, held here and narrowed as the search is typed, at once: no pause, no load and no searching line. */
+          /**
+           * All the options. The component filters them immediately while the user types, with no
+           * pause, no load and no line that says Searching.
+           */
           items: readonly T[]
-          /** Whether an option answers the query; its label, or its detail when that is text, holding every word typed otherwise. */
+          /**
+           * Whether an option matches the query. By default, an option matches when it contains
+           * every typed word in its label, or in its detail when that is text.
+           */
           filter?: (item: T, query: string) => boolean
       }
 
 export type AsyncSelectProps<T> = (AsyncSelectOneProps<T> | AsyncSelectManyProps<T>) & AsyncSelectSource<T>
 
 /**
- * A select whose options come from a search: its text is sent to `load` after a pause in typing.
- * Older answers are dropped, a request still in flight is aborted, and the last options stay listed
- * while the next load runs. A failed load says so with a way to try again.
+ * A select with options from a search. After a pause in typing, the text goes to `load`. The select
+ * ignores older answers and aborts a request that is still in progress. The last options stay in the
+ * list during the next load. If a load fails, the list says so and lets the user try again.
  *
- * One value reads like a select whose popover holds the search box. With `multiple`, the chosen
- * values are chips in the field, each with its remove button (Backspace takes the last), the search
- * is typed in the field itself, and the list stays open while values are picked.
+ * With one value, it looks like a select, and its popover holds the search box. With `multiple`, the
+ * chosen values are chips in the field, each with its remove button, and Backspace removes the last
+ * chip. The user then types the search in the field itself, and the list stays open while the user
+ * picks values.
  *
- * A loader that answers a page at a time (`{ items, next }`) gets the next page as the list is
- * scrolled near its end, the line under it saying so. With `onCreate`, typed text that names no
- * option is offered as a new one at the list's end.
+ * A loader can return one page at a time (`{ items, next }`). A scroll near the end of the list then
+ * loads the next page, and the line below the list says so. With `onCreate`, the end of the list
+ * offers a new option when no option has the typed name.
  *
- * Given `items` in place of `load`, it is a searchable select over a list it holds: what is typed
- * narrows the options at once, by `filter` or by every word in an option's label or text detail,
- * with no pause, no load and no searching line. `itemMeta` puts a quiet figure at a row's end, or a
- * code with `monoMeta`, and at the chosen value's end too with `metaInValue`. `mono` sets labels
- * that are codes in the code face, chips included. `disabled` and `readOnly` show the value without
- * a list or remove buttons.
+ * With `items` in place of `load`, it is a searchable select over a list that it holds. The typed
+ * text filters the options immediately, by `filter` or by every word in the label or text detail of
+ * an option. There is no pause, no load and no line that says Searching.
  *
- * The list is as wide as its longest row, from the field's width up to the window's less a margin.
- * Escape closes the list and goes no further, so a dialog around the field stays open.
+ * - `itemMeta` puts a quiet figure at the end of a row, or a code with `monoMeta`. With
+ *   `metaInValue`, it also shows at the end of the chosen value.
+ * - `mono` puts labels that are codes in the code face, also in the chips.
+ * - `disabled` and `readOnly` show the value without a list or remove buttons.
  *
- * `pickButton` draws the closed select, with one value, as an icon button for a part that shows the
- * chosen value itself, and `anchor` opens the list under that part.
+ * The list is as wide as its longest row. Its minimum is the width of the field, and its maximum is
+ * the width of the window minus a margin. Escape closes the list and has no effect outside it, so a
+ * dialog around the field stays open.
+ *
+ * With one value, `pickButton` draws the closed select as an icon button, for a part that shows the
+ * chosen value itself. `anchor` opens the list under that part.
  */
 export function AsyncSelect<T>(props: AsyncSelectProps<T>) {
     const {

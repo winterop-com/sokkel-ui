@@ -34,37 +34,40 @@ export {
     signInReady,
 } from './SignIn.shared'
 
-/** What a person typed to sign in; the fields the form does not ask for stay empty. */
+/** The text that a person typed to sign in. The fields that the form does not ask for stay empty. */
 export interface SignInValues {
     server: string
     /** The first credential: a username, or an email address where `identifier` is `email`. */
     user: string
     password: string
     token: string
-    /** Whether the person asked to be remembered: the app keeps the session longer, and with `rememberKey` the form fills in the username next time. */
+    /**
+     * Whether the person selected "Remember me". The app then keeps the session longer, and with
+     * `rememberKey` the form fills in the username the next time.
+     */
     remember: boolean
 }
 
-/** A small fact under the brand: the instance, the version. */
+/** A small fact under the brand: the instance or the version. */
 export interface SignInFact {
     label: ReactNode
     value: ReactNode
 }
 
-/** What asking a server address found, for the brand pane to say before anyone signs in. */
+/** The result of a request to a server address, which the brand pane shows before a person signs in. */
 export interface SignInProbe {
-    /** The address asked: the one typed, or the one found. */
+    /** The address of the request: the one that the user typed, or the one that the app found. */
     server: string
-    /** `asking` until an answer comes, `answered` once the server has, `silent` when nothing answered at the address. */
+    /** `asking` until an answer comes, `answered` after the server answers, and `silent` when nothing answers at the address. */
     state: 'asking' | 'answered' | 'silent'
-    /** The version the server answered with. */
+    /** The version in the server's answer. */
     version?: ReactNode
 }
 
 /** What the first credential is: a username, or an email address. */
 export type SignInIdentifier = 'username' | 'email'
 
-/** What may be left empty: the password alone, or the credentials altogether, for a server that needs none. */
+/** What the user can leave empty: only the password, or all the credentials, for a server that needs none. */
 export type SignInOptional = 'password' | 'credentials'
 
 export interface SignInWords {
@@ -72,18 +75,18 @@ export interface SignInWords {
     server: string
     serverHint: string
     user: string
-    /** A placeholder in the username field; none by default, as the label names it. */
+    /** A placeholder in the username field. There is none by default, because the label names the field. */
     userHint: string
-    /** The first field's label where it asks for an email address (`identifier="email"`). */
+    /** The label of the first field where it asks for an email address (`identifier="email"`). */
     email: string
-    /** A placeholder in the email field; none by default, as the label names it. */
+    /** A placeholder in the email field. There is none by default, because the label names the field. */
     emailHint: string
     password: string
-    /** A placeholder in the password field; none by default. */
+    /** A placeholder in the password field. There is none by default. */
     passwordHint: string
     token: string
     tokenHint: string
-    /** Beside the label of a field that may be left empty. */
+    /** The word beside the label of a field that the user can leave empty. */
     optional: string
     show: string
     hide: string
@@ -92,151 +95,177 @@ export interface SignInWords {
     busy: string
     or: string
     seam: string
-    /** The server line while a server is looked for. */
+    /** The server line while the app looks for a server. */
     looking: string
-    /** The server line's link once a server is found, which brings the field back. */
+    /** The link in the server line after the app finds a server. It shows the field again. */
     changeServer: string
-    /** The brand pane's label for the address a probe asked. */
+    /** The label in the brand pane for the address of a probe. */
     probeServer: string
-    /** The brand pane's label for what the server answered. */
+    /** The label in the brand pane for the server's answer. */
     probeVersion: string
-    /** What the brand pane says while the address is asked. */
+    /** The text in the brand pane while the app asks the address. */
     asking: string
-    /** What the brand pane says when nothing answered at the address. */
+    /** The text in the brand pane when nothing answered at the address. */
     noAnswer: string
 }
 
 const EMPTY: SignInValues = { server: '', user: '', password: '', token: '', remember: false }
 
-/** What the form asks for: the way in, whether a server address is typed, and what may be left empty. */
+/** What the form asks for: the sign-in method, whether the user must type a server address, and what the user can leave empty. */
 export interface SignInAsks {
     method: 'password' | 'token'
-    /** The server field is shown, so an address must be typed. */
+    /** The server field shows, so the user must type an address. */
     server: boolean
     optional?: SignInOptional
 }
 
-/** A field of the form's own. */
+/** A field that belongs to the form itself. */
 export type SignInField = 'server' | 'user' | 'password' | 'token'
 
 export interface SignInProps {
-    /** The app's mark, drawn in the current ink. */
+    /** The app's mark, in the current text color. */
     mark?: ReactNode
-    /** Sets the mark on a tile of the primary ground; turn it off for a mark in its own colors. */
+    /** Puts the mark on a tile with the primary color. Set it to false for a mark in its own colors. */
     markTile?: boolean
     name: string
-    /** The picture over the brand pane's upper part; decorative, left out on a phone. */
+    /** The picture above the upper part of the brand pane. It is a decoration, and does not show on a phone. */
     art?: ReactNode
     facts?: readonly SignInFact[]
-    /** The brand pane's width in a wide room, as a CSS length or share. */
+    /** The width of the brand pane in a wide space, as a CSS length or percentage. */
     brandWidth?: string
-    /** `dark` draws the brand pane in the theme's dark tokens in either scheme; `page` follows the page. */
+    /** `dark` shows the brand pane in the dark tokens of the theme in both schemes. `page` follows the page. */
     brandScheme?: 'dark' | 'page'
     resizable?: boolean
-    /** The storage key the brand pane's dragged width is kept under in this browser, restored on the next visit; a double click on the seam forgets it. */
+    /**
+     * The storage key under which this browser keeps the width of the brand pane after a drag. The next
+     * visit uses that width. A double click on the line between the panes removes it.
+     */
     widthKey?: string
     reveal?: boolean
-    /** A short line over the title in the primary ink, such as "Welcome to" and the app's name. */
+    /** A short line above the title in the primary color, such as "Welcome to" and the name of the app. */
     eyebrow?: ReactNode
     /** A line under the title. */
     description?: ReactNode
     method?: 'password' | 'token'
     /**
-     * What the first credential is: a `username` (the default) or an `email` address, which the field
-     * then names, asks for with the email keyboard and checks as one. Either way it reaches the app as
+     * The first credential: a `username` (the default) or an `email` address. For an email address, the
+     * field has that name, uses the email keyboard and checks the value. In both cases, the app gets it as
      * `values.user`.
      */
     identifier?: SignInIdentifier
     /**
-     * The server's address over the credentials: `true` asks for it in a field; `looking` says a
-     * server is being looked for in the field's place and holds the submit; `found` puts a link to
-     * connect to a different server there, which brings the field back.
+     * The address of the server, above the credentials. `true` asks for it in a field. `looking` shows in
+     * place of the field that the app looks for a server, and blocks the submit. `found` shows a link there
+     * to connect to a different server, which shows the field again.
      */
     server?: boolean | 'looking' | 'found'
-    /** Called as the link to a different server is pressed, the field shown either way. */
+    /** Called when the user presses the link to a different server. The field also shows without this callback. */
     onChangeServer?: () => void
-    /** What asking the server's address found, said at the top of the brand pane's facts and in the phone's bar. */
+    /** The result of a request to the server's address. It shows at the top of the facts in the brand pane and in the bar on a phone. */
     probe?: SignInProbe
-    /** What may be left empty, marked so beside its label: the password, or the credentials altogether. */
+    /** What the user can leave empty, with a mark beside its label: the password, or all the credentials. */
     optional?: SignInOptional
-    /** Draws an icon at the start of each field: a globe, a person, a lock or a key. */
+    /** Shows an icon at the start of each field: a globe, a person, a lock or a key. */
     icons?: boolean
-    /** Offers a "Remember me" box. Its answer reaches `onSubmit` as `values.remember`, for the app to keep the session longer; with `rememberKey` the form also keeps the username. */
+    /**
+     * Adds a "Remember me" box. `onSubmit` gets its value as `values.remember`, so that the app can keep the
+     * session longer. With `rememberKey`, the form also keeps the username.
+     */
     remember?: boolean
-    /** The local storage key the username is kept under in this browser; it fills the form's own values, never `values`. */
+    /** The local storage key under which this browser keeps the username. It fills in the form's own values, and never `values`. */
     rememberKey?: string
     /** The app's own fields, in place of the username and password or the token. */
     children?: ReactNode
     /**
-     * Whether the form may be sent besides the fields it asks for being filled, such as once a typed
-     * address has answered; with `children`, whether the app's own fields are filled.
+     * Whether the user can submit the form, in addition to the check that the required fields are filled. An
+     * example is that a typed address answered. With `children`, it tells whether the app's own fields are
+     * filled.
      */
     ready?: boolean
-    /** The values the form starts with when it holds its own. */
+    /** The values at the start, when the form keeps its own values. */
     defaultValues?: Partial<SignInValues>
-    /** The values, held by the app with `onValuesChange`; the form holds its own when absent. */
+    /** The values, when the app controls them with `onValuesChange`. Without it, the form keeps its own. */
     values?: SignInValues
-    /** Called with every change to the values, held by the app or by the form, such as to ask a server address as it is typed. */
+    /**
+     * Called for each change to the values, whether the app controls them or not. The app can use it to ask
+     * a server address while the user types it.
+     */
     onValuesChange?: (values: SignInValues) => void
     error?: ReactNode
-    /** The field `error` is about, which takes focus when it comes; the password, or the token, by default. */
+    /** The field that `error` is about, which gets the focus when the error comes. The default is the password or the token. */
     errorField?: SignInField
-    /** Holds the form while a try is under way; the fields keep focus but take no typing, and the submit waits. */
+    /** Blocks the form while a try is in progress. The fields keep the focus but do not take text, and the submit waits. */
     busy?: boolean
-    /** Puts focus in the form's first field as it opens, or the first one empty, such as the password once the username is remembered. */
+    /**
+     * Moves the focus to the first field of the form when it opens, or to the first empty one. An example is
+     * the password when the form filled in the username.
+     */
     autoFocus?: boolean
     onSubmit: (values: SignInValues) => void
-    /** Other ways in, as buttons; each is drawn full width under the rule. */
+    /** Other ways to sign in, as buttons. Each one has the full width, under the line. */
     alternatives?: ReactNode
-    /** A line under the form, such as who to ask for an account. */
+    /** A line under the form, such as whom to ask for an account. */
     footer?: ReactNode
-    /** The desktop window the screen stands in, when its native title bar is hidden; leave it off in a browser. */
+    /** The desktop window that contains the screen, when its native title bar is hidden. Do not use it in a browser. */
     desktop?: DesktopWindow
     className?: string
     words?: Partial<SignInWords>
 }
 
 /**
- * A sign-in screen in two panes the window's height. The brand pane holds `art` over its upper
- * part (`LevelBars` and `FlowLines` ship with the library, or the app's own picture), the `mark`
- * and `name` large at its foot, and a few `facts` under them, such as the instance and the
- * version. It is dark in every scheme, in the theme's own dark tokens, unless `brandScheme` is
- * `page`. The form pane, centered, opens with an `eyebrow` in the primary ink, the title and a
- * `description`, then the fields: a username (or an email address, `identifier="email"`) and password with the password's show button, or one
- * token field (`method`), or the app's own fields as `children`, each field led by an icon unless
- * `icons` is off. `optional` lets the password, or every credential, be left empty, for a server
- * that needs none. `error` says why the last try was refused, over the submit, and puts focus in the
- * password (or the token, or `errorField`) to try again; `busy` holds the form while a try is under
- * way, its fields still focused but taking no typing. The first field, or the first one empty, takes
- * focus as the form opens unless `autoFocus` is off. The fields are named and marked required for
- * the browser and its password manager. `alternatives` are other ways in, under a rule with "or", drawn full
- * width.
+ * A sign-in screen with two panes that are as tall as the window: a brand pane and a form pane.
  *
- * A `server` address stands above the credentials. Where the app finds the server itself, the
- * field's place says it is looking (`server="looking"`), and once found (`found`) offers a link to
- * connect to a different server instead, which brings the field back. `values` with
- * `onValuesChange` hold the fields from outside, or `onValuesChange` alone follows them, so the app
- * can ask an address as it is typed; `probe` says what answered there, the server's version or
- * that nothing did, in the brand pane, and `ready` can hold the submit until it has.
+ * The brand pane has `art` over its upper part, which is `LevelBars` or `FlowLines` from the library, or the
+ * app's own picture. At its foot are the `mark`, a large `name`, and a few `facts` under them, such as the
+ * instance and the version. The pane is dark in every scheme, in the theme's own dark tokens, unless
+ * `brandScheme` is `page`.
  *
- * `remember` adds a "Remember me" box whose answer reaches `onSubmit`, for the app to keep the
- * session longer than the browser's. `rememberKey` keeps the username in this browser under that
- * key and fills it in next time, only when the box is ticked if there is one, and only once the try
- * has gone through: a busy try that ends with no error, or the form taken off the page after a
- * submit with no error since. The password is never
- * kept by the form: the fields name themselves for the browser's password manager, which keeps it. `resizable` puts a seam between the panes to drag
- * the brand pane's width, from `brandWidth` (half by default), double click putting it back;
- * `widthKey` keeps the dragged width in this browser for the next visit.
- * `reveal` lets the form's parts rise into place as the screen opens, held still when motion is
- * reduced.
+ * The form pane is centered. It starts with an `eyebrow` in the primary color, the title and a
+ * `description`. Then come the fields:
  *
- * It answers to its own width: in a narrow room, as on a phone, the brand pane becomes a bar over
- * the form with the mark, the name and the first fact's value, and the art is left out; the bar
- * stands on the same ground as the wide pane, so the brand reads alike at every width.
+ * - a username (or an email address, `identifier="email"`) and a password with a button that shows it,
+ * - or one token field (`method`),
+ * - or the app's own fields as `children`.
  *
- * With `desktop`, in a desktop window whose native title bar is hidden, the brand pane (or the
- * bar) drags the window, and `trafficLights` leaves room at the bar's start for the window's
- * buttons; the wide pane's own inset already clears them.
+ * Each field has an icon at its start, unless `icons` is false. With `optional`, the user can leave the
+ * password or all the credentials empty, for a server that needs none. The names of the fields and their
+ * required marks are for the browser and its password manager. When the form opens, the focus goes to the
+ * first field, or to the first empty one, unless `autoFocus` is false. `alternatives` are other ways to sign
+ * in, under a line with "or", and have the full width.
+ *
+ * `error` tells above the submit button why the last try was refused. It moves the focus to the password (or
+ * the token, or `errorField`) for a new try. `busy` blocks the form while a try is in progress, and its
+ * fields keep the focus but do not take text.
+ *
+ * The address of a `server` is above the credentials. If the app itself finds the server, the place of the
+ * field shows that it is looking (`server="looking"`). After that (`found`), a link lets the user connect to
+ * a different server, and shows the field again.
+ *
+ * The app can control the fields with `values` and `onValuesChange`, or only follow them with
+ * `onValuesChange`. Thus it can ask an address while the user types it. `probe` shows in the brand pane what
+ * answered there: the version of the server, or that nothing answered. `ready` can block the submit until
+ * there is an answer.
+ *
+ * `remember` adds a "Remember me" box. `onSubmit` gets its value, so that the app can keep the session
+ * longer than that of the browser. `rememberKey` keeps the username in this browser under that key and fills
+ * it in the next time. If there is a box, the form does this only when the user selects it.
+ *
+ * The form keeps the username only after a successful try. That is a busy try that ends without an error, or
+ * a form that unmounts after a submit with no error since. The form never keeps the password. The fields
+ * have names for the password manager of the browser, which keeps it.
+ *
+ * `resizable` lets the user drag the line between the panes to change the width of the brand pane, from
+ * `brandWidth` (half by default). A double click resets it, and `widthKey` keeps the width in this browser
+ * for the next visit. `reveal` moves the parts of the form up into place when the screen opens. They do not
+ * move when motion is reduced.
+ *
+ * The screen uses its own width. In a narrow space, as on a phone, the brand pane becomes a bar above the
+ * form. The bar has the mark, the name and the value of the first fact. The art does not show. The bar has
+ * the same background as the wide pane, so that the brand looks the same at every width.
+ *
+ * With `desktop`, in a desktop window whose native title bar is hidden, a drag on the brand pane (or the
+ * bar) moves the window. `trafficLights` leaves space at the start of the bar for the window's buttons. The
+ * inset of the wide pane already leaves that space.
  */
 export function SignIn({
     mark,

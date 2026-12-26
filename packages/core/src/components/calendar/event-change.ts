@@ -2,14 +2,14 @@ import { addDays, addMinutes, differenceInCalendarDays, differenceInMinutes } fr
 
 import type { CalendarEvent } from './events'
 
-/** An event moved or resized: the event as it was, and where it now starts and ends. */
+/** The move or resize of an event: the original event, and its new start and end. */
 export interface CalendarEventChange<E extends CalendarEvent = CalendarEvent> {
     event: E
     start: Date
     end: Date
 }
 
-/** The minutes an event is moved and resized by when nothing else is said: a quarter of an hour. */
+/** The default step, in minutes, for the move and resize of an event: a quarter of an hour. */
 export const SNAP_MINUTES = 15
 
 /** Minutes rounded to the nearest step. */
@@ -17,14 +17,14 @@ export function snapTo(minutes: number, step: number): number {
     return Math.round(minutes / step) * step
 }
 
-/** The event moved by whole days and minutes, keeping its length. */
+/** The event after a move by whole days and minutes, with the same length. */
 export function movedBy<E extends CalendarEvent>(event: E, days: number, minutes = 0): CalendarEventChange<E> {
     return { event, start: addMinutes(addDays(event.start, days), minutes), end: addMinutes(addDays(event.end, days), minutes) }
 }
 
 /**
- * The event moved to start on `day` at grid minute `minute` (the wall clock's, so 600 is 10:00 on a
- * day the clocks change too), keeping its length.
+ * The event after a move to `day` at grid minute `minute`, with the same length. The minute is that
+ * of the wall clock, so 600 is 10:00 also on a day when the clocks change.
  */
 export function movedTo<E extends CalendarEvent>(event: E, day: Date, minute: number): CalendarEventChange<E> {
     const start = new Date(day)
@@ -33,9 +33,9 @@ export function movedTo<E extends CalendarEvent>(event: E, day: Date, minute: nu
 }
 
 /**
- * The event with its end moved by minutes or whole days, never to or before its start: a timed
- * event keeps at least `least` minutes, and an all-day one, whose end is its last day, at least
- * its first day.
+ * The event after a move of its end by minutes or whole days. The end never moves to or before the
+ * start. A timed event keeps at least `least` minutes. The end of an all-day event is its last day,
+ * so that event keeps at least its first day.
  */
 export function resizedBy<E extends CalendarEvent>(event: E, days: number, minutes = 0, least = SNAP_MINUTES): CalendarEventChange<E> {
     const end = addMinutes(addDays(event.end, days), minutes)
@@ -43,7 +43,7 @@ export function resizedBy<E extends CalendarEvent>(event: E, days: number, minut
     return { event, start: event.start, end: differenceInMinutes(end, event.start) < least ? addMinutes(event.start, least) : end }
 }
 
-/** A day column's place on the screen, from left to right. */
+/** The place of a day column on the screen, from left to right. */
 export interface DayColumn {
     left: number
     right: number
@@ -51,9 +51,10 @@ export interface DayColumn {
 }
 
 /**
- * Where a timed event held at `point` lands in the week's hours: the day of the column under the
- * pointer, and the minute its top reaches, the pointer having taken it `grab` minutes below its
- * top, snapped to `step` and kept inside the day. Null with the pointer beside every column.
+ * Where a timed event at `point` lands in the hours of the week: a day and a minute. The day is the
+ * column under the pointer. The minute is where the top of the event is, because the pointer holds
+ * the event `grab` minutes below its top. The minute snaps to `step` and stays inside the day. The
+ * result is null when the pointer is outside all the columns.
  */
 export function landingAt(
     point: { x: number; y: number },
@@ -68,7 +69,7 @@ export function landingAt(
     return { day, minute: Math.min(Math.max(minute, 0), 24 * 60 - step) }
 }
 
-/** The change an arrow key with Alt makes to an event, or undefined for another key: Shift with it resizes. */
+/** The change that an arrow key with Alt makes to an event, or undefined for another key. With Shift, the key resizes the event. */
 export function keyChange<E extends CalendarEvent>(
     event: E,
     key: string,

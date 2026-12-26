@@ -1,6 +1,6 @@
 import type { FlowShape } from './SignInArt'
 
-/** A stream of numbers in [0, 1) that is the same for the same seed, so a drawing never changes between renders. */
+/** A stream of numbers in [0, 1) that is the same for the same seed, so that a drawing never changes between renders. */
 export function seeded(seed: number): () => number {
     let state = Math.trunc(seed) >>> 0 || 1
     return () => {
@@ -12,7 +12,7 @@ export function seeded(seed: number): () => number {
     }
 }
 
-/** The heights, 0 to 1, of a row of level bars: a few soft peaks with some grain, the tallest at 1. */
+/** The heights of a row of level bars, from 0 to 1. They have a few soft peaks with some noise, and the tallest is 1. */
 export function levelHeights(count: number, seed: number): number[] {
     const random = seeded(seed)
     const peaks = Array.from({ length: 3 }, () => ({
@@ -49,7 +49,10 @@ export const NODE_W = 72
 
 export const NODE_H = 36
 
-/** A small graph of nodes in columns, each joined to its nearest neighbors on either side, with one lit path from the first to the last. */
+/**
+ * A small graph of nodes in columns. Each node has lines to its nearest neighbors on both sides, and
+ * one lit path goes from the first node to the last.
+ */
 export function flowGraph(seed: number, { columns: wanted = 6, rows = [2, 4] }: FlowShape = {}): { nodes: FlowNode[]; edges: FlowEdge[] } {
     const COLUMNS = Math.max(2, Math.round(wanted))
     const fewest = Math.max(1, Math.round(Math.min(rows[0], rows[1])))
@@ -95,7 +98,7 @@ export function flowGraph(seed: number, { columns: wanted = 6, rows = [2, 4] }: 
     return { nodes, edges }
 }
 
-/** One straight street across the whole map: an avenue as x = at + slope · y, a cross street as y = at + slope · x. */
+/** One straight street across the full map. An avenue is x = at + slope · y, and a cross street is y = at + slope · x. */
 export interface StreetLine {
     at: number
     slope: number
@@ -104,25 +107,25 @@ export interface StreetLine {
 export interface StreetMap {
     avenues: StreetLine[]
     streets: StreetLine[]
-    /** Short side streets, one block long, as [x1, y1, x2, y2]. */
+    /** Short side streets that are one block long, as [x1, y1, x2, y2]. */
     sides: [number, number, number, number][]
-    /** The route's corners, from the start to the end, along the avenues and streets. */
+    /** The corners of the route, from the start to the end, along the avenues and streets. */
     route: [number, number][]
 }
 
 /** How many streets run on past each edge of a street map, beyond those counted. */
 const BEYOND = 3
 
-/** Where avenue `avenue` crosses street `street`. */
+/** The point where avenue `avenue` crosses street `street`. */
 export function crossing(avenue: StreetLine, street: StreetLine): [number, number] {
     const x = (avenue.at + avenue.slope * street.at) / (1 - avenue.slope * street.slope)
     return [x, street.at + street.slope * x]
 }
 
 /**
- * A small city of long avenues at a slight angle and cross streets about square to them, a few
- * one-block side streets between, and a route along them from low on the left to high on the
- * right, turning at crossings. The same seed gives the same city.
+ * A small city with long avenues at a small angle and cross streets almost perpendicular to them. A
+ * few side streets, one block long, are between them. A route goes along them from low on the left
+ * to high on the right, and turns at crossings. The same seed gives the same city.
  */
 export function streetMap(seed: number, { avenues: wantedAvenues = 6, streets: wantedStreets = 5 } = {}): StreetMap {
     const random = seeded(seed)
@@ -179,13 +182,13 @@ export function streetMap(seed: number, { avenues: wantedAvenues = 6, streets: w
     return { avenues, streets, sides, route }
 }
 
-/** A contour map: each level's lines as one SVG path, the level lit, and the summit the lit line rings. */
+/** A contour map: the lines of each level as one SVG path, the lit level, and the summit inside the lit line. */
 export interface ContourMap {
-    /** One path per level, from the lowest to the highest; each a run of short segments. */
+    /** One path for each level, from the lowest to the highest. Each path is a series of short segments. */
     levels: string[]
-    /** The index of the level drawn lit, the one ringing the summit. */
+    /** The index of the lit level, which is the one around the summit. */
     lit: number
-    /** The highest point, in the map's box. */
+    /** The highest point, in the box of the map. */
     summit: readonly [number, number]
 }
 
@@ -196,9 +199,10 @@ const CONTOUR_REACH = 120
 const CONTOUR_CELL = 10
 
 /**
- * A quiet hill country for a sign-in screen's art: a few soft hills (`hills`, the tallest in the
- * map's middle third) over a gentle tilt, cut into `levels` contour lines with marching squares, the
- * same for the same seed. The level that rings the summit closest under its top is the lit one.
+ * A map of low hills for the art of a sign-in screen. It has a few soft hills (`hills`, the tallest
+ * in the middle third of the map) on a small slope. Marching squares cut it into `levels` contour
+ * lines, and the same seed gives the same map. The lit level is the line around the summit that is
+ * nearest to its top.
  */
 export function contourMap(
     seed: number,

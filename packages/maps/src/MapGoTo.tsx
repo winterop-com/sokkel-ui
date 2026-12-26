@@ -15,28 +15,28 @@ import { MAP_GO_TO_PART } from './MapGoTo.shared'
 
 export { MAP_GO_TO_PART, MAP_GO_TO_WORDS } from './MapGoTo.shared'
 
-/** The words a go-to field says. */
+/** The words of a go-to field. */
 export interface MapGoToWords {
-    /** The field's name, for a screen reader. */
+    /** The name of the field, for a screen reader. */
     label: string
     placeholder: string
-    /** The button that goes there. */
+    /** The name of the button that moves the map to the position. */
     go: string
-    /** Said under the field when what it holds is not a position. */
+    /** The text below the field when its content is not a position. */
     invalid: string
 }
 
 export interface MapGoToProps {
-    /** The corner it stands in; the top left by default. */
+    /** The corner of the map for the field. The default is the top left. */
     corner?: MapCorner
-    /** The zoom it flies to, unless the map is in closer already. */
+    /** The zoom at the position, unless the map is already zoomed in more. */
     zoom?: number
-    /** Called with each position it goes to. */
+    /** Called with each position to which the map goes. */
     onGo?: (position: LngLat) => void
     /**
-     * Reads what is written as a position, or null when it is not one, in place of latitude,
-     * longitude: an app that also takes MGRS references passes a reader that tries both, with
-     * words that say so.
+     * Reads the typed text as a position, in place of latitude, longitude. It returns null when the text is
+     * not a position. For example, an app that also accepts MGRS references gives a function that tries both,
+     * and words that tell this.
      */
     parse?: (text: string) => LngLat | null
     className?: string
@@ -44,9 +44,9 @@ export interface MapGoToProps {
 }
 
 /**
- * A small field over the map that takes a position as "lat, lon" (`60.39, 5.32`, or with hemisphere
- * letters, `60.39 N, 5.32 E`) and flies there on Enter, holding the camera from then on. What does
- * not read as a position is marked and said under the field.
+ * A small field on top of the map for a position as "lat, lon" (`60.39, 5.32`, or with hemisphere letters,
+ * `60.39 N, 5.32 E`). On Enter, the map flies to the position, and after that it does not fit its layers. If
+ * the text is not a position, the field shows an error, with a text below it.
  */
 export function MapGoTo({ corner = 'top-left', zoom = 10, onGo, parse = parseCoordinates, className, words }: MapGoToProps) {
     const { map, corners, holdCamera } = useMapContext()

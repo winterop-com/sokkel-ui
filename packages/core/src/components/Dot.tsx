@@ -7,7 +7,7 @@ import { KIND_FILL, type KindColor } from '../lib/kind'
 import { useStatus } from './StatusProvider'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
-/** A dot's size: 6px beside small text, 8px as a status dot and a status chip's, 10px by default. */
+/** A dot's size: 6px beside small text, 8px for a status dot and in a status chip, 10px by default. */
 export type DotSize = 'sm' | 'md' | 'lg'
 
 const SIZE: Record<DotSize, string> = { sm: 'size-1.5', md: 'size-2', lg: 'size-2.5' }
@@ -16,36 +16,41 @@ export interface DotProps {
     kind?: KindColor
     /** A CSS color, such as a token, when the color is not one of the kinds. */
     color?: string
-    /** A state, drawn in its color as the status map gives it: a run state or one the app names. */
+    /** A state, drawn in its color from the status map. It is a run state or a state that the app names. */
     status?: string
     /**
-     * A hollow dot: a ring in the tone's own ink, for a state not known; with no tone, a ring in the
-     * strong border for something not started.
+     * A hollow dot. With a tone, it is a ring in the tone's own ink, for a state that is not known.
+     * With no tone, it is a ring in the strong border color, for something that is not started.
      */
     outline?: boolean
     /** 6px (`sm`), 8px (`md`, a status dot's) or 10px (`lg`, the default). */
     size?: DotSize
-    /** The dot's accessible name; with it the dot is an image a screen reader says, without it hidden. */
+    /**
+     * The dot's accessible name. With it, the dot is an image that a screen reader reads. Without
+     * it, the dot is hidden from a screen reader.
+     */
     label?: string
-    /** Said in a tooltip on hover, and on focus with `focusable`; its words name the dot when `label` is absent. */
+    /** The text of a tooltip on hover, and on focus with `focusable`. Its words name the dot when `label` is absent. */
     tip?: ReactNode
-    /** Puts the dot in the tab order, so a keyboard reaches its tooltip. */
+    /** Puts the dot in the tab order, so that a person can reach its tooltip with the keyboard. */
     focusable?: boolean
     /**
-     * Says the word beside the dot, for a state that is news rather than background: `true` says
-     * `label` or the status's word, a string says itself.
+     * Writes the word beside the dot, for a state that is news and not background. `true` writes
+     * `label` or the status's word. A string is written as given.
      */
     say?: boolean | string
     className?: string
 }
 
 /**
- * A small round mark for a label, a calendar, a legend entry or a state: filled in a kind color,
- * any CSS color or a state's color from the status map, or hollow, a ring in the tone's ink for a
- * state not known (or in the strong border, with no tone, for something not started).
+ * A small round mark for a label, a calendar, a legend entry or a state. A filled dot has a kind
+ * color, any CSS color or a state's color from the status map. A hollow dot is a ring in the tone's
+ * ink, for a state that is not known. With no tone, the ring is in the strong border color, for
+ * something that is not started.
  *
- * Alone it is decoration, hidden from a screen reader; `label` names it, `tip` explains it on hover
- * (and on focus with `focusable`), and `say` writes the word beside it where the state is news.
+ * A dot alone is decoration, and a screen reader does not see it. `label` names it, and `tip`
+ * explains it on hover, and on focus with `focusable`. `say` writes the word beside it when the
+ * state is news.
  */
 export function Dot({ kind, color, status, outline = false, size = 'lg', label, tip, focusable = false, say, className }: DotProps) {
     const look = useStatus(status ?? '')

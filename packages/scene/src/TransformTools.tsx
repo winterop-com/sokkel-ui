@@ -27,14 +27,14 @@ export interface TransformToolsWords {
 const ICONS: Record<SceneTool, LucideIcon> = { select: MousePointer2, move: Move, rotate: Rotate3d, scale: Scaling, rect: SquareDashed }
 
 export interface TransformToolsProps {
-    /** The tool in use. Inside a `SceneCanvas` and without it, the canvas's tool. */
+    /** The current tool. In a `SceneCanvas`, the default is the tool of the canvas. */
     value?: SceneTool
     defaultValue?: SceneTool
-    /** Hears the tool picked by a press. */
+    /** Called with the chosen tool on a press. */
     onValueChange?: (tool: SceneTool) => void
-    /** The tools offered, in this order; all five by default. */
+    /** The tools in the bar, in this order. The default is all five. */
     tools?: readonly SceneTool[]
-    /** The way the buttons run; the bar's way inside a `ViewportOverlay`, else down. */
+    /** The direction of the buttons. In a `ViewportOverlay`, the default is that of the bar. In other places, it is vertical. */
     orientation?: 'horizontal' | 'vertical'
     size?: 'sm' | 'md'
     className?: string
@@ -42,11 +42,13 @@ export interface TransformToolsProps {
 }
 
 /**
- * The tool bar of a 3D viewport: select, move, rotate, scale and rect as icon buttons, one pressed.
- * Each is named in a tooltip with the key that picks it in a `SceneCanvas` (Q, W, E, R). `tools`
- * offers fewer. Inside a `SceneCanvas` and without `value` it shows and sets the canvas's own tool,
- * so the keys and the bar agree; elsewhere it holds the tool itself from `defaultValue` (move), or
- * follows `value`.
+ * The tool bar of a 3D viewport, with select, move, rotate, scale and rect as icon buttons. One button is
+ * pressed. The tooltip of each shows its name and the key for it in a `SceneCanvas` (Q, W, E, R). `tools`
+ * gives fewer buttons.
+ *
+ * In a `SceneCanvas` and without `value`, the bar shows and sets the tool of the canvas, so the keys and the
+ * bar agree. In other places, it controls the tool itself and starts with `defaultValue` (move), or follows
+ * `value`.
  */
 export function TransformTools({
     value,

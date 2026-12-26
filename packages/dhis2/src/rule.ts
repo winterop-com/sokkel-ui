@@ -6,22 +6,27 @@ import { expressionParser, type ExpressionState } from './tokens'
 
 export type { ExpressionState } from './tokens'
 
-/** What `dhis2-rule` is written as. */
+/** The media types of `dhis2-rule`. */
 export const RULE_MEDIA_TYPES = ['text/x-dhis2-rule', 'application/x-dhis2-rule'] as const
 
 /**
- * The expression language of program rules and program indicators, as a CodeMirror stream parser:
- * program rule variables `#{name}` and `A{name}` (whose names may hold spaces, dashes and dots),
- * program data `#{stage.dataElement}`, program variables `V{event_date}`, `PS_EVENTDATE:`, program
- * functions (`d2:hasValue`, `d2:daysBetween`), the functions every expression takes, operators,
- * numbers, strings, booleans and block comments. It knows the functions and variables it is given,
- * the latest server's by default; any other name is read as a plain name.
+ * The expression language of program rules and program indicators, as a CodeMirror stream parser. It reads:
+ *
+ * - program rule variables: `#{name}` and `A{name}`, with names that can contain spaces, dashes and dots
+ * - program data: `#{stage.dataElement}`
+ * - program variables: `V{event_date}`
+ * - `PS_EVENTDATE:`
+ * - program functions (`d2:hasValue`, `d2:daysBetween`), and the functions that every expression accepts
+ * - operators, numbers, strings, booleans and block comments
+ *
+ * `names` gives the known functions and variables. The default is those of the latest server. The parser
+ * reads any other name as a plain name.
  */
 export function dhis2RuleParser(names: Dhis2Names = {}): StreamParser<ExpressionState> & { name: string } {
     return expressionParser('dhis2-rule', names.functions ?? DHIS2_FUNCTIONS, names.variables ?? DHIS2_VARIABLES)
 }
 
-/** The program language as a plugin's language: `language="dhis2-rule"`, written as `text/x-dhis2-rule`. */
+/** The program language for a plugin: `language="dhis2-rule"`, with the media type `text/x-dhis2-rule`. */
 export function dhis2RuleLanguage(names: Dhis2Names = {}): PluginLanguage {
     return {
         name: 'dhis2-rule',

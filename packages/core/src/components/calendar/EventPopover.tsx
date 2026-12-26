@@ -8,7 +8,7 @@ import { cssPixels } from '../../lib/css-pixels'
 import { PopoverContent } from '../ui/popover'
 import type { CalendarEvent } from './events'
 
-/** Which event's details are open, held by the view or from outside. */
+/** Holds the event whose details are open, in the view or under the control of the app. */
 export function useOpenEvent(open: string | null | undefined, onOpenChange?: (id: string | null) => void) {
     const [own, setOwn] = useState<string | null>(null)
     const current = open === undefined ? own : open
@@ -32,14 +32,14 @@ export interface EventPopoverProps<E extends CalendarEvent> {
     style?: CSSProperties
     children: ReactNode
     side?: 'right' | 'bottom' | 'left' | 'top'
-    /** What the event's control spreads besides, such as its drag and its keys. */
+    /** Other props for the control of the event, such as its drag and its keys. */
     trigger?: HTMLAttributes<HTMLElement> & { ref?: (element: HTMLElement | null) => void; 'data-event-id'?: string }
 }
 
 /**
- * An event drawn as a control that opens its details beside it. With no `detail` it is a plain
- * button that calls `onSelect`. The details keep the overlay inset from the window's edges, and on a
- * phone they span the window between those insets.
+ * An event as a control that opens its details beside it. With no `detail`, it is a plain button
+ * that calls `onSelect`. The details keep the overlay inset from the edges of the window. On a
+ * phone, they fill the width of the window between those insets.
  */
 export function EventPopover<E extends CalendarEvent>({
     event,

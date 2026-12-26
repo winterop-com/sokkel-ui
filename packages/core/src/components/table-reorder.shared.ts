@@ -1,8 +1,8 @@
 import type { RowDropAt } from './table-reorder'
 
 /**
- * The place among `keys` a row lands at once it is taken out of its own, dropped before or after
- * the row `over`; undefined where it lands where it was.
+ * The new place among `keys` for a row that leaves its own place, when a person drops it before or
+ * after the row `over`. Undefined if it returns to its old place.
  */
 export function rowLanding(keys: readonly string[], moved: string, at: RowDropAt): { from: number; to: number } | undefined {
     const from = keys.indexOf(moved)

@@ -11,24 +11,24 @@ import { PROMPT_DIALOG_PART } from './PromptDialog.shared'
 
 export { PROMPT_DIALOG_PART, PROMPT_DIALOG_WORDS } from './PromptDialog.shared'
 
-/** The words a prompt dialog says. */
+/** The words of a prompt dialog. */
 export interface PromptDialogWords {
     submit: string
-    /** Submit's word while an async `onSubmit` runs. */
+    /** The text of Submit while an async `onSubmit` runs. */
     submitting: string
     cancel: string
-    /** Why Submit is shut while the field is empty. */
+    /** Why Submit is disabled while the field is empty. */
     empty: string
-    /** Said when `onSubmit` fails with nothing to say of its own. */
+    /** The text when `onSubmit` fails without a message of its own. */
     failed: string
 }
 
 export interface PromptDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
-    /** What is asked: "New project", "API token for api". */
+    /** The question: "New project", "API token for api". */
     title: ReactNode
-    /** One line under the title on what the value is for. */
+    /** One line under the title that explains the use of the value. */
     description?: ReactNode
     /** The field's label. */
     label: string
@@ -37,25 +37,28 @@ export interface PromptDialogProps {
     /** A sentence under the input. */
     help?: string
     placeholder?: string
-    /** What the field holds each time the dialog opens; empty by default. */
+    /** The text in the field each time that the dialog opens. The default is empty. */
     defaultValue?: string
-    /** The value is a secret: the library's `SecretField`, masked with Show and Hide. */
+    /** The value is a secret. The field is then the library's `SecretField`, masked, with Show and Hide. */
     secret?: boolean
-    /** The value set in the code face, for codes, keys and addresses; a secret always is. */
+    /** Shows the value in the code face, for codes, keys and addresses. A secret always has it. */
     mono?: boolean
-    /** An empty value may be submitted; by default Submit is shut while the field is empty. */
+    /** Permits an empty value. By default, Submit is disabled while the field is empty. */
     allowEmpty?: boolean
-    /** Why the value is refused, or nothing: the issue under the field, shown once something is typed or Submit is pressed, and Submit shut while there is one. */
+    /**
+     * Returns why the value is refused, or nothing. The issue is under the field, and shows after a
+     * person types something or presses Submit. While there is an issue, Submit is disabled.
+     */
     validate?: (value: string) => string | null | undefined
     /**
-     * Takes the value. The dialog closes once it returns, or once its promise settles; while the
-     * promise runs the dialog is busy, and when it rejects the dialog stays open and says why above
-     * the verbs, the error's message or `words.failed`.
+     * Takes the value. The dialog closes when it returns, or when its promise resolves. While the
+     * promise runs, the dialog is busy. If the promise rejects, the dialog stays open and shows the
+     * reason above the buttons: the error's message or `words.failed`.
      */
     onSubmit: (value: string) => void | Promise<void>
-    /** Held busy from outside, as while the app's own request for the value runs. */
+    /** Makes the dialog busy from the app, for example while the app's own request for the value runs. */
     busy?: boolean
-    /** A failure said from outside, above the verbs, in place of the one the dialog keeps. */
+    /** A failure from the app, above the buttons, in place of the dialog's own. */
     error?: ReactNode
     words?: Partial<PromptDialogWords>
 }
@@ -68,12 +71,14 @@ function sayFailure(failure: unknown): string | undefined {
 }
 
 /**
- * A dialog that asks for one value: a title, an optional line under it, one field (a `TextField`,
- * or with `secret` a `SecretField`), and Cancel and Submit. Enter in the field submits. `validate`
- * gives the issue under the field as fields show issues, and shuts Submit with it as the reason;
- * an empty field shuts it too unless `allowEmpty`. While an async `onSubmit` runs the dialog is
- * busy (`DialogShell`'s busy confirm); when it fails, the dialog stays open and says why above the
- * verbs in a `ProblemLine`. The field starts from `defaultValue` each time the dialog opens.
+ * A dialog that asks for one value. It has a title, an optional line under it, one field, and
+ * Cancel and Submit. The field is a `TextField`, or a `SecretField` with `secret`. It starts from
+ * `defaultValue` each time that the dialog opens. Enter in the field submits.
+ *
+ * `validate` gives the issue under the field, as fields show issues. It also disables Submit, with
+ * the issue as the reason. An empty field also disables Submit unless `allowEmpty` is set. While an
+ * async `onSubmit` runs, the dialog is busy (`DialogShell`'s busy confirm). If it fails, the dialog
+ * stays open and shows the reason above the buttons in a `ProblemLine`.
  */
 export function PromptDialog({
     open,

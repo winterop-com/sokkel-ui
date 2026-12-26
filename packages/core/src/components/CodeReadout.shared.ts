@@ -4,10 +4,10 @@ import { COPY_BUTTON_PART, COPY_BUTTON_WORDS } from './CopyButton.shared'
 
 export const CODE_READOUT_WORDS: CodeReadoutWords = { expired: 'Expired', ...COPY_BUTTON_WORDS }
 
-/** Where a catalog holds a read-out code's words; its copy button's are the button's own. */
+/** Where a catalog holds the words of a code readout. The words of its copy button are in the entry for that button. */
 export const CODE_READOUT_PART: WordsPart<CodeReadoutWords> = { id: 'codeReadout', words: CODE_READOUT_WORDS, from: [COPY_BUTTON_PART] }
 
-/** A code's characters in groups of `size` for reading by eye, or as one group without a size. */
+/** The characters of a code in groups of `size`, so that they are easy to read. Without a size, there is one group. */
 export function codeChunks(code: string, size?: number): string[] {
     const characters = [...code]
     if (size === undefined || size < 1 || size >= characters.length) return [code]
@@ -16,7 +16,7 @@ export function codeChunks(code: string, size?: number): string[] {
     return chunks
 }
 
-/** A code as a screen reader should say it: one character at a time, so `481226` is not read as a number. */
+/** A code in the form for a screen reader: one character at a time. Thus a screen reader does not read `481226` as a number. */
 export function spokenCode(code: string): string {
     return [...code.replace(/\s+/g, '')].join(' ')
 }

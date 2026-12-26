@@ -6,21 +6,22 @@ import { useWords } from '../lib/words'
 
 export type { TrackAffiliation, TrackKind } from '../lib/tracks'
 
-/** A glyph's size: 14px beside small text, 16px in a line of text, 20px leading a card. */
+/** The size of a glyph: 14px beside small text, 16px in a line of text, 20px at the start of a card. */
 export type TrackGlyphSize = 'sm' | 'md' | 'lg'
 
 const SIZE: Record<TrackGlyphSize, string> = { sm: 'size-3.5', md: 'size-4', lg: 'size-5' }
 
 export interface TrackGlyphProps {
     kind: TrackKind
-    /** Paints it in the affiliation's token; the text's own color without one. */
+    /** Gives the glyph the color of the affiliation's token. Without it, the glyph has the color of the text. */
     affiliation?: TrackAffiliation
-    /** Which way it points, in degrees from north; north without one. A sensor never turns. */
+    /** The direction of the glyph, in degrees from north. The default is north. A sensor never turns. */
     heading?: number
     size?: TrackGlyphSize
     /**
-     * Names the glyph as an image ("Hostile vessel"); `true` names it by its affiliation and kind in
-     * the words. Without it the glyph is decoration, for one beside words that already say it.
+     * Names the glyph as an image ("Hostile vessel"). With `true`, the name is its affiliation and
+     * kind from the words. Without it, the glyph is only a decoration, for use beside words that
+     * already tell it.
      */
     label?: string | boolean
     words?: Partial<TrackNameWords>
@@ -28,11 +29,14 @@ export interface TrackGlyphProps {
 }
 
 /**
- * What a track is, as the map draws it: its kind's shape (a hull, an arrowhead, a box with a point,
- * a ring round a dot for a sensor, a body between two panels for a satellite, a triangle for
- * anything else) filled in its affiliation's color
- * and turned to its heading, so a list, a card and a line between two things show a track as the map
- * shows it.
+ * The type of a track, with the look that it has on the map. The shape is that of its kind, filled
+ * in the color of its affiliation and turned to its heading. Thus a list, a card and a line between
+ * two things show a track as the map does.
+ *
+ * - a hull, an arrowhead, or a box with a point
+ * - a ring around a dot for a sensor
+ * - a body between two panels for a satellite
+ * - a triangle for all other kinds
  */
 export function TrackGlyph({ kind, affiliation, heading, size = 'md', label, words: given, className }: TrackGlyphProps) {
     const words = useWords(TRACK_NAMES_PART, given)

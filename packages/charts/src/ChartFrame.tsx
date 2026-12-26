@@ -21,12 +21,15 @@ import { CHART_FRAME_PART } from './ChartFrame.shared'
 
 export { CHART_FRAME_PART, CHART_FRAME_WORDS } from './ChartFrame.shared'
 
-/** What the frame hands its chart: the legend's state, the handle the chart fills for export, and where it is drawn. */
+/**
+ * The state that the frame gives to its chart: the state of the legend, the handle that the chart fills for the export,
+ * and the place of the chart.
+ */
 export interface ChartState {
     hidden: ReadonlySet<string>
     hovered: string | null
     handle: RefObject<ChartHandle | null>
-    /** Whether the chart is drawn in the expanded window rather than in the frame. */
+    /** Whether the chart is in the expanded window and not in the frame. */
     windowed: boolean
 }
 
@@ -35,87 +38,99 @@ export interface ChartFrameWords {
     export: string
     svg: string
     png: string
-    /** The expand button's label. */
+    /** The label of the expand button. */
     expand: string
     /** The label of the button that opens the panel's menu. */
     menu: string
-    /** The window's close button's label. */
+    /** The label of the close button of the window. */
     close: string
-    /** Said in the frame's place while the chart is in the window. */
+    /** The text in place of the chart in the frame while the chart is in the window. */
     away: string
     empty: string
     loading: string
     failed: string
     retry: string
     stale: string
-    /** The button that shows the chart's rows as a table in its place. */
+    /** The button that shows the rows of the chart as a table in its place. */
     data: string
-    /** The button that brings the chart back from its rows. */
+    /** The button that shows the chart again in place of its rows. */
     chart: string
     legend?: Partial<LegendWords>
 }
 
 const ChartDataTable = lazy(() => import('./ChartDataTable').then((module) => ({ default: module.ChartDataTable })))
 
-/** What a frame shows: the chart, or its rows as a table. */
+/** The content of a frame: the chart, or its rows as a table. */
 export type ChartFrameView = 'chart' | 'data'
 
 const TOOL =
     'flex size-(--density-control-xs) items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-1 focus-visible:outline-solid focus-visible:outline-ring data-popup-open:bg-hover'
 
-/** A frame's data view, as a dashboard panel passes it to its frame. */
+/** The props for the data view of a frame, which a dashboard panel passes to its frame. */
 export type ChartFrameViewProps = Pick<ChartFrameProps, 'data' | 'defaultView' | 'view' | 'onViewChange'>
 
 export interface ChartFrameProps {
     title?: ReactNode
     subtitle?: ReactNode
-    /** A headline figure in the head beside the title, dropping under it when the two do not fit one line, as `DashboardPanel`'s. */
+    /** A main figure in the head beside the title, as in `DashboardPanel`. It moves below the title when the two do not fit on one line. */
     figure?: PanelFigureProps
-    /** What the panel shows, behind an info marker beside the title. */
+    /** An explanation of the content of the panel, behind an info marker beside the title. */
     info?: ReactNode
     actions?: ReactNode
-    /** Dropdown menu items, behind a button after the export and expand tools, as `DashboardPanel`'s `menu`. */
+    /** The items of the dropdown menu, behind a button after the export and expand tools, as with the `menu` of `DashboardPanel`. */
     menu?: ReactNode
     /**
-     * The legend's entries, or the legend `chartLegend` names for a kind and spec, which the frame
-     * loads the first time it lists one of that kind.
+     * The entries of the legend, or the legend that `chartLegend` names for a kind and spec. The frame loads that
+     * legend the first time it lists one of that kind.
      */
     legend?: LegendEntries
-    /** A wrapped row of series under the chart, or a table of their figures. */
+    /** The layout of the legend: a row of series below the chart, which wraps, or a table of their figures. */
     legendMode?: 'list' | 'table'
     legendStats?: readonly LegendStat[]
     legendFormat?: (value: number) => string
-    /** Writes each entry's figure beside its label in list mode, as `ChartLegend`'s `figures`: a slice's, a stage's. */
+    /**
+     * Shows the figure of each entry beside its label in list mode, as with `figures` of `ChartLegend`. Examples are
+     * the figure of a slice or of a stage.
+     */
     legendFigures?: boolean
-    /** The export's file name, without an extension. */
+    /** The file name of the export, without an extension. */
     file?: string
-    /** Whether the head offers Export, shown while a `Chart` inside can draw an image; on by default. */
+    /** Whether the head has an Export menu. It shows only while a `Chart` inside can draw an image. On by default. */
     exportable?: boolean
     expandable?: boolean
-    /** Expanding also takes the screen: the page goes full screen while the window is open, as `WindowedPane`'s `fullscreen` does. */
+    /**
+     * The expanded chart also fills the screen. The page is in full screen while the window is open, as with
+     * `fullscreen` of `WindowedPane`.
+     */
     fullscreen?: boolean
-    /** Opens the chart in the window at first. */
+    /** Whether the chart is in the window at the start. */
     defaultExpanded?: boolean
-    /** Whether the chart is in the window, held from outside with `onExpandedChange`, as when a panel's menu opens it. */
+    /**
+     * Whether the chart is in the window, when the app controls it with `onExpandedChange`. For example, the menu of a
+     * panel can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
     loading?: boolean
     empty?: boolean
-    /** A failed query, in the chart's place; see `PanelStateProps`. */
+    /** Shows a failed query in place of the chart. See `PanelStateProps`. */
     error?: boolean | string
     technical?: string
     onRetry?: () => void
-    /** Figures kept but behind, marked in the head; see `PanelStateProps`. */
+    /** Marks old figures in the head. See `PanelStateProps`. */
     stale?: boolean | string
-    /** The chart area's size; it fills the window when expanded. */
+    /** The size of the chart area. In the window, the chart area fills the window. */
     bodyClassName?: string
-    /** The content sets the body's height, for content laid out in the page rather than drawn on a canvas. */
+    /** The content sets the height of the body. Use it for content in the layout of the page, and not on a canvas. */
     fit?: boolean
-    /** Whether the head offers the chart's rows as a table in its place; on by default, for a `Chart` or `ChartGrid` drawn inside. */
+    /**
+     * Whether the head has a button that shows the rows of the chart as a table in its place. On by default, for a
+     * `Chart` or `ChartGrid` inside.
+     */
     data?: boolean
-    /** Shows the chart or its rows at first. */
+    /** The view at the start: the chart or its rows. */
     defaultView?: ChartFrameView
-    /** Whether the chart or its rows show, held from outside with `onViewChange`. */
+    /** Whether the chart or its rows show, when the app controls it with `onViewChange`. */
     view?: ChartFrameView
     onViewChange?: (view: ChartFrameView) => void
     words?: Partial<ChartFrameWords>
@@ -127,15 +142,18 @@ export interface ChartFrameProps {
 const SHORT_LEGEND = 6
 
 /**
- * The chrome around a chart: a small title with an optional info marker and subtitle, the panel's
- * actions, an Export menu (SVG and PNG, with the title and legend drawn into the image) and an
- * expand button, the legend, and the chart. Expanding opens the chart and its legend near full
- * screen through `WindowedPane`, as every expandable pane opens, with the frame keeping its place
- * until the window closes; `fullscreen` makes the page take the screen while it is open, and
- * `expanded` with `onExpandedChange` opens it from outside. The tools show on hover or focus where the pointer can hover.
- * The Data button shows the rows of the `Chart` or `ChartGrid` inside as a table in the chart's place, in the
- * columns its spec reads and written as the chart writes them; the table loads the first time it opens, and
- * `data={false}` leaves the button out.
+ * The frame around a chart, with its title, its tools and its legend. The title is small and can have an info marker
+ * and a subtitle. The actions of the panel are beside it. The tools are a Data button, an Export menu and an expand
+ * button. They show on hover or focus where the pointer can hover.
+ *
+ * - Export writes SVG and PNG, with the title and the legend in the image.
+ * - Expand opens the chart and its legend almost full screen through `WindowedPane`, as in every expandable pane. The
+ *   frame keeps its place until the window closes. With `fullscreen`, the page is in full screen while the window is
+ *   open. With `expanded` and `onExpandedChange`, the app opens the window.
+ * - Data shows the rows of the `Chart` or `ChartGrid` inside as a table in place of the chart. The table has the
+ *   columns that the spec reads, in the format of the chart, and loads the first time it opens. `data={false}` removes
+ *   the button.
+ *
  * `children` draws the chart from the state.
  */
 export function ChartFrame({

@@ -1,6 +1,6 @@
 import { cn } from '../lib/cn'
 
-/** The ink and wash of an inline code value: plain, muted, or one of the status tones. */
+/** The ink and background tint of an inline code value: plain, muted, or one of the status tones. */
 export type InlineCodeTone = 'neutral' | 'muted' | 'critical' | 'warning' | 'info' | 'good'
 
 const INK: Record<InlineCodeTone, string> = {
@@ -24,21 +24,22 @@ const WASH: Record<InlineCodeTone, string> = {
 const SIZE = { xs: 'text-xs', sm: 'text-sm' } as const
 
 export interface InlineCodeProps {
-    /** The value, drawn on one line; the whole of it is the title when it does not fit. */
+    /** The value, on one line. When it does not fit, its title has the full value. */
     value: string
     tone?: InlineCodeTone
-    /** Drops the wash and its padding, leaving the tone's ink: a value beside a title or in a line of facts. */
+    /** Removes the background tint and its padding, and keeps the tone's ink. Use it for a value beside a title or in a line of facts. */
     bare?: boolean
-    /** The face's size; without one it takes the size of the text around it. */
+    /** The size of the text. Without it, the value has the size of the text around it. */
     size?: keyof typeof SIZE
     className?: string
 }
 
 /**
- * A one-line value in the code face on a faint wash: a run id, a host, a path, a command. It never
- * wraps; a value wider than its room is cut short with an ellipsis, and its title holds the whole
- * of it. `tone` colors it as the status tones do elsewhere, for a value that is itself a state;
- * `bare` drops the wash, and `size` sets the face apart from the text around it.
+ * A one-line value in the code face on a light tint, such as a run id, a host, a path or a command.
+ * It never wraps. A value that is wider than its room is cut short with an ellipsis, and its title
+ * has the full value. `tone` gives it the color of a status tone, for a value that is itself a
+ * state. `bare` removes the background tint, and `size` sets a different size from the text around
+ * it.
  */
 export function InlineCode({ value, tone = 'neutral', bare = false, size, className }: InlineCodeProps) {
     return (

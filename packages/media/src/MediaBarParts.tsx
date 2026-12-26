@@ -29,28 +29,28 @@ export type { MediaSkip } from './media-session'
 export type { RepeatMode } from './queue'
 export type { Tier } from './bar-growth'
 
-/** What previous and next step between, and say: tracks, or the chapters of one long item. */
+/** The unit of the steps for previous and next, also in their names: tracks, or the chapters of one long item. */
 export type MediaSteps = 'track' | 'chapter'
 
-/** What the scrubber and its times measure: the whole item, or the chapter playing. */
+/** The range of the scrubber and its times: the full item, or the current chapter. */
 export type MediaTimeline = 'whole' | 'chapter'
 
-/** The words the player says, each with an English default. */
+/** The words of the player, each with an English default. */
 export interface MediaBarWords {
     play: string
     pause: string
     previous: string
     next: string
-    /** Previous and next while they step through chapters. */
+    /** The names of previous and next while they step through chapters. */
     previousChapter: string
     nextChapter: string
-    /** The skip buttons, given the interval in seconds. */
+    /** The names of the skip buttons, from the interval in seconds. */
     skipBack: (seconds: number) => string
     skipForward: (seconds: number) => string
-    /** The speed menu's name, and a speed as it writes it, such as "1.25x". */
+    /** The name of the speed menu, and the text of a speed, such as "1.25x". */
     speed: string
     rate: (rate: number) => string
-    /** The mark that stands for the position on a live stream. */
+    /** The mark in place of the position for a live stream. */
     live: string
     shuffle: string
     repeatOff: string
@@ -60,20 +60,20 @@ export interface MediaBarWords {
     unmute: string
     volume: string
     seek: string
-    /** The name of the top edge that resizes the bar. */
+    /** The name of the top edge, with which the user changes the height of the bar. */
     resize: string
-    /** The place in the line over the large title, such as "Track 13 of 16". */
+    /** The place in the line above the large title, such as "Track 13 of 16". */
     trackOf: (number: number, count?: number) => string
     /** The place while previous and next step through chapters, such as "Chapter 3 of 12". */
     chapterOf: (number: number, count?: number) => string
-    /** The button that opens the fullscreen view, and the one that leaves it. */
+    /** The names of the button that opens the fullscreen view and the button that closes it. */
     fullscreen: string
     exitFullscreen: string
-    /** The fullscreen view's name. */
+    /** The name of the fullscreen view. */
     nowPlaying: string
-    /** The fullscreen view's button that shows and hides the lyrics. */
+    /** The name of the button in the fullscreen view that shows and hides the lyrics. */
     lyrics: string
-    /** The name of the visualizer's picker, and each of the library's kinds it offers. */
+    /** The name of the visualizer's picker, and of each of the library's kinds in it. */
     visualizerKind: string
     spectrum: string
     area: string
@@ -81,13 +81,13 @@ export interface MediaBarWords {
     ring: string
 }
 
-/** A look for the visualizer an app offers in the fullscreen view's picker, by its own id and name. */
+/** A look for the visualizer in the picker of the fullscreen view, with an id and a name from the app. */
 export interface MediaVisualizerOption {
     id: string
     label: string
 }
 
-/** What every arrangement of the player draws from: what plays, where it is, and the handlers. */
+/** The data and the handlers for all layouts of the player: the current item, its position, and the actions. */
 export interface Deck {
     words: MediaBarWords
     title: ReactNode
@@ -95,28 +95,31 @@ export interface Deck {
     artist?: ReactNode
     album?: ReactNode
     year?: ReactNode
-    /** The place in the line over the large title, such as "Track 13 of 16". */
+    /** The place in the line above the large title, such as "Track 13 of 16". */
     place?: string
     artwork?: ReactNode
     placeholderSeed?: string
     playing: boolean
     onPlayingChange: (playing: boolean) => void
-    /** The position drawn: the one given, or the one under a dragging pointer; within the chapter on a chapter's timeline. */
+    /**
+     * The current position to draw. It is the given position, or that of the pointer during a drag. With the
+     * timeline of a chapter, it is the position in the chapter.
+     */
     at: number
     /**
-     * Reads the position drawn, in the same seconds as `at`, on every animation frame while it
-     * plays, so the scrubber and its times move smoothly; none while a pointer drags.
+     * Reads the current position in the same seconds as `at`, on every animation frame while it plays. Thus
+     * the scrubber and its times move smoothly. There is no clock while the user drags.
      */
     clock?: () => number
-    /** The length the scrubber spans: the whole item's, or the chapter's. */
+    /** The length of the scrubber: that of the full item, or that of the chapter. */
     duration: number
     onSeek: (seconds: number) => void
-    /** A live stream: no scrubber, no length, no seeking or skipping. */
+    /** A live stream. It has no scrubber, no length, no seek and no skip. */
     live: boolean
     onScrub: (seconds: number | null) => void
     buffered?: readonly MediaRange[]
     waveform?: readonly number[]
-    /** The volume as heard: zero while muted. */
+    /** The volume of the sound. It is zero while the sound is muted. */
     level: number
     muted: boolean
     onMutedChange?: (muted: boolean) => void
@@ -124,25 +127,31 @@ export interface Deck {
     onPrevious?: () => void
     onNext?: () => void
     steps: MediaSteps
-    /** How far the skip buttons move, in seconds, one interval or each its own, and what moves it; no skip buttons without one. */
+    /**
+     * The interval of the skip buttons in seconds, one for both or one for each, and the function that moves
+     * by it. Without it, there are no skip buttons.
+     */
     skip?: MediaSkip
     onSkip?: (seconds: number) => void
     rate: number
     rates: readonly number[]
-    /** No speed menu without it. */
+    /** Called with the chosen speed. Without it, there is no speed menu. */
     onRateChange?: (rate: number) => void
     shuffle: boolean
     onShuffleChange?: (shuffle: boolean) => void
     repeat: RepeatMode
     onRepeatChange?: (repeat: RepeatMode) => void
     extra?: ReactNode
-    /** The app's own now-playing display, in place of the words and the scrubber in the one-line bar and `rows`. */
+    /**
+     * The app's own display of the current item, in place of the words and the scrubber in the bar with one
+     * line and in `rows`.
+     */
     face?: ReactNode
 }
 
 /**
- * The position the scrubber and its times draw: the deck's, read from its clock on every
- * animation frame while it plays, and kept within the length the scrubber spans.
+ * The position for the scrubber and its times. It is that of the deck. While the deck plays, the hook reads
+ * it from the clock on every animation frame. The position stays in the length of the scrubber.
  */
 export function useDeckAt(deck: Deck): number {
     const at = useFramePosition(deck.at, deck.clock, deck.playing && !deck.live)
@@ -157,7 +166,10 @@ export interface CoverProps {
     className?: string
 }
 
-/** The cover, square and filled edge to edge; without artwork one drawn from the seed, or a note glyph. `size` pixels across, or filling its box. */
+/**
+ * The square cover, which fills its box to the edges. Without artwork, it is a cover from the seed, or a note
+ * icon. It is `size` pixels wide, or fills its box.
+ */
 export function Cover({ deck, size, flush = false, className }: CoverProps) {
     return (
         <div
@@ -184,7 +196,7 @@ export interface EyebrowProps {
     className?: string
 }
 
-/** The line in the accent over a large title: the place, the album and the year. */
+/** The line in the accent color above a large title: the place, the album and the year. */
 export function Eyebrow({ deck, className }: EyebrowProps) {
     const { place, album, year } = deck
     if (place === undefined && album === undefined && year === undefined) return null
@@ -202,7 +214,10 @@ export interface WordsProps {
     className?: string
 }
 
-/** What plays, saying as much as the tier allows: one line, two, the liner, or the liner at its largest. */
+/**
+ * The words of the current item. The tier sets the number of details: one line, two lines, the liner, or the
+ * liner at its largest.
+ */
 export function Words({ deck, tier, center = false, className }: WordsProps) {
     const by = deck.artist ?? deck.subtitle
     const align = center && 'text-center'
@@ -239,16 +254,18 @@ export interface ScreenWordsProps {
     deck: Deck
     phone: boolean
     center?: boolean
-    /** Controls for what plays, such as a star for it, at the end of the line under the title. */
+    /** Controls for the current item, such as a star, at the end of the line below the title. */
     actions?: ReactNode
     className?: string
 }
 
 /**
- * What plays at the size of a screen of its own: the liner, its title in the display size, or the
- * page's on a phone. The title is never cut short: it wraps onto as many lines as it needs, a size
- * smaller when it would run past two lines (three on a phone). `actions` end the line under the
- * title, so they never take the title's room.
+ * The words of the current item for a full screen. They are the liner, with its title in the display size, or
+ * in the page size on a phone.
+ *
+ * The title is never cut. It wraps onto as many lines as necessary. When it would need more than two lines
+ * (three on a phone), it is one size smaller. `actions` are at the end of the line below the title, so they
+ * never use the space of the title.
  */
 export function ScreenWords({ deck, phone, center = false, actions, className }: ScreenWordsProps) {
     const by = deck.artist ?? deck.subtitle
@@ -340,7 +357,10 @@ export interface ScrubProps {
     className?: string
 }
 
-/** The track's waveform as the scrubber, between the elapsed and the remaining time, `height` pixels tall; the live mark on a live stream. */
+/**
+ * The waveform of the track as the scrubber, between the elapsed time and the remaining time. It is `height`
+ * pixels tall. For a live stream, it is the live mark.
+ */
 export function Scrub({ deck, height, size, className }: ScrubProps) {
     const at = useDeckAt(deck)
     if (deck.live) return <LiveMark label={deck.words.live} size={size} className={className} />
@@ -364,7 +384,10 @@ export interface LinePositionProps {
     deck: Deck
 }
 
-/** The one-line bar's position: a slider between the elapsed and the remaining time; the live mark on a live stream. */
+/**
+ * The position in the bar with one line: a slider between the elapsed time and the remaining time. For a live
+ * stream, it is the live mark.
+ */
 export function LinePosition({ deck }: LinePositionProps) {
     const at = useDeckAt(deck)
     if (deck.live) return <LiveMark label={deck.words.live} />
@@ -386,9 +409,9 @@ export interface StepsProps {
 }
 
 /**
- * Previous, play and next, named for chapters while they step through chapters, between the skip
- * buttons when the deck has an interval, each labeled and drawn with its own. A live stream's skip
- * buttons are drawn disabled.
+ * Previous, play and next. While they step through chapters, their names are those for chapters. When the
+ * deck has an interval, the skip buttons are on the two sides of them. Each has the label and the icon of its
+ * own interval. For a live stream, the skip buttons are disabled.
  */
 export function Steps({ deck, size = 'sm' }: StepsProps) {
     const { words, playing, onPlayingChange, onPrevious, onNext, skip, onSkip, live } = deck
@@ -430,7 +453,7 @@ export interface SpeedProps {
     container?: ComponentProps<typeof RateMenu>['container']
 }
 
-/** The speed menu, drawn only with a handler and never on a live stream. `container` holds its menu inside a fullscreen view. */
+/** The speed menu. It shows only with a handler, and never for a live stream. `container` puts its menu in a fullscreen view. */
 export function Speed({ deck, size, container }: SpeedProps) {
     const { words, rate, rates, onRateChange, live } = deck
     if (onRateChange === undefined || live) return null
@@ -452,7 +475,7 @@ export interface ShuffleButtonProps {
     size?: TransportSize
 }
 
-/** Shuffle, drawn only when it has a handler. */
+/** The shuffle button. It shows only when it has a handler. */
 export function ShuffleButton({ deck, size }: ShuffleButtonProps) {
     const { words, shuffle, onShuffleChange } = deck
     if (onShuffleChange === undefined) return null
@@ -468,7 +491,7 @@ export interface RepeatButtonProps {
     size?: TransportSize
 }
 
-/** Repeat, drawn only when it has a handler; a press moves to the next mode. */
+/** The repeat button. It shows only when it has a handler, and a press goes to the next mode. */
 export function RepeatButton({ deck, size }: RepeatButtonProps) {
     const { words, repeat, onRepeatChange } = deck
     if (onRepeatChange === undefined) return null
@@ -485,7 +508,7 @@ export interface VolumeProps {
     compact?: boolean
 }
 
-/** Mute and the volume slider, the slider left out where `compact` says there is no room. */
+/** The mute button and the volume slider. With `compact`, there is no slider, because there is no room for it. */
 export function Volume({ deck, compact = false }: VolumeProps) {
     return (
         <VolumeControl
@@ -503,7 +526,7 @@ export interface ExtrasProps {
     deck: Deck
 }
 
-/** The app's own controls at the bar's end, such as a queue button. */
+/** The app's own controls at the end of the bar, such as a queue button. */
 export function Extras({ deck }: ExtrasProps) {
     if (deck.extra === undefined) return null
     return <div className="flex items-center gap-1">{deck.extra}</div>
@@ -531,7 +554,7 @@ export interface BackdropProps {
     style?: CSSProperties
 }
 
-/** The visualizer behind the words at `strength`, from 0 to 1, out of reach of the pointer; nothing at zero. */
+/** The visualizer behind the words at `strength`, from 0 to 1. It does not react to the pointer. At zero, it is not drawn. */
 export function Backdrop({ visualizer, strength, className, style }: BackdropProps) {
     if (visualizer === undefined || visualizer === null || strength <= 0) return null
     return (

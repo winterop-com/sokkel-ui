@@ -9,51 +9,53 @@ import { LINE_ITEMS_PART } from './LineItems.shared'
 
 export { LINE_ITEMS_PART, LINE_ITEMS_WORDS } from './LineItems.shared'
 
-/** The words line items say. */
+/** The words of line items. */
 export interface LineItemsWords {
-    /** The total's label, where `totalLabel` gives none. */
+    /** The total's label, when `totalLabel` does not give one. */
     total: string
 }
 
-/** One line: what it is and its sum. */
+/** One line: its label and its sum. */
 export interface LineItem {
-    /** What names the line among the others; its place when left out. */
+    /** The id of the line among the others. The default is its place. */
     id?: string
     label: ReactNode
-    /** A line under the label in the muted ink, such as how the sum was made: `42 hours at $1.20`. */
+    /** A line under the label in the muted ink, such as the calculation of the sum: `42 hours at $1.20`. */
     detail?: ReactNode
-    /** The sum in whole minor units of the list's currency; a negative one (a credit, a discount) is drawn in the good ink. */
+    /** The sum in whole minor units of the list's currency. A negative sum, such as a credit or a discount, is in the good ink. */
     amount: number
 }
 
 export interface LineItemsProps {
     items: readonly LineItem[]
-    /** The currency every line is in, an ISO 4217 code. */
+    /** The currency of every line, an ISO 4217 code. */
     currency: string
-    /** The total in minor units; the lines' sum when left out. `null` draws no total. */
+    /** The total in minor units. The default is the sum of the lines. `null` draws no total. */
     total?: number | null
-    /** What the total is called; `words.total` ("Total") by default. */
+    /** The label of the total. The default is `words.total` ("Total"). */
     totalLabel?: ReactNode
     /** A line under the total in the muted ink, such as the tax it includes. */
     note?: ReactNode
-    /** The digits after the decimal mark: the currency's own when left out. */
+    /** The number of digits after the decimal mark. The default is that of the currency. */
     exponent?: number
-    /** How the currency is named: its symbol by default. */
+    /** How the currency shows. The default is its symbol. */
     display?: MoneyDisplay
-    /** The locale the sums are written in; the `LocaleProvider`'s by default. */
+    /** The locale for the format of the sums. The default is that of the `LocaleProvider`. */
     locale?: string
-    /** What the list is called, for a screen reader. */
+    /** The name of the list, for a screen reader. */
     label?: string
     words?: Partial<LineItemsWords>
     className?: string
 }
 
 /**
- * Lines of money with their total, as a bill or a receipt lists them: each line's label (with a
- * `detail` under it) and its sum at the right in tabular figures, so the sums line up at their last
- * digit. A negative sum, a credit or a discount, is drawn in the good ink with the minus sign
- * (U+2212). A rule stands before the total, which is the lines' sum unless given, drawn in the strong
- * weight, and a `note` under it says what the total holds, such as the tax it includes.
+ * Lines of money with their total, as on a bill or a receipt. Each line has its label, with an
+ * optional `detail` under it, and its sum at the right. The sums are in tabular figures, so that
+ * they align at their last digit. A negative sum, such as a credit or a discount, is in the good
+ * ink with the minus sign (U+2212).
+ *
+ * A line separates the total from the sums. The total is the sum of the lines unless it is given,
+ * and it is in the strong weight. A `note` under it tells what the total includes, such as the tax.
  */
 export function LineItems({
     items,

@@ -11,7 +11,10 @@ export const ATTACHMENT_LIST_WORDS: AttachmentListWords = {
     download: (name) => `Download ${name}`,
 }
 
-/** Where a catalog holds an attachment list's words, and the arguments its phrases name; its players' are the video player's own. */
+/**
+ * Where a catalog holds an attachment list's words, and the arguments its phrases name. The words
+ * of its players are those of the video player.
+ */
 export const ATTACHMENT_LIST_PART: WordsPart<AttachmentListWords> = {
     id: 'attachmentList',
     words: ATTACHMENT_LIST_WORDS,

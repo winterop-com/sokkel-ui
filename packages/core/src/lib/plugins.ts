@@ -1,14 +1,14 @@
 import type { LanguageSupport, StreamParser } from '@codemirror/language'
 
 /**
- * How a package outside the core adds to it: a plugin names what it contributes, and an app installs
- * it once with `registerPlugins` before it draws, after which the core's parts know those
- * contributions by name. The only kind of contribution so far is a `CodeEditor` language.
+ * How a package outside the core adds to it. A plugin names its contributions, and an app installs it one time with
+ * `registerPlugins` before it draws. After that, the parts of the core know these contributions by name. At this time,
+ * the only type of contribution is a language for `CodeEditor`.
  */
 
 /**
- * The names the installed plugins' languages go by, for `CodeEditor`'s `language` to accept them. A
- * plugin's package adds its own to this interface:
+ * The names of the languages from the installed plugins, so that `language` of `CodeEditor` accepts them. The package
+ * of a plugin adds its own to this interface:
  *
  *     declare module '@winterop-com/sokkel-ui/lib/plugins' {
  *         interface PluginLanguageNames {
@@ -19,23 +19,23 @@ import type { LanguageSupport, StreamParser } from '@codemirror/language'
 // oxlint-disable-next-line typescript/no-empty-interface, typescript/no-empty-object-type -- filled by the plugins' packages
 export interface PluginLanguageNames {}
 
-/** A language a plugin gives `CodeEditor`, by its name and the media types it is written in. */
+/** A language that a plugin gives to `CodeEditor`, with its name and its media types. */
 export interface PluginLanguage {
     /**
-     * What `CodeEditor`'s `language` calls it. A name the editor knows already (`json`, `sql`) takes
-     * the plugin's language in place of its own, as a media type the plugin names does.
+     * The name for `language` of `CodeEditor`. If the editor already knows the name (`json`, `sql`), the language of
+     * the plugin replaces that of the editor. The same applies to a media type that the plugin names.
      */
     name: string
-    /** A CodeMirror `LanguageSupport`, or a stream parser `CodeEditor` builds one from. */
+    /** A CodeMirror `LanguageSupport`, or a stream parser from which `CodeEditor` builds one. */
     language: LanguageSupport | (StreamParser<unknown> & { name: string })
-    /** The media types `languageForMediaType` reads as this language: exact types, or patterns. */
+    /** The media types that `languageForMediaType` reads as this language: exact types, or patterns. */
     mediaTypes?: readonly (string | RegExp)[]
 }
 
-/** What a package adds to the core, under its own name. */
+/** The contributions of a package to the core, under its own name. */
 export interface SokkelPlugin {
     name: string
-    /** Languages `CodeEditor` knows by name once the plugin is installed. */
+    /** The languages that `CodeEditor` knows by name after the plugin is installed. */
     languages?: readonly PluginLanguage[]
 }
 
@@ -47,10 +47,11 @@ const owners = new Map<string, string>()
 const listeners = new Set<() => void>()
 
 /**
- * Installs plugins, once as the app starts and before anything that uses them draws. A plugin
- * installed again, or a language named again, replaces the one before, and every part showing it
- * takes the new one; a language a plugin installed again no longer gives is gone: an app installs a plugin again when what it was built from changes, such as
- * the names a server of another version knows.
+ * Installs plugins. Call it one time at the start of the app, before any part that uses them draws.
+ *
+ * If you install a plugin again, or a language with the same name, the new one replaces the old one. Every part that
+ * shows it changes. A language that the plugin does not have any more is removed. An app installs a plugin again when
+ * its source data changes, such as the names that a server of another version knows.
  */
 export function registerPlugins(plugins: readonly SokkelPlugin[]): void {
     for (const plugin of plugins) {
@@ -67,7 +68,10 @@ export function registerPlugins(plugins: readonly SokkelPlugin[]): void {
     for (const listener of listeners) listener()
 }
 
-/** Hears every `registerPlugins` call, for a part that draws an installed contribution; returns the call that stops it. */
+/**
+ * Calls `listener` on every `registerPlugins` call, for a part that draws an installed contribution. Returns the
+ * function that stops it.
+ */
 export function onPluginsChange(listener: () => void): () => void {
     listeners.add(listener)
     return () => {
@@ -75,12 +79,12 @@ export function onPluginsChange(listener: () => void): () => void {
     }
 }
 
-/** The installed language of that name, for `CodeEditor`. */
+/** The installed language with that name, for `CodeEditor`. */
 export function pluginLanguage(name: string): PluginLanguage | undefined {
     return languages.get(name)
 }
 
-/** The installed language a media type (lower case, without parameters) is written in, for `languageForMediaType`. */
+/** The installed language for a media type (in lower case, without parameters), for `languageForMediaType`. */
 export function pluginLanguageForMediaType(type: string): string | undefined {
     for (const language of languages.values())
         if (language.mediaTypes?.some((given) => (typeof given === 'string' ? given.toLowerCase() === type : type.search(given) !== -1)))

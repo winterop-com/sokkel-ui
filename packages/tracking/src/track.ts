@@ -1,28 +1,31 @@
 /**
- * A track: one thing a tracking console follows on a map, as a plain, serializable record. Every
- * reader in this package (flights, AIS, orbits, network connections) gives tracks in this shape, so a
- * map layer, a list and a filter take any of them alike.
+ * A track is one object that a tracking console follows on a map, as a plain record that an app can
+ * serialize. Every reader in this package (flights, AIS, orbits, network connections) gives tracks in this
+ * shape. Thus a map layer, a list and a filter can use all of them in the same way.
  */
 
-/** Whose side a track is on. */
+/** The affiliation of a track. */
 export type TrackAffiliation = 'friend' | 'hostile' | 'neutral' | 'unknown' | 'pending'
 
-/** What moves. */
+/** The kind of object that a track follows. */
 export type TrackKind = 'vessel' | 'aircraft' | 'satellite' | 'vehicle' | 'sensor' | 'other'
 
 /** A point as longitude and latitude, in degrees. */
 export type LonLat = [lon: number, lat: number]
 
-/** The values a track carries beside its position: plain data only, so a track survives JSON. */
+/**
+ * The other values of a track, in addition to its position. They are only plain data, so a track can become
+ * JSON and back without a loss.
+ */
 export type TrackProperties = Record<string, string | number | boolean | null>
 
-/** One thing followed on a map. Units are SI: meters, meters per second, degrees, milliseconds. */
+/** One object on a map. The units are SI: meters, meters per second, degrees, milliseconds. */
 export interface Track {
-    /** Stable across updates: the same aircraft, vessel or host keeps its id. */
+    /** The id of the track. It does not change between updates: the same aircraft, vessel or host keeps its id. */
     id: string
     lon: number
     lat: number
-    /** Where it points, in degrees from true north, clockwise. */
+    /** The direction of the object, in degrees from true north, clockwise. */
     heading?: number
     /** Speed over ground, in meters per second. */
     speed?: number
@@ -30,28 +33,28 @@ export interface Track {
     altitude?: number
     affiliation: TrackAffiliation
     kind: TrackKind
-    /** What a map or a list writes beside it: a callsign, a vessel's name, a host. */
+    /** The text beside the track on a map or in a list: a callsign, the name of a vessel, a host. */
     label?: string
-    /** Where it has been, as longitude and latitude, oldest first. */
+    /** The past positions, as longitude and latitude, oldest first. */
     trail?: LonLat[]
-    /** When its position was last reported, in milliseconds since the epoch. */
+    /** The time of the last report of the position, in milliseconds since the epoch. */
     updatedAt?: number
-    /** Which feed it came from. */
+    /** The feed that contained the track. */
     source?: string
     properties?: TrackProperties
 }
 
-/** Every affiliation, in the order the words list them. */
+/** All affiliations, in the order of the words. */
 export const TRACK_AFFILIATIONS: readonly TrackAffiliation[] = ['friend', 'hostile', 'neutral', 'unknown', 'pending']
 
-/** Every kind, in the order the words list them. */
+/** All kinds, in the order of the words. */
 export const TRACK_KINDS: readonly TrackKind[] = ['vessel', 'aircraft', 'satellite', 'vehicle', 'sensor', 'other']
 
-/** Gives a track its affiliation from what a feed knows of it; undefined leaves it `unknown`. */
+/** Gives the affiliation of a track from the data of its feed. With undefined, the affiliation is `unknown`. */
 export type TrackClassifier = (track: Track) => TrackAffiliation | undefined
 
-/** Knots in meters per second. */
+/** One knot in meters per second. */
 export const KNOT = 1852 / 3600
 
-/** Feet in meters. */
+/** One foot in meters. */
 export const FOOT = 0.3048

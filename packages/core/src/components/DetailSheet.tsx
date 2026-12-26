@@ -13,7 +13,7 @@ import { DETAIL_SHEET_PART } from './DetailSheet.shared'
 
 export { DETAIL_SHEET_PART, DETAIL_SHEET_WORDS } from './DetailSheet.shared'
 
-/** The words a detail sheet says. */
+/** The words of a detail sheet. */
 export interface DetailSheetWords {
     close: string
     resize: string
@@ -26,25 +26,25 @@ export interface DetailSheetProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     title: ReactNode
-    /** The thing's addressable code, over the title in the code face. */
+    /** The code of the thing, above the title in the code face. */
     code?: string
-    /** A sentence under the title. */
+    /** A sentence below the title. */
     description?: ReactNode
-    /** The thing's chips on a line under the title: its kind, its state, its id. */
+    /** The chips of the thing, on a line below the title: its kind, its state, its id. */
     chips?: ReactNode
-    /** Actions after the chips on the same line, such as opening the full page. */
+    /** Actions after the chips on the same line, such as one that opens the full page. */
     actions?: ReactNode
-    /** The verbs pinned at the sheet's foot. */
+    /** The actions that stay at the foot of the sheet. */
     foot?: ReactNode
-    /** The width in pixels, held from outside with `onSizeChange`. */
+    /** The width in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the left edge drags to resize the sheet. */
+    /** Whether the user can drag the left edge to resize the sheet. */
     resizable?: boolean
     minSize?: number
-    /** The widest a drag takes the sheet; most of the window when not given. */
+    /** The maximum width of the sheet from a drag. The default is most of the window. */
     maxSize?: number
-    /** The width the sheet opens at and a double click on the edge returns to. */
+    /** The width of the sheet when it opens, and after a double click on the edge. */
     defaultSize?: number
     className?: string
     children: ReactNode
@@ -52,20 +52,22 @@ export interface DetailSheetProps {
 }
 
 /**
- * One thing's detail in a sheet from the right, so a row of a list is read without leaving the
- * list: a head with the thing's code over its title, a sentence under it, and one line of its chips
- * followed by its actions (open the full page, the request behind it), then the body, which scrolls
- * under the head, and an optional foot pinned at the bottom for the verbs.
+ * The detail of one thing in a sheet from the right. The user can read a row of a list and stay in
+ * the list. The head shows the code of the thing above its title, and a sentence below it. One line
+ * has its chips and then its actions (open the full page, the request behind it). The body scrolls
+ * below the head. An optional foot for the main actions stays at the bottom.
  *
- * The body is the same parts the thing's own page draws, so the sheet and the page say one thing
- * the same way. It takes the focus as the sheet opens, so the keys scroll it and Tab reaches the
- * actions next.
+ * Use the same parts in the body as on the thing's own page, so that the sheet and the page look
+ * the same. The body takes the focus when the sheet opens. Thus the keys scroll it, and Tab goes to
+ * the actions next.
  *
- * Its left edge drags to resize it, from `minSize` to most of the window, and a double click on the
- * edge puts it back. Left to itself it holds its own width while it stays mounted, opening at
- * `defaultSize`; `size` with `onSizeChange` holds it from outside, such as kept with `useStored`,
- * and `resizable={false}` keeps it at its width. It never runs wider than the window, and on a
- * phone it takes the whole width with no edge to drag.
+ * The user drags the left edge to resize the sheet, from `minSize` to most of the window. A double
+ * click on the edge restores the width. By default, the sheet controls its own width while it stays
+ * mounted, and opens at `defaultSize`. With `size` and `onSizeChange`, the app controls the width,
+ * for example with `useStored`. `resizable={false}` keeps the width fixed.
+ *
+ * The sheet is never wider than the window. On a phone it takes the full width and has no edge to
+ * drag.
  */
 export function DetailSheet({
     open,

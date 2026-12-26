@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
- * Whether an element's text is cut short by its line limit or an ellipsis, measured again whenever
- * the element resizes. Give the returned ref to the element; the flag tells when to offer its whole
- * text, as a `title`.
+ * Whether the line limit or an ellipsis cuts the text of an element. The hook measures again each
+ * time the size of the element changes. Give the returned ref to the element. When the flag is
+ * true, show the full text, as a `title`.
  */
 export function useClamped<T extends HTMLElement>(): [(node: T | null) => void, boolean] {
     const [clamped, setClamped] = useState(false)

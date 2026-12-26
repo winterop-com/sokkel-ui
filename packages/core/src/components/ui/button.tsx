@@ -14,14 +14,14 @@ import { buttonVariants, drawn } from './button.shared'
 
 export { buttonVariants } from './button.shared'
 
-/** A button's step on the size scale. */
+/** The step of a button on the size scale. */
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
-/** The options a button's classes are drawn from: its look, its size, whether it is square for an icon alone, its hover tint. */
+/** The options for the classes of a button: its look, its size, whether it is square for an icon alone, and its hover tint. */
 export interface ButtonVariants {
     variant?: VariantProps<typeof drawn>['variant']
     size?: ButtonSize | null
-    /** Drawn square at its size's height, for an icon alone. */
+    /** Makes the button square with the height of its size, for an icon alone. */
     square?: boolean | null
     destructiveHover?: boolean | null
 }
@@ -37,33 +37,47 @@ const SPINNER: Record<string, string | undefined> = { xs: 'size-3', sm: 'size-3.
 
 export type ButtonProps = ButtonPrimitive.Props &
     ButtonVariants & {
-        /** Why the button cannot be pressed now; given, the button is disabled and shows it on hover, focus and a tap. */
+        /**
+         * Why the user cannot press the button now. With a reason, the button is disabled and shows
+         * the reason on hover, on focus and on a tap.
+         */
         reason?: ReactNode
-        /** Which side the reason opens on. */
+        /** The side on which the reason opens. */
         reasonSide?: 'top' | 'bottom' | 'left' | 'right'
-        /** Work a press started is under way: a spinner in place of a leading icon, or before the label, and presses ignored until it ends. */
+        /**
+         * The work of a press is in progress. A spinner shows in place of a leading icon, or before
+         * the label, and the button ignores presses until the work ends.
+         */
         busy?: boolean
-        /** Where it goes: the button is then a link drawn as a button, which opens in a new tab and can be copied. */
+        /** The address of the button. The button is then a link with the look of a button, which the user can open in a new tab or copy. */
         href?: string
-        /** A link's `target`, with `href`. */
+        /** The `target` of a link, with `href`. */
         target?: string
-        /** A link's `rel`, with `href`. */
+        /** The `rel` of a link, with `href`. */
         rel?: string
     }
 
 /**
- * A button. `reason` disables it and says why: the reason shows on hover and on focus, and on a tap
- * by touch or pen, which has no hover, until the next press or for `tip-hold`; the button stays in
- * the tab order so a keyboard reaches the reason too. The reason is also the
- * button's description (`aria-describedby`), read from a copy kept beside it, so a screen reader
- * says it whether or not the tooltip is open. `busy` says the work a press
- * started is under way: a spinner takes the place of a leading icon (an icon-only button's icon), or
- * comes before the label, the label stays, and the button is shut, `aria-busy` and `aria-disabled`,
- * keeping its focus and its look while it ignores presses. `destructiveHover` gives any variant the
- * critical tint under the pointer, for a button that destroys but should not shout until pointed at.
- * `href` makes it a link drawn as a button: a real anchor (through the app's `LinkProvider`) that
- * Enter follows, a middle click opens in a new tab and a screen reader names a link. A link cannot
- * be shut, so with `reason` or `busy` it is drawn as the shut button instead.
+ * A button.
+ *
+ * `reason` disables it and shows why on hover and on focus. After a tap by touch or pen, which have
+ * no hover, the reason shows until the next press or for `tip-hold`. The button stays in the tab
+ * order, so that the user can also get to the reason with the keyboard. The reason is the
+ * description of the button too (`aria-describedby`), from a copy beside it. Thus a screen reader
+ * reads it, whether the tooltip is open or not.
+ *
+ * `busy` shows that the work of a press is in progress. A spinner replaces a leading icon (or the
+ * icon of an icon-only button), or shows before the label, and the label stays. The button is
+ * disabled with `aria-busy` and `aria-disabled`. It keeps its focus and its look, and ignores
+ * presses.
+ *
+ * `destructiveHover` gives any variant the critical tint under the pointer. Use it for a button that
+ * deletes or destroys, but that must not be too strong before the pointer is on it.
+ *
+ * `href` makes it a link with the look of a button. It is a real anchor (through the app's
+ * `LinkProvider`): Enter follows it, a middle click opens it in a new tab, and a screen reader calls
+ * it a link. A link cannot be disabled, so with `reason` or `busy` it shows as the disabled button
+ * instead.
  */
 function Button({
     className,

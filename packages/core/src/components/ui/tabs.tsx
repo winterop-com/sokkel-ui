@@ -25,8 +25,8 @@ function Tabs({ className, orientation = 'horizontal', ...props }: TabsProps) {
 export type TabsListProps = TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>
 
 /**
- * The row of tabs. Laid across and wider than its box, as on a phone, it scrolls sideways under
- * faded edges, the page staying put, and keeps the shown tab in view as it changes.
+ * The row of tabs. If a horizontal row is wider than its box, as on a phone, it scrolls sideways
+ * under faded edges, and the page does not move. The shown tab stays in view when it changes.
  */
 function TabsList({ className, variant = 'default', ...props }: TabsListProps) {
     const list = useRef<HTMLDivElement>(null)

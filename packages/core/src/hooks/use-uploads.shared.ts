@@ -5,7 +5,10 @@ import type { ComposerAttachment } from '../components/Composer'
 
 export { accepts, UPLOAD_WORDS } from '../lib/uploads'
 
-/** An upload as `AttachmentList` draws it: uploading with its progress, or up with its size, or failed. */
+/**
+ * An upload in the form that `AttachmentList` draws: in upload with its progress, complete with its
+ * size, or failed.
+ */
 export function attachmentOf(upload: Upload, failed: string): AttachmentFile {
     const uploading = upload.state === 'uploading'
     return {
@@ -17,7 +20,10 @@ export function attachmentOf(upload: Upload, failed: string): AttachmentFile {
     }
 }
 
-/** An attachment as `Composer` lists it: a picture as an image, a recording or a video to play, else a file. */
+/**
+ * An attachment in the form that `Composer` lists: a picture is an image, a recording or a video
+ * can play, and any other is a file.
+ */
 export function composerFileOf(file: AttachmentFile): ComposerAttachment {
     return {
         id: file.id,

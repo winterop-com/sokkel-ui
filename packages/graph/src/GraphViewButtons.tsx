@@ -11,16 +11,16 @@ import { GRAPH_VIEW_PART } from './GraphViewButtons.shared'
 
 export { GRAPH_VIEW_PART, GRAPH_VIEW_WORDS } from './GraphViewButtons.shared'
 
-/** The words the view's buttons say. */
+/** The words of the view buttons. */
 export interface GraphViewWords {
     zoomIn: string
     zoomOut: string
     fit: string
-    /** What the zoom-in button's tooltip says in place of its name, such as how else the canvas zooms. */
+    /** The tooltip of the zoom-in button in place of its name, such as another way to zoom the canvas. */
     zoomInHint?: string
-    /** What the zoom-out button's tooltip says in place of its name. */
+    /** The tooltip of the zoom-out button in place of its name. */
     zoomOutHint?: string
-    /** What the fit button's tooltip says in place of its name. */
+    /** The tooltip of the fit button in place of its name. */
     fitHint?: string
 }
 
@@ -28,20 +28,21 @@ const BUTTON =
     'flex size-7 shrink-0 items-center justify-center text-muted-foreground max-md:size-finger outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-solid focus-visible:-outline-offset-focus focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-3.5'
 
 export interface GraphControlButtonProps extends Omit<ComponentProps<'button'>, 'children' | 'title'> {
-    /** What the button does: its accessible name, and its tooltip without `tooltip`. */
+    /** The action of the button. It is the accessible name, and also the tooltip when there is no `tooltip`. */
     label: string
-    /** What the tooltip says in place of the label, where the short name needs more said. */
+    /** The text of the tooltip in place of the label, when the short name is not sufficient. */
     tooltip?: ReactNode
-    /** Which side the tooltip opens on; above by default. */
+    /** The side on which the tooltip opens. The default is above. */
     side?: 'top' | 'bottom' | 'left' | 'right'
     children: ReactNode
 }
 
 /**
- * A button of the app's in the view's cluster, drawn flush as the zoom buttons are: a glyph, named by
- * `label`, with no corners of its own, and a tooltip saying the label, or `tooltip` in its place. It
- * takes a ref and any button attribute, so it can be a menu's trigger. Hand it to a canvas's
- * `extraControls` or to `GraphViewButtons` as a child.
+ * A button of the app in the group of view buttons, with the look of the zoom buttons. It is an icon with the
+ * name `label` and has no round corners of its own. Its tooltip shows the label, or `tooltip` in its place.
+ *
+ * The button accepts a ref and any button attribute, so it can be the trigger of a menu. Give it to a canvas
+ * in `extraControls`, or to `GraphViewButtons` as a child.
  */
 export function GraphControlButton({ label, tooltip, side = 'top', className, children, ...rest }: GraphControlButtonProps) {
     const said = tooltip === undefined || tooltip === '' ? label : tooltip
@@ -57,13 +58,13 @@ export function GraphControlButton({ label, tooltip, side = 'top', className, ch
 
 export interface GraphViewButtonsProps {
     /**
-     * What the buttons move: the `GraphControls` a canvas hands `onControls`. Left out, the canvas
-     * this is drawn over; with neither, or on an empty canvas, the zoom buttons are disabled.
+     * The `GraphControls` that the buttons use, which a canvas gives to `onControls`. The default is the
+     * canvas that contains the buttons. Without either, or on an empty canvas, the zoom buttons are disabled.
      */
     controls?: GraphControls | null
-    /** `column` stands the buttons one over another, as in a canvas's corner; `row` by default. */
+    /** The default is `row`. `column` puts the buttons one above the other, as in the corner of a canvas. */
     orientation?: 'row' | 'column'
-    /** `hide` leaves the zoom buttons out while the canvas has nothing on it, rather than disabling them. */
+    /** `hide` removes the zoom buttons while the canvas is empty, and `disable` disables them. */
     whenEmpty?: 'disable' | 'hide'
     /** The app's own buttons after the zoom buttons, such as `GraphControlButton`s. */
     children?: ReactNode
@@ -72,11 +73,12 @@ export interface GraphViewButtonsProps {
 }
 
 /**
- * Zoom in, zoom out and fit in one flush cluster, with the app's own buttons after them: the
- * cluster a canvas draws in its corner, for an app to draw in a panel's head or a window's corner
- * from the controls `onControls` hands it. Each button's tooltip says its name, or its hint from
- * `words` (`zoomInHint`, `zoomOutHint`, `fitHint`) where one is given; a canvas hands its own
- * cluster the same words.
+ * Zoom in, zoom out and fit in one group, with the app's own buttons after them. A canvas shows this group in
+ * its corner. An app can put it in the head of a panel or the corner of a window, with the controls from
+ * `onControls`.
+ *
+ * The tooltip of each button shows its name, or its hint from `words` (`zoomInHint`, `zoomOutHint`,
+ * `fitHint`). A canvas gives the same words to its own group.
  */
 export function GraphViewButtons({
     controls: given,

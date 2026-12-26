@@ -1,21 +1,24 @@
 /**
- * Dates and times as the library's fields carry them: ISO strings with no zone. A date is
- * `YYYY-MM-DD`, a time `HH:mm` (or `HH:mm:ss`), and a date and time the two joined by `T`, as
- * `2026-11-09T02:00`: a time on the wall clock, read in whatever zone the app says it is in. Each is
- * written for a reader in one format and read back from what is typed by that format alone.
+ * Dates and times in the form of the library's fields: ISO strings without a time zone. A date is
+ * `YYYY-MM-DD`, and a time is `HH:mm` (or `HH:mm:ss`). A date and time is the two joined by `T`, as
+ * `2026-11-09T02:00`. It is a time on the wall clock, in the time zone that the app decides. Each
+ * field shows it to a reader in one format, and reads typed text in that format only.
  */
 
 /**
- * How a date is written for a reader: `YYYY`, `MM` and `DD` in their order with the marks between
- * them, as `DD.MM.YYYY` or `MM/DD/YYYY`. `M` and `D` write the month and the day without a leading
- * zero.
+ * The format of a date for a reader: `YYYY`, `MM` and `DD` in their order with the marks between
+ * them, as `DD.MM.YYYY` or `MM/DD/YYYY`. `M` and `D` write the month and the day without a zero at
+ * the start.
  */
 export type DateFormat = string
 
-/** The date format every field uses unless told otherwise. */
+/** The date format of every field by default. */
 export const ISO_DATE: DateFormat = 'YYYY-MM-DD'
 
-/** How a time is written: on a 24 or a 12-hour clock, with or without seconds, and the 12-hour clock's words for before and after noon. */
+/**
+ * The format of a time: a clock of 24 or 12 hours, with or without seconds, and the words of the
+ * 12-hour clock for before and after noon.
+ */
 export interface TimeFormat {
     clock?: 12 | 24
     seconds?: boolean
@@ -25,12 +28,12 @@ export interface TimeFormat {
 const TOKENS = /YYYY|MM|M|DD|D/g
 const pad = (number: number) => String(number).padStart(2, '0')
 
-/** The number of days in a month, counted from 1 for January. */
+/** The number of days in a month, where January is 1. */
 export function daysInMonth(year: number, month: number): number {
     return new Date(year, month, 0).getDate()
 }
 
-/** A date written for a reader in `format`: `2026-11-09` as `09.11.2026`. */
+/** Writes a date for a reader in `format`: `2026-11-09` as `09.11.2026`. */
 export function formatDate(value: string, format: DateFormat = ISO_DATE): string {
     const [year, month, day] = value.split('-')
     const part: Record<string, string> = { YYYY: year, MM: month, M: String(Number(month)), DD: day, D: String(Number(day)) }
@@ -38,10 +41,10 @@ export function formatDate(value: string, format: DateFormat = ISO_DATE): string
 }
 
 /**
- * The date typed in `text`, as `YYYY-MM-DD`, or null when it is not one. The year, month and day
- * are read in the format's order, split by any of `- . /` or spaces, or as eight digits in a row; a
- * year written first is read as year, month, day in any format, so a pasted ISO date always reads.
- * The year takes four digits, and the day must be in its month.
+ * Reads the typed date in `text` as `YYYY-MM-DD`, or returns null when it is not a date. The year,
+ * month and day are in the order of the format, with `- . /` or spaces between them, or as eight
+ * digits together. If the year is first, the order is always year, month, day, so an ISO date from a
+ * paste is always read. The year must have four digits, and the day must be in its month.
  */
 export function readDate(text: string, format: DateFormat = ISO_DATE): string | null {
     const typed = text.trim()
@@ -65,7 +68,7 @@ export function readDate(text: string, format: DateFormat = ISO_DATE): string | 
     return `${by.Y}-${pad(month)}-${pad(day)}`
 }
 
-/** A time written for a reader: `14:30`, or `2:30 PM` on a 12-hour clock. */
+/** Writes a time for a reader: `14:30`, or `2:30 PM` on a 12-hour clock. */
 export function formatTime(value: string, { clock = 24, seconds = false, periods = ['AM', 'PM'] }: TimeFormat = {}): string {
     const [hours, minutes, secs = '00'] = value.split(':')
     const tail = seconds ? `:${secs}` : ''
@@ -75,11 +78,13 @@ export function formatTime(value: string, { clock = 24, seconds = false, periods
 }
 
 /**
- * The time typed in `text`, as `HH:mm` (`HH:mm:ss` with `seconds`), or null when it is not one.
- * Hours, minutes and seconds are split by `:` or `.`, or typed as digits in a row (`930`, `0930`);
- * minutes and seconds take two digits. A period word at the end (`pm`, or its first letter) reads
- * the hour on a 12-hour clock, whichever clock the field writes; without one the hour is read
- * from 0 to 23. Seconds are read only when the time takes them.
+ * Reads the typed time in `text` as `HH:mm` (`HH:mm:ss` with `seconds`), or returns null when it is
+ * not a time. Hours, minutes and seconds have `:` or `.` between them, or are digits together
+ * (`930`, `0930`). Minutes and seconds must have two digits.
+ *
+ * With a period word at the end (`pm`, or its first letter), the hour is on a 12-hour clock,
+ * whatever the clock of the field. Without one, the hour is from 0 to 23. The function reads seconds
+ * only with the `seconds` option.
  */
 export function readTime(text: string, { seconds = false, periods = ['AM', 'PM'] }: TimeFormat = {}): string | null {
     const plain = (word: string) => word.toLowerCase().replaceAll('.', '')
@@ -114,15 +119,15 @@ export function readTime(text: string, { seconds = false, periods = ['AM', 'PM']
     return `${pad(hour)}:${pad(minute)}${seconds ? `:${pad(second)}` : ''}`
 }
 
-/** A date and time written for a reader: the date, a space, the time. */
+/** Writes a date and time for a reader: the date, a space, the time. */
 export function formatDateTime(value: string, date: DateFormat = ISO_DATE, time: TimeFormat = {}): string {
     return `${formatDate(value.slice(0, 10), date)} ${formatTime(value.slice(11), time)}`
 }
 
 /**
- * The date and time typed in `text`, as `YYYY-MM-DDTHH:mm` (with `:ss` when the time takes
- * seconds), or null when it is not one: a date as `readDate` reads it, then a space, a comma or a
- * `T`, then a time as `readTime` reads it. Both are needed.
+ * Reads the typed date and time in `text` as `YYYY-MM-DDTHH:mm` (with `:ss` when the time has
+ * seconds), or returns null when it is not one. The text is a date for `readDate`, then a space, a
+ * comma or a `T`, then a time for `readTime`. Both are necessary.
  */
 export function readDateTime(text: string, date: DateFormat = ISO_DATE, time: TimeFormat = {}): string | null {
     // The date ends at the first space, comma or `T`, as no date `readDate` reads holds one.
@@ -136,24 +141,24 @@ export function readDateTime(text: string, date: DateFormat = ISO_DATE, time: Ti
 /** A date, a time or a date and time with its seconds written out, so two of a kind compare as text. */
 const whole = (value: string) => (/(^|T)\d\d:\d\d$/.test(value) ? `${value}:00` : value)
 
-/** Whether `value` comes before `other`: two dates, two times, or two dates and times. */
+/** Whether `value` is before `other`. Both are dates, times, or dates with times. */
 export function isBefore(value: string, other: string): boolean {
     return whole(value) < whole(other)
 }
 
-/** A time, or a date and time, with seconds when `seconds` and without them when not: `08:00` as `08:00:00`. */
+/** Adds or removes the seconds of a time, or of a date and time: with `seconds`, `08:00` becomes `08:00:00`. */
 export function fitSeconds<T extends string | undefined>(value: T, seconds: boolean): T {
     if (value === undefined) return value
     const short = /(^|T)\d\d:\d\d$/.test(value)
     return (seconds ? (short ? `${value}:00` : value) : short ? value : value.slice(0, -3)) as T
 }
 
-/** A day as the library's fields carry it, read off a `Date` in the zone it is shown in. */
+/** The day of a `Date` in the form of the library's fields, in the local time zone. */
 export function isoDate(date: Date): string {
     return `${String(date.getFullYear()).padStart(4, '0')}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-/** A `YYYY-MM-DD` day as a `Date` at its local midnight, for a calendar that draws `Date`s. */
+/** A `YYYY-MM-DD` day as a `Date` at its local midnight, for a calendar that uses `Date`. */
 export function dateOf(value: string): Date {
     const [year, month, day] = value.split('-').map(Number)
     return new Date(year, month - 1, day)
@@ -183,7 +188,7 @@ const TIME_OPTIONS = [
 const DATE_FIELDS = new Set<string>(['weekday', 'era', 'year', 'relatedYear', 'yearName', 'month', 'day'])
 const TIME_FIELDS = new Set<string>(['hour', 'minute', 'second', 'fractionalSecond', 'dayPeriod', 'timeZoneName'])
 
-/** A date and a time written as one, by `format`. */
+/** Writes a date and a time as one text, with `format`. */
 export interface DateTimeWriter {
     format(date: Date | number): string
 }
@@ -212,13 +217,15 @@ function joinOf(locale: string): { joiner: string; dateFirst: boolean } {
 }
 
 /**
- * A writer for a date and a time in `locale`, joined the same way in every browser. `Intl` joins
- * them by its locale data, which differs between browsers: the same English options give
- * "Nov 17, 11:00:00" in Chromium and "Nov 17 at 11:00:00" in Safari on macOS. Here the date and
- * the time are each written by `Intl` in the locale's words and order and joined by the mark the
- * locale's short date and time use (", " in English and Norwegian), which every browser agrees on.
- * A long or full `dateStyle` keeps the locale's own joining ("at", "kl."), which every browser also
- * agrees on; options with no time, or no date, are `Intl`'s alone.
+ * A writer for a date and a time in `locale` that joins them in the same way in every browser.
+ * `Intl` joins them by its locale data, which differs between browsers. With the same English
+ * options, Chromium gives "Nov 17, 11:00:00", and Safari on macOS gives "Nov 17 at 11:00:00".
+ *
+ * Here, `Intl` writes the date and the time separately, in the words and the order of the locale.
+ * The mark between them is that of the locale's short date and time, which is the same in every
+ * browser. It is ", " in English and Norwegian. With a long or full `dateStyle`, the locale's own
+ * words join them ("at", "kl."), which are also the same in every browser. For options without a
+ * time, or without a date, the result is that of `Intl`.
  */
 export function dateTimeWriter(locale: string | readonly string[] | undefined, options: Intl.DateTimeFormatOptions): DateTimeWriter {
     const whole = new Intl.DateTimeFormat(locale as string | string[] | undefined, options)
@@ -244,9 +251,10 @@ export function dateTimeWriter(locale: string | readonly string[] | undefined, o
 const englishFormats = new Map<string, DateTimeWriter>()
 
 /**
- * A date written in American English with `Intl`, for a word's English default: the same options a
- * date skeleton in its catalog message names (`{date, date, ::EEEEMMMMd}` is `weekday`, `month`
- * long and `day`), so the word reads the same with and without a catalog.
+ * Writes a date in American English with `Intl`, for the English default of a word. The options are
+ * the same as those of the date skeleton in its catalog message. For example,
+ * `{date, date, ::EEEEMMMMd}` is `weekday`, `month` long and `day`. Thus the word is the same with
+ * and without a catalog.
  */
 export function writeDay(date: Date, options: Intl.DateTimeFormatOptions): string {
     const key = JSON.stringify(options)
@@ -287,9 +295,9 @@ function instantMs(instant: string): number | null {
 }
 
 /**
- * An ISO 8601 instant on `zone`'s wall clock, as the fields carry a moment: `YYYY-MM-DDTHH:mm`, with
- * `:ss` when `seconds`; null for text that is not an instant. `zone` is an IANA zone (`Europe/Oslo`)
- * or `UTC`.
+ * Changes an ISO 8601 instant into the wall-clock time of `zone`, in the form of the fields:
+ * `YYYY-MM-DDTHH:mm`, with `:ss` when `seconds`. It returns null for text that is not an instant.
+ * `zone` is an IANA time zone (`Europe/Oslo`) or `UTC`.
  */
 export function wallClockOf(instant: string, zone: string, seconds = false): string | null {
     const ms = instantMs(instant)
@@ -299,11 +307,13 @@ export function wallClockOf(instant: string, zone: string, seconds = false): str
 }
 
 /**
- * The instant a time on `zone`'s wall clock (`YYYY-MM-DDTHH:mm`, `:ss` optional, or a day alone for
- * its first moment) stands for, as an ISO 8601 instant in UTC: `2026-03-29T01:30:00Z`. A time the
- * clock skips when it springs forward is moved on by the gap, as a clock that missed the change
- * would be (02:30 on the day Oslo goes from 02:00 to 03:00 is 03:30); a time the clock shows twice
- * when it falls back is its first, before the change.
+ * Changes a wall-clock time of `zone` into an ISO 8601 instant in UTC: `2026-03-29T01:30:00Z`. The
+ * time is `YYYY-MM-DDTHH:mm`, with optional `:ss`, or only a day for its first moment.
+ *
+ * If the clock skips the time in spring, the result is later by the length of the gap. This is the
+ * time on a clock that missed the change. For example, 02:30 on the day when Oslo goes from 02:00 to
+ * 03:00 is 03:30. If the clock shows the time two times in autumn, the result is the first one,
+ * before the change.
  */
 export function instantOf(wall: string, zone: string): string | null {
     const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(wall)

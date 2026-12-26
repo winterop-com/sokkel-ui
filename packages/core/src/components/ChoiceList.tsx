@@ -8,11 +8,11 @@ import { RadioGroup, RadioGroupItem } from './ui/radio-group'
 /** One choice in a choice list. */
 export interface Choice<T extends string> {
     value: T
-    /** The choice's name, or a richer row such as a person. */
+    /** The name of the choice, or a richer row such as a person. */
     label: ReactNode
-    /** A line under the label: what choosing it means. */
+    /** A line below the label that tells what the choice means. */
     description?: ReactNode
-    /** A value at the row's end in tabular figures, such as a price or a count, so the values line up down the list. */
+    /** A value at the end of the row in tabular figures, such as a price or a count. Thus the values align down the list. */
     aside?: ReactNode
 }
 
@@ -20,25 +20,27 @@ export interface ChoiceListProps<T extends string> {
     options: readonly Choice<T>[]
     value: T
     onValueChange: (value: T) => void
-    /** The list's accessible name, where no visible heading names it. */
+    /** The accessible name of the list, where no visible heading names it. */
     label?: string
     /** The id of a visible heading that names the list. */
     labelledBy?: string
     /**
-     * The choice is shown and cannot be changed, such as while its form is sent: a press, the arrows
-     * and Space leave it as it is, the list says it is read only to assistive technology, and focus
-     * still moves through it.
+     * Shows the choice, but the user cannot change it, for example while the form is sent. A press,
+     * the arrows and Space do not change it. The list says to assistive technology that it is read
+     * only, and the focus can still move through it.
      */
     readOnly?: boolean
     className?: string
 }
 
 /**
- * Pick one of a few choices, each a row with its radio, its name and a line saying what it means.
- * The whole row is pressable and the chosen one is filled, so the choice reads at a glance where a
- * bare radio would be easy to miss. A choice's `aside` stands at the row's end in tabular figures,
- * such as its price (a `Money`) or a count, level with its name. `readOnly` holds the choice as it
- * is, such as while its form is sent.
+ * A list where the user picks one of a few choices. Each choice is a row with its radio, its name
+ * and a line that tells what it means. The full row accepts a press, and the chosen row is filled,
+ * so the choice is easier to see than with a radio alone.
+ *
+ * The `aside` of a choice is at the end of the row in tabular figures, level with its name. Examples
+ * are a price (a `Money`) or a count. `readOnly` keeps the choice as it is, for example while its
+ * form is sent.
  */
 export function ChoiceList<T extends string>({
     options,

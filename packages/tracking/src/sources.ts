@@ -25,102 +25,105 @@ import {
     type StatusSummary,
 } from './checks'
 
-/** What one read of a source gave. */
+/** The result of one read of a source. */
 export interface SourceReading<T = unknown> {
-    /** What each of the source's checks got back, by the check's id; a check with none counts as unanswered. */
+    /** The answer for each check of the source, by the id of the check. A check without an answer counts as unanswered. */
     responses: Readonly<Record<string, CheckResponse>>
-    /** What was read. Left out, what was read before is kept. */
+    /** The data of the read. Without it, the engine keeps the earlier data. */
     data?: T
 }
 
-/** What a read is handed. */
+/** The argument of a read. */
 export interface SourceContext {
-    /** The moment of the read, in milliseconds since the epoch. */
+    /** The time of the read, in milliseconds since the epoch. */
     at: number
 }
 
-/** One source: a feed, a stream or a server, with the checks it carries. */
+/** One source: a feed, a stream or a server, with its checks. */
 export interface Source<T = unknown> {
-    /** Unique among the engine's sources. */
+    /** The id of the source. It is unique among the sources of the engine. */
     id: string
-    /** What a list writes for it. */
+    /** The text for the source in a list. */
     label: string
-    /** What kind of thing it gives, in the app's own words: `incidents`, `tracks`, `server`. */
+    /** The kind of data from the source, in the words of the app: `incidents`, `tracks`, `server`. */
     kind: string
-    /** How long to wait between two reads, in milliseconds: never shorter than the source's own limit allows. */
+    /** The time between two reads, in milliseconds. Never make it shorter than the limit of the source. */
     interval: number
-    /** What a read's answers must pass. */
+    /** The checks that the answers of a read must pass. */
     checks: readonly Check[]
-    /** Reads it live. Without one, the source is its simulation alone. */
+    /** Reads the source live. Without it, the source has only its simulation. */
     read?: (context: SourceContext) => SourceReading<T> | Promise<SourceReading<T>>
-    /** What stands in for it: read when there is no live read, when live is switched off, and when a live read comes back down. */
+    /**
+     * The simulation of the source. The engine reads it when there is no live read, when live is off, and
+     * when a live read gives the status down.
+     */
     simulate?: (context: SourceContext) => SourceReading<T>
-    /** Leaves it unread while the page is hidden, for a source with a budget of requests. */
+    /** Whether the engine skips the source while the page is hidden. Use this for a source with a limit on its requests. */
     pauseHidden?: boolean
 }
 
-/** Where what a source shows comes from: its live read, its simulation, or nowhere while it is off. */
+/** The origin of the data that a source shows: its live read, its simulation, or none while the source is off. */
 export type SourceMode = 'live' | 'simulated' | 'off'
 
-/** How one source stands, as plain data. */
+/** The state of one source, as plain data. */
 export interface SourceState {
     id: string
     label: string
     kind: string
     interval: number
-    /** Whether it is read at all. */
+    /** Whether the engine reads the source. */
     enabled: boolean
-    /** Whether its live read is wanted; false reads its simulation alone. */
+    /** Whether the engine uses the live read of the source. With false, it reads only the simulation. */
     live: boolean
     mode: SourceMode
-    /** Whether the simulation stands in for a live read that failed. */
+    /** Whether the simulation replaces a live read that failed. */
     fallback: boolean
     status: CheckStatus
-    /** When the status was taken. */
+    /** The time when the status started. */
     since?: number
-    /** What each check found in the last read. */
+    /** The result of each check in the last read. */
     results: CheckResult[]
-    /** The slowest answer of each of the last reads, oldest first; a read with no answer leaves a gap as null. */
+    /** The latency of the slowest answer in each of the last reads, oldest first. It is null for a read without an answer. */
     latency: (number | null)[]
-    /** When it was last read, and when it is due again. */
+    /** The time of the last read, and the time of the next one. */
     readAt?: number
     nextAt?: number
-    /** Whether a read is under way. */
+    /** Whether a read is in progress. */
     reading: boolean
-    /** Why the last read failed outright, when it threw. */
+    /** The error of the last read, when the read threw. */
     error?: string
-    /** Its changes of status, oldest first. */
+    /** The changes of the status, oldest first. */
     transitions: StatusChange[]
-    /** Its uptime and latency over the monitor's window. */
+    /** The uptime and the latency in the window of the monitor. */
     summary: StatusSummary
-    /** What its monitor holds, to start one from again. */
+    /** The state of the monitor, from which an app can start a monitor again. */
     monitor: StatusState
-    /** Counts the changes of what it read, so a reader knows when to take its data again. */
+    /** A number that increases with each change of the data. With it, a reader knows when to get the data again. */
     version: number
 }
 
-/** A change of a source's status, raised once. */
+/** An alert for a change of a source's status. The engine makes it one time for each change. */
 export interface SourceAlert {
-    /** Unique among the engine's alerts. */
+    /** The id of the alert. It is unique among the alerts of the engine. */
     id: string
-    /** The source's id and label. */
+    /** The id and the label of the source. */
     source: string
     label: string
     from: CheckStatus
     to: CheckStatus
     at: number
-    /** Why the source is not up, from the check that failed, when one did. */
+    /** The reason that the source is not up, from the check that failed, if there is one. */
     reason?: string
 }
 
-/** Everything the engine holds but the data itself. */
+/** The full state of the engine, without the data of the sources. */
 export interface EngineState {
     sources: SourceState[]
-    /** Newest first. */
+    /** The alerts, newest first. */
     alerts: SourceAlert[]
 }
 
-/** The engine's state with what every source read, to hand to another window. */
+/** The state of the engine with the data of every source, for example to send to another window. */
 export interface EngineSnapshot {
     state: EngineState
     data: Record<string, unknown>
@@ -128,44 +131,49 @@ export interface EngineSnapshot {
 
 export interface SourceEngineOptions extends Pick<StatusMonitorOptions, 'failures' | 'recoveries' | 'window'> {
     sources: readonly Source[]
-    /** How many reads of latency each source keeps. 40 by default. */
+    /** The number of reads for which each source stores the latency. The default is 40. */
     history?: number
-    /** How many alerts are kept. 100 by default. */
+    /** The maximum number of stored alerts. The default is 100. */
     alerts?: number
-    /** The sources that start switched off, by id. */
+    /** The ids of the sources that are off at the start. */
     disabled?: readonly string[]
-    /** The sources that start on their simulation alone, by id. */
+    /** The ids of the sources that use only their simulation at the start. */
     simulated?: readonly string[]
 }
 
 export interface PollOptions {
-    /** Whether the page is hidden, which leaves the sources that ask for it unread. */
+    /** Whether the page is hidden. The engine then does not read the sources with `pauseHidden`. */
     hidden?: boolean
 }
 
 export interface SourceEngine {
-    /** Reads every source that is due at `now`. A read that answers at once is taken before this returns. */
+    /**
+     * Reads every source that is due at `now`. If a read answers immediately, the engine uses its result
+     * before this function returns.
+     */
     poll(now: number, options?: PollOptions): void
-    /** Reads one source now, due or not, unless a read of it is under way. */
+    /** Reads one source now, also when it is not due. It does nothing while a read of the source is in progress. */
     refresh(id: string, now: number): void
-    /** Switches a source on or off; off forgets what it read and its status. */
+    /** Turns a source on or off. Off removes its data and its status. */
     setEnabled(id: string, enabled: boolean): void
-    /** Whether a source's live read is wanted; false reads its simulation alone. */
+    /** Sets whether the engine uses the live read of a source. With false, it reads only the simulation. */
     setLive(id: string, live: boolean): void
-    /** What the engine holds; the same object until something changes. */
+    /** The state of the engine. It is the same object until something changes. */
     state(): EngineState
-    /** What a source last read. */
+    /** The data from the last read of a source. */
     data<T = unknown>(id: string): T | undefined
-    /** Calls `listener` after each change, and returns the call that stops it. */
+    /** Calls `listener` after each change, and returns the function that stops this. */
     subscribe(listener: () => void): () => void
     /**
-     * The state and the sources' data, as plain data. With `known`, each source's version a reader
-     * holds already, the data of a source at that version is left out, so only what changed is sent.
+     * The state and the data of the sources, as plain data. `known` gives the version of each source that a
+     * reader already has. The result then does not include the data of a source with the same version, so the
+     * app sends only the changes.
      */
     snapshot(known?: Readonly<Record<string, number>>): EngineSnapshot
     /**
-     * Takes another engine's snapshot as its own, monitors included, so it can run on from it. A
-     * source the snapshot gives no data for keeps the data it holds when its version is the same.
+     * Replaces the state with the snapshot of another engine, with its monitors, so that this engine can
+     * continue from it. When the snapshot has no data for a source, the source keeps its own data if its
+     * version is the same.
      */
     adopt(snapshot: EngineSnapshot): void
 }
@@ -181,11 +189,12 @@ function reasonOf(results: readonly CheckResult[]): string | undefined {
 }
 
 /**
- * An engine over a list of sources. `poll` reads what is due; each read's answers go through the
- * source's checks, the worst of them is one observation for the source's monitor, and a change of
- * its status is kept in the source's transitions and raised as an alert. The first status a source
- * takes is no alert when it is up. A live read that comes back down, or throws, leaves the source
- * showing its simulation until a later read is better.
+ * Makes an engine for a list of sources. `poll` reads the sources that are due. The answers of each read go
+ * through the checks of the source. The worst result is one observation for the monitor of the source.
+ *
+ * A change of the status goes into the `transitions` of the source, and causes an alert. When the first
+ * status of a source is up, it causes no alert. When a live read throws or gives the status down, the source
+ * shows its simulation until a later read is better.
  */
 export function createSourceEngine(options: SourceEngineOptions): SourceEngine {
     const history = Math.max(1, options.history ?? 40)

@@ -38,11 +38,13 @@ const aliases: Record<string, string> = {
 }
 
 /**
- * Adds a language the highlighter colors in `Code`, `Markdown`'s fences and everything else that
- * highlights, under `name` and any `aliases`. `grammar` is a Shiki language (a TextMate grammar):
- * a function that imports it, such as `() => import('shiki/langs/go.mjs')`, so it loads the
- * first time code in it is drawn, or the grammar itself. Its `name` must be `name` or one of its own
- * aliases. Registering a name again replaces it for code not yet drawn in it.
+ * Adds a language for the highlighter, under `name` and any `aliases`. The highlighter colors it in
+ * `Code`, in the fences of `Markdown` and in every other part with highlighting.
+ *
+ * `grammar` is a Shiki language (a TextMate grammar). It is the grammar itself, or a function that
+ * imports it, such as `() => import('shiki/langs/go.mjs')`. The function runs the first time code in
+ * that language is drawn. The `name` of the grammar must be `name` or one of its own aliases. If you
+ * register a name again, the new grammar applies to code that is not yet drawn in it.
  */
 export function registerLanguage(name: string, grammar: LanguageInput, options: { aliases?: readonly string[] } = {}): void {
     const key = name.toLowerCase()
@@ -198,13 +200,16 @@ function getLanguage(language: string): string | null {
     return aliases[name] ?? null
 }
 
-/** Where highlighted code left off: the grammar's state, and how deep in brackets it is. */
+/** The state at the end of highlighted code: the state of the grammar, and the depth of the brackets. */
 export interface CodeState {
     grammar: GrammarState
     depth: number
 }
 
-/** The highlighter's state after a piece of code: the code's, or for ANSI output the style in force. */
+/**
+ * The state of the highlighter after a piece of code. It is the state of the code, or the current
+ * style for ANSI output.
+ */
 export type HighlightState = CodeState | AnsiStyle
 
 const isCode = (state: HighlightState | undefined): state is CodeState => state !== undefined && 'grammar' in state
@@ -351,7 +356,7 @@ export async function loadHighlighter(language: string) {
     }
 }
 
-/** Whether a language is one the highlighter colors; code in any other is drawn plain. */
+/** Whether the highlighter colors a language. Code in any other language is plain. */
 export function hasLanguage(language: string): boolean {
     return getLanguage(language) !== null
 }

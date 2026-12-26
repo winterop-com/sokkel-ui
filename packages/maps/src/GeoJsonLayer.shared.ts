@@ -5,16 +5,16 @@ import { prepareData, CLASS_PROPERTY, readValue } from './layer.shared'
 import { splitByKind, type GeometryKind } from './geometry'
 import type { MapLegendEntry } from './MapLegend'
 
-/** The feature property each drawn part stores what it is drawn as under: `area`, `line` or `point`. */
+/** The feature property that contains the kind of each drawn part: `area`, `line` or `point`. */
 export const KIND_PROPERTY = '__kind'
 
-/** How much of its color an area's fill carries unless told; its outline carries all of it. */
+/** The default opacity of an area's fill. The outline has the full color. */
 export const GEOJSON_FILL = 0.28
 
 /**
- * A layer's features made ready to draw, each split into one part per kind of geometry it holds
- * (`splitByKind`), every part marked with its kind and its feature's id and class. A feature whose
- * geometry cannot be read is left out and counted.
+ * Prepares the features of a layer for the map. Each feature is split into one part for each kind of geometry
+ * in it (`splitByKind`). Every part contains its kind, and the id and class of its feature. The result does
+ * not include a feature whose geometry is not readable, but counts it.
  */
 export function prepareGeoJson(
     data: FeatureCollection,
@@ -37,9 +37,9 @@ export function prepareGeoJson(
 }
 
 /**
- * A legend line keying what a GeoJSON layer draws in one color, as the map paints it: an area as its
- * light fill inside its outline, a line as a stroke, a point as a dot. Give `fill` and `opacity` when
- * the layer is given them, so the swatch is the wash the map shows.
+ * A legend line for the things that a GeoJSON layer draws in one color, with the same look as on the map. An
+ * area is a light fill in an outline, a line is a stroke, and a point is a dot. If the layer has `fill` and
+ * `opacity`, give the same values here, so that the swatch has the same tint as the map.
  */
 export function geoJsonEntry(label: string, color: string, kind: GeometryKind = 'area', fill = GEOJSON_FILL, opacity = 1): MapLegendEntry {
     const faded = (share: number) => (share >= 1 ? color : `color-mix(in oklab, ${color} ${Math.round(share * 100)}%, var(--card))`)

@@ -15,64 +15,65 @@ import { PAGE_HEADER_PART } from './PageHeader.shared'
 
 export { PAGE_HEADER_PART, PAGE_HEADER_WORDS } from './PageHeader.shared'
 
-/** The words the header says, each with an English default. */
+/** The words of the header, each with an English default. */
 export interface PageHeaderWords {
     back: string
     /** The name of the trail, for assistive technology. */
     trail: string
-    /** The button that holds the `items` the header has no room for. */
+    /** The button for the `items` that do not fit in the header. */
     more: string
-    /** The chevron that opens a split item's related ways. */
+    /** The chevron that opens the related actions of a split item. */
     moreWays: string
 }
 
 export interface PageHeaderProps {
-    /** The page's title: its text, or a part drawn in its place, such as an `InlineEdit` with `variant="title"`. */
+    /** The page's title. It is text, or a part in its place, such as an `InlineEdit` with `variant="title"`. */
     title: ReactNode
-    /** The addressable code, shown under the title unless it is the title. */
+    /** The code that addresses the thing. It shows under the title unless it is the title. */
     code?: string
-    /** A short count beside the title, such as how many rows are loaded. */
+    /** A short count beside the title, such as the number of loaded rows. */
     count?: ReactNode
-    /** A sentence under the title: what the page holds. */
+    /** A sentence under the title that tells what is on the page. */
     description?: ReactNode
     /** Small facts under the title, such as a byline. */
     meta?: ReactNode
     /**
-     * A picture set before the title block and centered on it, such as an avatar, a project's mark
-     * or an album's artwork; after the back button where there is one.
+     * A picture before the title block and centered on it, such as an avatar, a project's mark or
+     * an album's artwork. If there is a back button, the picture is after it.
      */
     aside?: ReactNode
-    /** A part at the start of the actions, before every verb and never folded into More, such as a status chip. */
+    /** A part at the start of the actions, before all the buttons, such as a status chip. It never folds into More. */
     lead?: ReactNode
-    /** Buttons, the primary one last. */
+    /** Buttons, with the primary one last. */
     actions?: ReactNode
     /**
-     * Actions before `actions` that move, from the last, into a More menu when the header has no
-     * room for them, drawn as outline buttons; the actions then take the room the title leaves.
+     * Actions before `actions`, drawn as outline buttons. When the header does not have room for
+     * them, they move into a More menu, the last one first. The actions then take the room that the
+     * title leaves.
      */
     items?: readonly ToolbarItem[]
-    /** The primary action after `items`, drawn filled, that never folds: the item `Toolbar` takes as `primary`. */
+    /** The primary action after `items`, as a filled button that never folds. It is the same item that `Toolbar` takes as `primary`. */
     primary?: ToolbarItem
-    /** Draws `items` and `primary` by their words alone, their icons kept for More. */
+    /** Shows only the words of `items` and `primary`. Their icons show only in More. */
     wordsOnly?: boolean
     /**
-     * The actions take the room the title leaves rather than their own width, for one part in
-     * `actions` that spans it, measures itself and folds what does not fit, such as a `Toolbar`
-     * with `items`. Set by `items`.
+     * Gives the actions the room that the title leaves, and not their own width. Use it for one
+     * part in `actions` that spans this room, measures itself and folds what does not fit, such as
+     * a `Toolbar` with `items`. `items` turns it on.
      */
     actionsFill?: boolean
-    /** The places above this page, the furthest first. */
+    /** The places above this page, with the farthest first. */
     trail?: readonly Crumb[]
     /**
-     * Inside a `Shell` (the default there), states `trail` for the top bar (`useShellTrail`, ending
-     * at the place above this page) rather than drawing it, as the trail lives in the top bar, so a
-     * page never draws a second one; `false` draws it here inside a shell too. Outside one it is
-     * always drawn here.
+     * Inside a `Shell`, where it is the default, gives the `trail` to the top bar and does not draw
+     * it here. It uses `useShellTrail`, and the trail ends at the place above this page. Thus a
+     * page never shows a second trail. `false` draws the trail here, also inside a shell. Outside a
+     * shell, the header always draws it here.
      */
     trailInTop?: boolean
     /** Draws a back button before the title. */
     onBack?: () => void
-    /** Keeps the title to one line, cut short with an ellipsis, rather than wrapping. */
+    /** Keeps the title on one line, cut short with an ellipsis. Without it, the title wraps. */
     singleLine?: boolean
     words?: Partial<PageHeaderWords>
 }
@@ -81,31 +82,32 @@ const COLUMN = ['col-start-1', 'col-start-2', 'col-start-3'] as const
 const ROWS = ['row-span-1', 'row-span-2', 'row-span-3', 'row-span-4', 'row-span-5'] as const
 
 /**
- * A page's title, its code under it in the code face, and its actions at the right with the
- * primary one last. The actions stay on the title's row while the header has room for both, so one
- * compact action keeps its place beside a short title on a phone; a group too wide for that wraps
- * under the title rather than squeezing it.
+ * A page's title, its code under it in the code face, and its actions at the right, with the
+ * primary one last. The actions stay on the title's row while the header has room for both. Thus
+ * one small action stays beside a short title on a phone. A group that is too wide for that wraps
+ * under the title and does not make the title narrower.
  *
- * `items` are actions that give way instead: they stand before `actions` and move, from the last,
- * into a More menu as the header narrows, measured on the header itself, so the title keeps its
- * whole width and the row stays one line. `actionsFill` gives the same room to an app's own
- * measuring part in `actions`: the title takes the width it needs and the actions the rest.
+ * `items` are actions that fold. They are before `actions`, and move into a More menu when the
+ * header becomes narrower, the last one first. The header measures its own width for this, so that
+ * the title keeps its full width and the row stays on one line. `actionsFill` gives the same room
+ * to an app's own part in `actions` that measures itself. The title takes the width that it needs,
+ * and the actions take the rest.
  *
- * The title is the thing's name where it has one and its code otherwise; a code shown as the
- * title is not repeated under it. `description` is a sentence under the title saying what the
- * page holds; `meta` is a line of small facts under that, such as who wrote it and when. `aside`
- * is a picture before all of them, such as an avatar or artwork. `lead` starts the actions with a
- * part that is not a verb, such as the run's status chip, which stays when the items fold. A code
- * cut short says the whole of it on hover.
+ * The title is the thing's name, or its code when it has no name. A code that is the title does not
+ * show again under it. `description` is a sentence under the title that tells what is on the page.
+ * `meta` is a line of small facts under that, such as the author and the date. `aside` is a picture
+ * before all of them, such as an avatar or artwork.
  *
- * A page reached from another can say where it sits: `trail` draws the places above it small over
- * the title, nearest last, each a link back up, and `onBack` draws a back button level with the
- * title, the rest of the header lined up after it. Inside a `Shell` the trail goes to the shell's
- * top bar instead and the header draws none (`trailInTop`, the default there), as the trail lives in
- * the top bar.
+ * `lead` puts a part that is not a button at the start of the actions, such as the run's status
+ * chip. It stays when the items fold. A code that is cut short shows its full text on hover.
  *
- * A long title wraps; `singleLine` keeps it to one line, cut short with the whole of it on hover,
- * as a code standing as the title is by default.
+ * A page that a person reaches from another page can show its place. `trail` shows the places above
+ * it in small text over the title, nearest last, and each is a link back up. `onBack` adds a back
+ * button level with the title, and the rest of the header aligns after it. Inside a `Shell`, the
+ * trail goes to the shell's top bar and the header shows none (`trailInTop`, the default there).
+ *
+ * A long title wraps. `singleLine` keeps it on one line, cut short, with its full text on hover.
+ * This is the default for a code that is the title.
  */
 export function PageHeader({
     title,

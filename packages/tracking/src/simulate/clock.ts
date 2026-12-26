@@ -1,39 +1,44 @@
 /**
- * A simulated clock: a moment that plays on from where it starts at a multiple of real time, and
- * can be paused, moved and sped up. It moves in whole ticks, so every reader sees the same moment
- * until the next tick, and a clock started at the same moment passes the same moments every time.
+ * A simulated clock. Its time starts at a given time and moves at a multiple of real time. An app can pause
+ * it, move it and change its speed.
+ *
+ * The clock moves in full ticks, so all readers get the same time until the next tick. A clock that starts at
+ * the same time goes through the same times each time.
  */
 
 export interface SimClockOptions {
-    /** The simulated moment it starts at, in milliseconds since the epoch. */
+    /** The simulated time at the start, in milliseconds since the epoch. */
     start: number
-    /** How many simulated milliseconds pass in a real one: 1 is live, 30 is half a minute each second. 1 by default. */
+    /**
+     * The number of simulated milliseconds in one real millisecond. 1 is real time, and 30 is half a minute
+     * each second. The default is 1.
+     */
     speed?: number
-    /** Whether it plays from the start; false holds it at `start` until `play`. True by default. */
+    /** Whether the clock plays from the start. With false, it stays at `start` until `play`. The default is true. */
     playing?: boolean
-    /** Real milliseconds between ticks. A second by default. */
+    /** The number of real milliseconds between ticks. The default is one second. */
     tick?: number
-    /** The real clock, in milliseconds; a test hands in its own. */
+    /** The real clock, in milliseconds. A test can give its own. */
     now?: () => number
 }
 
 export interface SimClock {
-    /** The simulated moment as of the last tick, in milliseconds since the epoch: the same until the next tick. */
+    /** The simulated time at the last tick, in milliseconds since the epoch. It stays the same until the next tick. */
     get: () => number
     /**
-     * Calls `listener` after each tick, and after each `seek`, `play`, `pause` and `setSpeed`, and
-     * returns the call that stops it. One timer ticks the clock while it plays and something listens.
+     * Calls `listener` after each tick, and after each `seek`, `play`, `pause` and `setSpeed`. It returns the
+     * function that stops this. One timer moves the clock while the clock plays and has a listener.
      */
     subscribe: (listener: () => void) => () => void
     readonly playing: boolean
     readonly speed: number
-    /** Plays on from the moment it stands at. */
+    /** Continues from the current simulated time. */
     play: () => void
-    /** Holds at the moment it stands at. */
+    /** Stops at the current simulated time. */
     pause: () => void
-    /** Moves to a moment, and plays on from it unless paused. */
+    /** Moves to a time. The clock continues from it, unless it is paused. */
     seek: (time: number) => void
-    /** Changes how fast it plays, from the next tick on. */
+    /** Changes the speed, from the next tick. */
     setSpeed: (speed: number) => void
 }
 
@@ -41,10 +46,10 @@ export interface SimClock {
 const EARLY = 16
 
 /**
- * A clock at `start` that moves on every `tick` by the tick's length times `speed`. It follows the
- * real clock rather than counting its own timer, so a timer the browser slows in a hidden tab
- * leaves it no later: the next tick takes every tick missed with it. Only ticks wholly past are
- * counted, each at the speed it passed at.
+ * Makes a clock at `start` that moves on every `tick` by the length of the tick multiplied by `speed`. It
+ * follows the real clock and does not count its own timer. A browser can slow the timer in a hidden tab, but
+ * the clock does not become late, because the next tick includes all missed ticks. Only complete ticks count,
+ * each at the speed of its own time.
  */
 export function createSimClock(options: SimClockOptions): SimClock {
     const now = options.now ?? (() => performance.now())

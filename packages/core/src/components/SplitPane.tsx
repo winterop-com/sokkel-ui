@@ -21,33 +21,33 @@ import { SPLIT_PANE_PART, clampShare, keepShare, parseShare, shareKey, splitLayo
 
 export { SPLIT_PANE_PART, SPLIT_PANE_WORDS, clampShare, keepShare, keptShare, parseShare, shareKey, splitLayout } from './SplitPane.shared'
 
-/** The words a split says. */
+/** The words of a split. */
 export interface SplitPaneWords {
-    /** The name of the edge between the panes, which drags to resize them. */
+    /** The name of the edge between the panes, which a person drags to resize them. */
     resize: string
 }
 
-/** How a split lays out its two panes: side by side, or one over the other. */
+/** The layout of the two panes in a split: side by side, or one above the other. */
 export type SplitPaneDirection = 'across' | 'down'
 
-/** What a split does once it is narrow: stack its panes one over the other, or show only one of them. */
+/** What a split does when it is narrow: put its panes one above the other, or show only one of them. */
 export type SplitPaneNarrow = 'stack' | 'first' | 'second'
 
-/** What a pane can ask of the split around it, through `useSplitPane`. */
+/** What a pane can learn about the split around it, through `useSplitPane`. */
 export interface SplitPaneState {
     /** Whether the split is narrower than its `narrowBelow`. */
     narrow: boolean
-    /** The pane shown alone, by `only` or while the split is narrow, or null while both are shown. */
+    /** The pane that shows alone, because of `only` or because the split is narrow. Null while both show. */
     alone: 'first' | 'second' | null
-    /** Whether the panes are stacked at their own heights on a phone, the split scrolling as one column. */
+    /** Whether the panes are one above the other at their own heights on a phone, so that the split scrolls as one column. */
     flowing: boolean
 }
 
 const SplitPaneContext = createContext<SplitPaneState | null>(null)
 
 /**
- * The split a pane is drawn in, or null outside one: whether it is narrow and which pane it shows
- * alone, so the pane shown alone can offer a way back to the other.
+ * The split around a pane, or null outside a split. It tells whether the split is narrow and which
+ * pane shows alone. A pane that shows alone can thus have a control that returns to the other pane.
  */
 export function useSplitPane(): SplitPaneState | null {
     return useContext(SplitPaneContext)
@@ -95,28 +95,31 @@ function useRoom() {
 }
 
 export interface SplitPaneProps {
-    /** The pane at the start, or on top. */
+    /** The pane at the start, or at the top. */
     first: ReactNode
-    /** The pane at the end, or underneath. */
+    /** The pane at the end, or at the bottom. */
     second: ReactNode
-    /** `across` sets the panes side by side, `down` one over the other. */
+    /** `across` puts the panes side by side, and `down` puts one above the other. */
     direction?: SplitPaneDirection
-    /** The first pane's share of the split, from 0 to 1, held from outside with `onShareChange`. */
+    /** The first pane's share of the split, from 0 to 1, when the app controls it with `onShareChange`. */
     share?: number
     onShareChange?: (share: number) => void
-    /** The share the first pane starts at and a double click on the edge returns to. */
+    /** The share of the first pane at the start. A double click on the edge returns to it. */
     defaultShare?: number
-    /** The least share the first pane can be given, from 0 to 1. */
+    /** The minimum share of the first pane, from 0 to 1. */
     minShare?: number
-    /** The most share the first pane can be given, from 0 to 1. */
+    /** The maximum share of the first pane, from 0 to 1. */
     maxShare?: number
-    /** Remembers the share under this name in the browser's storage, so it outlasts a reload; unused while `share` holds it. */
+    /**
+     * Keeps the share under this name in the browser's storage, so that it stays after a reload. It
+     * has no effect while `share` controls it.
+     */
     id?: string
-    /** Whether the edge between the panes drags to resize them. */
+    /** Whether a person can drag the edge between the panes to resize them. */
     resizable?: boolean
-    /** What the split does once it is narrow: stacks its panes, or shows only the first or the second. */
+    /** What the split does when it is narrow: put its panes one above the other, or show only the first or the second. */
     narrow?: SplitPaneNarrow
-    /** Shows one pane alone at any width, the other kept as it was, such as an editor while its preview is off. */
+    /** Shows only one pane at any width, and keeps the state of the other. An example is an editor while its preview is hidden. */
     only?: 'first' | 'second'
     /** The width in pixels below which the split is narrow. */
     narrowBelow?: number
@@ -125,29 +128,35 @@ export interface SplitPaneProps {
 }
 
 /**
- * Two panes side by side (`across`) or one over the other (`down`), filling the box they are given,
- * with a rule between them. The edge between them drags to share the room differently, within
- * `minShare` and `maxShare` of the first pane, moves by the arrow keys, and goes back to
- * `defaultShare` on a double click or Enter.
+ * Two panes side by side (`across`) or one above the other (`down`), with a line between them. They
+ * fill their box. A drag on the edge between them changes their sizes, within `minShare` and
+ * `maxShare` of the first pane. The arrow keys also move the edge, and a double click or Enter
+ * returns it to `defaultShare`.
  *
- * Left to itself the split holds its own share from `defaultShare`, and with an `id` remembers it in
- * the browser's storage (in memory where storage is refused); `share` with `onShareChange` holds it
- * from outside, and `resizable={false}` keeps it fixed. A share is a part of the split's length, so
- * the panes keep their proportions as the window resizes.
+ * By default, the split keeps its own share, and starts at `defaultShare`. With an `id`, it keeps the
+ * share in the browser's storage, or in memory where the browser refuses storage. The app can control
+ * the share with `share` and `onShareChange`, and `resizable={false}` makes it fixed. A share is a
+ * part of the split's length, so the panes keep their proportions when the window resizes.
  *
- * Narrower than `narrowBelow` pixels, measured on the split itself rather than the window so it
- * holds in any container, a split across stacks its panes one over the other with the same share
- * of the height (`narrow="stack"`), or shows only the pane `narrow` names, as a phone shows a list
- * or the message opened from it. On a phone a stacked split flows: each pane takes its own height,
- * at least its share of the screen's so a pane that fills its box (a map, an editor) keeps room, and
- * the panes scroll together as one column, the split's own box scrolling where it is held to a
- * height and the page otherwise; the edge does not drag there. `only` shows one pane alone at any width, as a reader turns the
- * other off; the hidden pane stays mounted, so it comes back as it was left. `useSplitPane` tells a
- * pane whether it is shown alone.
+ * The split is narrow when it is narrower than `narrowBelow` pixels. This is the width of the split
+ * itself and not of the window, so it works in any container. A narrow split with `across` puts its
+ * panes one above the other with the same share of the height (`narrow="stack"`). Otherwise it shows
+ * only the pane that `narrow` names, as a phone shows a list or the message that the user opened from
+ * it.
  *
- * What a pane is given as one element fills the pane's height, as a cell of a row does, and each pane
- * scrolls what does not fit in it. The rule between the panes lies where a rule of the first pane's
- * own, such as a column's edge, would fall, so the two are one line.
+ * On a phone, a split with its panes one above the other flows. Each pane has its own height, but not
+ * less than its share of the screen's height. Thus a pane that fills its box (a map, an editor) keeps
+ * its space. The panes scroll together as one column. The box of the split scrolls where it has a
+ * fixed height, and the page scrolls in other cases. The user cannot drag the edge there.
+ *
+ * `only` shows one pane alone at any width, for example when a reader hides the other. The hidden
+ * pane stays mounted, so it returns in the same state. `useSplitPane` tells a pane whether it shows
+ * alone.
+ *
+ * If a pane has one element as its content, that element fills the height of the pane, as in a cell
+ * of a row. Each pane scrolls the content that does not fit. The line between the panes is in the
+ * same place as a line at the edge of the first pane. Thus the two are one line, for example with the
+ * edge of a column.
  */
 export function SplitPane({
     first,

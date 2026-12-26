@@ -34,10 +34,10 @@ export const SIGN_IN_WORDS: SignInWords = {
 /** Where a catalog holds a sign-in page's words. */
 export const SIGN_IN_PART: WordsPart<SignInWords> = { id: 'signIn', words: SIGN_IN_WORDS }
 
-/** The narrowest the brand pane is dragged to, and the room the form keeps beside it. */
+/** The minimum width of the brand pane in a drag, and the space that the form keeps beside it. */
 export const BRAND_MIN = 320
 
-/** Whether the fields the form asks for are filled, so it can be sent. */
+/** Whether the fields that the form asks for are filled, so that the user can submit it. */
 export function signInReady(values: SignInValues, { method, server, optional }: SignInAsks): boolean {
     if (server && values.server.trim() === '') return false
     if (optional === 'credentials') return true
@@ -45,17 +45,23 @@ export function signInReady(values: SignInValues, { method, server, optional }: 
     return values.user.trim() !== '' && (optional === 'password' || values.password !== '')
 }
 
-/** The username kept under `key` in this browser, or empty. */
+/** The username that this browser keeps under `key`, or an empty string. */
 export function rememberedUser(key: string): string {
     return readStored(key) ?? ''
 }
 
-/** Keeps the username under `key` for the next visit; an empty one forgets it. Storage that refuses holds it until the page is left. */
+/**
+ * Keeps the username under `key` for the next visit. An empty username removes it. If the storage
+ * refuses it, the value stays in memory until the user leaves the page.
+ */
 export function rememberUser(key: string, user: string): void {
     writeStored(key, user === '' ? null : user)
 }
 
-/** A brand pane width kept in storage, in whole pixels no narrower than the pane goes, or null when none is kept or it is not a width. */
+/**
+ * The width of the brand pane from storage, in whole pixels and not less than the minimum. It is
+ * null when there is none or when the value is not a width.
+ */
 export function keptWidth(raw: string | null): number | null {
     if (raw === null || raw.trim() === '') return null
     const width = Number(raw)
@@ -66,10 +72,12 @@ export function keptWidth(raw: string | null): number | null {
 export const shown = (error: ReactNode) => error !== undefined && error !== null && error !== false && error !== ''
 
 /**
- * What becomes of a username waiting to be kept since a submit, given the error shown at that
- * submit, whether the form was busy a render ago, and the form now: `keep` once a busy try ends
- * with no error, `drop` once it ends with one or a new error comes, and `wait` otherwise. The form
- * also keeps a waiting username when it is taken off the page, as a good sign-in usually does.
+ * What to do with a username that waits since a submit. It uses the error from that submit, whether
+ * the form was busy one render ago, and the current form. The result is `keep` when a busy try ends
+ * without an error. It is `drop` when the try ends with an error or a new error comes, and `wait`
+ * in other cases.
+ *
+ * The form also keeps a waiting username when it unmounts, as a successful sign-in usually causes.
  */
 export function rememberSettles(
     errorAtSubmit: ReactNode,
@@ -82,18 +90,21 @@ export function rememberSettles(
     return 'wait'
 }
 
-/** The fields the form draws, in order: the server's address when asked, then the credentials unless the app gives its own. */
+/**
+ * The fields of the form, in order. The address of the server is first, when the form asks for it.
+ * Then come the credentials, unless the app gives its own fields.
+ */
 export function signInFields({ method, server, own }: { method: 'password' | 'token'; server: boolean; own: boolean }): SignInField[] {
     const credentials: SignInField[] = own ? [] : method === 'token' ? ['token'] : ['user', 'password']
     return server ? ['server', ...credentials] : credentials
 }
 
-/** The field that takes focus as the form opens: the first one empty, or the first one when all are filled. */
+/** The field that gets the focus when the form opens: the first empty one, or the first one when all are filled. */
 export function openingField(fields: readonly SignInField[], values: SignInValues): SignInField | undefined {
     return fields.find((field) => values[field] === '') ?? fields[0]
 }
 
-/** The field that takes focus when an error comes: the one it is about, else the password or the token. */
+/** The field that gets the focus when an error comes: the field of the error, or else the password or the token. */
 export function refusedField(fields: readonly SignInField[], about?: SignInField): SignInField | undefined {
     if (about !== undefined && fields.includes(about)) return about
     return fields.find((field) => field === 'password' || field === 'token') ?? fields[0]

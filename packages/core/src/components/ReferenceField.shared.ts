@@ -10,7 +10,11 @@ export const REFERENCE_FIELD_WORDS: ReferenceFieldWords = {
     drop: (item) => `Drop to set ${item}`,
 }
 
-/** The field's frame at each size: its height, insets, gap and text, and its buttons at `xs`; on a phone the text is 16px at every size, as the other fields', and `md` and `sm` grow to a finger's height. */
+/**
+ * The field's frame at each size: its height, insets, gap and text, and its buttons at `xs`. On a
+ * phone, the text is 16px at every size, as in the other fields. `md` and `sm` also grow there to a
+ * height for a finger.
+ */
 export const REFERENCE_FIELD_SIZES: Record<FieldSize, string> = {
     md: 'h-(--density-control) gap-1.5 pr-0.5 pl-2 text-base max-md:min-h-finger md:text-sm',
     sm: 'h-(--density-control-sm) gap-1 pr-0.5 pl-2 text-base max-md:min-h-finger md:text-xs',
@@ -29,7 +33,7 @@ export const REFERENCE_FIELD_MESSAGES: WordMessages<ReferenceFieldWords> = {
     drop: 'Drop to set {item}',
 }
 
-/** What a field takes: every kind without `accept`, or those it names. */
+/** Whether a field takes a reference. Without `accept` it takes every kind, otherwise only the kinds in `accept`. */
 export function acceptsReference(reference: Reference, accept: readonly string[] | undefined): boolean {
     return accept === undefined || (reference.kind !== undefined && accept.includes(reference.kind))
 }
@@ -37,9 +41,10 @@ export function acceptsReference(reference: Reference, accept: readonly string[]
 const text = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined)
 
 /**
- * The reference a dragged thing carries: its `value`, or its `value.row` as a listing's rows and an
- * asset grid's tiles carry theirs, when that has an `id`; named by its `label` or `name`, else the
- * drag's label, and of its `kind`, else the drag's. Null for a drag that carries no id.
+ * The reference that a dragged thing carries. It is the drag's `value`, or its `value.row` when
+ * there is one, as for the rows of a listing and the tiles of an asset grid. The name is its
+ * `label` or `name`, or else the drag's label. The kind is its `kind`, or else the drag's. Null for
+ * a drag that carries no `id`.
  */
 export function referenceOf(drag: DragData): Reference | null {
     const value = drag.value

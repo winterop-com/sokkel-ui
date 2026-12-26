@@ -3,36 +3,37 @@ import type { ReactNode } from 'react'
 import { DescriptionList, type Description } from './DescriptionList'
 import { PanelSection } from './SidePanel'
 
-/** One titled block of a detail pane: a sentence, the facts, then anything else it shows. */
+/** One block of a detail pane with a title: a sentence, the facts, then any other content. */
 export interface DetailPaneSection {
     id: string
     title: string
-    /** A sentence over the facts, such as who did what. */
+    /** A sentence above the facts, such as who did what. */
     summary?: ReactNode
-    /** The thing's facts, its terms beside their values. */
+    /** The facts, as terms beside their values. */
     facts?: readonly Description[]
-    /** What follows the facts: a preview, the steps of a run, a change. */
+    /** The content after the facts: a preview, the steps of a run, a change. */
     content?: ReactNode
-    /** Small buttons at the end of the section's heading that act on the whole section. */
+    /** Small buttons at the end of the section's heading, which act on the full section. */
     actions?: ReactNode
 }
 
 export interface DetailPaneProps {
     sections: readonly DetailPaneSection[]
-    /** The verbs for the thing on a line after the sections, such as Download and Rename. */
+    /** The actions for the thing, on a line after the sections, such as Download and Rename. */
     actions?: ReactNode
-    /** How wide each section's term column is: a CSS length, or `auto` for its longest term. */
+    /** The width of the term column in each section: a CSS length, or `auto` for its longest term. */
     termWidth?: string
 }
 
 /**
- * One thing's detail as a side panel's tab holds it, such as the run, the file or the event chosen
- * in the page beside it: titled sections one under the other, each with an optional sentence, its
- * facts as terms beside their values, and whatever else it shows after them (a preview, the steps
- * of a run, a change), then the thing's verbs on a line at the end.
+ * The detail of one thing in the tab of a side panel. The thing is the run, the file or the event
+ * that the user chose in the page beside it, for example. The sections have titles and are one
+ * below the other. Each has an optional sentence and its facts as terms beside their values. Then
+ * comes any other content (a preview, the steps of a run, a change). The actions for the thing are
+ * on a line at the end.
  *
- * Every section takes the panel's width and a rule under it, as `PanelSection` draws, and each
- * section's terms line up in one column.
+ * Every section takes the width of the panel and has a rule below it, as in `PanelSection`. The
+ * terms of each section align in one column.
  */
 export function DetailPane({ sections, actions, termWidth = 'auto' }: DetailPaneProps) {
     return (

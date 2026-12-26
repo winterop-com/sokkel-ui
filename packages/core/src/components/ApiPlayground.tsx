@@ -39,7 +39,7 @@ export interface ApiParam {
     value: string
 }
 
-/** One request as the builder holds it: the method, the path under the base, its parameters and a body for a method that sends one. */
+/** One request in the builder: the method, the path below the base, its parameters, and a body for a method that sends one. */
 export interface ApiRequest {
     method: string
     path: string
@@ -47,50 +47,50 @@ export interface ApiRequest {
     body?: string
 }
 
-/** What a server answered: the status and its words, how long it took and the body as text. */
+/** The answer of a server: the status and its words, the time it took, and the body as text. */
 export interface ApiAnswer {
     status: number
     statusText: string
-    /** Milliseconds from sending to the whole answer. */
+    /** Milliseconds from the start of the request to the full answer. */
     ms: number
     body: string
-    /** The body's language for its colors; `json` when not given. */
+    /** The language of the body, for its colors. The default is `json`. */
     language?: string
 }
 
-/** A request sent and how it went: the answer, or the reason nothing answered. */
+/** A sent request and its result: the answer, or the reason that there is no answer. */
 export interface ApiSent {
     request: ApiRequest
     answer: ApiAnswer | null
     error?: string
 }
 
-/** A request the server offers as a starting point, filled into the builder when chosen and never sent by itself. */
+/** A request that the server offers as a start point. A choice fills the builder, and never sends the request. */
 export interface ApiPreset {
     id: string
     method: string
     path: string
     params?: readonly ApiParam[]
     body?: string
-    /** What it asks for, in a sentence. */
+    /** What the request asks for, in a sentence. */
     description?: string
 }
 
-/** Presets under a heading, such as the server's reads or its operations. */
+/** Presets below a heading, such as the server's reads or its operations. */
 export interface ApiPresetGroup {
     title: string
-    /** A sentence under the heading on what the group's requests answer. */
+    /** A sentence below the heading that tells what the group's requests answer. */
     note?: string
     presets: readonly ApiPreset[]
 }
 
-/** A parameter a path answers to, offered as a chip that adds it. */
+/** A parameter that a path accepts. It shows as a chip that adds the parameter. */
 export interface ApiParamHint {
     name: string
     description?: string
 }
 
-/** The words an API playground says. */
+/** The words of an API playground. */
 export interface ApiPlaygroundWords {
     request: string
     method: string
@@ -98,10 +98,10 @@ export interface ApiPlaygroundWords {
     send: string
     sending: string
     params: string
-    /** Before the chips of the parameters the path answers to. */
+    /** The text before the chips of the parameters that the path accepts. */
     answers: string
     addParam: string
-    /** A parameter row's Remove, by its name, or undefined while it has none. */
+    /** The Remove button of a parameter row, by the parameter's name. The name is undefined while the row has none. */
     removeParam: (name: string | undefined) => string
     paramName: string
     paramValue: string
@@ -109,18 +109,18 @@ export interface ApiPlaygroundWords {
     copyCurl: string
     copied: string
     answer: string
-    /** Before the first request is sent. */
+    /** The text before the first request. */
     nothingSent: string
-    /** A request nothing answered. */
+    /** A request that got no answer. */
     noAnswer: string
-    /** An answer with no body. */
+    /** An answer that has no body. */
     emptyBody: string
-    /** How long an answer took. */
+    /** The time that an answer took. */
     took: (ms: number) => string
     presets: string
-    /** The presets rail's fold button. */
+    /** The fold button of the presets rail. */
     fold: string
-    /** Said with the presets' title on the strip the folded rail is. */
+    /** The text beside the title of the presets on the strip of the folded rail. */
     unfold: string
     resize: string
     history: string
@@ -128,37 +128,40 @@ export interface ApiPlaygroundWords {
 }
 
 export interface ApiPlaygroundProps {
-    /** Sends a request and answers with what came back; a refusal means nothing answered, its message said. */
+    /** Sends a request and returns the answer. A rejection means that there was no answer, and its message shows. */
     send: (request: ApiRequest, signal: AbortSignal) => Promise<ApiAnswer>
-    /** The address the paths are under, for the target line and the curl command. */
+    /** The address above the paths, for the target line and the curl command. */
     base: string
-    /** The methods offered; GET and POST when not given. Only a method other than GET sends a body. */
+    /** The methods that the user can choose. The default is GET and POST. Only a method other than GET sends a body. */
     methods?: readonly string[]
-    /** The server's own requests, grouped, in a rail beside the builder that resizes and folds. */
+    /** The server's own requests in groups, in a rail beside the builder. The user can resize and fold the rail. */
     presets?: readonly ApiPresetGroup[]
-    /** How the presets rail starts and who holds it: folded, its width, whether it resizes; as `FoldingRail` takes them. */
+    /**
+     * The start state of the presets rail and who controls it: folded or not, its width, and whether
+     * it resizes. The values are those of `FoldingRail`.
+     */
     presetsRail?: Pick<
         FoldingRailProps,
         'folded' | 'defaultFolded' | 'onFoldedChange' | 'size' | 'onSizeChange' | 'defaultSize' | 'resizable'
     >
-    /** The parameters a path answers to, offered as chips that add them and completed as a name is typed. */
+    /** The parameters that a path accepts. They show as chips that add them, and complete a name while the user types it. */
     paramHints?: (path: string) => readonly ApiParamHint[]
-    /** The headers every request carries, written into the curl command. */
+    /** The headers of every request, for the curl command. */
     headers?: Readonly<Record<string, string>>
-    /** A sentence under the path, such as what every request carries. */
+    /** A sentence below the path, such as what every request sends. */
     note?: ReactNode
     /**
-     * Buttons after Copy as curl, such as one opening the request in a new tab: a node, or a
-     * function of the request as it would be sent and its whole address.
+     * Buttons after Copy as curl, such as one that opens the request in a new tab. Give a node, or a
+     * function of the request as it goes out and its full address.
      */
     actions?: ReactNode | ((request: ApiRequest, target: string) => ReactNode)
-    /** The request the builder opens with. */
+    /** The request in the builder at the start. */
     defaultRequest?: ApiRequest
-    /** The answer shown when it opens, such as the last one the app kept. */
+    /** The answer that shows at the start, such as the last one that the app kept. */
     defaultSent?: ApiSent
-    /** The requests sent before, newest first, which the app keeps; choosing one fills the builder. */
+    /** The earlier requests, with the newest first, which the app keeps. A choice fills the builder. */
     history?: readonly ApiSent[]
-    /** Hears every request sent and how it went, to keep a history or say it in a status line. */
+    /** Called with every sent request and its result. Use it to keep a history or to show the result in a status line. */
     onSent?: (sent: ApiSent) => void
     className?: string
     words?: Partial<ApiPlaygroundWords>
@@ -167,16 +170,23 @@ export interface ApiPlaygroundProps {
 const START: ApiRequest = { method: 'GET', path: '/', params: [] }
 
 /**
- * Send one request to a server and read exactly what it answers: the method, the path under the
- * server's base, query parameters as rows (with chips for the ones the path answers to) and a body
- * for a method that sends one, edited as JSON in the code editor; Send, the whole target in the
- * code face, Copy as curl and the app's own `actions`. A parameter's name completes from the ones
- * the path answers to. The answer says its status and how long it took over the body, highlighted.
- * The server's own requests stand beside the builder as presets in groups, in a rail that resizes
- * and folds to a strip (`presetsRail`), each filling the builder without sending, and the requests
- * sent before follow the answer, newest first. The app sends: `send` answers with the status, the
- * time and the body, so a fake backend or a real `fetch` both serve. The body's editor is
- * `CodeEditor`, loaded on first use, so an app offering a method with a body installs what it needs.
+ * Sends one request to a server and shows exactly what the server answers. The builder has:
+ *
+ * - the method, and the path below the server's base
+ * - the query parameters as rows, with chips for those that the path accepts
+ * - a body for a method that sends one, as JSON in the code editor
+ * - Send, the full target in the code face, Copy as curl, and the app's own `actions`
+ *
+ * The name of a parameter completes from those that the path accepts. The answer shows its status
+ * and its time above the highlighted body.
+ *
+ * The server's own requests are presets in groups beside the builder. Their rail resizes and folds
+ * to a strip (`presetsRail`). A preset fills the builder and does not send. The earlier requests
+ * follow the answer, with the newest first.
+ *
+ * The app sends the request: `send` returns the status, the time and the body. Thus a fake backend
+ * or a real `fetch` can do the work. The editor of the body is `CodeEditor`, loaded on first use. An
+ * app that offers a method with a body must install what `CodeEditor` needs.
  */
 export function ApiPlayground({
     send,

@@ -28,34 +28,34 @@ export {
     toggleReaction,
 } from './ReactionBar.shared'
 
-/** A reaction to a message: what it is, how many gave it, and whether you are one of them. */
+/** A reaction to a message: what it is, how many people gave it, and whether you are one of them. */
 export interface ChatReaction {
     id: string
     /** An emoji, or an icon. */
     icon: ReactNode
-    /** What the reaction means, said on hover and to a screen reader. */
+    /** What the reaction means. It shows on hover, and a screen reader reads it. */
     label: string
     count: number
     mine?: boolean
 }
 
-/** A quick reaction: the emoji and its name, said on hover and to a screen reader. */
+/** A quick reaction: the emoji and its name. The name shows on hover, and a screen reader reads it. */
 export interface QuickReaction {
     emoji: string
     name: string
 }
 
-/** The words a reaction bar says. */
+/** The words of a reaction bar. */
 export interface ReactionBarWords {
-    /** The bar's name. */
+    /** The name of the bar. */
     label: string
-    /** The more button's name, which opens the full list. */
+    /** The name of the more button, which opens the full list. */
     more: string
-    /** The full list's words. */
+    /** The words of the full list. */
     picker: Partial<EmojiPickerWords>
 }
 
-/** The options the bar hands its full emoji list. */
+/** The options that the bar gives to its full emoji list. */
 export type ReactionPickerOptions = Omit<EmojiPickerProps, 'onSelect' | 'onOpenChange' | 'className' | 'autoFocus' | 'words'>
 
 const QUICK_NAMES = new Map(QUICK_REACTIONS.map((reaction) => [reaction.emoji, reaction.name]))
@@ -64,37 +64,41 @@ const quick = (reaction: string | QuickReaction): QuickReaction =>
     typeof reaction === 'string' ? { emoji: reaction, name: QUICK_NAMES.get(reaction) ?? reaction } : reaction
 
 export interface ReactionBarProps {
-    /** Called with the emoji given, from the row or from the full list, and its English name. */
+    /** Called with the chosen emoji and its English name, from the row or from the full list. */
     onReact: (emoji: string, name: string) => void
-    /** The quick reactions, as emoji or with their names; `QUICK_REACTIONS` by default. */
+    /** The quick reactions, as emoji alone or with their names. The default is `QUICK_REACTIONS`. */
     reactions?: readonly (string | QuickReaction)[]
-    /** The emoji the person has already given, drawn pressed. */
+    /** The emoji that the person already gave. They show as pressed. */
     selected?: readonly string[]
-    /** Offers the more button at the end, which opens the full list of emoji. */
+    /** Adds the more button at the end, which opens the full list of emoji. */
     more?: boolean
-    /** Whether the full list is open, when the app holds it. */
+    /** Whether the full list is open, when the app controls it. */
     moreOpen?: boolean
     defaultMoreOpen?: boolean
     onMoreOpenChange?: (open: boolean) => void
-    /** The full list's options: its recent emoji, skin tone and where it keeps them. */
+    /** The options of the full list: its recent emoji, its skin tone and where it keeps them. */
     picker?: ReactionPickerOptions
-    /** The full list's popover: how far it stands from the bar and its corners, for a bar inside a surface of its own. */
+    /** The popover of the full list: its distance from the bar and its corners, for a bar inside its own surface. */
     pickerPopup?: Pick<EmojiPickerPopoverProps, 'sideOffset' | 'className'>
-    /** `sm` for a bar in a message's hover bar or a tight toolbar. */
+    /** Use `sm` for a bar in the hover bar of a message or in a small toolbar. */
     size?: 'sm' | 'md'
-    /** Draws the bar on a popup's ground, edge and shadow, to float over a video or a message; off inside a popover or a toolbar of its own. */
+    /**
+     * Gives the bar the background, edge and shadow of a popup, to float over a video or a message.
+     * Set it to false inside a popover or a toolbar.
+     */
     framed?: boolean
     className?: string
     words?: Partial<ReactionBarWords>
 }
 
 /**
- * A row of quick reactions as round buttons with the emoji large, and a more button at its end
- * that opens the full `EmojiPicker` in a popover; either way the emoji goes to `onReact`. The ones
- * the person already gave (`selected`) are drawn pressed. It floats over a video or a message on a
- * popup's ground (`framed`), or sits in a toolbar or popover without it; in a narrow room the
- * reactions scroll sideways inside the bar while the more button stays at its end. The arrow keys
- * move between its buttons.
+ * A row of quick reactions as round buttons with large emoji. A more button at the end opens the
+ * full `EmojiPicker` in a popover. In both cases, `onReact` gets the emoji. The reactions that the
+ * person already gave (`selected`) show as pressed.
+ *
+ * With `framed`, the bar floats over a video or a message on the background of a popup. Without it,
+ * the bar is for a toolbar or a popover. In a narrow space, the reactions scroll sideways inside
+ * the bar, and the more button stays at the end. The arrow keys move between the buttons.
  */
 export function ReactionBar({
     onReact,
@@ -182,9 +186,9 @@ export function ReactionBar({
 }
 
 export interface ReactionPopoverProps extends Omit<ReactionBarProps, 'framed' | 'className'> {
-    /** The button that opens the bar; leave it out to open the bar at `anchor` from outside. */
+    /** The button that opens the bar. Leave it out if the app opens the bar at `anchor`. */
     trigger?: ReactElement
-    /** What the bar opens beside, when it is not the trigger. */
+    /** The element that the bar opens beside, when it is not the trigger. */
     anchor?: PopoverContentProps['anchor']
     open?: boolean
     defaultOpen?: boolean
@@ -194,8 +198,8 @@ export interface ReactionPopoverProps extends Omit<ReactionBarProps, 'framed' | 
 }
 
 /**
- * The reaction bar in a popover, as a message's react button opens it: a quick reaction or one
- * picked from the full list goes to `onReact` and closes it.
+ * The reaction bar in a popover, for the react button of a message. A quick reaction, or one from
+ * the full list, goes to `onReact` and closes the popover.
  */
 export function ReactionPopover({
     trigger,
@@ -242,33 +246,33 @@ export function ReactionPopover({
     )
 }
 
-/** The words a row of reactions says. */
+/** The words of a row of reactions. */
 export interface ReactionChipsWords {
-    /** The add-reaction button's name. */
+    /** The name of the add-reaction button. */
     react: string
-    /** A reaction's name with its count. */
+    /** The name of a reaction with its count. */
     count: (label: string, count: number) => string
 }
 
 export interface ReactionChipsProps {
     reactions: readonly ChatReaction[]
-    /** Called with a reaction's id when it is pressed, to add or take back yours. */
+    /** Called with the id of a reaction when the user presses it, to add or remove your reaction. */
     onReact?: (id: string) => void
-    /** Offers the add-reaction button, which opens the reaction bar and its full list; called with the emoji given. */
+    /** Adds the add-reaction button, which opens the reaction bar and its full list. Called with the chosen emoji. */
     onReaction?: (emoji: string, name: string) => void
-    /** Offers the add-reaction button, which the app answers itself; `onReaction` opens the bar instead. */
+    /** Adds the add-reaction button, and the app handles its press. `onReaction` opens the bar instead. */
     onAddReaction?: () => void
-    /** The reaction bar's options: its quick reactions, words and full list. */
+    /** The options of the reaction bar: its quick reactions, words and full list. */
     bar?: Omit<ReactionBarProps, 'onReact' | 'selected' | 'framed' | 'className'>
     className?: string
     words?: Partial<ReactionChipsWords>
 }
 
 /**
- * The reactions under a message or a comment: each emoji with how many gave it, yours marked, a
- * press adding or taking back yours; and a button at the end that opens the reaction bar
- * (`onReaction`) or asks the app (`onAddReaction`). Nothing is drawn while there are no reactions
- * and no way to add one.
+ * The reactions under a message or a comment. Each one shows its emoji and how many people gave it,
+ * and yours have a mark. A press adds or removes yours. A button at the end opens the reaction bar
+ * (`onReaction`) or calls the app (`onAddReaction`). Nothing shows while there are no reactions and
+ * no way to add one.
  */
 export function ReactionChips({ reactions, onReact, onReaction, onAddReaction, bar, className, words: given }: ReactionChipsProps) {
     const words = useWords(REACTION_CHIPS_PART, given)

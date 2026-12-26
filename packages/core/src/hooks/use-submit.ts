@@ -6,44 +6,45 @@ import type { ServerIssue } from '../components/schema/SchemaForm'
 
 export interface SubmitOptions {
     /**
-     * Says whether the form may go, showing what stops it: `useSchemaForm`'s `submit`. A press it
-     * refuses sends nothing.
+     * Returns whether the form can be sent, and shows what stops it, as `submit` of `useSchemaForm` does.
+     * If it returns false, the press sends nothing.
      */
     check?: () => boolean
     /**
-     * Something the send must wait for, such as files still going up or the schema checker still
-     * loading: a press while it is true is held, and goes once it is false. A function is read at
+     * Whether the send must wait, such as for files in upload or for the schema checker to load. A press
+     * during that time is held, and the form is sent when the value is false. The hook reads a function at
      * each press and render, for a form made after the submit, as `() => form.checking`.
      */
     waiting?: boolean | (() => boolean)
-    /** Sends the form; answers what the server refused, at the fields it concerns, or nothing. */
+    /** Sends the form. It returns the issues from the server, at their fields, or nothing. */
     send: () => Promise<readonly ServerIssue[] | void>
 }
 
-/** Where a submit stands. */
+/** The state of a submit. */
 export interface Submit {
-    /** Asks to send: checks, waits for what it must, then sends, once at a time. */
+    /** Requests the send: it waits if necessary, checks, and then sends. Only one send runs at a time. */
     submit: () => void
-    /** Held until what it waits for is done. */
+    /** Whether a press waits for something to complete. */
     held: boolean
-    /** Being sent. */
+    /** Whether the send is in progress. */
     sending: boolean
-    /** Held or being sent: the verb's button shows a spinner and takes no second press. */
+    /** Whether the submit is held or in progress. The button then shows a spinner and accepts no second press. */
     busy: boolean
-    /** What the server refused on the last send, to pass to `useSchemaForm` as `issues`. */
+    /** The issues from the server on the last send. Pass them to `useSchemaForm` as `issues`. */
     issues: readonly ServerIssue[]
-    /** Why the last send failed outright, such as the network; nothing once a send gets through. */
+    /** Why the last send failed completely, such as a network error. It is empty after a send that reaches the server. */
     error: unknown
-    /** Whether the last send was taken. */
+    /** Whether the server accepted the last send. */
     done: boolean
 }
 
 const NONE: readonly ServerIssue[] = []
 
 /**
- * A form's submit from the press to the server's answer: `waiting` holds it until uploads and
- * checks are done, `check` then shows what stops it and refuses the press, a second press while it is held
- * or sent is ignored, and what the server refuses comes back as `issues`, at their fields.
+ * The submit of a form, from the press to the response of the server. `waiting` holds it until uploads and
+ * checks are complete. `check` then shows what stops the form, and can refuse the press. The hook ignores
+ * a second press while the first is held or in progress. The issues from the server come back as `issues`,
+ * at their fields.
  */
 export function useSubmit({ check, waiting = false, send }: SubmitOptions): Submit {
     const [held, setHeld] = useState(false)

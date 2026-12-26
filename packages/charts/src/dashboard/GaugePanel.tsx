@@ -17,32 +17,38 @@ export interface GaugePanelProps {
     title: ReactNode
     info?: ReactNode
     actions?: ReactNode
-    /** Dropdown menu items, behind the panel's more button. */
+    /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
     value: number | null
     min?: number
     max?: number
     thresholds?: readonly Threshold[]
-    /** The arc's color token when there are no thresholds. */
+    /** The color token of the arc when there are no thresholds. */
     color?: string
     unit?: string
     decimals?: number
     format?: (value: number) => string
-    /** A word under the value, such as what it measures. */
+    /** A word below the value, such as the name of the measure. */
     label?: string
     span?: PanelSpan
-    /** The dial's box: `h-32` by default, and `h-28` on a phone. */
+    /** The box of the dial. The default is `h-32`, and `h-28` on a phone. */
     bodyClassName?: string
     loading?: boolean
-    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    /**
+     * The failed and stale states: a failed query with its raw message and Retry, and old figures.
+     * See `PanelStateProps`.
+     */
     error?: boolean | string
     technical?: string
     onRetry?: () => void
     stale?: boolean | string
     file?: string
-    /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
+    /** The expanded panel also fills the screen, as with `fullscreen` of `WindowedPane`. */
     fullscreen?: boolean
-    /** Whether the panel is in its window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
+    /**
+     * Whether the panel is in its window, when the app controls it with `onExpandedChange`. For
+     * example, the app's own menu can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
     words?: Partial<ChartFrameWords>
@@ -50,11 +56,11 @@ export interface GaugePanelProps {
 }
 
 /**
- * A dashboard panel of one reading on an arc from `min` to `max`, filled in the color its
- * thresholds give it, with the thresholds themselves as a thin band outside the arc.
+ * A dashboard panel of one reading on an arc from `min` to `max`. The thresholds set the color of the
+ * arc, and also show as a thin band outside it.
  *
- * On a phone gauges stand two to a row of a `DashboardGrid`, whatever their span short of `full`,
- * each on a shorter body with its figure drawn smaller, so a group of readings is still seen at once.
+ * On a phone, gauges are two in a row of a `DashboardGrid`, for every span except `full`. Each one
+ * has a shorter body and a smaller figure, so that a group of readings stays visible together.
  */
 export function GaugePanel({
     title,

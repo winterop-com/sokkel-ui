@@ -18,39 +18,39 @@ import { DASHBOARD_ARRANGE_PART, arrangedIndex } from './DashboardArrange.shared
 
 export { DASHBOARD_ARRANGE_MESSAGES, DASHBOARD_ARRANGE_PART, DASHBOARD_ARRANGE_WORDS, arrangedIndex } from './DashboardArrange.shared'
 
-/** One panel's place in an arranged dashboard: its key and how wide it is. The order of the list is the order drawn. */
+/** The place of one panel in an arranged dashboard: its key and its width. The order of the list is the order on the screen. */
 export interface DashboardLayoutItem {
     id: string
     span?: PanelSpan
 }
 
-/** A kind of panel the palette offers, dragged onto the grid (or pressed) to add one. */
+/** A kind of panel in the palette. The user drags it onto the grid, or presses it, to add a panel. */
 export interface DashboardWidget {
     id: string
     label: string
     icon?: ReactNode
-    /** How wide a new panel of this kind starts. */
+    /** The width of a new panel of this kind. */
     span?: PanelSpan
 }
 
-/** The words an arranged dashboard says, each with an English default. */
+/** The words of an arranged dashboard, each with an English default. */
 export interface DashboardArrangeWords {
-    /** A panel's grip. */
+    /** The grip of a panel. */
     move: (panel: string) => string
-    /** A panel's size menu. */
+    /** The size menu of a panel. */
     size: (panel: string) => string
     remove: (panel: string) => string
-    /** A panel's configure button. */
+    /** The configure button of a panel. */
     configure: (panel: string) => string
-    /** Each width the size menu offers. */
+    /** Each width in the size menu. */
     spans: Record<PanelSpan, string>
-    /** The palette, for a screen reader. */
+    /** The name of the palette, for a screen reader. */
     palette: string
-    /** A widget in the palette: what pressing it does. */
+    /** The name of a widget in the palette, which tells what a press does. */
     add: (widget: string) => string
-    /** The place after the last panel, while arranging. */
+    /** The place after the last panel, while the user arranges the panels. */
     end: string
-    /** Said once a panel is moved from the keyboard, its new place counted from 1. */
+    /** The announcement after a move of a panel from the keyboard. The new place counts from 1. */
     moved: (panel: string, place: number, count: number) => string
 }
 
@@ -69,25 +69,28 @@ type Carried = { panel: string } | { widget: DashboardWidget } | { end: true }
 export interface DashboardArrangeProps<T extends DashboardLayoutItem> {
     /** The panels in their order, each with its width. */
     layout: readonly T[]
-    /** Hears the layout after a panel is moved, resized or removed, as plain data to keep. */
+    /** Called with the layout after the user moves, resizes or removes a panel. It is plain data that the app can keep. */
     onLayoutChange: (layout: T[]) => void
-    /** Draws a panel: a `DashboardPanel`, a `StatPanel` or a chart panel. Its width comes from the layout. */
+    /** Draws a panel: a `DashboardPanel`, a `StatPanel` or a chart panel. The layout sets its width. */
     renderPanel: (item: T) => ReactNode
-    /** What a panel is called by its grip and its tools. */
+    /** The name of a panel for its grip and its tools. */
     label: (item: T) => string
-    /** Whether the panels are being arranged: a grip, a size and a remove in each head, and the palette. Off, it is a plain dashboard. */
+    /**
+     * Whether the user arranges the panels. Each head then has a grip, a size menu and a remove
+     * button, and the palette shows. When it is off, this is a plain dashboard.
+     */
     arranging?: boolean
-    /** The kinds of panel the palette offers while arranging. */
+    /** The kinds of panel in the palette, while the user arranges the panels. */
     palette?: readonly DashboardWidget[]
-    /** Adds a panel of a widget at `index` in the layout, dropped there or pressed (at the end). */
+    /** Adds a panel for a widget at `index` in the layout. The user drops the widget there, or presses it to add the panel at the end. */
     onAdd?: (widget: DashboardWidget, index: number) => void
-    /** The widths a panel's size menu offers; `false` for none. */
+    /** The widths in the size menu of a panel. With `false` there is no menu. */
     spans?: readonly PanelSpan[] | false
-    /** Whether each panel has a remove button while arranging. */
+    /** Whether each panel has a remove button while the user arranges the panels. */
     removable?: boolean
-    /** Opens a panel's options, such as its title, from a button in its head while arranging. */
+    /** Opens the options of a panel, such as its title. It adds a button to the head of the panel while the user arranges the panels. */
     onConfigure?: (item: T) => void
-    /** Which panels have options to configure; every panel when `onConfigure` is given and this is not. */
+    /** Which panels have options. The default is every panel, when the app gives `onConfigure`. */
     configurable?: (item: T) => boolean
     dense?: boolean
     words?: Partial<DashboardArrangeWords>
@@ -95,16 +98,18 @@ export interface DashboardArrangeProps<T extends DashboardLayoutItem> {
 }
 
 /**
- * A dashboard whose panels the reader arranges. While `arranging`, each panel's head holds a grip
- * that drags it (a finger holds a moment first), a menu of widths and a remove button, with
- * `onConfigure` a button that opens its options, and a line at a panel's side shows where a dragged
- * one lands; with the grip focused, the arrow keys move the panel a place and Space or Enter picks
- * it up. Widgets in the `palette` are dragged onto the grid
- * to add a panel there, or pressed to add one at the end. Every change comes back as the layout,
- * an order of `{ id, span }` to keep, and `onAdd` for a widget dropped in.
+ * A dashboard whose panels the user can arrange. While `arranging`, the head of each panel has a
+ * grip that drags it, a menu of widths and a remove button. With `onConfigure`, it also has a
+ * button that opens its options. A finger must hold the grip for a moment first. A line at the side
+ * of a panel shows where the dragged one lands. When the grip has the focus, the arrow keys move
+ * the panel by a place, and Space or Enter picks it up.
  *
- * Panels are drawn by the app with `renderPanel`; the library's panels draw the tools in their
- * heads by themselves, and an app's own head draws them with `PanelTools`.
+ * The user drags a widget from the `palette` onto the grid to add a panel there, or presses it to
+ * add one at the end. The app gets every change as the layout, an ordered list of `{ id, span }` to
+ * keep, and gets `onAdd` for a new widget.
+ *
+ * The app draws the panels with `renderPanel`. The library's panels draw the tools in their heads
+ * automatically, and an app's own head draws them with `PanelTools`.
  */
 export function DashboardArrange<T extends DashboardLayoutItem>({
     layout,

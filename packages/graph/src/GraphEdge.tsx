@@ -20,37 +20,41 @@ import { useStatus } from '@winterop-com/sokkel-ui/StatusProvider'
 import { GraphBendContext, GraphEditingContext } from './context'
 import { edgePath, midpointOf, type GraphPoint, type GraphRouting } from './layout'
 
-/** What a graph edge carries: elk's route once it has one, and how the edge is drawn. */
+/** The data of a graph edge: the route from elk, when there is one, and the look of the edge. */
 export interface GraphEdgeData extends Record<string, unknown> {
     points?: GraphPoint[]
-    /** How the route is drawn, as elk was asked to route it: `orthogonal` when left out. */
+    /** How the edge draws its route, the same as the routing that elk got. The default is `orthogonal`. */
     routing?: GraphRouting
     labelAt?: GraphPoint
     label?: string
-    /** `quiet` is dashed, for a way not taken yet; `strong` is drawn darker, for the way in use. A chosen edge is drawn in the foreground. */
+    /**
+     * The strength of the line. `quiet` is dashed, for a path that is not taken yet. `strong` is darker, for
+     * the path in use. A chosen edge has the foreground color.
+     */
     tone?: 'plain' | 'quiet' | 'strong'
-    /** A state whose hue the line takes, mixed well toward the resting stroke: the state its source settled in. */
+    /** A state whose hue the line gets, mixed strongly toward the normal line color. It is the final state of the source. */
     tint?: Status | (string & {})
     /**
-     * What travels the edge now: `flowing` dashes moving toward the target, `lit` the same stroke
-     * standing still (for reduced motion), `pulse` one brighter handover that settles.
+     * The movement on the edge now. `flowing` shows dashes that move toward the target. `lit` is the same
+     * line without movement, for reduced motion. `pulse` is one brighter pulse to the target, which then
+     * stops.
      */
     motion?: GraphEdgeMotion
-    /** Draws the line dashed, apart from its tone; left out, a `quiet` edge is dashed. */
+    /** Makes the line dashed, independent of its tone. By default, only a `quiet` edge is dashed. */
     dashed?: boolean
-    /** An arrowhead at the target end. */
+    /** Shows an arrowhead at the target end. */
     arrow?: boolean
-    /** The edge leaves and returns to one node, drawn as a loop beside it. */
+    /** The edge starts and ends at the same node. It shows as a loop beside the node. */
     loop?: boolean
 }
 
-/** What travels an edge now. */
+/** The movement on an edge. */
 export type GraphEdgeMotion = 'flowing' | 'lit' | 'pulse'
 
 /** The stroke of an edge data travels: the ink, over whatever it carries. */
 const MOVING = 'color-mix(in oklab, var(--foreground) 75%, var(--graph-edge))'
 
-/** The edge kind React Flow draws a graph edge for. */
+/** The edge kind for which React Flow draws a graph edge. */
 export type GraphEdgeKind = Edge<GraphEdgeData, 'graph'>
 
 const ARROW = 7
@@ -96,10 +100,10 @@ function loopOf(sx: number, sy: number, tx: number, ty: number, down: boolean): 
 export type GraphEdgeProps = EdgeProps<GraphEdgeKind>
 
 /**
- * One edge, along the route elk gave it, or a stepped line between the two handles until elk has
- * answered. A label sits where elk made room for it, or at the middle of the line. On a canvas
- * whose editing takes `onInsert`, an unlabeled edge shows an add button at its middle while it is
- * hovered or chosen.
+ * One edge, along the route from elk. Until elk gives the route, it is a stepped line between the two
+ * handles. A label is in the space that elk made for it, or at the middle of the line. On a canvas whose
+ * `editing` has `onInsert`, an edge without a label shows an add button at its middle while it is hovered or
+ * chosen.
  */
 export function GraphEdge({
     id,

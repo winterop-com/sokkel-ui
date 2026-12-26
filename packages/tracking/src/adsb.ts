@@ -14,11 +14,11 @@
  */
 import { FOOT, KNOT, type Track, type TrackAffiliation, type TrackClassifier, type TrackProperties } from './track'
 
-/** One aircraft in a readsb-shaped answer; only the fields read here are named. */
+/** One aircraft in an answer with the shape of readsb. The type has only the fields that this module reads. */
 export interface ReadsbAircraft {
-    /** The 24-bit ICAO address in hex; a `~` before it marks an address that is not ICAO's. */
+    /** The 24-bit ICAO address in hex. A `~` before it marks an address that is not from ICAO. */
     hex: string
-    /** The callsign, padded with spaces. */
+    /** The callsign, with spaces at the end to a fixed length. */
     flight?: string
     /** The registration. */
     r?: string
@@ -34,9 +34,9 @@ export interface ReadsbAircraft {
     alt_geom?: number
     /** Ground speed in knots. */
     gs?: number
-    /** Track over ground, in degrees true. */
+    /** The track over ground, in degrees from true north. */
     track?: number
-    /** Heading, in degrees true. */
+    /** The heading, in degrees from true north. */
     true_heading?: number
     /** Barometric rate of climb, in feet per minute. */
     baro_rate?: number
@@ -46,16 +46,16 @@ export interface ReadsbAircraft {
     emergency?: string
     /** The emitter category, such as `A3`. */
     category?: string
-    /** Seconds since the position was last updated. */
+    /** The number of seconds since the last update of the position. */
     seen_pos?: number
-    /** Seconds since any message was last received. */
+    /** The number of seconds since the last message of any type. */
     seen?: number
     [field: string]: unknown
 }
 
-/** A readsb-shaped answer: `ac` from the v2 APIs, `aircraft` in the file readsb writes. */
+/** An answer with the shape of readsb. `ac` is from the v2 APIs, and `aircraft` is in the file that readsb writes. */
 export interface ReadsbResponse {
-    /** When the answer was made: milliseconds since the epoch from the v2 APIs, seconds in the file. */
+    /** The time of the answer since the epoch. It is in milliseconds from the v2 APIs, and in seconds in the file. */
     now?: number
     ac?: ReadsbAircraft[] | null
     aircraft?: ReadsbAircraft[] | null
@@ -84,7 +84,7 @@ export type OpenSkyState = [
     category?: number,
 ]
 
-/** OpenSky's answer to `/api/states/all`; `states` is null when no aircraft matched. */
+/** OpenSky's answer to `/api/states/all`. `states` is null when no aircraft matched. */
 export interface OpenSkyResponse {
     /** Seconds since the epoch. */
     time: number
@@ -92,9 +92,12 @@ export interface OpenSkyResponse {
 }
 
 export interface FlightOptions {
-    /** Gives each aircraft its affiliation from its callsign, address or the rest; `unknown` when it gives none. */
+    /**
+     * Gives the affiliation of each aircraft from its callsign, address or other data. When it gives none,
+     * the affiliation is `unknown`.
+     */
     classify?: TrackClassifier
-    /** The track's `source`; `adsb` for readsb's shape and `opensky` for OpenSky's by default. */
+    /** The `source` of the track. The default is `adsb` for the shape of readsb, and `opensky` for that of OpenSky. */
     source?: string
 }
 
@@ -117,7 +120,7 @@ function milliseconds(now: number | undefined): number | undefined {
     return now < 1e11 ? now * 1000 : now
 }
 
-/** The aircraft of a readsb-shaped answer as tracks, skipping any without a position. */
+/** Changes the aircraft of an answer with the shape of readsb into tracks. It ignores aircraft without a position. */
 export function parseReadsb(response: ReadsbResponse, options: FlightOptions = {}): Track[] {
     const rows = response.ac ?? response.aircraft ?? []
     const now = milliseconds(response.now)
@@ -161,7 +164,7 @@ export function parseReadsb(response: ReadsbResponse, options: FlightOptions = {
     return tracks
 }
 
-/** The aircraft of an OpenSky `/api/states/all` answer as tracks, skipping any without a position. */
+/** Changes the aircraft of an OpenSky `/api/states/all` answer into tracks. It ignores aircraft without a position. */
 export function parseOpenSky(response: OpenSkyResponse, options: FlightOptions = {}): Track[] {
     const tracks: Track[] = []
     for (const state of response.states ?? []) {
@@ -202,22 +205,25 @@ export function parseOpenSky(response: OpenSkyResponse, options: FlightOptions =
     return tracks
 }
 
-/** Aircraft as tracks from either shape, told apart by OpenSky's `states` and readsb's `ac` or `aircraft`. */
+/** Changes aircraft of either shape into tracks. It identifies OpenSky by `states`, and readsb by `ac` or `aircraft`. */
 export function parseFlights(response: ReadsbResponse | OpenSkyResponse, options: FlightOptions = {}): Track[] {
     if ('states' in response) return parseOpenSky(response as OpenSkyResponse, options)
     return parseReadsb(response as ReadsbResponse, options)
 }
 
-/** Where an aircraft flies by its altitude: on the ground, low (below 10,000 ft), medium (to 25,000 ft) or high. */
+/** The altitude band of an aircraft: on the ground, low (below 10,000 ft), medium (up to 25,000 ft) or high. */
 export type AltitudeBand = 'ground' | 'low' | 'medium' | 'high'
 
-/** Every altitude band, from the ground up. */
+/** All altitude bands, from the ground up. */
 export const ALTITUDE_BANDS: readonly AltitudeBand[] = ['ground', 'low', 'medium', 'high']
 
-/** Where the medium and high bands start, in meters: 10,000 and 25,000 feet. */
+/** The start of the medium and high bands, in meters. They are 10,000 and 25,000 feet. */
 export const ALTITUDE_BREAKS: Readonly<Record<'medium' | 'high', number>> = { medium: 10_000 * FOOT, high: 25_000 * FOOT }
 
-/** The band an aircraft flies in: `ground` when a feed says it is on the ground; undefined when its altitude is not known. */
+/**
+ * The altitude band of an aircraft. It is `ground` when a feed says that the aircraft is on the ground, and
+ * undefined when the altitude is not known.
+ */
 export function altitudeBand(track: Pick<Track, 'altitude' | 'properties'>): AltitudeBand | undefined {
     if (track.properties?.onGround === true) return 'ground'
     const altitude = track.altitude
@@ -227,13 +233,19 @@ export function altitudeBand(track: Pick<Track, 'altitude' | 'properties'>): Alt
     return altitude < ALTITUDE_BREAKS.high ? 'medium' : 'high'
 }
 
-/** Whether an aircraft climbs, holds its level or descends. */
+/** Whether an aircraft climbs, stays level or descends. */
 export type VerticalTrend = 'climbing' | 'level' | 'descending'
 
-/** The vertical rate, in meters per second, past which an aircraft climbs or descends: about 300 feet a minute. */
+/**
+ * The vertical rate, in meters per second, above which an aircraft climbs or descends. It is approximately
+ * 300 feet per minute.
+ */
 export const LEVEL_RATE = (300 * FOOT) / 60
 
-/** Whether an aircraft climbs, holds its level or descends, by the `verticalRate` a reader keeps; undefined on the ground or without one. */
+/**
+ * Whether an aircraft climbs, stays level or descends, from the `verticalRate` in its properties. It is
+ * undefined on the ground, or without a rate.
+ */
 export function verticalTrend(track: Pick<Track, 'properties'>): VerticalTrend | undefined {
     const rate = track.properties?.verticalRate
     if (track.properties?.onGround === true || !finite(rate)) return undefined

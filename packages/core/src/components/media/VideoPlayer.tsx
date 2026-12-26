@@ -81,27 +81,27 @@ export type { VideoError, VideoErrorKind, VideoSource, VideoSourceAttach, VideoS
 export type { VideoStats } from './video-stats'
 export type { CaptionBackground, CaptionColor, CaptionEdge, CaptionSettings, CaptionStyle } from './captions'
 
-/** One text track the player offers. */
+/** One text track of the player. */
 export interface VideoTrack {
     src: string
     label: string
     /** The track's language, as a BCP 47 tag. */
     lang?: string
     kind?: 'subtitles' | 'captions'
-    /** Whether it is shown when the video loads. At most one should be. */
+    /** Whether the track shows when the video loads. Set it on no more than one track. */
     default?: boolean
 }
 
-/** One rendition the viewer may pick, such as Auto or 720p. */
+/** One rendition that the viewer can choose, such as Auto or 720p. */
 export interface VideoQuality {
     value: string
-    /** What the menu and its button say: `720p`, `Auto`. */
+    /** The text in the menu and on its button: `720p`, `Auto`. */
     label: string
-    /** A second word in the menu, such as the rendition's bitrate or what Auto plays now. */
+    /** A second text in the menu, such as the rendition's bitrate or the current rendition of Auto. */
     detail?: string
 }
 
-/** The words the player says, each with an English default. */
+/** The words of the player, each with an English default. */
 export interface VideoPlayerWords {
     play: string
     pause: string
@@ -112,11 +112,11 @@ export interface VideoPlayerWords {
     speed: string
     /** The quality menu's name. */
     quality: string
-    /** The menu a narrow player keeps its speed and quality in. */
+    /** The menu that has the speed and the quality in a narrow player. */
     more: string
     captions: string
     captionsOff: string
-    /** The captions menu's settings, each a submenu. */
+    /** The settings in the captions menu, each with a submenu. */
     captionSize: string
     captionColor: string
     captionBackground: string
@@ -130,45 +130,46 @@ export interface VideoPlayerWords {
     exitFullscreen: string
     back: string
     forward: string
-    /** Said over the picture while it tries again after a stall or an error. */
+    /** The text over the picture while the player tries again after a stall or an error. */
     retrying: string
-    /** Said over the picture once its tries are spent. */
+    /** The text over the picture after all the tries have failed. */
     failed: string
-    /** Said over the picture when the browser cannot play the source at all. */
+    /** The text over the picture when the browser cannot play the source. */
     unsupported: string
     retry: string
-    /** Said where the position would be, on a live feed. */
+    /** The text in place of the position on a live feed. */
     live: string
 }
 
-/** What an app does to a player from outside, as its own shortcuts and controls drive it. */
+/** The functions of a player that an app can call, such as from its own shortcuts and controls. */
 export interface VideoPlayerHandle {
-    /** Plays; asked before there is media, as while the app still makes or fetches it, it plays once the media comes. */
+    /** Plays the video. If there is no media yet, for example while the app makes or fetches it, playback starts when the media arrives. */
     play: () => void
     pause: () => void
-    /** Plays when paused and pauses when playing. */
+    /** Plays when the video is paused, and pauses when it plays. */
     toggle: () => void
-    /** Whether it is playing. */
+    /** Whether the video plays. */
     playing: () => boolean
-    /** Where it is, in seconds. */
+    /** The current position, in seconds. */
     time: () => number
-    /** Moves to a second, within the video's length, held until the media can take it. */
+    /** Moves to a second in the video, limited to its length. The player keeps the request until the media can seek. */
     seekTo: (seconds: number) => void
-    /** Moves by a number of seconds, back when negative. */
+    /** Moves by a number of seconds. A negative number moves back. */
     seekBy: (seconds: number) => void
     /** The volume, from 0 to 1. */
     volume: () => number
-    /** Sets the volume, from 0 to 1, unmuting above 0. */
+    /** Sets the volume, from 0 to 1. A level above 0 also turns off mute. */
     setVolume: (level: number) => void
     toggleMute: () => void
     toggleFullscreen: () => void
-    /** Loads the media again where it was and plays, as the Retry button does. */
+    /** Loads the media again at the last position and plays it, as the Retry button does. */
     retry: () => void
     focus: () => void
     /**
-     * How it is playing now: the picture's size, what is buffered ahead, the frames dropped, and
-     * what the source's engine knows (bandwidth, the rendition and its bitrate), for a stats
-     * overlay; `useVideoStats` reads it once a second.
+     * The current stats of the playback, for a stats overlay. They are the picture's size, the
+     * buffer after the playhead and the dropped frames. They also have the information of the
+     * source's engine: the bandwidth, the rendition and its bitrate. `useVideoStats` reads them
+     * once each second.
      */
     stats: () => VideoStats | null
 }
@@ -194,141 +195,153 @@ const ON_PICTURE =
     'text-terminal-foreground hover:bg-terminal-foreground/15 hover:text-terminal-foreground dark:hover:bg-terminal-foreground/15 aria-expanded:bg-terminal-foreground/15 aria-expanded:text-terminal-foreground'
 
 export interface VideoPlayerProps {
-    /** The video's URL. Give `source` instead for media an engine feeds, such as an HTTP live stream. */
+    /** The video's URL. For media from an engine, such as an HTTP live stream, use `source`. */
     src?: string
-    /** What feeds the element in place of `src`, such as `hlsSource` from the media package. */
+    /** The source of the media, in place of `src`, such as `hlsSource` from the media package. */
     source?: VideoSource
-    /** What is playing, shown at the controls' left. */
+    /** The title of the video, at the left of the controls. */
     title?: ReactNode
-    /** A picture shown until the first frame is ready. */
+    /** A picture that shows until the first frame is ready. */
     poster?: string
     tracks?: readonly VideoTrack[]
     /**
-     * Fetches the media and its tracks with CORS, as the `<video>` element's `crossorigin`: needed for
-     * captions served from another origin, whose server must then allow it, and the media's too.
-     * `use-credentials` sends the viewer's cookies with each request.
+     * Fetches the media and its tracks with CORS, like the `crossorigin` of the `<video>` element.
+     * Captions from another origin need it. The server of the captions and that of the media must
+     * then permit it. `use-credentials` sends the viewer's cookies with each request.
      */
     crossOrigin?: 'anonymous' | 'use-credentials'
     /**
-     * How captions look until the viewer chooses otherwise in the captions menu: words on the
-     * picture, outlined, with no box, at the usual size, unless given here, such as `{ size: 0.5 }`
-     * for half of it.
+     * The look of captions until the viewer makes a choice in the captions menu. The default is
+     * outlined words on the picture, with no box, at the usual size. For example, `{ size: 0.5 }`
+     * makes them half as large.
      */
     captionDefaults?: Partial<CaptionStyle>
     /**
-     * Where the viewer's caption settings and chosen track are kept: a store the app holds (made
-     * with `createStore`, or its own over a settings file), so every player and the app's own
-     * settings share them. By default they are kept in `localStorage` under `CAPTIONS_KEY` and the
+     * The store for the viewer's caption settings and chosen track. The app makes it with
+     * `createStore`, or gives its own store for a settings file. Then every player and the app's
+     * own settings share the values. The default is `localStorage` under `CAPTIONS_KEY` and the
      * app's prefix (`useStored`).
      */
     captionStore?: Store<Partial<CaptionSettings>>
-    /** The playback speeds offered, as multiples of normal speed: `MEDIA_RATES` by default. */
+    /** The playback speeds in the menu, as multiples of normal speed. The default is `MEDIA_RATES`. */
     rates?: readonly number[]
     /**
-     * The speed each new media starts at, as a multiple of normal speed, such as the viewer's last
-     * choice kept by the app: 1 by default. A new value is taken at once.
+     * The speed at the start of each new media, as a multiple of normal speed, such as the viewer's
+     * last choice that the app kept. The default is 1. A new value applies immediately.
      */
     defaultRate?: number
-    /** The viewer chose a speed in the speed menu: for keeping it, as the next video's `defaultRate`. */
+    /** Called when the viewer chooses a speed in the speed menu. Use it to keep the speed as the `defaultRate` of the next video. */
     onRateChange?: (rate: number) => void
     /**
-     * The renditions the viewer may pick among, such as Auto, 1080p and 720p: a menu after the speed,
-     * closing on a choice, whose button says the chosen one. The app plays the one chosen, as a new
-     * `source` or `src` with `startAt` where it was.
+     * The renditions that the viewer can choose from, such as Auto, 1080p and 720p. They are in a
+     * menu after the speed, which closes after a choice, and its button shows the current choice.
+     * The app plays the chosen rendition: it gives a new `source` or `src`, with `startAt` at the
+     * last position.
      */
     qualities?: readonly VideoQuality[]
-    /** The `value` of the rendition chosen. */
+    /** The `value` of the chosen rendition. */
     quality?: string
     onQualityChange?: (quality: string) => void
     /**
-     * A live feed, such as a camera's, which has no length to seek along: the controls say Live
-     * where the position would be, and leave out the skips, the speed, pause and the arrow keys' seek.
-     * Only the app turns it on: a live stream it does not mark keeps a player's controls, which can
-     * pause it and seek its window.
+     * A live feed, such as that of a camera, which has no length to seek in. The controls show Live
+     * in place of the position. They do not have the skips, the speed, pause and the seek of the
+     * arrow keys. Only the app turns it on. A live stream without it keeps the usual controls,
+     * which can pause it and seek in its window.
      */
     live?: boolean
     autoPlay?: boolean
     loop?: boolean
-    /** Start muted. */
+    /** Starts muted. */
     muted?: boolean
     preload?: 'none' | 'metadata' | 'auto'
     /**
-     * Where to start, in seconds, as when resuming: taken when the media has its length, for each
-     * new `src` or `source`. To move it after that, use the handle's `seekTo`.
+     * The start position in seconds, for example to resume a video. The player uses it when the
+     * media has its length, for each new `src` or `source`. To move the video after that, use
+     * `seekTo` of the handle.
      */
     startAt?: number
-    /** Where it is, in seconds, as it plays and after each seek: for keeping one's place. */
+    /** Called with the position in seconds during playback and after each seek. Use it to keep the viewer's place. */
     onTime?: (seconds: number) => void
     /**
-     * It started or stopped playing, however it was asked (its controls, the handle, another sound
-     * starting, the end), as a server encoding ahead is told to stop on a pause. Told once per
-     * change, never as it unmounts, and not for a try that loads the media again.
+     * Called when the video starts or stops playing, from any cause: its controls, the handle, the
+     * start of another sound, or the end. For example, an app can stop a server's encoder on a
+     * pause. It is called once for each change, but never on unmount, and not for a try that loads
+     * the media again.
      */
     onPlayingChange?: (playing: boolean) => void
-    /** It played to the end. */
+    /** Called when the video has played to the end. */
     onEnded?: () => void
-    /** An error it met: `fatal` once it has given up and says so over the picture, otherwise it is trying again. */
+    /**
+     * Called with an error of the video. The error is `fatal` when the player has stopped its tries
+     * and shows the failure over the picture. Otherwise, the player tries again.
+     */
     onError?: (error: VideoError) => void
     onFullscreenChange?: (fullscreen: boolean) => void
     /**
-     * How many times it tries again after a stall or an error before it says it failed: it waits a
-     * second before the first try and twice as long before each next, and loads the media again
-     * where it was. Media the browser cannot play is said at once.
+     * The number of new tries after a stall or an error before the player shows a failure. The
+     * player waits one second before the first try, and twice as long before each next one. It
+     * loads the media again at the last position. For media that the browser cannot play, it shows
+     * the failure immediately.
      */
     retries?: number
     /**
-     * How long the playhead may stand while playing before it counts as a stall, in milliseconds:
-     * waiting for data, or a seek that does not land.
+     * The time that the playhead can be at the same position during playback before it is a stall,
+     * in milliseconds. The cause is a wait for data, or a seek that does not complete.
      */
     stallAfter?: number
     /**
-     * What the app draws over the picture, such as `VideoStatsOverlay` in its top corner, or
-     * `ChapterBadge` and `LowerThird` from the presentation package, which place themselves at the upper
-     * right and the lower left: kept over the picture in full screen, and pressed without playing or
-     * pausing the video. It stays over a `cover`, and one taller than the picture scrolls. Whatever
-     * sits at the bottom keeps above `--video-bottom-held`, the height the player's own drawing holds
-     * there: the controls while they show, and two lines of captions while a track is on.
+     * The app's content over the picture, which stays there in full screen. Examples are
+     * `VideoStatsOverlay` in its top corner, or `ChapterBadge` and `LowerThird` from the
+     * presentation package, which go to the upper right and the lower left. A press on it does not
+     * play or pause the video. It stays over a `cover`, and it scrolls when it is taller than the
+     * picture.
+     *
+     * Content at the bottom stays above `--video-bottom-held`. The player's own content uses that
+     * height: the controls while they show, and two lines of captions while a track is on.
      */
     overlay?: ReactNode
     /**
-     * What the app draws on the picture itself, such as `DetectionOverlay`: laid over the area the
-     * video is drawn in (inside any bars a picture of another shape leaves), under the controls and
-     * kept in full screen. What it holds reads the video through `useVideoPicture` and its time
-     * through `useVideoTime`, from `components/media/video-picture`; only what it makes pressable
-     * takes the pointer, so a press elsewhere on the picture still plays or pauses.
+     * The app's content on the picture itself, such as `DetectionOverlay`. It is over the area of
+     * the video, inside the bars that a picture of a different shape leaves. It is under the
+     * controls, and it stays in full screen. Its content gets the video through `useVideoPicture`
+     * and the time through `useVideoTime`, from `components/media/video-picture`. Only the parts
+     * that the content makes pressable take the pointer, so that a press elsewhere on the picture
+     * still plays or pauses.
      */
     picture?: ReactNode
     /**
-     * What the app draws over the whole picture, such as `UpNext` from the media package once the
-     * video has ended: centered on the picture dimmed behind it, kept in full screen. While it
-     * stands the controls are hidden and out of reach and the player answers no keys of its own,
-     * so the cover's own buttons are what the viewer does next.
+     * The app's content over the full picture, such as `UpNext` from the media package after the
+     * video has ended. It is centered over the dimmed picture and stays in full screen. While it
+     * shows, the controls are hidden and disabled, and the player does not use its own keys. Thus
+     * the viewer continues with the buttons of the cover.
      */
     cover?: ReactNode
     /**
-     * The app's own buttons in the controls, before full screen, such as theater mode:
-     * `TransportButton`s with `tone="overlay"` and `size="md"`, drawn as the player's own. Like the
-     * speed and the quality they show where the controls have room, from a player of medium width.
+     * The app's own buttons in the controls, before full screen, such as theater mode. Use
+     * `TransportButton`s with `tone="overlay"` and `size="md"`, which look like the player's own.
+     * Like the speed and the quality, they show when the controls have room, from a player of
+     * medium width.
      */
     actions?: ReactNode
-    /** Show the controls before the video is first played; otherwise only the play button is drawn until then. */
+    /** Shows the controls before the video first plays. Without it, only the play button shows until then. */
     defaultControlsVisible?: boolean
-    /** How long the controls stay after the pointer stops while playing, in milliseconds. */
+    /** The time that the controls stay after the pointer stops during playback, in milliseconds. */
     hideAfter?: number
     /**
-     * Whether its sound pauses the other sounds the library plays, and another starting pauses it.
-     * Only a video that is heard takes the sound: a muted one, such as a preview, never stops the music.
+     * Whether its sound pauses the other sounds of the library, and the start of another sound
+     * pauses this one. Only a video that a person can hear takes the sound. Thus a muted one, such
+     * as a preview, never stops the music.
      */
     exclusive?: boolean
     /**
-     * Whether it answers keys itself while focused. Off, an app's own shortcuts drive it through
-     * the handle on `ref`, and every key goes on to them.
+     * Whether the player uses keys itself while it has the focus. When it is off, the app's own
+     * shortcuts control it through the handle on `ref`, and all keys go to them.
      */
     keys?: boolean
     words?: Partial<VideoPlayerWords>
-    /** Play, pause, seek, the volume and fullscreen, for an app's own shortcuts and controls. */
+    /** The handle for play, pause, seek, the volume and full screen, for an app's own shortcuts and controls. */
     ref?: Ref<VideoPlayerHandle>
-    /** The `<video>` element, for whatever the screen around the player needs from it. */
+    /** The `<video>` element, for other parts of the screen that need it. */
     videoRef?: Ref<HTMLVideoElement>
     className?: string
 }
@@ -384,42 +397,55 @@ function useCaptionChoice(store: Store<Partial<CaptionSettings>> | undefined): [
 }
 
 /**
- * A video with the library's controls over it: play and pause, a seek bar with what has loaded,
- * the time, volume, playback speed, captions, picture in picture and fullscreen.
+ * A video with the library's controls over it. The controls are play and pause, a seek bar with the
+ * loaded ranges, the time, volume, playback speed, captions, picture in picture and fullscreen.
  *
- * The controls hide while the video plays and the pointer rests, and come back when the pointer
- * moves or anything in the player takes focus. With the player focused, Space or K plays and
- * pauses, the left and right arrows seek five seconds, the up and down arrows change the volume
- * by a tenth, F toggles fullscreen and M toggles mute. A click on the picture plays or pauses,
- * a double click toggles fullscreen, and a tap on a touch screen first brings back the controls.
- * `keys={false}` leaves every key to the app, whose shortcuts drive the player through its handle.
- * Fullscreen goes through `lib/fullscreen`, so in a desktop shell the window's own full screen
- * stands in for the browser's once the app hands it over (`desktop.setFullscreen` on `Shell`).
+ * The controls hide while the video plays and the pointer does not move. They show again when the
+ * pointer moves or a part of the player gets the focus. A click on the picture plays or pauses, and
+ * a double click toggles fullscreen. On a touch screen, the first tap shows the controls.
  *
- * Captions are drawn as words on the picture, outlined, with no box, sized against the player's
- * width. The captions menu picks the track and the text's size, ink, background (none, see-through
- * or solid) and edge (an outline, a drop shadow or none); the choice and the track are kept for the
- * next video, in the app's `captionStore` or in `localStorage`, and the app's `captionDefaults`
- * stand until the viewer chooses.
+ * When the player has the focus, it uses these keys:
+ * - Space or K plays and pauses.
+ * - The left and right arrow keys seek five seconds.
+ * - The up and down arrow keys change the volume by a tenth.
+ * - F toggles fullscreen, and M toggles mute.
  *
- * It plays `src`, or media an engine feeds through `source`, from `startAt` when given, and tells
- * where it is through `onTime` and whether it plays through `onPlayingChange`. Play pressed before
- * there is either, as while the app still makes or fetches the clip, is kept until the media comes,
- * which then plays, unless a pause took it back. A playhead that
- * stands longer than `stallAfter` while playing, or a network or decoding error, loads the media
- * again where it was (a live stream's live edge once its window has moved past that point), the
- * source's engine starting its load there, `retries` times with a growing wait, saying "Trying
- * again" over the picture until the playhead plays on (or, for a paused video, until the media
- * loads), before it pauses and says over the picture that the video could not be played, with a
- * button to try again where it stood; played again, as by the viewer, it no longer counts as
- * failed. A try that picks up short of where it stood, as a browser's own HLS lands one at the
- * start of the segment it falls in, is moved on there, or held there paused until the stream has
- * grown past it, so nothing plays twice. When the page is shown
- * again after being hidden, a video that was playing plays on, and one whose buffer stalled while
- * away is moved a hair to wake it; a pause asked through the handle while hidden stays.
+ * `keys={false}` leaves all keys to the app, whose shortcuts control the player through its handle.
+ * Fullscreen uses `lib/fullscreen`. Thus in a desktop shell, the window's own full screen replaces
+ * that of the browser when the app provides it (`desktop.setFullscreen` on `Shell`).
  *
- * Once heard it pauses whatever else the library is playing, so one sound is heard at a time;
- * `exclusive={false}` lets it play alongside.
+ * Captions are outlined words on the picture, with no box, and their size depends on the player's
+ * width. The captions menu selects the track and the text's size, ink, background (none,
+ * translucent or solid) and edge (an outline, a drop shadow or none). The settings and the track
+ * are kept for the next video, in the app's `captionStore` or in `localStorage`. The app's
+ * `captionDefaults` apply until the viewer makes a choice.
+ *
+ * The player plays `src`, or media from an engine through `source`, from `startAt` when it is
+ * given. It reports its position through `onTime`, and whether it plays through `onPlayingChange`.
+ * A person can press Play before there is media, for example while the app makes or fetches the
+ * clip. The video then plays when the media arrives, unless a pause cancels it.
+ *
+ * The player loads the media again after a network or decoding error, or when the playhead does not
+ * move for longer than `stallAfter` during playback. It continues at the last position, or at the
+ * live edge of a live stream whose window has moved past that position. The source's engine starts
+ * to load there. The player makes `retries` tries, with a longer wait before each one. "Trying
+ * again" shows over the picture until the playhead moves on, or for a paused video until the media
+ * loads.
+ *
+ * After the last try, the player pauses. It shows over the picture that the video could not be
+ * played, with a button to try again at the last position. When the video plays again, for example
+ * because the viewer starts it, it no longer counts as failed.
+ *
+ * A try can start before the last position, because a browser's own HLS can start at the beginning
+ * of a segment. The player then moves the video to that position, or keeps it paused there until
+ * the stream is long enough. Thus nothing plays twice.
+ *
+ * When a page shows again after it was hidden, a video that played continues. If its buffer stalled
+ * during that time, the player moves the playhead by a very small distance to start it again. A
+ * pause through the handle while the page was hidden stays in effect.
+ *
+ * When a person can hear the video, it pauses all other sounds of the library, so that only one
+ * sound plays at a time. `exclusive={false}` lets it play together with other sounds.
  */
 export function VideoPlayer({
     src,

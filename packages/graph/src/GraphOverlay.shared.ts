@@ -1,17 +1,22 @@
 import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 import type { GraphOverlayTarget, GraphNoticeWords } from './GraphOverlay'
 
-/** How far an overlay keeps from the canvas's edges and from its anchor. */
+/** The distance between an overlay and the edges of the canvas, and between an overlay and its anchor. */
 export const MARGIN = 8
 
 /** The least height an overlay's content is let have, however little room there is. */
 const LEAST_ROOM = 120
 
 /**
- * Where an overlay of `size` stands on a canvas of `canvas` beside `target`, and the most height
- * its content has (`room`). Beside a point it opens below and to the right, turning to the side with
- * room. Beside a box it opens below it, lined up with its start, or above it when there is no room
- * below, and on the side with more room when neither holds it, its content then held to that room.
+ * The position of an overlay of `size` beside `target` on a canvas of `canvas`, and the maximum height of its
+ * content (`room`).
+ *
+ * - Beside a point, the overlay opens below and to the right. It changes to the other side when that side has
+ *   the room.
+ * - Beside a box, it opens below the box and aligns with its start. When there is no room below, it opens
+ *   above the box.
+ * - When neither side of the box has sufficient room, it opens on the side with more room. The height of the
+ *   content is then limited to that room.
  */
 export function placeOverlay(
     target: GraphOverlayTarget,

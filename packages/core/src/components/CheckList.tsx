@@ -10,17 +10,17 @@ export { checkTree, worstStatus } from './CheckList.shared'
 
 export type CheckStatus = 'ok' | 'warn' | 'fail'
 
-/** One health check: what was checked, what it found, and what to do when it is not ok. */
+/** One health check: its subject, its result, and what to do when it is not ok. */
 export interface Check {
     name: string
     status: CheckStatus
     detail?: string
     hint?: string
-    /** The name of the check this one nests under. */
+    /** The name of the check that this one goes below. */
     group?: string
 }
 
-/** A check with the checks nested under it. */
+/** A check, with the checks below it. */
 export interface CheckNode {
     check: Check
     children: Check[]
@@ -77,9 +77,9 @@ export interface CheckListProps {
 }
 
 /**
- * A health report: each check with its verdict as a dot, its finding, and a hint when it needs
- * attention. A check with checks under it wears the worst of them and opens to show them; one
- * that is not ok starts open.
+ * A health report with one row for each check. Each check shows its status as a dot, its result,
+ * and a hint when it needs attention. A check with checks below it shows the worst status of them,
+ * and opens to show them. If the status is not ok, it is open at the start.
  */
 export function CheckList({ checks, className }: CheckListProps) {
     return (

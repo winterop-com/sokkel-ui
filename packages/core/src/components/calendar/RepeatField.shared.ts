@@ -95,8 +95,9 @@ export const REPEAT_FIELD_MESSAGES: WordMessages<RepeatFieldWords> = {
 }
 
 /**
- * A rule in a repeat field's words, with its end, as the field says it under itself: `Every week on
- * Monday and Thursday, until March 3, 2027`. Its weekdays are listed in `locale`.
+ * A rule with its end, in the words of a repeat field, as in the line under the field:
+ * `Every week on Monday and Thursday, until March 3, 2027`. `locale` sets how the weekdays join in
+ * a list.
  */
 export function sayRepeat(words: RepeatFieldWords, rule: RepeatRule, first: Date, locale = 'en-US', weekStartsOn: 0 | 1 = 1): string {
     const frequency = isWeekdays(rule, first) ? 'weekdays' : rule.frequency

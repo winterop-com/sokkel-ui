@@ -13,19 +13,19 @@ export { CHART_LEGEND_PART, CHART_LEGEND_WORDS, legendStats } from './ChartLegen
 // The table mode's table loads the first time a legend is drawn as one, so a list carries none of it.
 const LegendTable = lazy(() => import('./legend-table').then((module) => ({ default: module.LegendTable })))
 
-/** One series in a legend. `key` is the series' name in the chart. */
+/** One series in a legend. `key` is the name of the series in the chart. */
 export interface LegendItem {
     key: string
     label: string
     /** A CSS color, such as `var(--chart-2)`. */
     color: string
-    /** A value written beside the label in list mode. */
+    /** A value beside the label in list mode. */
     value?: string
-    /** The series' values, from which table mode works out its figures. */
+    /** The values of the series, for the figures of table mode. */
     values?: readonly (number | null | undefined)[]
 }
 
-/** A figure the legend table works out from each series' values. */
+/** A figure that the legend table calculates from the values of each series. */
 export type LegendStat = 'min' | 'max' | 'avg' | 'current'
 
 export interface LegendWords {
@@ -54,18 +54,22 @@ const ITEM =
     'outline-none focus-visible:outline-focus focus-visible:outline-offset-focus-inset focus-visible:outline-solid focus-visible:outline-ring'
 
 export interface ChartLegendProps {
-    /** The entries, or the legend of a kind and spec that `chartLegend` names, listed once that kind's legend has loaded. */
+    /**
+     * The entries, or the legend of a kind and spec that `chartLegend` names. That legend shows after
+     * the legend of its kind loads.
+     */
     items: LegendEntries
     hidden?: ReadonlySet<string>
     onToggle?: (key: string) => void
     onHover?: (key: string | null) => void
     mode?: 'list' | 'table'
-    /** The figures table mode shows, in order. */
+    /** The figures in table mode, in order. */
     stats?: readonly LegendStat[]
     format?: (value: number) => string
     /**
-     * Writes each entry's figure beside its label in list mode, with `format`, where the entry has no
-     * `value` of its own: a slice's, a stage's or a ring's figure, its last where it has several.
+     * Shows the figure of each entry beside its label in list mode, for an entry without its own
+     * `value`. `format` writes the figure. It is the figure of a slice, a stage or a ring, or the
+     * last figure of an entry that has more than one.
      */
     figures?: boolean
     words?: Partial<LegendWords>
@@ -73,11 +77,13 @@ export interface ChartLegendProps {
 }
 
 /**
- * The legend for a chart drawn beside it rather than inside it: a swatch and label per series that
- * a click or Enter hides or shows, and hover or focus emphasizes. In table mode each series is a
- * `DataTable` row with its min, max, mean and current value, worked out from `values`; the table
- * loads the first time a legend is drawn in table mode. `figures` writes each entry's figure beside
- * its label in list mode. Below `md` each toggle in list mode is a finger tall.
+ * The legend for a chart, beside the chart and not inside it. It has a swatch and a label for each
+ * series. A click or Enter hides or shows the series, and hover or focus highlights it.
+ *
+ * In table mode, each series is a row of a `DataTable` with its min, max, mean and current value,
+ * calculated from `values`. The table loads the first time a legend shows in table mode. In list
+ * mode, `figures` shows the figure of each entry beside its label. Below `md`, each toggle in list
+ * mode has the height of a touch target.
  */
 export function ChartLegend({
     items: entries,

@@ -37,7 +37,7 @@ export const FRESHNESS_MESSAGES: WordMessages<FreshnessWords> = {
     updated: 'Updated {time}',
 }
 
-/** A reading's state at an age, by the thresholds; no reading at all is lost. */
+/** A reading's state at an age, from the thresholds. When there is no reading, the state is lost. */
 export function freshnessOf(age: number | null, thresholds: FreshnessThresholds = FRESHNESS_THRESHOLDS): FreshnessState {
     if (age === null || !Number.isFinite(age)) return 'lost'
     if (age < thresholds.live) return 'live'
@@ -46,7 +46,7 @@ export function freshnessOf(age: number | null, thresholds: FreshnessThresholds 
     return 'lost'
 }
 
-/** An age in words: live under the live threshold, then the largest whole unit it holds, "3 s ago", "2 min ago". */
+/** An age in words. Below the live threshold it is live. Above that, it is the largest full unit of the age: "3 s ago", "2 min ago". */
 export function freshnessText(
     age: number | null,
     words: FreshnessWords = FRESHNESS_WORDS,
@@ -61,7 +61,10 @@ export function freshnessText(
     return words.days(Math.floor(past / DAY))
 }
 
-/** How often a mark at this age reads the clock again: each second under a minute, every five under an hour, then each minute. */
+/**
+ * How often a mark at this age reads the clock again. It is each second under a minute, every five
+ * seconds under an hour, and then each minute.
+ */
 export function freshnessTick(age: number): number {
     if (age < MINUTE) return SECOND
     if (age < HOUR) return 5 * SECOND

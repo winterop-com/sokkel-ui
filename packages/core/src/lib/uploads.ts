@@ -7,39 +7,39 @@ import { writeCount } from './numbers'
  * with its reason, each upload's progress and state, cancel while uploading, remove when done.
  */
 
-/** What an upload gets from the store: the signal that cancels it, and where to say how far it got. */
+/** The data for an upload: the signal that cancels it, and a function to report its progress. */
 export interface UploadContext {
     signal: AbortSignal
-    /** How much has gone up, from 0 to 1. */
+    /** Reports the uploaded share of the file, from 0 to 1. */
     onProgress: (share: number) => void
 }
 
-/** Sends one file; the app's own request. A rejection marks the upload failed. */
+/** Sends one file with the app's own request. If the promise is rejected, the upload shows as failed. */
 export type Uploader<R = unknown> = (file: File, context: UploadContext) => Promise<R>
 
 export type UploadState = 'uploading' | 'done' | 'failed'
 
-/** One file being uploaded, or up, or failed. */
+/** One file that is in upload, complete, or failed. */
 export interface Upload<R = unknown> {
     id: string
     file: File
     state: UploadState
-    /** How much has gone up, from 0 to 1, once the uploader says. */
+    /** The uploaded share of the file, from 0 to 1, after the uploader reports it. */
     progress?: number
-    /** What the uploader resolved with, once done. */
+    /** The result of the uploader, when the upload is complete. */
     result?: R
-    /** Why it failed. */
+    /** Why the upload failed. */
     error?: unknown
 }
 
 export type RefusalReason = 'type' | 'size' | 'count'
 
-/** A file not taken, and why. */
+/** A file that was refused, and the reason. */
 export interface RefusedFile {
     id: string
     file: File
     reason: RefusalReason
-    /** The reason said in words, for a toast or a line under a drop zone. */
+    /** The reason in words, for a toast or a line below a drop zone. */
     message: string
 }
 
@@ -74,13 +74,14 @@ export const UPLOAD_MESSAGES: WordMessages<UploadWords> = {
 export interface UploadOptions<R = unknown> {
     upload: Uploader<R>
     /**
-     * What is accepted, as a file input's `accept` says it: MIME types (`image/png`), families
-     * (`image/*`) and extensions (`.csv`), as a list or comma-separated. Everything without it.
+     * The accepted files, in the form of `accept` on a file input: MIME types (`image/png`),
+     * families (`image/*`) and extensions (`.csv`), as a list or with commas between them. Without
+     * it, every file is accepted.
      */
     accept?: string | readonly string[]
-    /** The largest file taken, in bytes. */
+    /** The maximum size of a file, in bytes. */
     maxSize?: number
-    /** The most files held at once, uploading or up. */
+    /** The maximum number of files at the same time, in upload or complete. */
     maxFiles?: number
     words?: Partial<UploadWords>
 }
@@ -92,7 +93,7 @@ export function acceptList(accept: string | readonly string[] | undefined): stri
     return parts.map((part) => part.trim().toLowerCase()).filter((part) => part !== '')
 }
 
-/** Whether a file's type or name matches an `accept` value; anything matches an empty one. */
+/** Whether the type or the name of a file matches an `accept` value. An empty value matches every file. */
 export function accepts(file: { name: string; type: string }, accept: string | readonly string[] | undefined): boolean {
     const list = acceptList(accept)
     if (list.length === 0) return true
@@ -115,27 +116,28 @@ export function refusal(
     return undefined
 }
 
-/** A file `checkFiles` refused, and why. */
+/** A file that `checkFiles` refused, and the reason. */
 export interface CheckedRefusal<F = File> {
     file: F
     reason: RefusalReason
     /**
-     * Why, in the app's own words, said in place of the words a field makes from `reason`: such as a
-     * server's refusal of a file the field took, with `reason` the kind it is nearest.
+     * The reason in the app's own words, in place of the words that a field makes from `reason`. An
+     * example is a file that the field accepted and the server refused. Then `reason` is the nearest
+     * type of refusal.
      */
     message?: string
 }
 
-/** Files sorted into those taken and those refused, each refused one with why. */
+/** The accepted files and the refused files, each refused one with its reason. */
 export interface CheckedFiles<F> {
     taken: F[]
     refused: CheckedRefusal<F>[]
 }
 
 /**
- * Sorts files into those taken and those refused: by type and size first, then by count, `held`
- * being how many are held already, so the first that fit are taken and those past the count are
- * refused in their order.
+ * Splits files into accepted and refused ones. It checks the type and the size first, and then the
+ * count. `held` is the number of files that are already there. Thus the first files that fit are
+ * accepted, and those past the count are refused, in their order.
  */
 export function checkFiles<F extends { name: string; type: string; size: number }>(
     files: Iterable<F>,

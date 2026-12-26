@@ -6,12 +6,12 @@ import { loadWorld, loadedWorld } from './world.shared'
 
 export { WORLD_BASEMAP, WORLD_DETAIL_ZOOM, loadWorld, loadWorldDetail } from './world.shared'
 
-/** Countries as polygons, each feature's id its code and its `name` among its properties. */
+/** Countries as polygons. The id of each feature is its country code, and its properties contain its `name`. */
 export type WorldGeometry = FeatureCollection<Polygon | MultiPolygon, { name: string }>
 
 /**
- * The bundled countries once they have arrived, fetched the first time a component asks while
- * `wanted`; null until then, and while not wanted.
+ * The countries from the package, after they have loaded. They load when a component first asks for them with
+ * `wanted`. The result is null until then, and while `wanted` is false.
  */
 export function useWorld(wanted = true): WorldGeometry | null {
     const [arrived, setArrived] = useState<WorldGeometry | null>(loadedWorld() ?? null)

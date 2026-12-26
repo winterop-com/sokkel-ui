@@ -4,25 +4,30 @@ import { useEffect, useRef, type RefObject } from 'react'
 
 import { inertOutside, openOverlay } from '../lib/overlay'
 
-/** What an overlay does while it is open. */
+/** The options for an overlay while it is open. */
 export interface OverlayOptions {
-    /** Called on Escape while this overlay is the one on top; Escape does nothing without it. */
+    /** Called on Escape while this overlay is on top. Without it, Escape does nothing. */
     onClose?: () => void
-    /** Whether focus goes back to where it was when the overlay closes. On unless turned off. */
+    /** Whether the focus goes back to its earlier place when the overlay closes. On by default. */
     restoreFocus?: boolean
-    /** Whether everything on the page outside the overlay is inert while it is open. On unless turned off. */
+    /** Whether everything on the page outside the overlay is inert while it is open. On by default. */
     inert?: boolean
 }
 
 /**
- * Makes an app's own overlay (a drawer, a full-screen view, a sheet drawn without a dialog) behave
- * as a dialog does while `open`: the rest of the page is inert, so neither the keyboard nor the
- * pointer reaches what is under it; focus moves into the overlay (given `tabIndex={-1}` when it has
- * none) unless it is already there; Escape calls `onClose` when this overlay is the one on top; and
- * on closing focus returns to where it was, if that is still on the page. Keys bound with
- * `useShortcuts` stay quiet meanwhile, unless a binding asks to be heard over dialogs.
+ * Gives an app's own overlay the behavior of a dialog while `open`. Examples are a drawer, a
+ * full-screen view, or a sheet without a dialog.
  *
- * Returns the ref the overlay's outermost element takes.
+ * - The rest of the page is inert, so the keyboard and the pointer cannot reach it.
+ * - The focus moves into the overlay, unless it is already there. The overlay gets `tabIndex={-1}`
+ *   when it has none.
+ * - Escape calls `onClose` when this overlay is on top.
+ * - When the overlay closes, the focus goes back to its earlier element, if that is still on the
+ *   page.
+ * - The keys from `useShortcuts` do nothing during this time, unless a binding is set to work over
+ *   dialogs.
+ *
+ * Returns the ref for the outermost element of the overlay.
  */
 export function useOverlay<T extends HTMLElement = HTMLDivElement>(
     open: boolean,

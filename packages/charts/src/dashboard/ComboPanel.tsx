@@ -15,20 +15,21 @@ import { legendItems, minStepOf, seriesSpec, PANEL_CHART_PART } from './series.s
 import { formatValue } from '@winterop-com/sokkel-ui/dashboard/thresholds'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
-/** One series of a combined chart: bars or a line, measured on the left axis or the right one. */
+/** One series of a combined chart: bars or a line, on the left axis or the right axis. */
 export interface ComboSeries extends PanelSeries {
     kind: 'bar' | 'line'
-    /** The axis the series is measured on; the left one when omitted. */
+    /** The axis of the series. The default is the left one. */
     axis?: 'left' | 'right'
 }
 
-/** One value axis of a combined chart: its name, the unit its labels and tooltip carry, and its range. */
+/** One value axis of a combined chart: its name, the unit for its labels and its tooltip, and its range. */
 export interface ComboAxis {
     name?: string
     unit?: string
     /**
-     * Places each figure is written with where `format` does not write it. The value axis never ticks
-     * closer than one step of the last place, so `0` ticks a count at whole figures.
+     * The decimal places of each figure, when there is no `format`. The ticks of the value axis are
+     * never closer than one step of the last place. Thus `0` gives a count ticks at whole figures
+     * only.
      */
     decimals?: number
     format?: (value: number) => string
@@ -48,13 +49,13 @@ function comboAxis(axis: ComboAxis = {}): ChartAxis {
 export interface ComboPanelProps extends ChartFrameViewProps {
     title: ReactNode
     subtitle?: ReactNode
-    /** A headline figure in the head beside the title: its value, the change and what it is against. */
+    /** A main figure in the head beside the title: its value, the change and what the change is compared with. */
     figure?: PanelFigureProps
     info?: ReactNode
     actions?: ReactNode
-    /** Dropdown menu items, behind the panel's more button. */
+    /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
-    /** The categories, written for a reader. */
+    /** The categories, as text for a reader. */
     x: readonly string[]
     series: readonly ComboSeries[]
     left?: ComboAxis
@@ -66,28 +67,34 @@ export interface ComboPanelProps extends ChartFrameViewProps {
     span?: PanelSpan
     bodyClassName?: string
     loading?: boolean
-    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    /**
+     * The failed and stale states: a failed query with its raw message and Retry, and old figures.
+     * See `PanelStateProps`.
+     */
     error?: boolean | string
     technical?: string
     onRetry?: () => void
     stale?: boolean | string
     empty?: boolean
     file?: string
-    /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
+    /** The expanded panel also fills the screen, as with `fullscreen` of `WindowedPane`. */
     fullscreen?: boolean
-    /** Whether the panel is in its window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
+    /**
+     * Whether the panel is in its window, when the app controls it with `onExpandedChange`. For
+     * example, the app's own menu can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
-    /** The frame's words, and the heads of its data view's columns. */
+    /** The words of the frame, and the column heads of its data view. */
     words?: Partial<ChartFrameWords & PanelWords>
     className?: string
 }
 
 /**
- * A dashboard panel of bars and lines over the same categories, such as a count per week in bars
- * and a rate in a line. A series measured on the right axis gets an axis of its own there, its
- * ticks lined up with the left axis' grid; each series' tooltip value carries its own axis' unit.
- * Keep `series` and `x` stable between renders.
+ * A dashboard panel of bars and lines for the same categories, such as a weekly count in bars and a
+ * rate in a line. A series on the right axis has a separate axis there, with its ticks on the grid
+ * lines of the left axis. In the tooltip, the value of each series has the unit of its own axis. Keep
+ * `series` and `x` stable between renders.
  */
 export function ComboPanel({
     title,

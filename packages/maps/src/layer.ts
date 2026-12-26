@@ -42,17 +42,20 @@ export {
     state,
 } from './layer.shared'
 
-/** Where a value is read from a feature: a property's name, or a function of the feature. */
+/** The place of a value in a feature: the name of a property, or a function of the feature. */
 export type FeatureAccessor = string | ((feature: Feature) => unknown)
 
-/** A layer's data as the map draws it: each feature carries its id and whatever else is derived. */
+/** The data of a layer, prepared for the map. Each feature contains its id and the other calculated values. */
 export interface PreparedData {
     collection: FeatureCollection
     byId: ReadonlyMap<string, Feature>
     bounds: Bounds | null
-    /** How many features were left out because their geometry could not be read. */
+    /** The number of features that are not in the data, because their geometry was not readable. */
     unreadable: number
-    /** The thing each feature is a part of, by its id, for those that are one: picked and drawn selected as one. */
+    /**
+     * The thing that each feature is a part of, by the id of the feature. The features of one thing are
+     * chosen and shown as selected together.
+     */
     groups?: ReadonlyMap<string, string>
 }
 
@@ -232,7 +235,7 @@ export function useGeoJsonLayer<C extends string>(options: LayerOptions<C>): { s
     return { source, chosen }
 }
 
-/** A point a layer draws, where it stands on the map's canvas, with what is written beside it. */
+/** A drawn point of a layer, with its position on the canvas of the map and the text beside it. */
 export interface RenderedPoint {
     key: string
     x: number
@@ -367,7 +370,7 @@ export function useLabelBoxes(key: string, rank: number, boxes: readonly PixelBo
     useEffect(() => () => labels.set(key, rank, []), [labels, key, rank])
 }
 
-/** A place an overlay writes beside, by its position on the map. */
+/** The position on the map of a text in an overlay. */
 export interface PlacedText {
     key: string
     at: LngLat

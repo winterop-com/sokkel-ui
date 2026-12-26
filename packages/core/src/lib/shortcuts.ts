@@ -2,49 +2,51 @@ import { isApple, keyName, textEntry, type KeyChord, type KeyTarget } from './ke
 import { overlaysOpen, topOverlay } from './overlay'
 
 /**
- * A key a screen answers while it is mounted: the chord, what it does, and where it is heard.
+ * A key that a screen handles while it is mounted: the chord, its action, and where it works.
  *
- * A letter is matched without regard to case, `shift` saying whether Shift is held. A character
- * that is not a letter (`?`, `/`, `*`, `{`) is matched as itself, whatever Shift, Alt or AltGr the
- * layout took to type it, so `?` works on a Norwegian keyboard as on an American one. Where the
- * Option key (on a Mac) or a non-Latin layout turns a letter key into another character, a chord on
- * a letter is matched by the key's place instead.
+ * - A letter matches in upper and lower case, and `shift` tells whether the user holds Shift.
+ * - A character that is not a letter (`?`, `/`, `*`, `{`) matches as itself, with any Shift, Alt or
+ *   AltGr that the layout needs. Thus `?` works on a Norwegian keyboard as on an American one.
+ * - Sometimes the Option key (on a Mac) or a non-Latin layout changes a letter key into another
+ *   character. A chord with a letter then matches by the place of the key.
  */
 export interface KeyBinding extends KeyChord {
     id: string
-    /** What the key does, as the shortcuts dialog lists it; a binding without one is not listed. */
+    /** The action of the key, for the shortcuts dialog. A binding without it is not in the dialog. */
     label?: string
-    /** The heading the dialog lists it under; "General" when not given. */
+    /** The heading for the binding in the dialog. The default is "General". */
     group?: string
     /**
-     * Heard only while focus is inside an element marked `data-shortcut-scope` with this name, such
-     * as a list or an editor, and then before the same chord bound outside it.
+     * The binding works only while the focus is inside an element with this name in
+     * `data-shortcut-scope`, such as a list or an editor. There, it comes before the same chord
+     * outside the scope.
      */
     scope?: string
     /**
-     * Heard while typing in a field too, as a chord such as ⌘K or ⌘S may be: in every field (`true`),
-     * in inputs, text areas and selects but not in an editable region such as a code editor, which
-     * keeps its own keys (`'inputs'`), or in the fields a function says yes to.
+     * The binding also works while the user types in a field, for a chord such as ⌘K or ⌘S. `true` is
+     * for every field. `'inputs'` is for inputs, text areas and selects, but not for an editable
+     * region such as a code editor, which keeps its own keys. A function decides for each field.
      */
     inFields?: FieldReach
-    /** Heard while a dialog, a menu or an overlay is open over the page too. */
+    /** The binding also works while a dialog, a menu or an overlay is open over the page. */
     inDialogs?: boolean
-    /** Heard again while the key is held down, as a step through a list may be. */
+    /** The binding runs again while the user holds the key, such as for steps through a list. */
     repeat?: boolean
-    /** Kept and listed, but not heard. */
+    /** The binding stays in the list but does not run. */
     disabled?: boolean
     /**
-     * Makes the binding a sequence: `key` and then this key, pressed within a second, as G then D
-     * for a two-key way to a place. A sequence is never heard while typing in a field, whatever
-     * `inFields` says. A pending first key is dropped on Escape, on any other key, and when the
-     * time runs out; a single-key binding on the same first key runs then instead, once no second
-     * key has come.
+     * Makes the binding a sequence: `key`, and then this key within a second, such as G then D to go
+     * to a place. A sequence never works while the user types in a field, whatever the value of
+     * `inFields`.
+     *
+     * Escape, any other key, and the end of the time cancel a first key that waits. A binding with
+     * only that first key then runs, except after Escape.
      */
     next?: string | KeyChord
     run: (event: KeyboardEvent) => void
 }
 
-/** The fields a binding is heard in while typing: none, all, inputs only, or those a function picks. */
+/** The fields in which a binding works while the user types: none, all, inputs only, or those that a function picks. */
 export type FieldReach = boolean | 'inputs' | ((field: Element) => boolean)
 
 /** The second key of a sequence as a chord, or undefined for a single-key binding. */
@@ -291,9 +293,9 @@ export function layerOpen(
 }
 
 /**
- * Whether an element is a `Search`'s list of results, or inside one: the layer the command palette
- * may open over and replace. An app that decides with `Shell`'s `mayOpenPalette` asks this of the
- * layer it is given, rather than reading how the list is marked.
+ * Whether an element is the list of results of a `Search`, or is inside one. The command palette can
+ * open over this layer and replace it. If your app decides with `mayOpenPalette` of `Shell`, call
+ * this function with the layer that it gets. Do not read the markup of the list.
  */
 export function overSearch(element: Pick<Element, 'closest'> | null | undefined): boolean {
     return typeof element?.closest === 'function' && element.closest('[data-slot="search-results"]') !== null
@@ -314,32 +316,37 @@ export function topLayer(doc?: Pick<Document, 'querySelectorAll'>): Element | nu
     return openLayers(doc).at(-1) ?? topOverlay()
 }
 
-/** Where the keys screens bind are kept, and the one listener that answers them. */
+/** The registry of the keys that screens bind, with the one listener that handles them. */
 export interface ShortcutRegistryHandle {
     /**
-     * Sets the bindings one screen adds, in that screen's place among the others. `fallback` ones
-     * (the shell's own) are listed last and yield to every screen's.
+     * Sets the bindings of one screen, and keeps the place of that screen among the others. Those
+     * with `fallback` (the shell's own) are last in the list, and the bindings of every screen come
+     * before them.
      */
     set: (key: string, bindings: readonly KeyBinding[], options?: { fallback?: boolean }) => void
-    /** Takes one screen's bindings away. */
+    /** Removes the bindings of one screen. */
     remove: (key: string) => void
-    /** Every binding held, in the order screens first set them, the fallback ones last; the same array until one changes. */
+    /**
+     * Every binding in the registry, in the order in which the screens first set them, with the
+     * fallback ones last. The array stays the same until a binding changes.
+     */
     bindings: () => readonly KeyBinding[]
-    /** Hears every change to the bindings; returns the way to stop. */
+    /** Calls `listener` on every change to the bindings. Returns the function that stops it. */
     subscribe: (listener: () => void) => () => void
-    /** Runs the binding a key press calls, if any, and says whether one ran. */
+    /** Runs the binding for a key press, if there is one, and returns whether one ran. */
     handle: (event: KeyboardEvent) => boolean
-    /** Answers the key presses on a window (or any target) until the returned function is called. */
+    /** Handles the key presses on a window (or any target) until the returned function is called. */
     listen: (target: Pick<Window, 'addEventListener' | 'removeEventListener'>) => () => void
     /**
-     * Says whether a surface of the app's own (the shell's palette, its shortcuts dialog, a
-     * full-screen view) is open; while one is, the bindings are quiet as under a dialog.
+     * Tells the registry whether a surface of the app itself is open: the shell's palette, its
+     * shortcuts dialog, or a full-screen view. While one is open, the bindings do nothing, as below a
+     * dialog.
      */
     surface: (name: string, open: boolean) => void
     /**
-     * Whether anything stands over the page: a surface said open, an overlay from `useOverlay`, or
-     * a dialog, a sheet or a menu open in the document; with `besidesSearch`, anything but a
-     * search's list of results, which the palette replaces.
+     * Whether something covers the page: an open surface, an overlay from `useOverlay`, or a dialog,
+     * a sheet or a menu in the document. With `besidesSearch`, the list of results of a search does
+     * not count, because the palette replaces it.
      */
     covered: (besidesSearch?: boolean) => boolean
 }

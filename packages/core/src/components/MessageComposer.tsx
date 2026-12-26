@@ -55,19 +55,19 @@ export { CODE_LANGUAGES, MESSAGE_COMPOSER_PART, MESSAGE_COMPOSER_WORDS } from '.
 
 export type { ComposerMentions, MentionPerson, MentionSearch, MentionWords } from './Mentions'
 
-/** A formatting a composer offers in its toolbar. */
+/** A type of formatting in a composer's toolbar. */
 export type MessageFormat = 'bold' | 'italic' | 'underline' | 'strike' | 'link' | 'ordered' | 'bullets' | 'code' | 'codeBlock'
 
-/** Whether a composer shows the text being written or the message it makes. */
+/** Whether a composer shows the text that a person writes or the message that it makes. */
 export type MessageComposerMode = 'write' | 'preview'
 
-/** A language the code block menu offers: the name its fence carries and what the menu calls it. */
+/** A language in the code block menu: the name in its fence and its label in the menu. */
 export interface CodeLanguage {
     id: string
     label: string
 }
 
-/** A time the send menu offers to send the message at, such as "Tomorrow" with "09:00" as its detail. */
+/** A send time in the send menu, such as "Tomorrow" with "09:00" as its detail. */
 export interface MessageSchedule {
     id: string
     label: string
@@ -78,7 +78,7 @@ export interface MessageComposerWords {
     placeholder: string
     send: string
     sendLater: string
-    /** The last entry of the send menu, which hands the choice of time to `onSendLater`. */
+    /** The last entry of the send menu. It calls `onSendLater`, which lets a person choose the time. */
     customTime: string
     alsoSend: string
     attach: string
@@ -86,24 +86,24 @@ export interface MessageComposerWords {
     emoji: string
     mention: string
     more: string
-    /** The button that holds the formatting groups a narrow toolbar has no room for. */
+    /** The button for the formatting groups that do not fit in a narrow toolbar. */
     moreFormatting: string
-    /** What the Write and Preview toggle is called, for a screen reader. */
+    /** The name of the Write and Preview toggle, for a screen reader. */
     mode: string
     write: string
     preview: string
-    /** What Preview shows for a draft with no text. */
+    /** The text in Preview for a draft with no text. */
     nothingToPreview: string
-    /** What the code block menu is called. */
+    /** The name of the code block menu. */
     codeLanguage: string
     /** The code block menu's entry for a fence with no language. */
     plainText: string
     format: Record<MessageFormat, string>
-    /** The words the preview's markdown says, such as the titles of its callouts. */
+    /** The words of the preview's markdown, such as the titles of its callouts. */
     markdown?: Partial<MarkdownWords>
-    /** The words of the people a mention suggests. */
+    /** The words of the suggestions for a mention. */
     mentions?: Partial<MentionWords>
-    /** The words of the files held to send, such as each one's remove button. */
+    /** The words of the files to send, such as the remove button of each file. */
     attachments?: Partial<AttachmentListWords>
 }
 
@@ -160,8 +160,9 @@ export interface MessageComposerActionProps {
 }
 
 /**
- * A button in a message composer's rows, drawn as the composer draws its own: an icon with its
- * label as the tooltip. Pass it to `actions` for more actions after the mention button.
+ * A button in the rows of a message composer, in the look of the composer's own buttons. It is an
+ * icon with its label as the tooltip. Give it to `actions` to add more actions after the mention
+ * button.
  */
 export function MessageComposerAction({ label, onClick, children, pressed, disabled = false }: MessageComposerActionProps) {
     return (
@@ -179,7 +180,7 @@ export function MessageComposerAction({ label, onClick, children, pressed, disab
     )
 }
 
-/** What add picks: the kinds of file the browser's picker offers, as an `accept` attribute takes them. */
+/** The kinds of file that the browser's picker offers for the add button, in the format of an `accept` attribute. */
 export interface MessageComposerAttach {
     accept?: string
 }
@@ -223,64 +224,67 @@ function fileDetail(file: File): string {
     return [kind, formatSize(file.size)].filter((part) => part !== '').join(', ')
 }
 
-/** The emoji picker's options in a composer: its recent emoji, skin tone and words, and whether it starts open. */
+/** The options of the emoji picker in a composer: its recent emoji, skin tone and words, and whether it is open at the start. */
 export type MessageComposerEmojiPicker = Omit<EmojiPickerPopoverProps, 'onSelect' | 'trigger' | 'anchor'>
 
 export interface MessageComposerProps {
     value: string
     onValueChange: (value: string) => void
-    /** Hears Enter or Send, with the files held to send (none without `attach`); sending lets the files go. */
+    /** Called on Enter or Send, with the files to send (none without `attach`). After a send, the composer removes the files. */
     onSend: (files: File[]) => void
-    /** Called by add, which the app answers itself; `attach` picks files and holds them instead. */
+    /** Called by the add button, for an app that adds files itself. With `attach`, the composer picks and keeps the files. */
     onAttach?: () => void
     /**
-     * Offers add, which opens the browser's file picker; the files picked, pasted or dropped on the
-     * composer are held in it, each with a remove button, until Send hands them to `onSend`.
-     * `true`, or what the picker offers.
+     * Shows the add button, which opens the browser's file picker. The composer keeps the files
+     * that a person picks, pastes or drops on it, each with a remove button, until Send gives them
+     * to `onSend`. Use `true`, or give the kinds of file for the picker.
      */
     attach?: boolean | MessageComposerAttach
-    /** The files held to send, when the app holds them, such as a draft kept per conversation; with `onFilesChange`. */
+    /** The files to send, when the app controls them with `onFilesChange`, such as a draft for each conversation. */
     files?: readonly File[]
-    /** Hears the files held as they are added, removed, or let go by a send. */
+    /** Called with the files when a person adds or removes one, or when a send removes them. */
     onFilesChange?: (files: File[]) => void
-    /** Called by the emoji button, which the app answers itself; `emojiPicker` opens the picker instead. */
+    /** Called by the emoji button, for an app that handles it itself. With `emojiPicker`, the button opens the picker. */
     onEmoji?: () => void
     /**
-     * Offers the emoji button, which opens `EmojiPicker` and puts the emoji picked in at the caret;
-     * `true`, or the picker's options.
+     * Shows the emoji button, which opens `EmojiPicker` and puts the chosen emoji at the caret. Use
+     * `true`, or give the picker's options.
      */
     emojiPicker?: boolean | MessageComposerEmojiPicker
-    /** Called by the mention button; with `mentions` the button puts an `@` in and opens the suggestions instead. */
+    /** Called by the mention button. With `mentions`, the button types an `@` and opens the suggestions. */
     onMention?: () => void
-    /** Suggests people at the caret as an `@` is typed, from the app's list or its search, and puts the one picked in as `@handle`. */
+    /**
+     * Suggests people at the caret when a person types an `@`, from the app's list or its search.
+     * It then inserts the chosen person as `@handle`.
+     */
     mentions?: ComposerMentions
     /** Shows the More button after `actions`. */
     onMore?: () => void
     /** More buttons after the mention button, such as `MessageComposerAction`s. */
     actions?: ReactNode
-    /** Offers the chevron beside Send; with `schedule` it is the send menu's last entry. */
+    /** Shows the chevron beside Send. With `schedule`, it is the last entry of the send menu. */
     onSendLater?: () => void
-    /** The times the send menu offers. */
+    /** The times in the send menu. */
     schedule?: readonly MessageSchedule[]
-    /** Called with the id of the time chosen from `schedule`. */
+    /** Called with the id of the chosen time from `schedule`. */
     onSchedule?: (id: string) => void
-    /** Where a thread reply can be sent as well, as the channel's name with its mark. */
+    /** Another place that can also get a reply in a thread, as the channel's name with its mark. */
     alsoSendTo?: ReactNode
     alsoSend?: boolean
     onAlsoSendChange?: (checked: boolean) => void
-    /** Whether the formatting toolbar starts shown. */
+    /** Whether the formatting toolbar shows at the start. */
     defaultFormatting?: boolean
-    /** Offers Write and Preview at the end of the toolbar. */
+    /** Shows Write and Preview at the end of the toolbar. */
     preview?: boolean
-    /** Draws LaTeX math in the preview, as `Markdown` does: on by default; off where every `$` is a dollar. */
+    /** Draws LaTeX math in the preview, as `Markdown` does. The default is on. Turn it off where every `$` is a dollar. */
     math?: boolean
-    /** The mode shown, when the app holds it; otherwise the composer does, from `defaultMode`. */
+    /** The shown mode, when the app controls it. Without it, the composer keeps the mode itself, from `defaultMode`. */
     mode?: MessageComposerMode
     defaultMode?: MessageComposerMode
     onModeChange?: (mode: MessageComposerMode) => void
-    /** The languages the code block menu lists after Plain text. */
+    /** The languages in the code block menu, after Plain text. */
     codeLanguages?: readonly CodeLanguage[]
-    /** Opens the code block menu on the first render, inside the More menu when the toolbar has put it there. */
+    /** Opens the code block menu on the first render. If the toolbar has moved it into the More menu, it opens there. */
     defaultCodeMenuOpen?: boolean
     disabled?: boolean
     className?: string
@@ -288,33 +292,38 @@ export interface MessageComposerProps {
 }
 
 /**
- * Where a message to people is written: the formatting toolbar on top, the text that grows with
- * what is typed, and a row under it with add, the text style toggle, emoji and mentions at the left,
- * then any `actions`, and Send at the right. Enter sends and Shift+Enter breaks the line; on a touch
- * screen Enter breaks the line and only Send sends. A toolbar
- * button wraps the selection in markdown; the code block button opens a menu of languages and
- * puts the selection, or the cursor, inside a fence named for the one chosen.
+ * The place where a person writes a message to other people. The formatting toolbar is at the top.
+ * Below it is the text, which grows during typing.
  *
- * The toolbar shows the formatting groups its width has room for, in order, and puts the rest
- * behind a More button at its end, the code block's languages in a submenu there.
+ * At the left of the row under the text are the buttons for add, the text style, emoji and
+ * mentions, and then the `actions`. Send is at the right. Enter sends the message, and Shift+Enter
+ * starts a new line. On a touch screen, Enter starts a new line and only Send sends.
  *
- * Write and Preview at the end of the toolbar flip between the text and the message it makes,
- * drawn by `Markdown` as a sent message is, at least as tall as the text was and scrolling past
- * its cap; Write returns to the text with its selection where it was. In a narrow composer they
- * are one Preview button that stays pressed while previewing.
+ * A toolbar button adds markdown around the selection. The code block button opens a menu of
+ * languages. It then encloses the selection, or the cursor, in a fence with the name of the chosen
+ * language. The toolbar shows the formatting groups that fit its width, in order. The others are
+ * behind a More button at its end, with the languages of the code block in a submenu.
  *
- * The chevron beside Send opens the times in `schedule`, with a last entry for `onSendLater`; with
- * no `schedule`, it calls `onSendLater` at once. A reply in a thread can also go to its channel,
- * by `alsoSendTo`.
+ * Write and Preview at the end of the toolbar change between the text and the message that it
+ * makes. `Markdown` draws the message as it draws a sent one. The preview is at least as tall as
+ * the text was, and scrolls when it is taller than its limit. Write returns to the text with the
+ * same selection. In a narrow composer, they are one Preview button that stays pressed during the
+ * preview.
  *
- * With `attach`, add opens the browser's file picker, and the files picked, pasted or dropped on the
- * composer are held in it, between the text and the row, each with a picture or a file's mark and a
- * remove button. Send is open with files and no text, hands the files to `onSend`, and lets them go.
+ * The chevron beside Send opens the times in `schedule`, with a last entry for `onSendLater`.
+ * Without a `schedule`, it calls `onSendLater` immediately. With `alsoSendTo`, a reply in a thread
+ * can also go to its channel.
  *
- * `mentions` suggests people at the caret as an `@` is typed or the mention button is pressed:
- * the arrow keys move through them, Enter or Tab puts the one chosen in as `@handle` (Enter then
- * does not send), and Escape closes them. `mentions.onMentionedChange` hears the ids the text mentions;
- * `mentionsIn` from `lib/mentions` reads them from a text the app holds.
+ * With `attach`, the add button opens the browser's file picker. The composer keeps the files that
+ * a person picks, pastes or drops on it, between the text and the row. Each file has a picture or a
+ * file icon, and a remove button. Send is active when there are files and no text. It gives the
+ * files to `onSend` and removes them from the composer.
+ *
+ * `mentions` suggests people at the caret when a person types an `@` or presses the mention button.
+ * The arrow keys move through them. Enter or Tab inserts the chosen person as `@handle`, and this
+ * Enter does not send the message. Escape closes the suggestions. `mentions.onMentionedChange` gets
+ * the ids of the mentions in the text. `mentionsIn` from `lib/mentions` reads them from a text that
+ * the app has.
  */
 export function MessageComposer({
     value,

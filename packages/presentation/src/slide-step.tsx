@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from 'react'
 
-/** Where a slide stands: the step showing, counted from 0, of how many it has. Outside a deck, `step` is undefined. */
+/** The position in a slide: the current step, counted from 0, and the number of steps. Outside a deck, `step` is undefined. */
 export interface SlideStep {
     step: number | undefined
     steps: number
@@ -15,14 +15,14 @@ export interface SlideStepProviderProps {
     children: ReactNode
 }
 
-/** Hands a slide's content the step it stands at; `Deck` wraps every slide it draws in one. */
+/** Gives the current step to the content of a slide. `Deck` puts one around every slide. */
 export function SlideStepProvider({ value, children }: SlideStepProviderProps) {
     return <SlideStepContext value={value}>{children}</SlideStepContext>
 }
 
 /**
- * The step the slide this is drawn in stands at, and how many it has, so its content can reveal
- * itself a step at a time; `step` is undefined outside a deck, where everything shows.
+ * The current step of the slide that contains the component, and its number of steps. With it, the content of
+ * a slide can show one step at a time. Outside a deck, `step` is undefined, and all content shows.
  */
 export function useSlideStep(): SlideStep {
     return useContext(SlideStepContext)

@@ -5,25 +5,26 @@ import { NO_CELL } from './table-cell.shared'
 
 export { NO_CELL } from './table-cell.shared'
 
-/** What a cell can know of the table it is drawn in. */
+/** What a cell can know about the table that contains it. */
 export interface TableCell {
-    /** The width of the table's own box, in pixels; 0 until it is measured. */
+    /** The width of the table's own box, in pixels. It is 0 until the first measurement. */
     width: number
-    /** Whether the rows are stacked as cards. */
+    /** Whether the rows show as cards. */
     stacked: boolean
     /**
-     * The room the cell's own content has, in pixels: its column's track inside the cell's padding
-     * in a table row, the value's part of its line on a stacked card. 0 until it is measured, and
-     * outside a column's cell.
+     * The space for the cell's own content, in pixels. In a table row, it is the track of the
+     * column inside the padding of the cell. On a card, it is the value's part of its line. It is 0
+     * until the first measurement, and outside the cell of a column.
      */
     columnWidth: number
 }
 export const TableCellContext = createContext<TableCell>(NO_CELL)
 
 /**
- * The table a cell is drawn in: its box's width, whether its rows are stacked and the room its own
- * column gives it, so a cell can fit its content to that room, such as how many chips it shows
- * before a count of the rest. The room is measured once a column, never once a cell.
+ * The table around a cell: the width of its box, whether its rows show as cards, and the space in
+ * the cell's column. A cell can thus fit its content to that space, such as the number of chips
+ * before a count of the others. The table measures the space one time for each column, and never
+ * for each cell.
  */
 export function useTableCell(): TableCell {
     return useContext(TableCellContext)

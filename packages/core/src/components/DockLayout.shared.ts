@@ -40,18 +40,19 @@ export const DOCK_LAYOUT_MESSAGES: WordMessages<DockLayoutWords> = {
 /** The sides of a dock layout, in the order its pane menu offers them. */
 export const DOCK_SIDES: readonly DockSide[] = ['left', 'right', 'bottom']
 
-/** A pane's size in pixels when the layout gives none, and the size a double click on its edge returns to. */
+/** A pane's size in pixels when the layout gives none. A double click on the pane's edge returns to this size. */
 export const DOCK_PANE_SIZE: Record<DockSide, number> = { left: 280, right: 300, bottom: 200 }
 
-/** The least size a pane can be dragged to, in pixels: a side pane's width, the bottom pane's height. */
+/** The minimum size of a pane in pixels when a person drags its edge. It is the width of a side pane and the height of the bottom pane. */
 export const DOCK_PANE_MIN: Record<DockSide, number> = { left: 160, right: 160, bottom: 80 }
 
 const isSide = (value: unknown): value is DockSide => value === 'left' || value === 'right' || value === 'bottom'
 
 /**
- * A layout made whole for the panels the app has: every pane with its panels, the shown one, a size
- * and whether it is folded, panels it does not know dropped and each panel placed once, and a panel
- * it places nowhere added at the end of the left pane. What it is given may leave out any field.
+ * Completes a layout for the panels that the app has. Each pane gets its panels, its shown panel, a
+ * size and whether it is folded. The function removes unknown panels and places each panel only
+ * once. A panel that the layout does not place goes at the end of the left pane. The given layout
+ * can omit any field.
  */
 export function dockLayout(given: DockLayoutInput | undefined, ids: readonly string[]): DockLayoutValue {
     const known = new Set(ids)
@@ -83,7 +84,7 @@ export function dockLayout(given: DockLayoutInput | undefined, ids: readonly str
     return { left, right, bottom, maximized, closed }
 }
 
-/** Where a panel is: the side of its pane and its place there, or null while it is closed or unknown. */
+/** Where a panel is: the side of its pane and its place in that pane. The result is null while the panel is closed or unknown. */
 export function dockPlace(layout: DockLayoutValue, panel: string): { side: DockSide; at: number } | null {
     for (const side of DOCK_SIDES) {
         const at = layout[side].panels.indexOf(panel)
@@ -110,18 +111,23 @@ function take(layout: DockLayoutValue, panel: string): DockLayoutValue {
 }
 
 /**
- * The layout after one change a person makes, a pure step the app can also take itself:
- * - `show` shows a panel in its pane, opening the pane if it is folded;
- * - `move` puts a panel, from a pane or from the closed ones, into a pane at a place (`at`, counted
- *   among the panels drawn there now, the end without it), shows it there and opens that pane;
- *   moving out of a maximized pane restores it;
- * - `fold` folds a pane to its strip, or opens it with `folded: false`; folding the maximized pane
- *   restores it;
- * - `open` opens a folded pane, at a panel when one is given;
- * - `maximize` gives a pane the whole workspace, or restores with null; an empty pane is never maximized;
- * - `close` closes a panel, kept among the closed ones so `reopen` brings it back into a pane;
- * - `resize` sets a pane's size in pixels, no less than its least.
- * A change that changes nothing gives back the layout it was given.
+ * The layout after one change that a person makes. This is a pure step, which the app can also use
+ * itself:
+ * - `show` shows a panel in its pane, and opens the pane if it is folded.
+ * - `move` puts a panel, from a pane or from the closed panels, into a pane at a place. `at` is the
+ *   place, counted among the panels that the pane draws now. Without `at`, the panel goes to the
+ *   end. The step shows the panel there and opens that pane. If the panel leaves a maximized pane,
+ *   that pane is restored.
+ * - `fold` folds a pane to its strip, or opens it with `folded: false`. If the pane is maximized,
+ *   the fold restores it.
+ * - `open` opens a folded pane, at a panel when one is given.
+ * - `maximize` gives a pane the full workspace, or restores it with null. An empty pane is never
+ *   maximized.
+ * - `close` closes a panel. The layout keeps it among the closed panels, so that `reopen` can bring
+ *   it back into a pane.
+ * - `resize` sets a pane's size in pixels, but not below its minimum.
+ *
+ * A change that has no effect returns the same layout.
  */
 export function dockLayoutReduce(layout: DockLayoutValue, action: DockAction): DockLayoutValue {
     switch (action.type) {
@@ -185,7 +191,7 @@ export function dockLayoutReduce(layout: DockLayoutValue, action: DockAction): D
     }
 }
 
-/** The key a dock layout is kept under: the app's prefix, then `dock-layout.` and the layout's id. */
+/** The key under which a dock layout is kept: the app's prefix, then `dock-layout.` and the layout's id. */
 export function dockLayoutKey(id: string): string {
     return storedKey(`dock-layout.${id}`)
 }
@@ -195,14 +201,14 @@ const isPane = (value: unknown): boolean => {
     return Array.isArray(panels) && panels.every((id) => typeof id === 'string')
 }
 
-/** Whether a value read back is a layout: an object whose panes, where it has them, list panels by id. */
+/** Whether a stored value is a layout. A layout is an object whose panes, if it has them, list panels by id. */
 export function isDockLayout(value: unknown): value is DockLayoutInput {
     if (typeof value !== 'object' || value === null) return false
     const layout = value as Record<string, unknown>
     return DOCK_SIDES.every((side) => layout[side] === undefined || isPane(layout[side]))
 }
 
-/** A kept layout read back, or undefined when nothing is kept or what is kept is not one. */
+/** Reads a stored layout. The result is undefined when nothing is stored or when the stored value is not a layout. */
 export function parseDockLayout(raw: string | null): DockLayoutInput | undefined {
     return parseStored<DockLayoutInput | undefined>(raw, undefined, isDockLayout)
 }

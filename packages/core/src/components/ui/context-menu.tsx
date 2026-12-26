@@ -10,9 +10,9 @@ import { ChevronRightIcon, CheckIcon } from 'lucide-react'
 export type ContextMenuProps = BaseContextMenu.Root.Props
 
 /**
- * A menu opened by a right click or a long press on its trigger. Base UI's context menu loads when
- * the first one is drawn, the trigger drawn until then by a stand-in that keeps the browser's menu
- * away, a right click on it opening the menu at its point once it is here.
+ * A menu that opens on a right-click or a long press on its trigger. The context menu of Base UI
+ * loads when the first one shows. Until then, a stand-in shows as the trigger and keeps the
+ * browser's menu away. After a right-click on it, the menu opens at that point when it is loaded.
  */
 function ContextMenu({ loopFocus = false, ...props }: ContextMenuProps) {
     return <ContextMenuPrimitive.Root data-slot="context-menu" loopFocus={loopFocus} {...props} />

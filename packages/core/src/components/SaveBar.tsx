@@ -15,22 +15,22 @@ export interface SaveBarWords {
 }
 
 export interface SaveBarProps {
-    /** How many edits are unsaved. */
+    /** The number of unsaved edits. */
     count: number
     onSave: () => void
     onDiscard: () => void
     busy?: boolean
-    /** The bar's side padding: a page's inset, or a panel's, for a sheet or a side panel. */
+    /** The side padding of the bar: the inset of a page, or that of a panel for a sheet or a side panel. */
     inset?: 'page' | 'panel'
     className?: string
     words?: Partial<SaveBarWords>
 }
 
 /**
- * The bar pinned to the foot of a page while its edits are not yet saved: how many there are at
- * the left, Discard and Save at the right. It is a `FormBar`, the last child of the page's
- * scrolling content, and stays at its bottom edge; with no changes it draws nothing, so the page
- * keeps its full height.
+ * The bar at the foot of a page while the page has unsaved edits. The number of edits is at the
+ * left, and Discard and Save are at the right. It is a `FormBar`: make it the last child of the
+ * page's scrolling content, and it stays at the bottom edge. Without changes it shows nothing, so
+ * that the page keeps its full height.
  */
 export function SaveBar({ count, onSave, onDiscard, busy = false, inset = 'page', className, words: given }: SaveBarProps) {
     const words = useWords(SAVE_BAR_PART, given)

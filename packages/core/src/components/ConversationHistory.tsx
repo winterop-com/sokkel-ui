@@ -22,13 +22,13 @@ export {
 export interface ConversationEntry {
     id: string
     title: string
-    /** When it was last active, in milliseconds since the epoch. */
+    /** When the conversation was last active, in milliseconds since the epoch. */
     time: number
     pinned?: boolean
 }
 
 export interface ConversationHistoryWords {
-    /** The group heads. */
+    /** The heads of the groups. */
     pinned: string
     today: string
     earlier: string
@@ -36,13 +36,13 @@ export interface ConversationHistoryWords {
     pin: string
     unpin: string
     delete: string
-    /** The delete dialog's question. */
+    /** The question in the delete dialog. */
     deleteQuestion: (title: string) => string
-    /** The line under the question. */
+    /** The line below the question. */
     deleteDetail: string
-    /** The rename field's accessible name. */
+    /** The accessible name of the rename field. */
     title: string
-    /** Said when there is no conversation yet. */
+    /** The text when there is no conversation yet. */
     empty: string
 }
 
@@ -75,35 +75,35 @@ function RenameField({ entry, label, onDone }: { entry: ConversationEntry; label
 
 export interface ConversationHistoryProps {
     conversations: readonly ConversationEntry[]
-    /** The id of the conversation shown in the chat. */
+    /** The id of the conversation that the chat shows. */
     current?: string
     onSelect?: (id: string) => void
     onRename?: (id: string, title: string) => void
     onPin?: (id: string, pinned: boolean) => void
     onDelete?: (id: string) => void
-    /** The instant the groups and times are read against, in milliseconds since the epoch. */
+    /** The current instant for the groups and times, in milliseconds since the epoch. */
     now?: number
-    /** A conversation's time as shown, given the instant it is read against. */
+    /** Writes the time of a conversation, from the time and the current instant. */
     formatTime?: (time: number, now: number) => string
-    /** The id of a conversation whose title is being changed at first. */
+    /** The id of a conversation whose title is in edit at the start. */
     defaultRenaming?: string
-    /** The id of a conversation whose delete dialog is open at first. */
+    /** The id of a conversation whose delete dialog is open at the start. */
     defaultDeleting?: string
-    /** A box with a border all round; `false` for a column of its own at a window's edge, with a rule at its end. */
+    /** Draws a box with a border on all sides. Use `false` for a separate column at the edge of a window, with a rule at its end. */
     framed?: boolean
     className?: string
     words?: Partial<ConversationHistoryWords>
 }
 
 /**
- * The conversations beside a chat, newest first and grouped under Pinned, Today and Earlier, with
- * the current one marked. A conversation's menu (its button, shown on hover, or a right-click)
- * renames it in place, pins or unpins it, and deletes it once a dialog has asked; the pin is also a
- * button on the row. A `DataTable` list with row groups draws it, so the groups fold and the keys
- * move through it.
+ * The conversations beside a chat, with the newest first, in the groups Pinned, Today and Earlier.
+ * The current one has a mark. The menu of a conversation opens from its button, which shows on
+ * hover, or on a right-click. It renames the conversation in place, pins or unpins it, or deletes
+ * it after a question in a dialog. The pin is also a button on the row. The list is a `DataTable`
+ * with row groups, so the groups fold and the keys move through it.
  *
- * Without `onRename`, `onPin` or `onDelete` that action is not offered. Times are read against
- * `now`, which a story fixes.
+ * Without `onRename`, `onPin` or `onDelete`, that action is not available. The times are relative
+ * to `now`, which a story can set to a fixed instant.
  */
 export function ConversationHistory({
     conversations,

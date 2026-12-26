@@ -1,18 +1,24 @@
 /**
- * ICU MessageFormat, the subset a catalog of words needs: named arguments, `plural` and
- * `selectordinal` with `#`, `=n` and `offset:`, `select`, `number` (with `integer`, `percent` and the
- * skeletons `::compact-short`, `::compact-long`, `::percent`, `::integer`, `::group-off`, `::.##`,
- * `::sign-except-zero` (`::+?`, a sign on every number but zero) and `::sign-always` (`::+!`)), and `date` and
- * `time` (with `short`, `medium`, `long`, `full` and a skeleton such as `::MMMd` or `::HHmm`).
- * A number in a plain argument is written in the locale, its thousands grouped, as ICU writes it; a
- * year or a code is written `{year, number, ::group-off}`.
- * Quoting follows ICU: `''` is an apostrophe and `'{…}'` is literal text. Plurals ask
- * `Intl.PluralRules` and numbers and dates `Intl`, in the locale given.
+ * ICU MessageFormat, in the subset that a catalog of words needs:
+ *
+ * - named arguments
+ * - `plural` and `selectordinal` with `#`, `=n` and `offset:`
+ * - `select`
+ * - `number`, with `integer`, `percent` and the skeletons `::compact-short`, `::compact-long`, `::percent`,
+ *   `::integer`, `::group-off`, `::.##`, `::sign-except-zero` (`::+?`, a sign on every number but zero) and
+ *   `::sign-always` (`::+!`)
+ * - `date` and `time`, with `short`, `medium`, `long`, `full` and a skeleton such as `::MMMd` or `::HHmm`
+ *
+ * A number in a plain argument is in the format of the locale, with grouped thousands, as in ICU. Write a year
+ * or a code as `{year, number, ::group-off}`.
+ *
+ * Quotes follow ICU: `''` is an apostrophe and `'{…}'` is literal text. Plurals use `Intl.PluralRules`, and
+ * numbers and dates use `Intl`, in the given locale.
  */
 
 import { dateTimeWriter, type DateTimeWriter } from './dates'
 
-/** The values a message's arguments take, by name. */
+/** The values for the arguments of a message, by name. */
 export type MessageValues = Readonly<Record<string, unknown>>
 
 type Part =
@@ -22,7 +28,7 @@ type Part =
     | { arg: string; type: 'plural' | 'selectordinal' | 'select'; offset: number; options: Record<string, Part[]> }
     | { pound: true }
 
-/** A message read and ready to format. */
+/** A message that is ready to format. */
 export interface CompiledMessage {
     format: (values: MessageValues, locale: string) => string
 }
@@ -269,14 +275,17 @@ function render(parts: readonly Part[], values: MessageValues, locale: string, p
     return out
 }
 
-/** Reads a message once, to format many times; throws a `SyntaxError` on a message it cannot read. */
+/**
+ * Reads a message one time, so that an app can format it many times. It throws a `SyntaxError` for a message
+ * that it cannot read.
+ */
 export function compileMessage(message: string): CompiledMessage {
     const reader = new Reader(message)
     const parts = reader.parts(false, false)
     return { format: (values, locale) => render(parts, values, locale) }
 }
 
-/** The names of a message's arguments, in the order they first appear. */
+/** The names of the arguments of a message, in the order in which they first appear. */
 export function messageArguments(message: string): string[] {
     const names: string[] = []
     const walk = (parts: readonly Part[]) => {
@@ -297,7 +306,7 @@ export interface MessageBranches {
     keys: string[]
 }
 
-/** The `plural` and `selectordinal` arguments of a message, nested ones included, in the order they appear. */
+/** The `plural` and `selectordinal` arguments of a message, also the nested ones, in the order in which they appear. */
 export function messageBranches(message: string): MessageBranches[] {
     const found: MessageBranches[] = []
     const walk = (parts: readonly Part[]) => {
@@ -311,7 +320,7 @@ export function messageBranches(message: string): MessageBranches[] {
     return found
 }
 
-/** A message formatted once, in a locale (`en-US` when none is given). */
+/** Formats a message one time, in a locale. The default is `en-US`. */
 export function formatMessage(message: string, values: MessageValues = {}, locale = 'en-US'): string {
     return compileMessage(message).format(values, locale)
 }

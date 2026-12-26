@@ -5,19 +5,21 @@ import { Kicker } from './Kicker'
 import { SLIDE_FRAME, SLIDE_HEADLINE } from './slide-look'
 
 export interface SlideProps {
-    /** The small line over the headline, in the accent. */
+    /** The small line above the headline, in the accent color. */
     kicker?: ReactNode
-    /** The slide's headline, at its top. */
+    /** The headline of the slide, at its top. */
     headline?: ReactNode
-    /** What the slide shows under its headline, filling the room left: a chart, a table, a picture. */
+    /** The content of the slide below its headline, which fills the available space: a chart, a table, a picture. */
     children?: ReactNode
     className?: string
 }
 
 /**
- * A free slide: its kicker and headline at the top, as every layout draws them, and whatever the app
- * puts in it filling the rest of the stage, such as a `Chart` from the charts package, which fills
- * the room it is given. It reads the step it stands at, as any content can, with `useSlideStep`.
+ * A free slide, with a kicker, a headline and the app's own content. The kicker and the headline are at the
+ * top, with the same look as in every layout.
+ *
+ * The content fills the remaining stage. An example is a `Chart` from the charts package, which fills its
+ * given space. Any content can read the current step of the slide with `useSlideStep`.
  */
 export function Slide({ kicker, headline, children, className }: SlideProps) {
     const headed = (kicker !== undefined && kicker !== null) || (headline !== undefined && headline !== null)

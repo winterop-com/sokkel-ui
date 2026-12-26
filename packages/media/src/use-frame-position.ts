@@ -5,18 +5,19 @@ import { drawnPosition } from './use-frame-position.shared'
 
 export { drawnPosition } from './use-frame-position.shared'
 
-/** A position read on an animation frame, with the given position it was read against. */
+/** A position from an animation frame, with the given position at that time. */
 export interface FrameReading {
     at: number
     given: number
 }
 
 /**
- * A position that moves every animation frame while `playing`: `read`, such as
- * `() => audio.currentTime`, is called on each frame and its seconds drawn in place of `given`,
- * which a media element reports only about four times a second. Without `read`, or while not
- * playing, it is `given`. The frame loop runs only while it reads, so a paused player costs
- * nothing.
+ * A position that moves on every animation frame while `playing`. The hook calls `read`, such as
+ * `() => audio.currentTime`, on each frame, and gives its seconds in place of `given`. A media element
+ * reports `given` only approximately four times in a second.
+ *
+ * Without `read`, or while nothing plays, the result is `given`. The frame loop runs only while it reads, so
+ * a paused player uses no time.
  */
 export function useFramePosition(given: number, read: (() => number) | undefined, playing: boolean): number {
     const reader = useRef(read)

@@ -1,16 +1,16 @@
 import { isApple, keyLabels } from './keys'
 import { secondKey, type KeyBinding } from './shortcuts'
 
-/** One shortcut as the shortcuts dialog lists it: what it does and its keys, in the order they are pressed. */
+/** One shortcut in the shortcuts dialog: its action, and its keys in the order of the presses. */
 export interface Shortcut {
     id: string
     action: string
     keys: readonly string[]
-    /** The keys of a sequence's second press, pressed after `keys` let go. */
+    /** The keys of the second press in a sequence, after the user releases `keys`. */
     next?: readonly string[]
 }
 
-/** Shortcuts under a heading: Navigation, Editing. */
+/** Shortcuts below a heading: Navigation, Editing. */
 export interface ShortcutGroup {
     title: string
     shortcuts: readonly Shortcut[]

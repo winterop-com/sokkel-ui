@@ -13,13 +13,13 @@ import { MEDIA_RATES, SEEK_LARGE_STEP, SEEK_STEP, formatRate, toneButton } from 
 
 export { MEDIA_RATES, SEEK_LARGE_STEP, SEEK_STEP, formatRate, toneButton } from './MediaControls.shared'
 
-/** Where controls sit: on a surface of the app, or over a picture, light on dark in either scheme. */
+/**
+ * Where controls are: on a surface of the app, or over a picture. Over a picture, they are light on
+ * dark in the light and the dark scheme.
+ */
 export type MediaTone = 'surface' | 'overlay'
 
-/**
- * How large the transport is drawn: `sm` in a bar, `md` in a tall panel, `lg` on a screen of its
- * own, such as a fullscreen now-playing view.
- */
+/** The size of the transport: `sm` in a bar, `md` in a tall panel, and `lg` on its own screen, such as a fullscreen now-playing view. */
 export type TransportSize = 'sm' | 'md' | 'lg'
 
 const PLAY_SIZE: Record<TransportSize, string | undefined> = {
@@ -42,7 +42,7 @@ export interface PlayButtonProps {
     words: { play: string; pause: string }
 }
 
-/** The play button at the center of the transport, the one filled control. */
+/** The play button at the center of the transport. It is the only filled control. */
 export function PlayButton({ playing, onToggle, tone = 'surface', size = 'sm', words }: PlayButtonProps) {
     return (
         <Button
@@ -64,7 +64,7 @@ export interface TransportButtonProps {
     label: string
     onClick?: () => void
     disabled?: boolean
-    /** For a toggle such as shuffle; drawn in the accent while on. */
+    /** For a toggle such as shuffle. The button has the accent color while it is on. */
     pressed?: boolean
     tone?: MediaTone
     size?: TransportSize
@@ -72,7 +72,7 @@ export interface TransportButtonProps {
     children: ReactNode
 }
 
-/** A transport button beside the play button: previous, next, skip back or forward. */
+/** A transport button beside the play button, such as previous, next, skip back or skip forward. */
 export function TransportButton({
     label,
     onClick,
@@ -122,9 +122,10 @@ export interface PositionProps {
 }
 
 /**
- * The seek slider between the elapsed and the remaining time. Given the track's `waveform`, the
- * slider is drawn as that waveform with the played part filled, and the same keys move it; its
- * bars widen once it is 64 pixels tall. `size="lg"` writes the times larger, for a screen of its own.
+ * The seek slider between the elapsed and the remaining time. With the track's `waveform`, the
+ * slider is that waveform with the played part filled, and the same keys move it. Its bars are
+ * wider when it is 64 pixels tall or more. `size="lg"` writes the times larger, for a separate
+ * screen.
  */
 export function Position({
     at,
@@ -205,9 +206,9 @@ export interface RateMenuProps {
 }
 
 /**
- * The playback speed as a button that says it ("1.25x") and opens a menu of `rates`, which closes
- * on a choice. `container` holds the menu inside an element that may go fullscreen, where a menu on
- * the body would not show.
+ * The playback speed as a button that shows it ("1.25x"). The button opens a menu of `rates`, which
+ * closes after a choice. `container` keeps the menu inside an element that can go fullscreen,
+ * because a menu on the body does not show there.
  */
 export function RateMenu({
     rate,
@@ -260,7 +261,7 @@ export interface SkipGlyphProps {
     size?: TransportSize
 }
 
-/** The skip glyph: a turning arrow, back or forward, with the interval in seconds written inside it. */
+/** The skip icon: a circular arrow, back or forward, with the interval in seconds inside it. */
 export function SkipGlyph({ seconds, back, size = 'sm' }: SkipGlyphProps) {
     const Arrow = back ? RotateCcw : RotateCw
     return (
@@ -284,7 +285,7 @@ export interface LiveMarkProps {
     className?: string
 }
 
-/** What stands where the position would on a live stream, which has no length to seek along: a dot and "Live". */
+/** The mark in place of the position on a live stream, which has no length to seek in. It is a dot and "Live". */
 export function LiveMark({ label, size = 'sm', className }: LiveMarkProps) {
     return (
         <div
@@ -298,7 +299,7 @@ export function LiveMark({ label, size = 'sm', className }: LiveMarkProps) {
 }
 
 export interface VolumeControlProps {
-    /** From 0 to 1, as heard: zero while muted. */
+    /** The audible level from 0 to 1. It is zero while muted. */
     level: number
     muted: boolean
     onMutedChange?: (muted: boolean) => void
@@ -308,7 +309,7 @@ export interface VolumeControlProps {
     words: { mute: string; unmute: string; volume: string }
 }
 
-/** Mute and the volume slider, the slider hidden where `compact` says there is no room. */
+/** The mute button and the volume slider. `compact` hides the slider where there is no room. */
 export function VolumeControl({
     level,
     muted,
@@ -358,7 +359,7 @@ export interface VolumeGlyphProps {
     className?: string
 }
 
-/** Loud, quiet or silent, in the glyph. */
+/** An icon that shows whether the volume is loud, quiet or silent. */
 export function VolumeGlyph({ level, className }: VolumeGlyphProps) {
     if (level <= 0) return <VolumeX className={className} aria-hidden />
     if (level < 0.5) return <Volume1 className={className} aria-hidden />

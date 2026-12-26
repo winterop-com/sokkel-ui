@@ -27,7 +27,7 @@ import { unified, type Pluggable } from 'unified'
 import { normalizeMath } from './math'
 import { readWikiLink, tagMatches, wikiLinksIn } from './wiki-links'
 
-/** A node of the tree: mdast's, or one of those linked notes add. */
+/** A node of the tree, from mdast or from the additions for linked notes. */
 export interface MarkdownNode {
     type: string
     children?: MarkdownNode[]
@@ -35,14 +35,14 @@ export interface MarkdownNode {
     [field: string]: unknown
 }
 
-/** A text read into its tree. */
+/** The tree of a markdown text. */
 export interface MarkdownTree {
     type: 'root'
     children: MarkdownNode[]
     position?: unknown
 }
 
-/** The kinds of callout a quote becomes when its first line is `[!NOTE]`, `[!TIP]` and so on. */
+/** The kinds of callout. A quote becomes a callout when its first line is `[!NOTE]`, `[!TIP]` and so on. */
 export type CalloutKind = 'note' | 'tip' | 'important' | 'warning' | 'caution'
 
 /**
@@ -108,10 +108,12 @@ function frontmatterIn(content: string): { yaml: string; length: number } | unde
 }
 
 /**
- * A markdown text parted into its frontmatter and the rest: the YAML between a `---` on the text's
- * first line and the next line that is `---` or `...`, when every line of it reads as properties,
- * and the text after it. Otherwise the frontmatter is undefined and the body is the whole text. The
- * YAML is returned as written; `parseMarkdown` in `lib/markdown-tree` reads its properties too.
+ * Splits a markdown text into its frontmatter and the rest. The frontmatter is the YAML between a
+ * `---` on the first line of the text and the next line that is `---` or `...`. Every line of it must
+ * be a property. The body is the text after it. If there is no such block, the frontmatter is
+ * undefined and the body is the full text.
+ *
+ * The YAML is returned as written. `parseMarkdown` in `lib/markdown-tree` also reads its properties.
  */
 export function splitFrontmatter(content: string): { frontmatter: string | undefined; body: string } {
     const found = frontmatterIn(content)

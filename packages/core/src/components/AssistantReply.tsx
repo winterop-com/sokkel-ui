@@ -40,15 +40,15 @@ import { ASSISTANT_REPLY_PART, toolSummary } from './AssistantReply.shared'
 export { ASSISTANT_REPLY_MESSAGES, ASSISTANT_REPLY_PART, ASSISTANT_REPLY_WORDS, toolSummary, wordCount } from './AssistantReply.shared'
 
 /**
- * How the turn is drawn: `card` holds it in one quiet card, header to footer; `steps` sets it on a
- * rail of three stages, what was checked, what was found and what comes next.
+ * The layout of the turn. `card` puts it in one quiet card, from header to footer. `steps` puts it on
+ * a rail of three stages: what was checked, what was found and what comes next.
  */
 export type AssistantReplyLayout = 'card' | 'steps'
 
-/** Where the answer is: written, still being written, stopped by the person, or failed. */
+/** The state of the answer: complete, in progress, stopped by the person, or failed. */
 export type AssistantReplyState = 'done' | 'streaming' | 'stopped' | 'failed'
 
-/** Which version of an answer asked for more than once is showing, counted from 1. */
+/** Which version of an answer shows, counted from 1, when the person asked for the answer more than one time. */
 export interface AssistantReplyVersions {
     at: number
     of: number
@@ -60,12 +60,12 @@ export interface AssistantReplyProblem {
     title?: ReactNode
     /** What happened and what it means, in a sentence. */
     detail?: ReactNode
-    /** The raw error, folded away. */
+    /** The raw error, which is folded at the start. */
     technical?: string
 }
 
 export interface AssistantReplyWords {
-    /** The speaker, when no `name` is given. */
+    /** The name of the speaker, when the app gives no `name`. */
     name: string
     copy: string
     copied: string
@@ -78,39 +78,40 @@ export interface AssistantReplyWords {
     stopped: string
     failed: string
     /**
-     * The folded line over the tool calls, when no `summary` is given, as `toolSummary` reads the
-     * calls: some failed (`count` of them), some still working (`count` of `total` done), or all done.
+     * The folded line above the tool calls, when the app gives no `summary`. `toolSummary` reads the
+     * state from the calls: some failed (`count` of them), some still work (`count` of `total` are
+     * complete), or all are complete.
      */
     summary: (state: ToolSummary, count: number, total: number) => string
     /** The three stages of the `steps` layout. */
     checked: string
     found: string
     nextStep: string
-    /** The folded line over a finished `reasoning`, from its length in words. */
+    /** The folded line above a complete `reasoning`, from its length in words. */
     thoughtFor: (words: number) => string
-    /** The line while the model thinks: over a streaming `reasoning`, and alone before anything has come. */
+    /** The line while the model thinks. It shows above a `reasoning` that streams, and alone before any content arrives. */
     thinking: string
-    /** The read-back player's name. */
+    /** The name of the player that reads the answer aloud. */
     speech: string
-    /** The read-back player's words: play, pause and seek. */
+    /** The words of that player: play, pause and seek. */
     player: Partial<AudioPlayerWords>
-    /** Read aloud's words in the footer, when `speak` is given. */
+    /** The words of Read aloud in the footer, when the app gives `speak`. */
     speak: Partial<SpeakButtonWords>
-    /** The words the answer's markdown says: its callouts, code blocks and diagrams. */
+    /** The words in the answer's markdown: its callouts, code blocks and diagrams. */
     markdown: Partial<MarkdownWords>
-    /** The words of the tool calls opened: the headings over each call's arguments and result. */
+    /** The words of the open tool calls: the headings above the arguments and the result of each call. */
     calls: Partial<ToolCallsWords>
 }
 
-/** Where a reply's tool calls stand, for `summary`: some failed, some still working, or all done. */
+/** The state of a reply's tool calls, for `summary`: some failed, some still work, or all are complete. */
 export type ToolSummary = 'failed' | 'working' | 'done'
 
-/** The answer read aloud: a recording the model made of it. */
+/** A recording of the answer, read aloud by the model. */
 export interface AssistantReplySpeech {
     src: string
-    /** The recording's levels from start to end, each from 0 to 1, drawn as the scrubber. */
+    /** The levels of the recording from start to end, each from 0 to 1. They draw the scrubber. */
     waveform?: readonly number[]
-    /** Its length in seconds, shown before it has loaded. */
+    /** The length in seconds, which shows before the recording loads. */
     duration?: number
 }
 
@@ -141,60 +142,61 @@ function CopyAction({ value, onCopy, words }: { value?: string; onCopy?: () => v
 
 export interface AssistantReplyProps {
     layout?: AssistantReplyLayout
-    /** Who speaks; `words.name` when none is given. */
+    /** The speaker. `words.name` is the default. */
     name?: ReactNode
-    /** The assistant's mark, drawn in a square before the name. */
+    /** The mark of the assistant, in a square before the name. */
     mark?: ReactNode
     /** When the answer came, as the conversation shows it: `09:42`. */
     time?: string
     /** The full date and time, on hover. */
     timeTitle?: string
-    /** The tools it called, folded behind one line. */
+    /** The tools that the assistant called, folded behind one line. */
     calls?: readonly ToolCallEntry[]
-    /** The folded line over the calls, written from their state; one is made from the calls when none is given. */
+    /** The folded line above the calls. By default, the component writes it from the state of the calls. */
     summary?: ReactNode
-    /** The model's thinking, as markdown, folded between the tools and the answer. */
+    /** The model's thinking, as markdown. It folds between the tools and the answer. */
     reasoning?: string
     /** The answer, as markdown. */
     content?: string
-    /** The answer read aloud, played in one line under it. */
+    /** A recording of the answer, with a player in one line below the answer. */
     speech?: AssistantReplySpeech
     /**
-     * Adds Read aloud to the footer, after Copy: a `SpeakButton` that fetches the answer's audio
-     * through this on its first press and plays it, one sound at a time.
+     * Adds Read aloud to the footer, after Copy. This is a `SpeakButton` that gets the answer's audio
+     * through this function on the first press, and plays it. Only one sound plays at a time.
      */
     speak?: (options: { signal: AbortSignal }) => Promise<SpeakAudio>
-    /** Draws the answer's LaTeX math, as `Markdown` does: on by default; off where every `$` is a dollar. */
+    /** Draws the LaTeX math in the answer, as `Markdown` does. On by default. Turn it off where every `$` is a dollar. */
     math?: boolean
     /**
-     * Draws the images the answer and its thinking hold. Off by default: an image is its alt text and
-     * address as plain text, and nothing is fetched. On, every image address the model writes is
-     * fetched as it is drawn.
+     * Draws the images in the answer and in its thinking. Off by default: an image is its alt text and
+     * address as plain text, and the browser fetches nothing. When it is on, the browser fetches every
+     * image address that the model writes.
      */
     images?: boolean
     /**
-     * The schemes a link in the answer and its thinking may have to be live, as `Markdown` takes them,
-     * such as `['https']`; any other link is drawn as its words. `Markdown`'s safe schemes by default.
+     * The schemes that a link in the answer and its thinking needs to be live, as in `Markdown`. An
+     * example is `['https']`. Any other link shows as its text only. The default is `Markdown`'s safe
+     * schemes.
      */
     linkSchemes?: readonly string[]
-    /** Follows a link in the answer inside the app, as `Markdown` does: it stays in the page when this answers true. */
+    /** Follows a link in the answer inside the app, as `Markdown` does. If this returns true, the browser stays on the page. */
     onLink?: (href: string) => boolean
-    /** More under the answer, such as a chart or files it made. */
+    /** More content below the answer, such as a chart or files that the assistant made. */
     children?: ReactNode
     state?: AssistantReplyState
-    /** What went wrong, when `failed`. */
+    /** What went wrong, for the state `failed`. */
     problem?: AssistantReplyProblem
-    /** A change the answer holds until a person approves or denies it. */
+    /** A change in the answer that waits until a person approves or denies it. */
     held?: Omit<ConfirmCardProps, 'appearance'>
-    /** Offers Try again, in the footer and on a failed answer. */
+    /** Adds Try again, in the footer and on a failed answer. */
     onRetry?: () => void
-    /** Called on Copy, which copies `content` itself. */
+    /** Called on Copy. The component itself copies `content`. */
     onCopy?: () => void
-    /** The feedback given, drawn pressed. */
+    /** The feedback of the person. Its button shows as pressed. */
     feedback?: 'good' | 'bad'
-    /** Offers Good answer and Bad answer; pressing the given one again takes it back. */
+    /** Adds Good answer and Bad answer. A second press on the same button removes the feedback. */
     onFeedback?: (feedback: 'good' | 'bad' | undefined) => void
-    /** Steps between the versions of an answer asked for again. */
+    /** Moves between the versions of an answer when there is more than one. */
     versions?: AssistantReplyVersions
     /** A quiet fact at the end of the footer: `3 tools, 4.1s`. */
     facts?: ReactNode
@@ -205,26 +207,29 @@ export interface AssistantReplyProps {
 }
 
 /**
- * The assistant's side of a turn in a conversation: who speaks, the tools it called folded behind
- * one line that opens into them, the answer in markdown, a change it holds until a person answers,
- * and the reply's actions: Copy, Try again, feedback, and the versions when it was asked again.
+ * The assistant's side of a turn in a conversation. It shows the speaker, the tools behind one folded
+ * line, the answer in markdown, and a change that waits for a person's decision. The actions of the
+ * reply are Copy, Try again, feedback, and the versions when there is more than one.
  *
- * While `streaming` the answer ends in a caret and the actions wait; `stopped` keeps what was
- * written under a Stopped mark; `failed` says what went wrong, with Try again. Try again also
- * waits while a held change is unanswered.
+ * - While `streaming`, a caret ends the answer and the actions wait.
+ * - `stopped` keeps the text below a Stopped mark.
+ * - `failed` shows what went wrong, with Try again.
  *
- * `reasoning`, the model's thinking, folds between the tools and the answer behind a line that
- * counts its words; while it streams with no answer yet it stands open and grows. A streaming reply
- * with nothing to show yet, no thinking, no calls and no answer, says Thinking, shimmering,
- * instead of an empty card. `speech` puts the answer read aloud in a player under it; `speak`
- * instead fetches it on demand from Read aloud in the footer.
+ * Try again also waits while a held change has no decision.
  *
- * The answer is model output, so its images are off by default and drawn as their alt text and
- * address; `images` turns them on, and `linkSchemes` narrows which links are live.
+ * `reasoning`, the model's thinking, folds between the tools and the answer behind a line with its
+ * word count. While it streams and there is no answer yet, it is open and grows. A streaming reply
+ * with no thinking, no calls and no answer yet shows a shimmering Thinking line, not an empty card.
+ * `speech` puts a player for a recording of the answer below it. `speak` adds Read aloud to the
+ * footer, which gets the audio only on a press.
  *
- * The `card` layout (the default) holds the turn in one quiet card, inline code washed and the
- * held change as a section of it. The `steps` layout sets it on a rail: Checked holds the tools,
- * Found the answer, and Next the held change and the actions, inline code in the code face alone.
+ * The answer is model output, so its images are off by default and show as their alt text and address.
+ * `images` turns them on, and `linkSchemes` limits which links are live.
+ *
+ * The `card` layout (the default) puts the turn in one quiet card. Inline code has a light ground, and
+ * the held change is a section of the card. The `steps` layout puts the turn on a rail. Checked holds
+ * the tools, Found holds the answer, and Next holds the held change and the actions. Inline code there
+ * has the code face alone.
  */
 export const AssistantReply = memo(function AssistantReply({
     layout = 'card',

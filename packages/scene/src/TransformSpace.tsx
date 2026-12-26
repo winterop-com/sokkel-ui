@@ -21,10 +21,10 @@ export interface TransformSpaceWords {
 }
 
 export interface TransformSpaceProps {
-    /** The axes the handles use. Inside a `SceneCanvas` and without it, the canvas's. */
+    /** The axes of the handles. In a `SceneCanvas`, the default is the value of the canvas. */
     value?: TransformSpaceValue
     defaultValue?: TransformSpaceValue
-    /** Hears the space switched by a press. */
+    /** Called with the new space on a press. */
     onValueChange?: (space: TransformSpaceValue) => void
     size?: 'sm' | 'md'
     className?: string
@@ -32,10 +32,12 @@ export interface TransformSpaceProps {
 }
 
 /**
- * The switch between world and local axes for a viewport's handles: one button that says which is
- * in use, World with a globe or Local with a box, and switches to the other when pressed; pressed
- * while local. Inside a `SceneCanvas` and without `value` it shows and sets the canvas's space;
- * elsewhere it holds the space itself from `defaultValue` (world), or follows `value`.
+ * The switch between world and local axes for the handles of a viewport. It is one button that shows the
+ * current axes, World with a globe or Local with a box. A press changes to the other axes. The button shows
+ * as pressed while the axes are local.
+ *
+ * In a `SceneCanvas` and without `value`, it shows and sets the space of the canvas. In other places, it
+ * controls the space itself and starts with `defaultValue` (world), or follows `value`.
  */
 export function TransformSpace({
     value,

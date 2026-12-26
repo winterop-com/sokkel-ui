@@ -10,7 +10,7 @@ import { Separator } from './separator'
 
 export type ItemGroupProps = React.ComponentProps<'div'> & { flush?: boolean }
 
-/** `flush` sets the items against each other, for a list that draws separators between them. */
+/** A group of items. `flush` removes the space between the items, for a list that draws separators between them. */
 function ItemGroup({ className, flush = false, ...props }: ItemGroupProps) {
     return (
         <div

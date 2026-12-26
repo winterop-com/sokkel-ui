@@ -16,14 +16,14 @@ export const GRAPH_WORDS: GraphWords = {
 /** Where a catalog holds a graph's words; its view buttons' are those buttons' own. */
 export const GRAPH_PART: WordsPart<GraphWords> = { id: 'graph', words: GRAPH_WORDS, from: [GRAPH_VIEW_PART] }
 
-/** The rows and head a canvas's menu was given, or null for an empty one. */
+/** The rows and the head of a canvas menu, or null for an empty menu. */
 export function graphMenu(given: GraphMenuItems): GraphMenu | null {
     if (given === null) return null
     const menu: GraphMenu = 'items' in given ? given : { items: given }
     return menu.items.length === 0 ? null : menu
 }
 
-/** Whether a box, in the graph's own pixels, is wholly in a canvas of this size under this view. */
+/** Whether a box is fully in a canvas of this size with this view. The box is in the graph's own pixels. */
 export function boxInView(
     box: { x: number; y: number; width: number; height: number },
     view: { x: number; y: number; zoom: number },
@@ -38,11 +38,15 @@ export function boxInView(
 const ROOM_STEP = 48
 
 /**
- * What a view wraps a graph running right by: `wrapWidth` alone, or with `toCanvas` the canvas's
- * room too, in the graph's own pixels at the least zoom a fit goes to: across at `leastZoom` (on a
- * narrow canvas with `narrowFit`, the narrow fit's floor), since a fit goes under it only for height,
- * and down at the lower of it and `tallFit`. A graph that fits there stays whole. A canvas as tall
- * as its drawing, `fitted`, gives no height to wrap by.
+ * The limits at which a view wraps a graph that runs right. The result has `wrapWidth`, and with `toCanvas`
+ * also the room of the canvas, in the graph's own pixels at the minimum zoom of a fit.
+ *
+ * - The width of the room is for `leastZoom`, because a fit goes below that zoom only for the height. On a
+ *   narrow canvas with `narrowFit`, it is for the minimum zoom of a narrow fit.
+ * - The height of the room is for the lower of `leastZoom` and `tallFit`.
+ *
+ * A graph that fits in the room does not wrap. A `fitted` canvas is as tall as its drawing, so it has no
+ * height to wrap by.
  */
 export function wrapFor(
     wrapWidth: number | undefined,
@@ -57,15 +61,16 @@ export function wrapFor(
     return { wrapWidth, wrapRoom: { width: room(canvas.width, across), height: room(canvas.height, Math.min(leastZoom, tallFit)) } }
 }
 
-/** The direction a flow is laid out in for the width its canvas has: down when narrow, else right. */
+/** The layout direction for a canvas of this width: down when the canvas is narrow, else right. */
 export function fitDirection(width: number | undefined): GraphDirection {
     return width !== undefined && width > 0 && width < NARROW_GRAPH ? 'down' : 'right'
 }
 
 /**
- * The node a batch of React Flow's changes chooses, or undefined when it chooses none. A batch that
- * only lets a node go, such as React Flow's own Escape on a focused node, is not reported: the choice
- * is let go of by a press on the ground, so an Escape meant for the window around the canvas keeps it.
+ * The node that a batch of React Flow changes selects, or undefined when it selects none. The function does
+ * not report a batch that only clears a selection, such as React Flow's own Escape on a focused node. Only a
+ * press on the background clears the choice. Thus an Escape for the window around the canvas does not change
+ * the choice.
  */
 export function pickedNode(changes: readonly NodeChange[]): string | undefined {
     for (const change of changes) if (change.type === 'select' && change.selected) return change.id
@@ -73,16 +78,17 @@ export function pickedNode(changes: readonly NodeChange[]): string | undefined {
 }
 
 /**
- * Whether a click on an edge makes it the only choice, letting go of the chosen nodes so a delete
- * removes the edge alone: it does unless the key that adds to a choice is held where several may be chosen.
+ * Whether a click on an edge makes that edge the only choice. The chosen nodes are then no longer chosen, so
+ * a delete removes only the edge. The result is false when more than one item can be chosen and the user
+ * holds a key that adds to the choice.
  */
 export function edgeClickAlone(event: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }, multiple: boolean): boolean {
     return !(multiple && (event.shiftKey || event.metaKey || event.ctrlKey))
 }
 
 /**
- * The edges with the route elk drew dropped from each one whose end is being dragged, so it follows
- * the box as a line between their handles rather than staying where the box was.
+ * The edges, without the route from elk where the user drags one end. Such an edge follows the box as a line
+ * between the two handles, and does not stay at the old position of the box.
  */
 export function edgesWhileDragged<E extends Edge>(edges: readonly E[], dragged: Readonly<Record<string, unknown>>): E[] {
     return edges.map((edge) => {
@@ -95,8 +101,8 @@ export function edgesWhileDragged<E extends Edge>(edges: readonly E[], dragged: 
 }
 
 /**
- * The boxes let go whose drop the app has answered: each is gone from `nodes` or stands somewhere
- * other than where it stood when it was let go. `waiting` holds that earlier place by node id.
+ * The dropped boxes for which the app gave an answer. Such a box is no longer in `nodes`, or its position is
+ * different from the position at the drop. `waiting` contains that earlier position by node id.
  */
 export function answeredDrops(
     nodes: readonly { id: string; position: { x: number; y: number } }[],

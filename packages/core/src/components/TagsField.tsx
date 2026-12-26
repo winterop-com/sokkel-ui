@@ -14,27 +14,27 @@ import { addTags, markAfter, TAGS_FIELD_PART } from './TagsField.shared'
 export { TAGS_FIELD_MESSAGES, TAGS_FIELD_PART, TAGS_FIELD_WORDS } from './TagsField.shared'
 
 export interface TagsFieldWords extends FieldWords {
-    /** A tag's remove button, by the tag. */
+    /** The name of the remove button of a tag. It gets the tag. */
     remove: (tag: string) => string
-    /** Said when a tag typed is in already, by the tag. */
+    /** The message when a typed tag is already in the field. It gets the tag. */
     duplicate: (tag: string) => string
-    /** Said when the field holds as many tags as it takes, by how many. */
+    /** The message when the field has its maximum number of tags. It gets that number. */
     full: (count: number) => string
-    /** The list of suggestions under the input. */
+    /** The name of the list of suggestions under the input. */
     suggestions: string
 }
 
 export interface TagsFieldProps extends Omit<FieldProps, 'children' | 'words'> {
-    /** The tags, held from outside with `onValueChange`. */
+    /** The tags, when the app controls them with `onValueChange`. */
     value?: readonly string[]
-    /** The tags it starts with when `value` is not given. */
+    /** The tags at the start, when there is no `value`. */
     defaultValue?: readonly string[]
     onValueChange?: (tags: string[]) => void
-    /** Tags offered under the input as it is typed in, those that hold what is typed and are not in already. */
+    /** The tags to suggest under the input. While the user types, it shows those that contain the text and are not in the field yet. */
     suggestions?: readonly string[]
-    /** The most tags it takes. */
+    /** The maximum number of tags. */
     max?: number
-    /** Turns what is typed into a tag, such as to trim or lower its case; the text trimmed by default. */
+    /** Changes the typed text into a tag, for example to trim it or to make it lower case. The default trims the text. */
     normalize?: (text: string) => string
     placeholder?: string
     disabled?: boolean
@@ -45,12 +45,14 @@ export interface TagsFieldProps extends Omit<FieldProps, 'children' | 'words'> {
 const SHOWN = 6
 
 /**
- * Several short values typed into one field, each a chip: Enter or a comma turns what is typed into
- * a tag, Backspace in an empty input takes the last one off, and each chip has its own remove
- * button. As the viewer types, the suggestions that hold the text are offered under the input, in
- * the popup every list of choices wears; the arrow keys move through them, stopping at the ends,
- * Home and End reach the first and the last, and Enter takes the one marked. A tag in already, or one past `max`,
- * is not added, and the field says why.
+ * A field for several short values, each shown as a chip. Enter or a comma changes the typed text
+ * into a tag. Backspace in an empty input removes the last tag, and each chip has its own remove
+ * button.
+ *
+ * While the user types, the suggestions that contain the text show under the input, in the same
+ * popup as every list of choices. The arrow keys move through them and stop at the ends. Home and
+ * End go to the first and the last, and Enter adds the highlighted one. A tag that is already in
+ * the field, or one above `max`, is not added, and the field shows why.
  */
 export function TagsField({
     value,

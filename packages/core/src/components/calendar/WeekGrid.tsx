@@ -38,54 +38,56 @@ import { followPress } from './follow-press'
 export type { CalendarEventChange } from './event-change'
 export type { CalendarSlot, WorkingHours } from './events'
 
-/** A second time zone, drawn as its own gutter of hours beside the first. */
+/** A second time zone, with its own gutter of hours beside the first. */
 export interface SecondZone {
-    /** Its name, over its gutter. */
+    /** The name of the zone, above its gutter. */
     label: string
-    /** How far its clock is ahead of the one shown, in minutes; behind is negative. */
+    /** The number of minutes that its clock is ahead of the first zone. A negative number is behind. */
     offset: number
 }
 
 export interface WeekGridProps<E extends CalendarEvent> {
     days: readonly Date[]
     events: readonly E[]
-    /** The current time, for the line across today; no line without it. */
+    /** The current time, for the line across today. Without it there is no line. */
     now?: Date
-    /** How tall an hour is, in pixels. */
+    /** The height of an hour, in pixels. */
     hourHeight?: number
-    /** The hour at the top of the view when it first draws. */
+    /** The hour at the top of the view on the first render. */
     scrollToHour?: number
-    /** What an event's popover holds. */
+    /** Draws the content of an event's popover. */
     renderDetail?: (event: E) => ReactNode
-    /** The id of the event whose popover is open. */
+    /** The id of the event with the open popover. */
     openEvent?: string | null
     onOpenEventChange?: (id: string | null) => void
     onSelectEvent?: (event: E) => void
-    /** Called with a day whose head is pressed. */
+    /** Called with the day when the user presses the head of that day. */
     onSelectDay?: (day: Date) => void
     /**
-     * Hears an event dragged to another day or time, or moved with Alt and the arrows: where it now
-     * starts and ends, its length kept. The view holds no events of its own, so the app moves it.
+     * Called when the user drags an event to another day or time, or moves it with Alt and the arrows. The
+     * change gives the new start and end, with the same length. The view keeps no events of its own, so the
+     * app must move the event.
      */
     onEventMove?: (change: CalendarEventChange<E>) => void
-    /** Hears an event's end dragged by its lower edge, or moved with Alt, Shift and the arrows. */
+    /** Called when the user drags the end of an event by its lower edge, or moves it with Alt, Shift and the arrows. */
     onEventResize?: (change: CalendarEventChange<E>) => void
-    /** Whether an event may be moved and resized; every event may without it. */
+    /** Whether the user can move and resize an event. Without it, the user can change every event. */
     canChange?: (event: E) => boolean
-    /** The minutes a moved or resized event snaps to. */
+    /** The step, in minutes, for the move or resize of an event. */
     snapMinutes?: number
     /**
-     * Hears a press or a drag on empty time, for a new event: a press gives `createMinutes` from the
-     * snapped time pressed, a drag the snapped stretch it covers in its day. In the all-day strip,
-     * shown then even with no all-day events, a press or a drag across days gives those days. A
-     * finger only presses, so the hours still scroll under it.
+     * Called when the user presses or drags on empty time, for a new event. A press gives `createMinutes`
+     * from the snapped time at the pointer. A drag gives the snapped time range that it covers in its day.
+     *
+     * In the all-day strip, a press or a drag across days gives those days. The strip then shows also when
+     * there are no all-day events. A finger can only press, so that the hours still scroll under it.
      */
     onCreateEvent?: (slot: CalendarSlot) => void
-    /** How long an event made by a press on empty time lasts, in minutes. */
+    /** The length, in minutes, of an event that a press on empty time makes. */
     createMinutes?: number
-    /** The working day: the hours outside it, and the days not worked, are shaded. */
+    /** The working day. The hours outside it and the days that are not worked have a shade. */
     workingHours?: WorkingHours
-    /** The name of the zone the times are shown in, over its gutter. */
+    /** The name of the time zone of the view, above its gutter. */
     zoneLabel?: string
     /** A second time zone, with its own gutter of hours before the first. */
     secondZone?: SecondZone
@@ -115,30 +117,34 @@ const sameLanding = (a: Landing | null, b: Landing | null): boolean =>
         ('shift' in a ? 'shift' in b && a.shift === b.shift : 'day' in b && a.day === b.day && a.minute === b.minute))
 
 /**
- * Days side by side with the hours running down: the week view of a calendar, or any run of
- * days. Each timed event is a block from its start to its end, and events that overlap split the
- * day's width between them. A block says as much as its height and width allow: its title, then
- * its times and its detail as it grows; a lane too narrow for the times shows the title alone,
- * over as many lines as the block is tall, and the popover says the rest. All-day events lie in a strip on top, spanning their days. Today's
- * column carries a line at the current time, and the gutter says the time beside it.
+ * Days side by side with the hours from top to bottom: the week view of a calendar, or any sequence of days.
+ * Each timed event is a block from its start to its end, and events that overlap divide the width of the day
+ * between them. A block shows as much as fits: its title, then its times and its detail. A block that is too
+ * narrow for the times shows only the title, on as many lines as fit, and the popover shows the rest. All-day
+ * events are in a strip at the top, across their days. The column of today has a line at the current time,
+ * and the gutter shows the time beside it.
  *
- * The hours scroll under the day heads, starting at `scrollToHour`. Pressing an event opens its
- * details in a popover beside it when `renderDetail` is given; `openEvent` with
- * `onOpenEventChange` holds which one is open from outside.
+ * The hours scroll under the heads of the days, and start at `scrollToHour`. With `renderDetail`, a press on
+ * an event opens its details in a popover beside it. With `openEvent` and `onOpenEventChange`, the app
+ * controls which one is open.
  *
- * With `onEventMove` an event drags to another day and time, snapped to `snapMinutes`, an outline
- * showing where it lands and the hours scrolling at their edges; an all-day event drags along the
- * strip by days. With `onEventResize` a block's lower edge, and an all-day bar's right end, drag
- * its end. From the keyboard, Alt with the arrows moves the focused event (up and down by the
- * snap, left and right by a day) and with Shift moves its end. The drag engine loads only for a
- * view that moves its events.
+ * With `onEventMove`, the user drags an event to another day and time, in steps of `snapMinutes`. An outline
+ * shows where it lands, and the hours scroll at their edges. An all-day event drags along the strip by days.
+ * With `onEventResize`, the user drags the end of an event, by the lower edge of a block or the right end of
+ * an all-day bar.
  *
- * With `onCreateEvent` empty time makes a new event: a press gives `createMinutes` from the time
- * pressed, and a drag down the hours outlines the stretch it gives, its times written in it; in the
- * all-day strip a press or a drag across days gives whole days. The view adds nothing itself: the
- * app opens its own form with the stretch. `workingHours` shades the hours outside the working day
- * and the days not worked. `secondZone` adds a gutter of hours in another zone before the first,
- * each zone named over its gutter (the first by `zoneLabel`).
+ * From the keyboard, Alt with the arrows moves the focused event: up and down by the step, left and right by
+ * a day. With Shift also, it moves the end of the event. The drag engine loads only for a view that moves its
+ * events.
+ *
+ * With `onCreateEvent`, empty time makes a new event. A press gives `createMinutes` from the time at the
+ * pointer. A drag down the hours outlines its time range, with the times in it. In the all-day strip, a press
+ * or a drag across days gives whole days. The view itself adds nothing: the app opens its own form with the
+ * time range.
+ *
+ * `workingHours` shades the hours outside the working day and the days that are not worked. `secondZone` adds
+ * a gutter of hours in another zone before the first. Each zone then has its name above its gutter, and
+ * `zoneLabel` names the first.
  */
 export function WeekGrid<E extends CalendarEvent>({
     days,

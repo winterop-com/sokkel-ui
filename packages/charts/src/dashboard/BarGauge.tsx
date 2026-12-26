@@ -19,13 +19,13 @@ export interface BarGaugeProps {
     subtitle?: ReactNode
     info?: ReactNode
     actions?: ReactNode
-    /** Dropdown menu items, behind the panel's more button. */
+    /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
     bars: readonly GaugeBar[]
     min?: number
     max?: number
     thresholds?: readonly Threshold[]
-    /** The bars' color token when there are no thresholds. */
+    /** The color token of the bars when there are no thresholds. */
     color?: string
     unit?: string
     decimals?: number
@@ -34,14 +34,20 @@ export interface BarGaugeProps {
     span?: PanelSpan
     loading?: boolean
     empty?: boolean
-    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    /**
+     * The failed and stale states: a failed query with its raw message and Retry, and old figures.
+     * See `PanelStateProps`.
+     */
     error?: boolean | string
     technical?: string
     onRetry?: () => void
     stale?: boolean | string
-    /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
+    /** The expanded panel also fills the screen, as with `fullscreen` of `WindowedPane`. */
     fullscreen?: boolean
-    /** Whether the panel is in its window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
+    /**
+     * Whether the panel is in its window, when the app controls it with `onExpandedChange`. For
+     * example, the app's own menu can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
     words?: Partial<ChartFrameWords>
@@ -49,9 +55,9 @@ export interface BarGaugeProps {
 }
 
 /**
- * A dashboard panel of readings as bars against one scale from `min` to `max`, each bar and its
- * value in the color its thresholds give it: workers' load, jobs' failure rates. `gradient` fades
- * each bar in from the track; `basic` fills it flat.
+ * A dashboard panel that shows readings as bars on one scale from `min` to `max`. The thresholds
+ * set the color of each bar and its value. Examples are the load of workers and the failure rates
+ * of jobs. With `gradient`, each bar fades in from the track. With `basic`, the fill is flat.
  */
 export function BarGauge({
     title,

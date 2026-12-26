@@ -1,25 +1,25 @@
 /**
- * Chapters as the seconds each one starts at, in order from the start of what plays. The first
- * chapter starts where its start says; anything before it belongs to no chapter. The media and
- * presentation packages both read them, so they live in the core.
+ * Chapters as the start of each one in seconds, in order from the start of the recording. The time
+ * before the start of the first chapter belongs to no chapter. The media and presentation packages
+ * both use these functions, so they are in the core.
  */
 import type { ReactNode } from 'react'
 
-/** One chapter: its title and where it starts, in seconds from the start of the whole. */
+/** One chapter: its title and its start, in seconds from the start of the recording. */
 export interface MediaChapter {
     title: ReactNode
     start: number
 }
 
-/** The starts of `chapters`, as `chapterIndex` and `MediaBar`'s `chapters` take them. */
+/** The starts of `chapters`, for `chapterIndex` and the `chapters` of `MediaBar`. */
 export function chapterStarts(chapters: readonly MediaChapter[]): number[] {
     return chapters.map((chapter) => chapter.start)
 }
 
-/** How long into a chapter previous goes back to its start rather than to the chapter before. */
+/** The time in seconds after which previous goes to the start of the same chapter, and not to the chapter before it. */
 export const RESTART_AFTER = 3
 
-/** The chapter playing at `position`: the last one started by then, or -1 before the first. */
+/** The index of the chapter at `position`. It is the last chapter that started, or -1 before the first. */
 export function chapterIndex(starts: readonly number[], position: number): number {
     let found = -1
     for (let index = 0; index < starts.length; index += 1) {
@@ -29,7 +29,10 @@ export function chapterIndex(starts: readonly number[], position: number): numbe
     return found
 }
 
-/** Where chapter `index` starts and ends: at the next chapter's start, or at `duration` for the last. */
+/**
+ * The start and the end of chapter `index`. The end is the start of the next chapter, or `duration`
+ * for the last one.
+ */
 export function chapterSpan(starts: readonly number[], index: number, duration: number): { start: number; end: number } {
     const start = starts[index] ?? 0
     const end = index + 1 < starts.length ? starts[index + 1] : duration
@@ -37,8 +40,9 @@ export function chapterSpan(starts: readonly number[], index: number, duration: 
 }
 
 /**
- * Where previous goes: the start of the chapter playing, or the start of the one before it within
- * the first `RESTART_AFTER` seconds of a chapter. Before the first chapter, the start of what plays.
+ * The target of previous: the start of the current chapter. In the first `RESTART_AFTER` seconds of
+ * a chapter, it is the start of the chapter before. Before the first chapter, it is the start of the
+ * recording.
  */
 export function previousChapterStart(starts: readonly number[], position: number): number {
     const index = chapterIndex(starts, position)
@@ -48,9 +52,9 @@ export function previousChapterStart(starts: readonly number[], position: number
 }
 
 /**
- * Where a seek to `seconds` lands: no earlier than the start, and no later than `duration` once it
- * is known, a finite length above zero; before that, as metadata loads, only the start bounds it.
- * Nowhere when `seconds` is not a finite number.
+ * The target of a seek to `seconds`. It is never before the start. It is never after `duration`,
+ * when that is known as a finite length above zero. Before that, while the metadata loads, only the
+ * start is a limit. The result is undefined when `seconds` is not a finite number.
  */
 export function seekPoint(seconds: number, duration: number): number | undefined {
     if (!Number.isFinite(seconds)) return undefined
@@ -58,12 +62,12 @@ export function seekPoint(seconds: number, duration: number): number | undefined
     return Number.isFinite(duration) && duration > 0 ? Math.min(duration, from) : from
 }
 
-/** Where next goes: the start of the chapter after the one playing, or `undefined` in the last. */
+/** The target of next: the start of the chapter after the current one, or `undefined` in the last chapter. */
 export function nextChapterStart(starts: readonly number[], position: number): number | undefined {
     return starts[chapterIndex(starts, position) + 1]
 }
 
-/** The part of `waveform`, levels across the whole of what plays, that falls between `start` and `end`. */
+/** The part of `waveform` between `start` and `end`. `waveform` holds the levels for the full recording. */
 export function waveformSpan(waveform: readonly number[], duration: number, start: number, end: number): readonly number[] {
     if (duration <= 0 || waveform.length === 0) return waveform
     const from = Math.floor((start / duration) * waveform.length)

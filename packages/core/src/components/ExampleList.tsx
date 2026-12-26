@@ -6,21 +6,21 @@ import { cn } from '../lib/cn'
 import { GroupLabel } from './GroupLabel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 
-/** One example that fills an editor or a builder when chosen: a name, its source in the code face, or both. */
+/** One example that fills an editor or a builder when a person chooses it. It has a name, its source in the code face, or both. */
 export interface Example {
     id: string
     /** Its name in words. */
     label?: string
-    /** Its source or address in the code face, such as `GET /jobs?state=failed`; under the label when both are given. */
+    /** Its source or address in the code face, such as `GET /jobs?state=failed`. It is under the label when both are given. */
     code?: string
-    /** What it shows, in a sentence. */
+    /** A sentence that explains what it shows. */
     description?: string
 }
 
 /** Examples under a heading, such as the reads or the writes. */
 export interface ExampleGroup {
     title: string
-    /** A sentence under the heading on what the group's examples have in common. */
+    /** A sentence under the heading that tells what the examples have in common. */
     note?: string
     examples: readonly Example[]
 }
@@ -35,26 +35,29 @@ export interface ExampleTab {
 export interface ExampleListProps {
     /** The examples in one list, under their headings. */
     groups?: readonly ExampleGroup[]
-    /** The examples in tabs, such as one per language; with more than one tab the list shows them above it. */
+    /** The examples in tabs, such as one for each language. With more than one tab, the list shows the tabs above it. */
     tabs?: readonly ExampleTab[]
-    /** The tab shown, held from outside with `onTabChange`. */
+    /** The shown tab, when the app controls it with `onTabChange`. */
     tab?: string
-    /** The tab shown at the start when `tab` is not given; the first when neither is. */
+    /** The tab shown at the start when `tab` is not given. The default is the first tab. */
     defaultTab?: string
     onTabChange?: (tab: string) => void
     /** The example in use, marked in the list. */
     chosen?: string
-    /** Fills the editor or builder with the example; the tab it was chosen from when the list has tabs. */
+    /** Fills the editor or builder with the example. If the list has tabs, it also gets the tab of the example. */
     onSelect: (example: Example, tab?: ExampleTab) => void
     className?: string
 }
 
 /**
- * Runnable examples grouped under headings, each a row to choose, as an editor's or a request
- * builder's starting points beside it: its name, its source in the code face and a sentence on what
- * it shows. With `tabs` the groups go in tabs, one per language or kind, the tab in view held
- * inside unless `tab` with `onTabChange` holds it from outside. `chosen` marks the example in use.
- * It fills the room it is given and draws no frame, so it sits in a `FoldingRail`, a panel or a page.
+ * Runnable examples in groups under headings, such as the starting points beside an editor or a
+ * request builder. Each example is a row to choose, with its name, its source in the code face and
+ * a sentence that explains it.
+ *
+ * With `tabs`, the groups are in tabs, one for each language or kind. The list keeps the shown tab
+ * itself, unless the app controls it with `tab` and `onTabChange`. `chosen` marks the example in
+ * use. The list fills its available space and draws no frame, so use it in a `FoldingRail`, a panel
+ * or a page.
  */
 export function ExampleList({ groups, tabs, tab, defaultTab, onTabChange, chosen, onSelect, className }: ExampleListProps) {
     const [own, setOwn] = useState(defaultTab ?? tabs?.[0]?.id)

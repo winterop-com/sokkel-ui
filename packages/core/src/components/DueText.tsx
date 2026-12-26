@@ -8,30 +8,30 @@ import { DUE_TEXT_PART, dueState } from './DueText.shared'
 
 export { DUE_TEXT_MESSAGES, DUE_TEXT_PART, DUE_TEXT_WORDS, dueState } from './DueText.shared'
 
-/** Where a date falls against today: passed, near, or later. */
+/** Where a date is compared with today: passed, near, or later. */
 export type DueState = 'overdue' | 'near' | 'later'
 
 export interface DueTextWords {
-    /** How the date is written, given today. */
+    /** The text of the date, given today. */
     date: (date: Date, now: Date) => string
-    /** The tooltip, with where the date falls; none when it returns undefined. */
+    /** The tooltip, which gives the state of the date. There is no tooltip when it returns undefined. */
     title: (date: Date, state: DueState) => string | undefined
-    /** What it says when there is no date. */
+    /** The text when there is no date. */
     none: string
-    /** How an expiry (`kind="expiry"`) is written, given today: with its year, as an expiry is often years off. */
+    /** The text of an expiry date (`kind="expiry"`), given today. It includes the year, because an expiry date is often years ahead. */
     expiryDate: (date: Date, now: Date) => string
-    /** An expiry's tooltip, with where it falls: Expires, or Expired once passed. */
+    /** The tooltip of an expiry date, which gives its state: Expires, or Expired after the date. */
     expiryTitle: (date: Date, state: DueState) => string | undefined
 }
 
-/** What the date is: a date something is due by, or a date something expires on. */
+/** The type of the date: a date when something is due, or a date when something expires. */
 export type DueKind = 'due' | 'expiry'
 
 export interface DueTextProps {
-    /** The date; without one the text says `words.none`. */
+    /** The date. Without one, the text is `words.none`. */
     date: Date | undefined
     now: Date
-    /** `due` by default; `expiry` writes the date with its year and its tooltip as Expires or Expired. */
+    /** `due` by default. `expiry` writes the date with its year, and its tooltip is Expires or Expired. */
     kind?: DueKind
     nearDays?: number
     done?: boolean
@@ -43,13 +43,16 @@ export interface DueTextProps {
 }
 
 /**
- * A date toned by how near it is: one that has passed in the critical ink and one that is near in
- * the warning ink, both in medium weight, and any other in the muted ink (or the surrounding color
- * with `quiet={false}`). `now` is today, so the tone never depends on the clock; `nearDays` is how
- * many days ahead still count as near, with 0 meaning today only. A `done` thing's date is never
- * toned. `icon` sits before the date always, and `alert` puts a warning mark there while the date
- * is toned. `kind="expiry"` is for a date something expires on: the date with its year, and its
- * tooltip Expires or Expired in place of Due or Overdue.
+ * A date with a tone that shows how near it is. A date that has passed is in the critical ink, and
+ * a near date is in the warning ink, both in medium weight. All other dates are in the muted ink,
+ * or in the surrounding color with `quiet={false}`.
+ *
+ * `now` is today, so the tone never depends on the clock. `nearDays` is the number of days ahead
+ * that count as near, and 0 means today only. The date of a `done` thing never has a tone. `icon`
+ * always shows before the date. `alert` replaces it with a warning mark while the date has a tone.
+ *
+ * `kind="expiry"` is for a date when something expires. It shows the date with its year, and its
+ * tooltip is Expires or Expired and not Due or Overdue.
  */
 export function DueText({
     date,

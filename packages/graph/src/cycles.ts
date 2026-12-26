@@ -1,13 +1,16 @@
-/** A step as a loop is told from: its code and the codes of the steps it needs. A `PipelineStep` is one. */
+/**
+ * The data of a step that is necessary to find a loop: its code and the codes of the steps that it needs. A
+ * `PipelineStep` is also such a step.
+ */
 export interface StepNeeds {
     code: string
     needs: readonly string[]
 }
 
 /**
- * The loop an edge from `source` to `target` would close: the codes from `target` along the steps
- * that lead on from it to `source`, the shortest such way, which the new edge then joins back to
- * `target`. `[source]` alone when the edge would join a step to itself, and null when it closes none.
+ * The loop that a new edge from `source` to `target` would close. The result is the codes on the shortest
+ * path from `target` to `source`, and the new edge then connects `source` to `target`. The result is only
+ * `[source]` when the edge would connect a step to itself, and null when the edge closes no loop.
  */
 export function cyclePath(steps: readonly StepNeeds[], source: string, target: string): string[] | null {
     if (source === target) return [source]
@@ -31,7 +34,7 @@ export function cyclePath(steps: readonly StepNeeds[], source: string, target: s
     return null
 }
 
-/** Whether an edge from `source` to `target` would close a loop: whether `target` already leads to `source`. */
+/** Whether an edge from `source` to `target` would close a loop, because a path already goes from `target` to `source`. */
 export function wouldCycle(steps: readonly StepNeeds[], source: string, target: string): boolean {
     return cyclePath(steps, source, target) !== null
 }

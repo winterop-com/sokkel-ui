@@ -71,25 +71,27 @@ const TONE = { critical: 'bg-critical', warning: 'bg-warning' } as const
 
 export interface IssueMarksProps {
     list: readonly IssueEntry[]
-    /** The element that scrolls the form, when not the nearest one that does. */
+    /** The element that scrolls the form, when it is not the nearest one that scrolls. */
     scroller?: RefObject<HTMLElement | null>
     /** The strip's accessible name. */
     label?: string
     className?: string
 }
 
-/** The words a form's issue marks says; `label` gives its own. */
+/** The words of a form's issue marks. The `label` prop overrides its word. */
 export interface IssueMarksWords {
     label: string
 }
 
 /**
- * A strip along the right edge of a long form's scroll area with a mark for each issue at its
- * field's place down the whole form, so a glance shows where the issues are and pressing one goes
- * there. Drop it anywhere inside the form: it finds the nearest area that scrolls (or the page),
- * holds itself to that area's visible edge, and draws nothing while the area does not scroll.
- * `SchemaForm` draws it on its own; a hand-built form gives each entry the `target` id of its
- * field's control.
+ * A strip along the right edge of a long form's scroll area, with a mark for each issue. Each mark
+ * is at the place of its field in the full form. Thus a person sees immediately where the issues
+ * are, and a press on a mark goes to the field.
+ *
+ * Put it anywhere inside the form. It finds the nearest area that scrolls, or the page, and stays
+ * at the visible edge of that area. It draws nothing while the area does not scroll. `SchemaForm`
+ * draws it itself. In a form that you build by hand, give each entry the `target` id of its field's
+ * control.
  */
 export function IssueMarks({ list, scroller: given, label: givenLabel, className }: IssueMarksProps) {
     const words = useWords(ISSUE_MARKS_PART)

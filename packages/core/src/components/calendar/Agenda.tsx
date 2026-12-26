@@ -13,20 +13,20 @@ import { AGENDA_PART } from './Agenda.shared'
 export { AGENDA_MESSAGES, AGENDA_PART, AGENDA_WORDS } from './Agenda.shared'
 
 export interface AgendaWords {
-    /** A day's head. */
+    /** The head of a day. */
     day: (date: Date) => string
     today: string
     tomorrow: string
-    /** Said when none of the days has anything on it. */
+    /** The text when no day has an event. */
     empty: string
 }
 
 export interface AgendaProps<E extends CalendarEvent> {
-    /** The days it lists, in order. */
+    /** The days in the list, in order. */
     days: readonly Date[]
     events: readonly E[]
     now?: Date
-    /** Days with nothing on them: left out, or listed with a line saying so. */
+    /** What to do with days that have no events: leave them out, or show them with a line that says so. */
     emptyDays?: 'hide' | 'show'
     renderDetail?: (event: E) => ReactNode
     openEvent?: string | null
@@ -34,16 +34,18 @@ export interface AgendaProps<E extends CalendarEvent> {
     onSelectEvent?: (event: E) => void
     className?: string
     words?: Partial<AgendaWords>
-    /** The words of each day's list, as `DayAgenda` takes them. */
+    /** The words of each day's list, as in `DayAgenda`. */
     calendarWords?: Partial<CalendarWords>
 }
 
 /**
- * Several days' events as one list, the agenda of a calendar: each day under a head that stays at
- * the top while its events scroll under it, saying Today or Tomorrow beside the date, then the day's
- * events as `DayAgenda` lists them, the line at now on today. Days with nothing on them are left out,
- * or with `emptyDays="show"` listed and said to be empty; when none has anything, one line says so.
- * Pressing an event opens its details when `renderDetail` is given.
+ * The events of several days as one list, the agenda of a calendar. Each day has a head that stays at
+ * the top while its events scroll under it. The head shows Today or Tomorrow beside the date. Then
+ * come the day's events, as in `DayAgenda`, with a line at the current time on today.
+ *
+ * The list leaves out days with no events. With `emptyDays="show"`, it shows them and says that they
+ * are empty. When no day has an event, one line says so. With `renderDetail`, a press on an event
+ * opens its details.
  */
 export function Agenda<E extends CalendarEvent>({
     days,

@@ -15,9 +15,10 @@ export { standInOpens } from './dropdown-menu.shared'
 export type DropdownMenuProps = BaseMenu.Root.Props
 
 /**
- * A menu opened from a trigger. Base UI's menu loads once the page is drawn, the trigger drawn until
- * then by a stand-in that looks and reads the same, a press on it opening the menu once it is here.
- * The arrows stop at its first and last rows, as every list of choices does; Home and End reach them.
+ * A menu that opens from a trigger. The menu of Base UI loads after the page shows. Until then, a
+ * stand-in with the same look and the same text for a screen reader shows as the trigger. After a
+ * press on it, the menu opens when it is loaded. The arrow keys stop at the first and last rows, as
+ * in every list of choices, and Home and End go to them.
  */
 function DropdownMenu({ loopFocus = false, ...props }: DropdownMenuProps) {
     return <MenuPrimitive.Root data-slot="dropdown-menu" loopFocus={loopFocus} {...props} />
@@ -31,7 +32,10 @@ function DropdownMenuPortal({ ...props }: DropdownMenuPortalProps) {
 
 export type DropdownMenuTriggerProps = BaseMenu.Trigger.Props
 
-/** A trigger takes a finger-sized hit area on a phone, drawn by the menu or given as a `render` element that allows it (`takesFinger`). */
+/**
+ * The trigger of the menu. On a phone, it has a hit area with the size for a finger. This applies to
+ * the menu's own trigger, and to a `render` element that allows it (`takesFinger`).
+ */
 function DropdownMenuTrigger({ className, ...props }: DropdownMenuTriggerProps) {
     const finger = takesFinger(props.render, className)
     return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" className={finger ? cn(FINGER_HIT, className) : className} {...props} />
@@ -135,9 +139,9 @@ export type DropdownMenuLinkItemProps = BaseMenu.LinkItem.Props & {
 }
 
 /**
- * A menu row that is a link: an anchor, so a modified or middle click opens it in a new tab and the
- * browser's link menu is there. Give the app's link as `render` to route it; a press closes the menu.
- * It looks as a `DropdownMenuItem` does.
+ * A menu row that is a link. It is an anchor, so a modified or middle click opens it in a new tab,
+ * and the browser's link menu is available. Give the app's link as `render` to route it. A press
+ * closes the menu. It looks like a `DropdownMenuItem`.
  */
 function DropdownMenuLinkItem({ className, inset, closeOnClick = true, ...props }: DropdownMenuLinkItemProps) {
     return (

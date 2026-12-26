@@ -7,19 +7,19 @@ import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { useMapContext, type MapCorner } from './context'
 
 export interface MapNoteProps {
-    /** What the note says: a short instruction or state, such as "Press the map to set the start". */
+    /** The text of the note: a short instruction or state, such as "Press the map to set the start". */
     children: ReactNode
-    /** A mark before the words, drawn in the muted ink. */
+    /** An icon before the words, in the muted ink. */
     icon?: ReactNode
-    /** The corner it stands in; the top left by default. */
+    /** The corner of the map for the note. The default is the top left. */
     corner?: MapCorner
     className?: string
 }
 
 /**
- * A short instruction or state over the map, in a corner: on the card's ground with the shadow the
- * map's own controls have, so it reads over any basemap, and announced as a status as it changes.
- * For a note under the map, out of the way, the `MapView`'s `notes` take it.
+ * A short instruction or state on top of the map, in a corner. It has the background of the card and the
+ * shadow of the map's own controls, so it is legible on any basemap. A screen reader announces it as a status
+ * when it changes. For a note below the map, use the `notes` of the `MapView`.
  */
 export function MapNote({ children, icon, corner = 'top-left', className }: MapNoteProps) {
     const { corners } = useMapContext()

@@ -19,54 +19,54 @@ import { SELECTION_COLOR } from './scale'
 export { MAP_AREA_PART, MAP_AREA_WORDS, areaHandles, boxArea, circleArea, drawnArea, moveHandle } from './MapArea.shared'
 export type { AreaHandle } from './MapArea.shared'
 
-/** The words an area tool says. */
+/** The words of an area tool. */
 export interface MapAreaWords {
-    /** The button that starts drawing an area. */
+    /** The name of the button that starts to draw an area. */
     draw: string
-    /** A box's corner handles, by where they stand. */
+    /** The names of the corner handles of a box, by their position. */
     northwest: string
     northeast: string
     southeast: string
     southwest: string
-    /** The handle in the middle, which moves the whole area. */
+    /** The name of the handle in the middle, which moves the full area. */
     move: string
-    /** A circle's handle on its edge, which sets how far it reaches. */
+    /** The name of the handle on the edge of a circle, which sets its radius. */
     radius: string
 }
 
-/** What an area is drawn as: a box dragged corner to corner, or a circle dragged out from its center. */
+/** The shape of an area. The user drags a box from corner to corner, or a circle out from its center. */
 export type MapAreaShape = 'box' | 'circle'
 
-/** An area drawn on the map, as positions and as a bounding box. */
+/** An area on the map, as positions and as a bounding box. */
 export interface DrawnArea {
     shape: MapAreaShape
     /** West, south, east and north, in degrees. */
     bounds: Bounds
-    /** Its outline, closed: a box's four corners from the southwest, a circle's ring. */
+    /** The closed outline of the area: the four corners of a box from the southwest, or the ring of a circle. */
     positions: LngLat[]
-    /** A box's middle, or a circle's center. */
+    /** The middle of a box, or the center of a circle. */
     center: LngLat
-    /** A circle's reach from its center across the ground, in meters. */
+    /** The radius of a circle from its center, in meters on the ground. */
     radius?: number
 }
 
 export interface MapAreaProps {
-    /** The area drawn, when the app holds it; null for none. */
+    /** The area, when the app controls it. Null is no area. */
     area?: DrawnArea | null
-    /** The area it opens on, when it holds the area itself. */
+    /** The area at the start, when the tool controls the area. */
     defaultArea?: DrawnArea | null
-    /** Called with the area each time one is drawn or adjusted, and with null when it is cleared. */
+    /** Called with the area each time the user draws or adjusts it, and with null when the user clears it. */
     onAreaChange?: (area: DrawnArea | null) => void
-    /** What a new area is drawn as: a box by default, or a circle. */
+    /** The shape of a new area: a box (the default) or a circle. */
     shape?: MapAreaShape
-    /** Whether the map is drawing a new area, when the app holds it. */
+    /** Whether the user can draw a new area now, when the app controls this. */
     active?: boolean
-    /** Whether it opens drawing, when it holds that itself. */
+    /** Whether the user can draw a new area at the start, when the tool controls this. */
     defaultActive?: boolean
     onActiveChange?: (active: boolean) => void
-    /** The corner its button stands in; the top right, under the map's own controls, by default. */
+    /** The corner of the map for the button. The default is the top right, below the map's own controls. */
     corner?: MapCorner
-    /** Draws the button that starts drawing; off for an app that holds `active` from its own toolbar. */
+    /** Shows the button that starts to draw. Set it to false when the app controls `active` from its own toolbar. */
     button?: boolean
     words?: Partial<MapAreaWords>
 }
@@ -81,14 +81,19 @@ const NUDGE_FAR = 24
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
 /**
- * A tool to draw an area on the map and then adjust it by hand, in the selection's ink. While it is
- * drawing (its button, or `active`), a drag with a pointer or a finger draws a box from corner to
- * corner, or a circle out from its center, the map holding still meanwhile; Enter draws one in the
- * middle of the view, and Escape stops. Once drawn, handles adjust it: a box's corners move its
- * edges and its middle moves it whole, a circle's center moves it and the handle on its edge sets its
- * radius. Each handle is dragged, or focused and moved with the arrow keys (Shift for a longer step),
- * and Delete or Backspace on one clears the area. `onAreaChange` hears every area drawn or adjusted,
- * with its outline as positions and its bounding box.
+ * A tool with which the user draws an area on the map and then adjusts it, in the ink of the selection.
+ *
+ * The tool draws after a press on its button, or with `active`. A drag then draws a box from corner to
+ * corner, or a circle out from its center, and the map does not move. Enter draws an area in the middle of
+ * the view, and Escape stops.
+ *
+ * Handles then adjust the area. The corners of a box move its edges, and its middle moves the full box. The
+ * center of a circle moves it, and the handle on its edge sets its radius. The user drags a handle, or puts
+ * the focus on it and moves it with the arrow keys (with Shift for a longer step). Delete or Backspace on a
+ * handle clears the area.
+ *
+ * `onAreaChange` is called with every new or adjusted area, with its outline as positions and its bounding
+ * box.
  */
 export function MapArea({
     area,

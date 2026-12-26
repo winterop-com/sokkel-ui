@@ -1,12 +1,12 @@
-/** A route kept in the location's hash, `#/tasks/today?state=open`: its path's parts and its params. */
+/** A route in the hash of the location, `#/tasks/today?state=open`: the parts of its path and its params. */
 export interface HashLocation {
-    /** The path's parts: `#/tasks/today` is `['tasks', 'today']`, and `#/` or no hash is none. */
+    /** The parts of the path. `#/tasks/today` is `['tasks', 'today']`, and `#/` or no hash gives an empty list. */
     path: string[]
-    /** The params after the path's `?`, each by its name, decoded. */
+    /** The params after the `?` of the path, by name and decoded. */
     params: Record<string, string>
 }
 
-/** Params to write after a path: a value left out, or undefined, is not written. */
+/** The params to write after a path. A param that is missing or undefined is not written. */
 export type HashParams = Record<string, string | number | boolean | undefined>
 
 /** A part of a path decoded. A part with a percent escape that cannot be read stays as written. */
@@ -18,7 +18,7 @@ function decoded(part: string): string {
     }
 }
 
-/** A hash read as a route; given no hash, the location's own, or none on a server. */
+/** Reads a hash as a route. The default is the hash of the location. On a server, the route is empty. */
 export function readHash(hash: string = typeof window === 'undefined' ? '' : window.location.hash): HashLocation {
     const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?', 2)
     return {
@@ -30,7 +30,10 @@ export function readHash(hash: string = typeof window === 'undefined' ? '' : win
     }
 }
 
-/** The href of a route, such as `#/tasks/today?state=open`, for a link's `href`. A path is written with or without its leading `/`. */
+/**
+ * The href of a route, such as `#/tasks/today?state=open`, for the `href` of a link. The path can
+ * start with `/` or not.
+ */
 export function hashHref(path: string, params: HashParams = {}): string {
     const written = Object.entries(params).filter((entry): entry is [string, string | number | boolean] => entry[1] !== undefined)
     const query = new URLSearchParams(written.map(([name, value]) => [name, String(value)])).toString()
@@ -38,8 +41,8 @@ export function hashHref(path: string, params: HashParams = {}): string {
 }
 
 /**
- * Goes to a route. With `replace` it takes the current entry's place in the history instead of
- * adding one, so Back skips it, and still says `hashchange`, as a new entry does.
+ * Goes to a route. With `replace`, the route replaces the current entry in the history and adds
+ * none, so Back skips the old one. The page gets a `hashchange` event in both cases.
  */
 export function navigate(path: string, params?: HashParams, options: { replace?: boolean } = {}): void {
     const href = hashHref(path, params)

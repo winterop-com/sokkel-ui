@@ -9,11 +9,14 @@ import { JSON_TREE_PART } from './JsonTree.shared'
 
 export { JSON_TREE_MESSAGES, JSON_TREE_PART, JSON_TREE_WORDS } from './JsonTree.shared'
 
-/** The words a JSON tree says: how many keys a folded object holds and how many items a folded list holds, and the step that shows more of a long one. */
+/**
+ * The words of a JSON tree. They give the number of keys in a folded object, the number of items in
+ * a folded list, and the button that shows more entries.
+ */
 export interface JsonTreeWords {
     keys: (count: number) => string
     items: (count: number) => string
-    /** The step under a long list or object's shown entries, `count` the entries a press adds. */
+    /** The button under the shown entries of a long list or object. `count` is the number of entries that a press adds. */
     more: (count: number) => string
 }
 
@@ -110,17 +113,18 @@ function Node({ name, value, depth, open, limit, words }: NodeProps) {
 export interface JsonTreeProps {
     value: unknown
     open?: number
-    /** How many entries an opened list or object shows before a step that shows as many more. */
+    /** The number of entries that an open list or object shows. A button under them shows the same number again. */
     limit?: number
     className?: string
     words?: Partial<JsonTreeWords>
 }
 
 /**
- * A JSON value as a tree that folds: objects and lists open to `open` levels deep, and a folded
- * one shows how many entries it holds. Strings, numbers and booleans are inked by type. An opened
- * list or object draws its first `limit` entries, 100 by default, and a step under them ("Show 100
- * more", `words.more`) that draws as many more, so a long response opens at once.
+ * A JSON value as a tree that folds. Objects and lists are open to a depth of `open` levels, and a
+ * folded one shows its number of entries. The type of a string, a number or a boolean decides its
+ * color. An open list or object draws its first `limit` entries, 100 by default. A button under
+ * them ("Show 100 more", `words.more`) draws the same number again. Thus a long response opens
+ * immediately.
  */
 export function JsonTree({ value, open = 2, limit = 100, className, words: given }: JsonTreeProps) {
     const words = useWords(JSON_TREE_PART, given)

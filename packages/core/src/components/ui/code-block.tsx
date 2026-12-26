@@ -13,7 +13,7 @@ import { CODE_BLOCK_PART } from './code-block.shared'
 
 export { CODE_BLOCK_PART, CODE_BLOCK_WORDS } from './code-block.shared'
 
-/** The words of a code block's copy button: its name, and its name for a moment after a press. */
+/** The words of the copy button in a code block: its name, and its name for a moment after a press. */
 export interface CodeBlockWords {
     copy: string
     copied: string

@@ -23,22 +23,22 @@ import { SLEEP_MINUTES, SLEEP_TIMER_PART, chapterTimerStep } from './SleepTimer.
 export { SLEEP_MINUTES, SLEEP_TIMER_MESSAGES, SLEEP_TIMER_PART, SLEEP_TIMER_WORDS, chapterTimerStep, playedOn } from './SleepTimer.shared'
 
 /**
- * When playback stops: after a number of minutes of playing, at the end of the chapter playing
- * (`chapter`), at the end of what plays (`end`), or never (`null`).
+ * The time at which playback stops. A number is the minutes of playback. `chapter` is the end of the current
+ * chapter, `end` is the end of the current item, and `null` is never.
  */
 export type SleepTimer = number | 'chapter' | 'end' | null
 
-/** The words the sleep timer says, each with an English default. */
+/** The words of the sleep timer, each with an English default. */
 export interface SleepTimerWords {
-    /** The button's and the menu's name. */
+    /** The name of the button and of the menu. */
     label: string
     off: string
     minutes: (minutes: number) => string
-    /** The timer to the end of the chapter playing. */
+    /** The entry for the end of the current chapter. */
     chapter: string
-    /** The timer to the end of what plays. */
+    /** The entry for the end of the current item. */
     end: string
-    /** What the button says of a running timer, given the time left as written. */
+    /** The name of the button while a timer runs, from the text of the time left. */
     left: (time: string) => string
 }
 
@@ -59,24 +59,26 @@ function timerOf(value: string): SleepTimer {
 export interface SleepTimerMenuProps {
     timer: SleepTimer
     onTimerChange: (timer: SleepTimer) => void
-    /** The seconds left of a timer in minutes, written on the button while it runs. */
+    /** The seconds that are left of a timer in minutes. The button shows them while the timer runs. */
     remaining?: number
-    /** The minutes offered. */
+    /** The minutes in the menu. */
     minutes?: readonly number[]
-    /** Whether End of chapter is offered, for what has chapters. */
+    /** Whether the menu has End of chapter, for an item with chapters. */
     chapters?: boolean
     tone?: MediaTone
-    /** Holds the menu inside an element that may go fullscreen, where a menu on the body would not show. */
+    /** Puts the menu in an element that can go to full screen, where a menu on the body would not show. */
     container?: ComponentProps<typeof DropdownMenuContent>['container']
     className?: string
     words?: Partial<SleepTimerWords>
 }
 
 /**
- * A sleep timer for a long listen, a podcast or a book: a moon in the player's transport, such as
- * `MediaBar`'s `extra`, that opens a menu of minutes, the end of the chapter and the end of the
- * episode. A running timer draws the moon in the accent, with the time left beside it while it
- * counts minutes. `useSleepTimer` keeps the timer and pauses when it runs out.
+ * A sleep timer for a long item, such as a podcast or a book. It is a moon button among the controls of the
+ * player, such as in the `extra` of `MediaBar`. It opens a menu of minutes, the end of the chapter and the
+ * end of the episode.
+ *
+ * While a timer runs, the moon has the accent color. For a timer in minutes, the time left is beside it.
+ * `useSleepTimer` controls the timer, and pauses the playback when the timer ends.
  */
 export function SleepTimerMenu({
     timer,
@@ -151,31 +153,34 @@ export function SleepTimerMenu({
 
 export interface SleepTimerOptions {
     playing: boolean
-    /** Seconds from the start of what plays. */
+    /** The number of seconds from the start of the current item. */
     position: number
-    /** Where each chapter starts, in seconds, for a timer to the end of the chapter. */
+    /** The start of each chapter, in seconds, for a timer to the end of the chapter. */
     chapters?: readonly number[]
-    /** Pauses what plays, called once as the timer runs out. */
+    /** Pauses the playback. Called one time, when the timer ends. */
     onSleep: () => void
 }
 
 export interface SleepTimerControls {
     timer: SleepTimer
-    /** The seconds left of a timer in minutes, counted while playing. */
+    /** The seconds that are left of a timer in minutes. They decrease only while the item plays. */
     remaining: number | undefined
     set: (timer: SleepTimer) => void
     /**
-     * Tells the timer that what plays has ended. A timer to the end, or to the end of the last
-     * chapter, runs out there and answers true, so the app stops rather than going on to the next.
+     * Tells the timer that the current item has ended. A timer to the end, or to the end of the last chapter,
+     * ends here and the result is true. The app must then stop, and not go to the next item.
      */
     ended: () => boolean
 }
 
 /**
- * Keeps a sleep timer for `SleepTimerMenu`. Minutes count down by the clock only while playing, so a
- * pause holds them and a throttled page does not stretch them; a timer to the end of the chapter runs out as playback passes from the chapter it was set in
- * into the next, and follows a seek into another chapter, timing that one instead; a timer to the
- * end runs out through `ended`. Running out calls `onSleep` and turns the timer off.
+ * Controls a sleep timer for `SleepTimerMenu`. When the timer ends, it calls `onSleep` and turns itself off.
+ *
+ * - Minutes count down by the clock, but only while the item plays. Thus a pause stops the count, and a
+ *   throttled page does not make the time longer.
+ * - A timer to the end of the chapter ends when playback continues from its chapter into the next. When the
+ *   user seeks into another chapter, the timer uses that chapter.
+ * - A timer to the end ends through `ended`.
  */
 export function useSleepTimer({ playing, position, chapters, onSleep }: SleepTimerOptions): SleepTimerControls {
     const [timer, setTimer] = useState<SleepTimer>(null)

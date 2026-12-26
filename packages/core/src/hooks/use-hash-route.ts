@@ -6,11 +6,11 @@ import { hashHref, navigate, readHash, type HashLocation, type HashParams } from
 
 export { hashHref, navigate, readHash, type HashLocation, type HashParams } from './use-hash-route.shared'
 
-/** The route in the location's hash, followed as it changes, with the means to link to and go to another. */
+/** The current route from the hash of the location, with functions to link to another route and to go to it. */
 export interface HashRoute extends HashLocation {
     /** The href of a route, for a link. */
     href: (path: string, params?: HashParams) => string
-    /** Goes to a route; `replace` takes the current entry's place. */
+    /** Goes to a route. `replace` replaces the current entry in the history. */
     navigate: (path: string, params?: HashParams, options?: { replace?: boolean }) => void
 }
 
@@ -20,9 +20,9 @@ const subscribe = (change: () => void) => {
 }
 
 /**
- * The hash route, for an app with no router of its own: `#/tasks/today?state=open` is the path
- * `['tasks', 'today']` and the params `{ state: 'open' }`. On a server, and in the first render
- * after it, the route is none.
+ * The hash route, for an app without its own router. For `#/tasks/today?state=open`, the path is
+ * `['tasks', 'today']` and the params are `{ state: 'open' }`. On a server, and in the first render
+ * after it, the route is empty.
  */
 export function useHashRoute(): HashRoute {
     const hash = useSyncExternalStore(

@@ -31,7 +31,7 @@ export const DOWNLOAD_BUTTON_MESSAGES: WordMessages<DownloadButtonWords> = {
     share: '{edge, select, low {<1%} high {>99%} other {{value, number, ::percent}}}',
 }
 
-/** How far along a download is, from 0 to 1: the share given, else the count over the total. */
+/** The progress of a download, from 0 to 1. It is the given share, or else the count divided by the total. */
 export function downloadShare({ value, count, total }: { value?: number; count?: number; total?: number }): number {
     if (value !== undefined) return Math.min(1, Math.max(0, value))
     if (count === undefined || total === undefined || total <= 0) return 0

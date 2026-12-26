@@ -10,18 +10,21 @@ import { SCHEME_TOGGLE_PART } from './SchemeToggle.shared'
 
 export { SCHEME_TOGGLE_PART, SCHEME_TOGGLE_WORDS } from './SchemeToggle.shared'
 
-/** The words a scheme toggle says. */
+/** The words of a scheme toggle. */
 export interface SchemeToggleWords {
     toLight: string
     toDark: string
 }
 
 export interface SchemeToggleProps {
-    /** The scheme shown, when the app holds it; left out, the toggle follows `useScheme`. */
+    /** The shown scheme, when the app controls it. Without it, the toggle follows `useScheme`. */
     scheme?: ResolvedScheme
-    /** Hears the scheme a press chooses, the other one. */
+    /** Called with the scheme that a press selects, which is the other one. */
     onSchemeChange?: (scheme: ResolvedScheme) => void
-    /** The scheme `useScheme` starts from until one is chosen, when the toggle holds it (the same one given to `useAppearance`). */
+    /**
+     * The scheme that `useScheme` starts from until the user selects one, when the toggle keeps the
+     * scheme. Give the same one as to `useAppearance`.
+     */
     fallback?: Scheme
     words?: Partial<SchemeToggleWords>
 }
@@ -59,11 +62,11 @@ function Kept({ fallback, onSchemeChange, words }: Omit<SchemeToggleProps, 'sche
 }
 
 /**
- * The light and dark switch for a top bar: the icon shows the scheme in use, and the name and
- * tooltip say what a press does. Left to itself it is wired to `useScheme`: it shows the scheme the
- * document wears, and a press chooses the other one and keeps it; until pressed the scheme follows
- * the system, or `fallback` when given. With `scheme` the app holds it, and `onSchemeChange` hears
- * the one a press chooses.
+ * The light and dark switch for a top bar. The icon shows the current scheme, and the name and
+ * tooltip tell what a press does. By default it uses `useScheme`: it shows the scheme of the
+ * document, and a press selects the other one and keeps it. Until the first press, the scheme
+ * follows the system, or `fallback` if there is one. With `scheme`, the app controls it, and
+ * `onSchemeChange` gets the scheme that a press selects.
  */
 export function SchemeToggle({ scheme, onSchemeChange, fallback, words }: SchemeToggleProps) {
     if (scheme !== undefined) return <Face scheme={scheme} onSchemeChange={onSchemeChange} words={words} />

@@ -1,13 +1,14 @@
 /**
- * ANSI SGR output read into styled runs of text: the sixteen colors, the 256-color palette and
- * 24-bit color, for text and ground, with bold, dim, italic, underline, strike-through, inverse and
- * the resets. Every other escape (a cursor move, a line clear, a window title) is dropped.
+ * Reads ANSI SGR output into runs of text with styles. It reads the sixteen colors, the 256-color
+ * palette and 24-bit color, for the text and the background. It also reads bold, dim, italic,
+ * underline, strike-through, inverse and the resets. It drops every other escape (a cursor move, a
+ * line clear, a window title).
  */
 
 /** A color as the output names it: an index into the 256-color palette, or red, green and blue. */
 export type AnsiColor = number | readonly [number, number, number]
 
-/** The look a run of text is drawn in. An unset field is the default. */
+/** The style of a run of text. A field that is not set has the default. */
 export interface AnsiStyle {
     color?: AnsiColor
     background?: AnsiColor
@@ -45,7 +46,7 @@ function extended(codes: number[], at: number): { color?: AnsiColor; used: numbe
     return { used: 0 }
 }
 
-/** The style after one SGR sequence's parameters. */
+/** The style after the parameters of one SGR sequence. */
 export function applySgr(style: AnsiStyle, parameters: string): AnsiStyle {
     // A colon separates the parts of an extended color in some programs; read it as a semicolon.
     const codes = parameters === '' ? [0] : parameters.split(/[;:]/).map((part) => (part === '' ? 0 : Number(part)))
@@ -87,10 +88,12 @@ function same(a: AnsiStyle, b: AnsiStyle): boolean {
 }
 
 /**
- * The runs of `text`, each in the style its escapes set, and the style in force at its end, which a
- * caller passes back as `start` to carry on where the text left off, as output arriving in pieces
- * does. Runs in the same style are joined; empty ones are dropped. An escape the text ends in the
- * middle of is not drawn: it comes back as `rest`, for the caller to put before the next piece.
+ * Splits `text` into runs, each in the style that its escapes set. It joins runs with the same
+ * style and drops empty ones.
+ *
+ * `style` is the style at the end of the text. Pass it back as `start` to continue from there, for
+ * output that arrives in pieces. If the text ends in the middle of an escape, that part is not in
+ * the runs. It comes back as `rest`, and the caller puts it before the next piece.
  */
 export function parseAnsi(whole: string, start: AnsiStyle = {}): { segments: AnsiSegment[]; style: AnsiStyle; rest: string } {
     const cut = UNFINISHED.exec(whole)
@@ -120,9 +123,10 @@ export function stripAnsi(text: string): string {
 }
 
 /**
- * The token each of the sixteen colors is drawn in: the kind inks, the status inks for red and
- * yellow, and the text's own inks for black and white. A bright color shares its plain one but
- * for black, white, green, magenta and blue, which take a neighboring ink so the two stay apart.
+ * The token for each of the sixteen colors. They are the kind inks, the status inks for red and
+ * yellow, and the text's own inks for black and white. Most bright colors share the token of the
+ * plain color. Bright black, white, green, magenta and blue have a neighbor ink, so that the two
+ * are different.
  */
 export const ANSI_COLORS: readonly string[] = [
     'var(--faint)',
@@ -145,7 +149,7 @@ export const ANSI_COLORS: readonly string[] = [
 
 const CUBE = [0, 95, 135, 175, 215, 255]
 
-/** The CSS color of an ANSI color: a token for the sixteen, the palette's own value past them. */
+/** The CSS color of an ANSI color: a token for the first sixteen, and the value from the palette for the others. */
 export function ansiColor(color: AnsiColor): string {
     if (typeof color !== 'number') return `rgb(${color[0]} ${color[1]} ${color[2]})`
     if (color < 16) return ANSI_COLORS[color] ?? 'currentColor'
@@ -157,7 +161,7 @@ export function ansiColor(color: AnsiColor): string {
     return `rgb(${gray} ${gray} ${gray})`
 }
 
-/** The inline style a run is drawn in. A ground is a wash of its color, so the text over it stays legible. */
+/** The inline style of a run. A background is a light tint of its color, so that the text on it stays legible. */
 export function ansiCss(style: AnsiStyle): Record<string, string> {
     const css: Record<string, string> = {}
     let color = style.color === undefined ? undefined : ansiColor(style.color)

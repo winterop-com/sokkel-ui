@@ -15,53 +15,54 @@ import { QUICK_ADD_PART } from './QuickAdd.shared'
 
 export { QUICK_ADD_PART, QUICK_ADD_WORDS } from './QuickAdd.shared'
 
-/** The words a quick add says, in English unless an app passes its own. */
+/** The words of a quick add, in English unless an app gives its own. */
 export interface QuickAddWords extends IssueWords {
-    /** The button at the field's end that adds what is typed, for a screen without Enter at hand. */
+    /** The button at the field's end that adds the typed text, for a person who does not have an Enter key ready. */
     add: string
     /** The spinner's name while an add runs. */
     adding: string
-    /** What a refused add says when the app's error carries no message. */
+    /** The text of a refused add when the app's error has no message. */
     failed: string
-    /** What the empty field shows, unless `placeholder` gives it. */
+    /** The placeholder of the empty field, unless `placeholder` gives it. */
     placeholder: string
 }
 
 export interface QuickAddProps {
     /**
-     * Adds what is typed, trimmed. A promise holds the field pending until it settles, the text kept
-     * read only with a spinner; once it resolves the field empties for the next one, and a rejection
-     * keeps the text with the rejection's message in the mark at the field's end.
+     * Adds the typed text, trimmed. If it returns a promise, the field is pending until the promise
+     * settles, and the text is read-only with a spinner. When the promise resolves, the field
+     * empties for the next text. If it rejects, the text stays, and the mark at the field's end
+     * shows the rejection's message.
      */
     onAdd: (text: string) => void | Promise<void>
-    /** Checks the text before it is added: a message refuses it, as a rejection would. */
+    /** Checks the text before the add. A returned message refuses it, as a rejection does. */
     validate?: (text: string) => string | null | undefined
-    /** The field's placeholder and its name to a screen reader. */
+    /** The field's placeholder, which is also its name for a screen reader. */
     placeholder?: string
-    /** The glyph at the field's start; a plus by default. */
+    /** The icon at the field's start. The default is a plus. */
     icon?: ReactNode
     disabled?: boolean
-    /** The text, held from outside with `onValueChange`; else the field holds its own from `defaultValue`. */
+    /** The text, when the app controls it with `onValueChange`. Without it, the field keeps its own text from `defaultValue`. */
     value?: string
     defaultValue?: string
     onValueChange?: (text: string) => void
-    /** Opens in a state, as a story draws one still: an add running, or refused with a message. */
+    /** The state at the start, for a static view in a story: an add that runs, or one that was refused with a message. */
     defaultState?: { adding?: boolean; error?: string }
-    /** The text input itself, so a command elsewhere can move the focus to it. */
+    /** The text input itself, so that a command in a different place can move the focus to it. */
     inputRef?: Ref<HTMLInputElement>
     words?: Partial<QuickAddWords>
     className?: string
 }
 
 /**
- * The field at the top of a list that adds a row: type, press Enter, and the field empties for
- * the next one. While the app's `onAdd` promise runs, the text stays, read only, with a spinner;
- * a rejection keeps it with the reason in the issue mark at the field's end, opened at once, and
- * typing clears it. Escape empties the field, then leaves it. A button at the end adds what is
- * typed without Enter.
+ * The field at the top of a list that adds a row. A person types a text and presses Enter, and the
+ * field empties for the next one. While the promise of the app's `onAdd` runs, the text stays,
+ * read-only, with a spinner. If the promise rejects, the text stays, and the issue mark at the
+ * field's end opens immediately with the reason. Typing clears it.
  *
- * It is drawn as `SearchField` is, a glyph before the text, so the two sit side by side in a
- * toolbar as one family.
+ * Escape empties the field, and then moves the focus out of it. A button at the end adds the typed
+ * text without Enter. The field looks like `SearchField`, with an icon before the text, so that the
+ * two agree side by side in a toolbar.
  */
 export function QuickAdd({
     onAdd,

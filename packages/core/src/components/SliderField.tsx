@@ -10,37 +10,37 @@ export type { FieldSize } from './entry.shared'
 
 export interface SliderFieldProps {
     id: string
-    /** The setting's name: shown above the slider, or only said to a screen reader when `inline`. */
+    /** The name of the setting. It shows above the slider. With `inline`, only a screen reader reads it. */
     label: string
     value: number
     onValueChange: (value: number) => void
     min?: number
     max: number
     step?: number
-    /** Written after the value: `ms`, `px`. */
+    /** The unit after the value: `ms`, `px`. */
     unit?: string
-    /** How the value is written, such as to one decimal. */
+    /** The format of the value, such as with one decimal. */
     format?: (value: number) => string
     /** A sentence under the slider. */
     help?: string
     inline?: boolean
     /**
-     * The value is a number box that can be typed in, beside the slider, instead of figures: what is
-     * typed moves the slider, a number past a bound taken as the bound. `format` then writes a plain
-     * number, which the box reads back.
+     * Shows the value in a number box beside the slider, in which the user can type. The typed
+     * number moves the slider, and a number outside a limit becomes that limit. `format` must then
+     * give a plain number, because the box reads it back.
      */
     editable?: boolean
-    /** The number box's size with `editable`: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
+    /** The size of the number box with `editable`: `md` in a form, `sm` and `xs` in a dense row such as in an inspector. */
     size?: FieldSize
     className?: string
 }
 
 /**
- * A number chosen on a slider, its value written out in figures so the setting reads without
- * dragging. By default the name and the value sit on a line above the slider, with an optional help
- * line under it. `inline` drops the name, which a settings row already says, and writes the value
- * beside the slider instead, the slider filling the rest of its container's width. `editable` makes
- * the value a number box to type in, as an inspector's rows have.
+ * A number that the user selects on a slider. The value shows as text, so that the user can read the
+ * setting without a drag. By default, the name and the value are on a line above the slider, with an
+ * optional help line under it. `inline` leaves out the name, which a settings row already shows. It
+ * puts the value beside the slider, which fills the remaining width of its container. `editable`
+ * makes the value a number box, as in the rows of an inspector.
  */
 export function SliderField({
     id,

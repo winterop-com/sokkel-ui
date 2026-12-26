@@ -10,22 +10,22 @@ import { createContext, useContext, type ReactNode } from 'react'
 const PanelToolsContext = createContext<ReactNode>(null)
 
 export interface PanelToolsProviderProps {
-    /** The tools every panel inside draws in its head. */
+    /** The tools that every panel inside shows in its head. */
     tools: ReactNode
     children?: ReactNode
 }
 
-/** Hands the panels inside it the tools their heads draw. */
+/** Gives the panels inside it the tools for their heads. */
 export function PanelToolsProvider({ tools, children }: PanelToolsProviderProps) {
     return <PanelToolsContext.Provider value={tools}>{children}</PanelToolsContext.Provider>
 }
 
-/** The tools the grid around a panel gives its head, or null outside an arranged grid. */
+/** The tools from the grid around a panel for its head, or null outside an arranged grid. */
 export function usePanelTools(): ReactNode {
     return useContext(PanelToolsContext)
 }
 
-/** The tools the grid around a panel gives its head; nothing outside an arranged grid. */
+/** Draws the tools from the grid around a panel in its head. Outside an arranged grid, it draws nothing. */
 export function PanelTools() {
     return <>{useContext(PanelToolsContext)}</>
 }

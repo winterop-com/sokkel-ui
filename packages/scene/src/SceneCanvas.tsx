@@ -38,114 +38,125 @@ export interface SceneCanvasWords {
 
 export type Vector3Tuple = readonly [number, number, number]
 
-/** What a shape is: a primitive at unit size, a mesh the app gives, or a group of shapes. */
+/** The kind of a shape: a primitive with unit size, a mesh from the app, or a group of shapes. */
 export type SceneShapeKind = 'box' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus' | 'mesh' | 'group'
 
-/** A mesh's triangles: its corners' positions three numbers each, and the corners of each triangle by index, or in order without. */
+/**
+ * The triangles of a mesh. `positions` has three numbers for each corner. `indices` has the corners of each
+ * triangle. Without it, the corners are in the order of the triangles.
+ */
 export interface SceneMesh {
     positions: readonly number[]
     indices?: readonly number[]
 }
 
-/** One shape: its kind, where it stands in its parent, and its color. */
+/** One shape: its kind, its position in its parent, and its color. */
 export interface SceneShape {
     /**
-     * A primitive at unit size (a box of 1, a sphere, a cylinder and a cone half a unit round and one
-     * high, a plane of 1 lying flat, a torus), which `scale` sizes; `mesh`, drawn from `mesh`; or
-     * `group`, drawn from `children`.
+     * A primitive with unit size, which `scale` changes. The primitives are a box of 1, a sphere, a cylinder,
+     * a cone, a flat plane of 1, and a torus. The sphere, the cylinder and the cone have a radius of half a
+     * unit, and the cylinder and the cone have a height of one.
+     *
+     * `mesh` draws the triangles in `mesh`, and `group` draws the shapes in `children`.
      */
     kind: SceneShapeKind
-    /** Where it stands; at the origin by default. */
+    /** The position. The default is the origin. */
     position?: Vector3Tuple
-    /** How it is turned about X, Y and Z, in that order, in degrees. */
+    /** The rotation about X, Y and Z, in that order, in degrees. */
     rotation?: Vector3Tuple
-    /** How large it is along each axis; 1 by default. */
+    /** The size along each axis. The default is 1. */
     scale?: Vector3Tuple
-    /** Any CSS color, a token's `var()` included; the muted foreground by default. */
+    /** Any CSS color, which can be the `var()` of a token. The default is the muted foreground. */
     color?: string
     /** The triangles of a `mesh`. */
     mesh?: SceneMesh
-    /** The shapes of a `group`, standing in it. */
+    /** The shapes of a `group`. Their positions are relative to the group. */
     children?: readonly SceneShape[]
 }
 
-/** One object of the app's scene: a shape with an id, which picking, selecting and the handles name it by. */
+/** One object in the scene of the app: a shape with an id. The selection and the handles use the id. */
 export interface SceneObject extends SceneShape {
     id: string
     name: string
 }
 
-/** Where an object stands, how it is turned (degrees) and how large it is. */
+/** The position, the rotation (in degrees) and the size of an object. */
 export interface SceneTransform {
     position: Vector3Tuple
     rotation: Vector3Tuple
     scale: Vector3Tuple
 }
 
-/** Where the camera starts: its position, the point it looks at and its vertical field of view in degrees. */
+/** The camera at the start: its position, the point that it looks at, and its vertical field of view in degrees. */
 export interface SceneCamera {
     position: Vector3Tuple
     target: Vector3Tuple
     fov?: number
 }
 
-/** The steps the handles snap to: units for move, degrees for rotate and a share for scale. */
+/** The steps of the handles: units for move, degrees for rotate, and a share for scale. */
 export interface SceneSnap {
     move?: number
     rotate?: number
     scale?: number
 }
 
-/** What an app can ask of a canvas. */
+/** The functions of a canvas for the app. */
 export interface SceneCanvasHandle {
-    /** Brings the selected object, or the whole scene, into view: what F does. */
+    /** Moves the camera so that the selected object, or the full scene, is in view. The F key does the same. */
     frame: () => void
 }
 
 export interface SceneCanvasProps {
-    /** The scene, as the app holds it. The canvas keeps its own drawing in step with it by id. */
+    /** The scene from the app. The canvas updates its own drawing to match it, by id. */
     objects: readonly SceneObject[]
     /** The id of the selected object, or null. */
     selected?: string | null
     defaultSelected?: string | null
-    /** Hears a click or an arrow key pick an object (its id), a click on nothing (null), and Esc drop the selection. */
+    /**
+     * Called with the id of an object when a click or an arrow key selects it. Called with null on a click on
+     * nothing, and when Esc clears the selection.
+     */
     onSelectedChange?: (selected: string | null) => void
     /**
-     * Hears Enter on the selected object, with its id: where an app hands it to its inspector, moving
-     * focus to the fields that edit its transform, since the viewport's handles take no keys.
+     * Called with the id of the selected object on Enter. The handles of the viewport do not react to keys.
+     * Thus the app can move the focus to the fields of its inspector that edit the transform.
      */
     onInspect?: (id: string) => void
-    /** What a press does: select, or move, rotate or scale with handles; rect draws no handles. */
+    /** The action of a press: select, or move, rotate or scale with handles. `rect` draws no handles. */
     tool?: SceneTool
     defaultTool?: SceneTool
-    /** Hears Q, W, E or R pick a tool, and a `TransformTools` inside pick one. */
+    /** Called when the Q, W, E or R key, or a `TransformTools` in the canvas, chooses a tool. */
     onToolChange?: (tool: SceneTool) => void
-    /** The axes the handles use: the world's or the object's own. */
+    /** The axes of the handles: those of the world or those of the object. */
     space?: TransformSpaceValue
     defaultSpace?: TransformSpaceValue
     onSpaceChange?: (space: TransformSpaceValue) => void
-    /** The view: persp, or down an axis. Setting an axis's view turns the camera to it. */
+    /** The view: perspective, or along an axis. A new axis view turns the camera to it. */
     view?: SceneView
     defaultView?: SceneView
-    /** Hears an `AxisGizmo` inside look down an axis, and a person turning the camera off it (persp). */
+    /**
+     * Called when an `AxisGizmo` in the canvas turns the view to an axis, and with persp when the user turns
+     * the camera away from it.
+     */
     onViewChange?: (view: SceneView) => void
-    /** Where the camera starts, read when the canvas starts. */
+    /** The camera at the start. The canvas reads it only when it starts. */
     defaultCamera?: SceneCamera
-    /** Snaps the handles to `snapSteps`. */
+    /** Makes the handles move in the steps of `snapSteps`. */
     snap?: boolean
     snapSteps?: SceneSnap
-    /** Hears an object moved by a handle, on every frame of the drag. */
+    /** Called on every frame of a drag when a handle moves an object. */
     onTransformChange?: (id: string, transform: SceneTransform) => void
-    /** Hears a drag end that changed its object, once: where undo and saving attach. */
+    /** Called one time at the end of a drag that changed its object. Use it for undo and to save. */
     onTransformCommit?: (id: string, transform: SceneTransform) => void
-    /** Draws every frame, calling `onFrame` before each, rather than only when something changed. */
+    /** Draws every frame, and calls `onFrame` before each. By default, the canvas draws only when something changes. */
     playing?: boolean
-    /** Hears each frame while playing, with the seconds since the one before. */
+    /** Called for each frame while `playing`, with the seconds since the frame before. */
     onFrame?: (seconds: number) => void
-    /** Draws the ground grid and the X and Z axes on it; on by default. */
+    /** Shows the ground grid with the X and Z axes. The default is on. */
     grid?: boolean
     ref?: Ref<SceneCanvasHandle>
-    /** The bars over the viewport, each a `ViewportOverlay`. */
+    /** The bars on top of the viewport, each in a `ViewportOverlay`. */
     children?: ReactNode
     className?: string
     words?: Partial<SceneCanvasWords>
@@ -168,27 +179,30 @@ function orientationSource(): OrientationSource & { set: (orientation: Orientati
 }
 
 /**
- * A 3D viewport drawn by three.js: the app's `objects` on a ground grid, in the theme's colors (the
- * canvas ground, the grid in the strong border, the X and Z axes and the handles in the axis colors,
- * the selection's box in primary), which follow a change of theme or scheme.
+ * A 3D viewport that three.js draws, with the app's `objects` on a ground grid. The colors come from the
+ * theme, and follow a change of theme or color scheme. The background is that of a canvas, and the grid is in
+ * the strong border color. The X and Z axes and the handles are in the axis colors, and the box of the
+ * selection is in primary.
  *
- * A click picks the object under the pointer and a click on nothing clears the selection
- * (`selected`); a press on a handle goes to the handle. With the move, rotate or scale `tool` the
- * selected object wears three.js's handles, in world or local `space`, snapping with `snap`; a drag
- * calls `onTransformChange` on every frame and `onTransformCommit` once at its end. Dragging the
- * ground turns the camera, a right drag pans and the wheel zooms; the camera holds still while a
- * handle is dragged. With focus, Q, W, E and R pick the tool, F frames the selection and Esc drops it.
+ * **Pointer.** A click selects the object below the pointer, and a click on nothing clears the selection
+ * (`selected`). A press on a handle uses the handle. A drag of the background turns the camera, a drag with
+ * the right button pans, and the wheel zooms. The camera does not move during a drag of a handle.
  *
- * From the keyboard, Tab reaches the viewport and the arrows pick the objects in turn, in the order
- * of `objects` (the hierarchy's), wrapping at the ends, each picked object's name said politely;
- * Enter hands the selected object to `onInspect`, where an app's inspector edits its transform in
- * fields that take keys. The handles stay pointer only.
+ * **Handles.** With the move, rotate or scale `tool`, the selected object has the handles of three.js, in
+ * world or local `space`. With `snap`, they move in steps. A drag calls `onTransformChange` on every frame,
+ * and `onTransformCommit` one time at its end. The handles work only with the pointer.
  *
- * It draws only when something changes, and every frame while `playing`. three.js loads the first
- * time a canvas is drawn (`loadSceneEngine` fetches it ahead), so a page without a scene never fetches
- * it. Where the browser has no WebGL the canvas says so in place of the scene, and never throws.
- * Bars inside it (`ViewportOverlay` with `TransformTools`, `TransformSpace` or `AxisGizmo`) follow
- * its tool, space, view and camera when given no value of their own.
+ * **Keyboard.** Tab moves the focus to the viewport. The arrow keys select the objects one by one, in the
+ * order of `objects`, and continue at the other end of the list. A screen reader announces the name of each
+ * selected object. Enter calls `onInspect` with the selected object, so that the app's inspector can edit its
+ * transform in fields. Q, W, E and R choose the tool, F frames the selection, and Esc clears it.
+ *
+ * **Load.** The canvas draws only when something changes, and on every frame while `playing`. The three.js
+ * library loads with the first canvas, so a page without a scene never loads it. `loadSceneEngine` loads it
+ * earlier. In a browser without WebGL, the canvas shows a message in place of the scene, and never throws.
+ *
+ * **Bars.** A `ViewportOverlay` in the canvas can contain `TransformTools`, `TransformSpace` or `AxisGizmo`.
+ * Without a value of their own, these follow the tool, space, view and camera of the canvas.
  */
 export function SceneCanvas({
     objects,

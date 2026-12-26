@@ -52,7 +52,7 @@ const merge = extendTailwindMerge({
     },
 })
 
-/** Join class names, later ones winning over earlier ones that set the same thing. */
+/** Joins class names. When two classes set the same thing, the later one applies. */
 export function cn(...inputs: ClassValue[]): string {
     return merge(clsx(inputs))
 }

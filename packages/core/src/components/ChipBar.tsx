@@ -18,7 +18,7 @@ export interface Chip<T extends string = string> {
 }
 
 export interface ChipBarWords {
-    /** The buttons that scroll the row a page back and forward. */
+    /** The buttons that scroll the row back and forward by a page. */
     back: string
     forward: string
 }
@@ -34,10 +34,10 @@ export interface ChipBarProps<T extends string = string> {
 }
 
 /**
- * A row of chips with one chosen, such as topics over a feed. When the chips run past the row's
- * room it scrolls sideways with no scroll bar: the cut edges fade, and an arrow at each side that
- * has more scrolls a page that way (a phone swipes). The chosen chip is kept in view by scrolling
- * the row alone, never the page around it.
+ * A row of chips with one chosen, such as the topics above a feed. When the chips do not fit in the
+ * row, it scrolls sideways with no scroll bar. The cut edges fade, and an arrow at each side with
+ * more chips scrolls a page that way. On a phone, the user swipes. To keep the chosen chip in view,
+ * only the row scrolls, never the page around it.
  */
 export function ChipBar<T extends string = string>({ label, chips, value, onValueChange, words: given, className }: ChipBarProps<T>) {
     const words = useWords(CHIP_BAR_PART, given)

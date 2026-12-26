@@ -18,9 +18,8 @@ import { DASHBOARD_PANEL_PART, SPAN } from './DashboardGrid.shared'
 export { DASHBOARD_PANEL_PART, DASHBOARD_PANEL_WORDS, PANEL_STATE_PART, PANEL_STATE_WORDS, SPAN } from './DashboardGrid.shared'
 
 /**
- * How much of the grid's width a panel takes in a wide grid. Every panel is full width in a
- * phone-wide grid but a sixth and a quarter, which take half, so stat tiles and gauges stand two to
- * a row.
+ * The share of the width that a panel takes in a wide grid. In a grid as wide as a phone, every panel takes
+ * the full width, but a sixth and a quarter take half. Thus stat tiles and gauges are two in a row there.
  */
 export type PanelSpan = 'sixth' | 'quarter' | 'third' | 'half' | 'two-thirds' | 'full'
 
@@ -31,12 +30,17 @@ export interface DashboardGridProps {
 }
 
 /**
- * The grid a dashboard's panels sit in: twelve columns, a panel's span following the grid's own
- * width, not the window's, so a dashboard beside a rail or a panel lays out for the room it has.
- * Wide, the spans are as named; tablet-wide, a sixth takes a third and a quarter half, the rest the
- * whole row; phone-wide, every panel takes the row but a sixth and a quarter, which take half, so
- * stat tiles and gauges stand two to a row, arranged or not. The grid is its own container, so `className` places it in the
- * page. Panels in a row stretch to the same height. A dense grid packs panels with small gaps.
+ * The grid for the panels of a dashboard, with twelve columns. The span of a panel follows the width of the
+ * grid, and not of the window. Thus a dashboard beside a rail or a panel uses the space that it has.
+ *
+ * - In a wide grid, the spans are as their names say.
+ * - In a grid as wide as a tablet, a sixth takes a third, a quarter takes half, and the others take the full
+ *   row.
+ * - In a grid as wide as a phone, a sixth and a quarter take half, and the others take the full row. Thus
+ *   stat tiles and gauges are two in a row, arranged or not.
+ *
+ * The grid is its own container, so `className` sets its place in the page. All panels in a row have the same
+ * height. A dense grid has small gaps between the panels.
  */
 export function DashboardGrid({ dense = false, children, className }: DashboardGridProps) {
     return (
@@ -52,21 +56,22 @@ export function DashboardGrid({ dense = false, children, className }: DashboardG
     )
 }
 
-/** What a panel says when its query failed or its figures fell behind. */
+/** The words of a panel whose query failed or whose figures are out of date. */
 export interface PanelStateWords {
-    /** Said in a failed panel's place when `error` gives no words of its own. */
+    /** The text in place of a failed panel's content, when `error` gives no text of its own. */
     failed: string
     retry: string
-    /** Said in the head of a stale panel when `stale` gives no time of its own. */
+    /** The text in the head of a stale panel, when `stale` gives no time of its own. */
     stale: string
 }
 
 /**
- * How a panel failed or fell behind, the same on every dashboard panel. `error` (true, or what
- * failed) puts the failure with `Retry` in the content's place, the raw message folded under
- * `technical`; `stale` (true, or since when, such as "Updated 12 min ago") keeps the content and
- * marks the head. Loading, empty, failed and stale stay apart, so a reader never takes a failure
- * for no data.
+ * The failed and stale states of a panel, the same for every dashboard panel.
+ *
+ * `error` (true, or what failed) shows the failure with `Retry` in place of the content, with the raw message
+ * folded in `technical`. `stale` (true, or since when, such as "Updated 12 min ago") keeps the content and
+ * marks the head. Loading, empty, failed and stale look different, so a user never thinks that a failure
+ * means no data.
  */
 export interface PanelStateProps {
     error?: boolean | string
@@ -77,7 +82,7 @@ export interface PanelStateProps {
 
 export type PanelFailureProps = Omit<PanelStateProps, 'stale'> & { words: PanelStateWords }
 
-/** A failed panel's content: what failed, the raw message folded away, and Retry. */
+/** The content of a failed panel: what failed, the raw message, which is folded, and Retry. */
 export function PanelFailure({ error, technical, onRetry, words }: PanelFailureProps) {
     return (
         <Problem
@@ -100,7 +105,7 @@ export interface StaleMarkProps {
     words: PanelStateWords
 }
 
-/** A stale panel's mark in its head: a clock and since when, in the warning ink. */
+/** The mark in the head of a stale panel: a clock and since when, in the warning ink. */
 export function StaleMark({ stale, words }: StaleMarkProps) {
     const said = typeof stale === 'string' ? stale : words.stale
     return (
@@ -120,21 +125,24 @@ export interface PanelWords extends PanelStateWords {
 export interface DashboardPanelProps extends PanelStateProps {
     title: ReactNode
     subtitle?: ReactNode
-    /** A headline figure in the head beside the title, dropping under it when the two do not fit one line. */
+    /** A main figure in the head beside the title. It moves below the title when the two do not fit on one line. */
     figure?: PanelFigureProps
     span?: PanelSpan
     actions?: ReactNode
-    /** Dropdown menu items, behind the panel's more button. */
+    /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
     expandable?: boolean
-    /** Whether an expandable panel's content is in the window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
+    /**
+     * Whether the content of an expandable panel is in the window, when the app controls it with
+     * `onExpandedChange`. For example, the app's own menu can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
-    /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
+    /** The expanded panel also fills the screen, as with `fullscreen` of `WindowedPane`. */
     fullscreen?: boolean
     loading?: boolean
     empty?: boolean
-    /** Content that fills the panel to its edges, such as a list, takes no padding. */
+    /** Removes the padding, for content that fills the panel to its edges, such as a list. */
     flush?: boolean
     footer?: ReactNode
     words?: Partial<PanelWords>
@@ -143,10 +151,12 @@ export interface DashboardPanelProps extends PanelStateProps {
 }
 
 /**
- * One panel of a dashboard: a head with the title, a quiet subtitle such as the range it covers,
- * and its actions, then the content. `menu` holds dropdown items; `expandable` opens the content
- * in a full-screen dialog, by its button or, with `expanded`, from the app. While `loading` the content dims under a bar; when `empty` the panel
- * says so in place of its content; `error` and `stale` say it failed or fell behind (`PanelStateProps`).
+ * One panel of a dashboard. Its head has the title, a quiet subtitle, such as the time range, and the
+ * actions, and the content is below. `menu` holds dropdown items. `expandable` opens the content in a
+ * full-screen dialog, from its button or, with `expanded`, from the app.
+ *
+ * While `loading`, the content is dim below a bar. When `empty`, a text in place of the content says so.
+ * `error` and `stale` show a failure or old figures (`PanelStateProps`).
  */
 export function DashboardPanel({
     title,
@@ -290,9 +300,9 @@ export interface Kpi {
 export interface KpiRowProps {
     items: readonly Kpi[]
     /**
-     * How the row sits below `md`: `wrap`, two figures to a line with their notes; `scroll`, every
-     * figure on one short line at a smaller size without its note or trend, the line scrolling
-     * sideways with faded edges, so what stands under it starts high on a phone.
+     * The layout of the row below `md`. With `wrap`, there are two figures in a line, with their notes. With
+     * `scroll`, all the figures are on one short line, in a smaller size without note or trend. The line
+     * scrolls sideways and has faded edges. Thus the content below it starts high on a phone.
      */
     phone?: 'wrap' | 'scroll'
     className?: string
@@ -303,10 +313,10 @@ const COMPACT =
     'max-md:shrink-0 max-md:gap-0.5 max-md:px-3 max-md:py-2 max-md:**:data-[slot=stat-value]:text-base max-md:**:data-[slot=stat-note]:hidden max-md:**:data-[slot=stat-trend]:hidden'
 
 /**
- * A row of key figures across a dashboard's top, each a stat divided from the next. On a phone the
- * row wraps to two columns, the last of an odd number of figures taking the whole width of its
- * line; `phone="scroll"` keeps the figures on one short line there instead, smaller and without
- * their notes, scrolling sideways with faded edges as `ChipBar` does.
+ * A row of key figures at the top of a dashboard, each a stat with a divider before the next. On a phone, the
+ * row wraps to two columns. With an odd number of figures, the last one takes the full width of its line.
+ * There, `phone="scroll"` keeps the figures on one short line, smaller and without their notes. It scrolls
+ * sideways with faded edges, as `ChipBar` does.
  */
 export function KpiRow({ items, phone = 'wrap', className }: KpiRowProps) {
     const scroll = phone === 'scroll'

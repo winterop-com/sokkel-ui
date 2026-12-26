@@ -2,17 +2,17 @@ import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 
 import type { AxisGizmoWords } from './AxisGizmo'
 
-/** How a viewport looks at its scene: in perspective from anywhere, or down one of the six axes. */
+/** The view of a viewport on its scene: in perspective from any direction, or along one of the six axes. */
 export type SceneView = 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'right' | 'left'
 
 export const SCENE_VIEWS: readonly SceneView[] = ['persp', 'top', 'bottom', 'front', 'back', 'right', 'left']
 
-/** A turn as a unit quaternion, `[x, y, z, w]`, as three.js writes one. */
+/** A turn as a unit quaternion, `[x, y, z, w]`, in the order of three.js. */
 export type Orientation = readonly [number, number, number, number]
 
 type Vector = readonly [number, number, number]
 
-/** The view down each end of an axis: from the end, looking back at the target. */
+/** The view from each end of an axis, back toward the target. */
 export const AXIS_VIEWS: Record<'x' | '-x' | 'y' | '-y' | 'z' | '-z', Exclude<SceneView, 'persp'>> = {
     x: 'right',
     '-x': 'left',
@@ -22,7 +22,10 @@ export const AXIS_VIEWS: Record<'x' | '-x' | 'y' | '-y' | 'z' | '-z', Exclude<Sc
     '-z': 'back',
 }
 
-/** Where the camera stands from its target in each view, as a direction. Above and below lean a hair toward the front, so up stays defined. */
+/**
+ * The direction from the target to the camera in each view. The top and bottom views are at a very small
+ * angle toward the front, so that up stays defined.
+ */
 export const VIEW_DIRECTIONS: Record<SceneView, Vector> = {
     persp: [0.6, 0.45, 0.66],
     right: [1, 0, 0],
@@ -54,7 +57,7 @@ const normalize = ([x, y, z]: Vector): Vector => {
 
 const cross = (a: Vector, b: Vector): Vector => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
-/** `vector` turned by `turn`. */
+/** `vector`, turned by the given quaternion. */
 export function rotate(vector: Vector, [qx, qy, qz, qw]: Orientation): Vector {
     const [x, y, z] = vector
     // t = 2 q × v; v' = v + w t + q × t
@@ -65,8 +68,8 @@ export function rotate(vector: Vector, [qx, qy, qz, qw]: Orientation): Vector {
 }
 
 /**
- * The turn of a camera standing along `direction` from its target and looking at it, with the world's
- * up as its up, as three.js's `lookAt` turns a camera.
+ * The turn of a camera that is in `direction` from its target and looks at it. Its up is the up of the world.
+ * The result is that of `lookAt` in three.js.
  */
 export function lookOrientation(direction: Vector): Orientation {
     const back = normalize(direction)
@@ -93,23 +96,24 @@ export function lookOrientation(direction: Vector): Orientation {
     return [(m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s]
 }
 
-/** One end of an axis as the gizmo draws it: where on its face, and how near the viewer. */
+/** One end of an axis in the gizmo: its position on the face, and its distance to the viewer. */
 export interface GizmoEnd {
     axis: 'x' | 'y' | 'z'
-    /** 1 for the positive end, drawn with its letter, -1 for the negative, drawn faint. */
+    /** 1 for the positive end, which has its letter. -1 for the negative end, which is faint. */
     sign: 1 | -1
-    /** The view pressing it looks down. */
+    /** The view after a press on this end. */
     view: Exclude<SceneView, 'persp'>
-    /** Across and down the face from its center, at most `radius`. */
+    /** The horizontal and vertical position on the face from its center, with a maximum of `radius`. */
     x: number
     y: number
-    /** How near the viewer: an end drawn later covers one drawn before. */
+    /** The nearness to the viewer. An end that is drawn later covers an earlier one. */
     depth: number
 }
 
 /**
- * The six ends of the world's axes as a camera turned by `orientation` sees them, `radius` from the
- * gizmo's center, farthest first, so drawing them in order puts the nearest on top.
+ * The six ends of the axes of the world, as a camera with the turn `orientation` sees them. They are at
+ * `radius` from the center of the gizmo. The farthest end is first. Thus the nearest end is on top when they
+ * are drawn in this order.
  */
 export function gizmoEnds(orientation: Orientation, radius: number): GizmoEnd[] {
     const [x, y, z, w] = orientation
@@ -126,7 +130,7 @@ export function gizmoEnds(orientation: Orientation, radius: number): GizmoEnd[] 
     return ends.sort((a, b) => a.depth - b.depth)
 }
 
-/** The view a camera along `direction` from its target looks down, or `persp` when it is off every axis. */
+/** The view of a camera in `direction` from its target, or `persp` when it is not on an axis. */
 export function viewOf(direction: Vector): SceneView {
     const [x, y, z] = normalize(direction)
     const near = 0.999

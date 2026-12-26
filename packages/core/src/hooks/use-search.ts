@@ -7,21 +7,25 @@ import { SEARCH_IDLE, searchFor, type SearchSource, type SearchState } from '../
 import { useBusyRelease } from './use-busy-release'
 
 /**
- * Where a search stands, the way to ask its query again after a failure, and whether the query has
- * waited `wait-shown` for its answer (`slow`), from which a list shows the wait.
+ * The state of a search, with `retry` to send its query again after a failure. `slow` is true when
+ * the query waited `wait-shown` for its results, and a list then shows the wait.
  */
 export type SearchAnswer = SearchState & { retry: () => void; slow: boolean }
 
 /**
- * Runs an app's `search` for a query and keeps where it stands. The first query is asked at once
- * and each change after a pause in typing (`debounce`; none at 0, when each is asked at once); an
- * answer given at once lands without a wait. Older answers are dropped and their signal aborted.
- * Results belong to the query they answer: while the next query waits, the last results stay only
- * as stale (`loading`), and a failure keeps none; emptying the query or closing the list (`enabled`
- * false) drops them, so the next query starts from nothing. `slow` turns true once a query has
- * waited `wait-shown` (`WAIT_SHOWN`), so a list says it is searching, or dims the stale results,
- * only for a wait long enough to see (`searchWait`). `retry` asks the query again at once. Below
- * `minQuery` characters, or while `enabled` is false, nothing is asked.
+ * Runs the `search` of an app for a query and keeps its state. The hook sends the first query
+ * immediately, and each change after a pause in the typing (`debounce`). With 0, it sends each
+ * change immediately. If the results are available immediately, there is no wait. The hook drops
+ * older results and aborts their signal.
+ *
+ * The results belong to their query. While the next query waits, the last results stay, but only as
+ * stale (`loading`). A failure keeps no results. An empty query or a closed list (`enabled` false)
+ * drops them, so the next query starts without results.
+ *
+ * `slow` becomes true when a query waited `wait-shown` (`WAIT_SHOWN`). Thus a list shows that it
+ * searches, or dims the stale results, only for a wait that is long enough to see (`searchWait`).
+ * `retry` sends the query again immediately. Below `minQuery` characters, or while `enabled` is
+ * false, the hook sends nothing.
  */
 export function useSearch(
     search: SearchSource | undefined,

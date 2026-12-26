@@ -13,21 +13,24 @@ import { usePanelFields, type PanelWords } from './series'
 import { CATEGORY, FIGURE, heatmapRows, panelFormat, SERIES, PANEL_CHART_PART } from './series.shared'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 
-/** One heatmap cell: the x index, the y index and its value. */
+/** One cell of a heatmap: the x index, the y index and its value. */
 export type HeatCell = readonly [x: number, y: number, value: number]
 
 export interface HeatmapPanelProps extends ChartFrameViewProps {
     title: ReactNode
     subtitle?: ReactNode
-    /** A headline figure in the head beside the title: its value, the change and what it is against. */
+    /** A main figure in the head beside the title: its value, the change and what the change is compared with. */
     figure?: PanelFigureProps
     info?: ReactNode
     actions?: ReactNode
-    /** Dropdown menu items, behind the panel's more button. */
+    /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
     x: readonly string[]
     y: readonly string[]
-    /** Where the first of `y` is drawn: at the bottom, as on a value axis, or at the top, as in a table (Monday over Tuesday). */
+    /**
+     * The place of the first entry of `y`: at the bottom, as on a value axis, or at the top, as in
+     * a table (Monday above Tuesday).
+     */
     firstRow?: 'bottom' | 'top'
     cells: readonly HeatCell[]
     unit?: string
@@ -39,27 +42,34 @@ export interface HeatmapPanelProps extends ChartFrameViewProps {
     span?: PanelSpan
     bodyClassName?: string
     loading?: boolean
-    /** A failed query, its raw message, Retry, and figures kept but behind; see `PanelStateProps`. */
+    /**
+     * The failed and stale states: a failed query with its raw message and Retry, and old figures.
+     * See `PanelStateProps`.
+     */
     error?: boolean | string
     technical?: string
     onRetry?: () => void
     stale?: boolean | string
     empty?: boolean
     file?: string
-    /** Expanding also takes the screen, as `WindowedPane`'s `fullscreen` does. */
+    /** The expanded panel also fills the screen, as with `fullscreen` of `WindowedPane`. */
     fullscreen?: boolean
-    /** Whether the panel is in its window, held from outside with `onExpandedChange`, as when the app's own menu opens it. */
+    /**
+     * Whether the panel is in its window, when the app controls it with `onExpandedChange`. For
+     * example, the app's own menu can open it.
+     */
     expanded?: boolean
     onExpandedChange?: (expanded: boolean) => void
-    /** The frame's words, and the heads of its data view's columns. */
+    /** The words of the frame, and the column heads of its data view. */
     words?: Partial<ChartFrameWords & PanelWords>
     className?: string
 }
 
 /**
- * A dashboard panel of a heatmap: a value for each pair of x and y categories, such as runs per
- * hour and duration, shaded from the card to `scale` with the scale beside it. `scale` names one
- * token, or several to step through. Keep `cells` stable between renders.
+ * A dashboard panel of a heatmap: a value for each pair of x and y categories, such as runs for
+ * each hour and duration. The shades go from the color of the card to `scale`, and the scale shows
+ * beside the grid. `scale` names one token, or a list of tokens for the steps of the scale. Keep
+ * `cells` stable between renders.
  */
 export function HeatmapPanel({
     title,

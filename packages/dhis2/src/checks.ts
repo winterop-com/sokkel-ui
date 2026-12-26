@@ -17,58 +17,58 @@
  */
 import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 
-/** HTTP statuses from one to another, both included. */
+/** A range of HTTP statuses. It includes both ends. */
 export interface Dhis2StatusRange {
     from: number
     to: number
 }
 
-/** What a value in the JSON body must be. */
+/** The necessary value at a path in the JSON body. */
 export interface Dhis2JsonExpectation {
-    /** The path to the value, keys apart by dots. */
+    /** The path to the value, with dots between the keys. */
     path: string
-    /** What the value must equal. With neither this nor `matches`, the value must only be there. */
+    /** The value must equal this. Without this and `matches`, the value must only be present. */
     equals?: string | number | boolean | null
-    /** A regular expression the value, written as text, must match. */
+    /** A regular expression. The value, written as text, must match it. */
     matches?: string
 }
 
-/** One request to a DHIS2 server and what its answer must be. */
+/** One request to a DHIS2 server, and the necessary answer. */
 export interface Dhis2Check {
-    /** Unique among a server's checks. */
+    /** The id of the check. It is unique among the checks of a server. */
     id: string
-    /** What a list writes for it. */
+    /** The text for the check in a list. */
     label: string
-    /** The path to request under the server's base URL; empty for the base URL itself. */
+    /** The path of the request, below the server's base URL. An empty path is the base URL itself. */
     path: string
-    /** Headers the request carries. */
+    /** The headers of the request. */
     headers?: Readonly<Record<string, string>>
-    /** Whether the request is sent with the credentials the app holds for the server. */
+    /** Whether the request includes the credentials that the app has for the server. */
     credentials?: boolean
     expect: {
         /** The statuses that pass. */
         status: number | Dhis2StatusRange
-        /** Values the JSON body must hold, every one of them. */
+        /** Values that must be in the JSON body. All of them are necessary. */
         json?: readonly Dhis2JsonExpectation[]
     }
     latency: {
-        /** An answer slower than this many milliseconds leaves the server degraded. */
+        /** The server is degraded when its answer takes longer than this many milliseconds. */
         degraded: number
-        /** An answer slower than this many milliseconds counts as none. */
+        /** An answer that takes longer than this many milliseconds counts as no answer. */
         down: number
     }
-    /** Values read from the JSON body to show beside the result, each by the path to it. */
+    /** Values to read from the JSON body and show beside the result. Each entry gives the path to its value. */
     capture?: Readonly<Record<string, string>>
 }
 
 export interface Dhis2CheckWords {
-    /** The base URL answering. */
+    /** The label of the check that the base URL answers. */
     reachable: string
-    /** `/api/loginConfig`. */
+    /** The label of the `/api/loginConfig` check. */
     loginConfig: string
-    /** `/api/system/info`. */
+    /** The label of the `/api/system/info` check. */
     systemInfo: string
-    /** `/api/me`. */
+    /** The label of the `/api/me` check. */
     me: string
     /** The public demo server, in a list of servers to add. */
     demo: string
@@ -84,7 +84,7 @@ export const DHIS2_CHECK_WORDS: Dhis2CheckWords = {
 
 export const DHIS2_CHECK_PART: WordsPart<Dhis2CheckWords> = { id: 'dhis2Check', words: DHIS2_CHECK_WORDS }
 
-/** How long a DHIS2 server may take: slow past two seconds, and no answer past fifteen. */
+/** The time limits for a DHIS2 server: slow after two seconds, and no answer after fifteen seconds. */
 export const DHIS2_LATENCY: Dhis2Check['latency'] = { degraded: 2000, down: 15_000 }
 
 /** What every API request carries: JSON asked for, and the mark of a script, which turns a redirect to the sign-in page into a 401. */
@@ -95,19 +95,22 @@ const VERSION = '^\\d+\\.\\d+'
 
 export interface Dhis2CheckOptions {
     /**
-     * Whether the app holds credentials for the server. With them the checks read `/api/system/info`
-     * and `/api/me`; without, they read the version from `/api/loginConfig`.
+     * Whether the app has credentials for the server. With credentials, the checks read `/api/system/info`
+     * and `/api/me`. Without them, the checks read the version from `/api/loginConfig`.
      */
     credentials?: boolean
-    /** The checks' labels, in place of the English ones. */
+    /** The labels of the checks, in place of the English labels. */
     words?: Partial<Dhis2CheckWords>
 }
 
 /**
- * The checks of one DHIS2 server. Its base URL answering is always one. With credentials, the system
- * info (captured: `version`, `revision`, `buildTime`, `serverDate`, `systemName`) and the signed-in
- * user (`username`, `name`) follow; without, the public sign-in settings give the `version` and the
- * server's `title`, which only DHIS2 2.41 and later answer.
+ * The checks of one DHIS2 server. The first check is always that its base URL answers.
+ *
+ * - With credentials, there are two more checks: the system info and the signed-in user. The system info
+ *   captures `version`, `revision`, `buildTime`, `serverDate` and `systemName`. The user check captures
+ *   `username` and `name`.
+ * - Without credentials, there is one more check: the public sign-in settings. It captures the `version` and
+ *   the server's `title`. Only DHIS2 2.41 and later answer it.
  */
 export function dhis2Checks(options: Dhis2CheckOptions = {}): Dhis2Check[] {
     const words = { ...DHIS2_CHECK_WORDS, ...options.words }
@@ -162,27 +165,29 @@ export function dhis2Checks(options: Dhis2CheckOptions = {}): Dhis2Check[] {
     ]
 }
 
-/** DHIS2 as a kind of server to watch: its id, its name and its checks. */
+/** DHIS2 as a kind of server to monitor: its id, its name and its checks. */
 export const DHIS2_KIND: { id: string; label: string; checks: (options?: Dhis2CheckOptions) => Dhis2Check[] } = {
     id: 'dhis2',
     label: 'DHIS2',
     checks: dhis2Checks,
 }
 
-/** A DHIS2 server to watch, as an app keeps one and a quick-add list offers one. */
+/** A DHIS2 server to monitor. An app stores it, and a quick-add list offers it. */
 export interface Dhis2Target {
     id: string
     label: string
-    /** The id of its kind, `dhis2`. */
+    /** The id of the kind of server, `dhis2`. */
     kind: string
-    /** Its base URL. */
+    /** The base URL of the server. */
     url: string
 }
 
 /**
- * The public demo server, for a list of servers to add. Its address redirects to the stable release
- * of the day, on another host, and a client drops credentials across such a redirect: follow it once
- * and check the address it leads to. It carries no credentials; the app asks for them.
+ * The public demo server, for a list of servers to add.
+ *
+ * Its address redirects to the stable release of the day, on a different host. A client removes credentials
+ * on such a redirect. Follow the redirect one time, and check the address that it leads to. This target
+ * contains no credentials, so the app must ask for them.
  */
 export const DHIS2_DEMO: Dhis2Target = {
     id: 'dhis2-demo',
@@ -191,16 +196,15 @@ export const DHIS2_DEMO: Dhis2Target = {
     url: 'https://play.dhis2.org/demo',
 }
 
-/** What a server answers one check with: its status and its body, as text or as a value written as JSON. */
+/** The answer of a server to one check: its status and its body. The body is text, or a value to write as JSON. */
 export interface Dhis2SampleAnswer {
     status: number
     body?: unknown
 }
 
 /**
- * What a DHIS2 server that is well answers each check with, by the check's id, for an example, a
- * story or a test with no server at hand. Every check of `dhis2Checks`, with or without
- * credentials, passes on its answer here.
+ * The answers of a healthy DHIS2 server, by the id of the check. Use them for an example, a story or a test
+ * without a server. Every check of `dhis2Checks` passes on its answer here, with or without credentials.
  */
 export const DHIS2_SAMPLE_ANSWERS: Readonly<Record<string, Dhis2SampleAnswer>> = {
     'dhis2-reachable': { status: 200, body: '<!doctype html><html><head><title>DHIS2</title></head><body></body></html>' },

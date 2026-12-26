@@ -12,16 +12,16 @@ import { DROP_ZONE_PART, UPLOAD_TRAY_PART } from './UploadTray.shared'
 
 export { DROP_ZONE_PART, DROP_ZONE_WORDS, UPLOAD_TRAY_MESSAGES, UPLOAD_TRAY_PART, UPLOAD_TRAY_WORDS } from './UploadTray.shared'
 
-/** One file on its way up. */
+/** One file in an upload. */
 export interface Upload {
     id: string
     name: string
     /** The size in bytes. */
     size: number
     state: 'uploading' | 'done' | 'failed'
-    /** How far along an upload is, from 0 to 1. */
+    /** The progress of the upload, from 0 to 1. */
     progress?: number
-    /** Why a failed upload failed, in one line. */
+    /** Why the upload failed, in one line. */
     error?: string
 }
 
@@ -116,9 +116,9 @@ export interface UploadTrayProps {
     uploads: readonly Upload[]
     onRetry?: (id: string) => void
     onCancel?: (id: string) => void
-    /** Clears the tray; offered once every upload has finished. */
+    /** Clears the tray. The button shows when every upload is finished. */
     onClear?: () => void
-    /** Whether the rows show; held inside the tray when not given. */
+    /** Whether the rows show. Without it, the tray keeps the state itself. */
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
@@ -127,10 +127,10 @@ export interface UploadTrayProps {
 }
 
 /**
- * The files being uploaded, in a card that sits over the corner of the page: a head that counts
- * what is still going (or what finished, once nothing is), then a row per file with its progress,
- * a done mark, or the reason it failed and a retry. The head folds the rows away; the close
- * shows once nothing is still uploading.
+ * The files in upload, in a card over the corner of the page. The head shows the number of files in
+ * progress, or of finished files when none are in progress. Each file has a row with its progress, a
+ * done mark, or the reason of its failure and a retry. The head folds the rows, and the close button
+ * shows when no file is in progress.
  */
 export function UploadTray({
     uploads,
@@ -220,11 +220,14 @@ export interface DropZoneWords {
 }
 
 export interface DropZoneProps extends Pick<UploadOptions, 'accept' | 'maxSize' | 'maxFiles'> {
-    /** The files dropped, those that break `accept`, `maxSize` or `maxFiles` sorted out by `checkFiles` into `refused`, each with why. */
+    /**
+     * Called with the dropped files. `checkFiles` puts those that break `accept`, `maxSize` or
+     * `maxFiles` in `refused`, each with its reason.
+     */
     onFiles: (files: File[], refused: CheckedRefusal[]) => void
-    /** How many files are held already, counted against `maxFiles`, as the `FileField` the drop goes to holds them. */
+    /** The number of files that the app already has, which counts toward `maxFiles`, as in the `FileField` that gets the drop. */
     held?: number
-    /** Shows the drop frame whether or not files are being dragged. */
+    /** Shows the drop frame, whether a person drags files or not. */
     open?: boolean
     children: ReactNode
     className?: string
@@ -232,11 +235,13 @@ export interface DropZoneProps extends Pick<UploadOptions, 'accept' | 'maxSize' 
 }
 
 /**
- * An area that takes files dragged onto it from the desktop. While files are over it, a dashed
- * frame and a line on where they go cover it; on the drop, `onFiles` gets them. `open` shows the
- * frame without a drag. Given `accept`, `maxSize` or `maxFiles`, the drop is sorted as a `FileField`
- * sorts what it takes, so a drop anywhere on a page can go to a field with what it refused: give
- * both the same limits, hand the files to the field's `value` and the refused to its `refused`.
+ * An area that takes files that a person drags onto it from the desktop. While files are over it, a
+ * dashed frame covers it with a line that tells where they go. On the drop, `onFiles` gets them.
+ * `open` shows the frame without a drag.
+ *
+ * With `accept`, `maxSize` or `maxFiles`, the area checks the files as a `FileField` does. Thus a
+ * drop anywhere on a page can go to a field, with the files that it refused. Give both the same
+ * limits, and give the files to `value` of the field and the refused ones to its `refused`.
  */
 export function DropZone({ onFiles, accept, maxSize, maxFiles, held = 0, open, children, className, words: given }: DropZoneProps) {
     const words = useWords(DROP_ZONE_PART, given)

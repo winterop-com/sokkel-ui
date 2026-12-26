@@ -8,7 +8,7 @@ export function nextRowId(): number {
     return lastId
 }
 
-/** The rows of a map's value, one per key in its order. */
+/** The rows of a map's value, one for each key in its order. */
 export function rowsOf(value: unknown): MapRow[] {
     const entries = value !== null && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value) : []
     return entries.map(([key, one]) => ({ id: nextRowId(), key, value: one }))
@@ -27,8 +27,9 @@ export function repeatedKeys(rows: readonly MapRow[]): Set<number> {
 }
 
 /**
- * The map's value from its rows: a row without a key, or with a key an earlier row has, is left
- * out; a row without a value takes `blank` (an empty string for a map of text), else is left out.
+ * The map's value from its rows. It leaves out a row without a key, or with a key that an earlier
+ * row has. A row without a value gets `blank` (an empty string for a map of text). Without `blank`,
+ * the row is left out.
  */
 export function objectOf(rows: readonly MapRow[], blank?: unknown): Record<string, unknown> {
     const seen = new Set<string>()

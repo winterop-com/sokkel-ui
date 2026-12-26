@@ -1,9 +1,9 @@
 /**
- * The arithmetic of moving things in an order, apart from any drag, so an app applies what a
- * sortable part reports without loading the drag engine.
+ * The calculations that move things in an order, separate from any drag. Thus an app applies the
+ * result of a sortable part without a load of the drag engine.
  */
 
-/** The list with the item at `from` taken out and put back at `to`; the same list when either is out of range. */
+/** Moves the item at `from` to `to` in a list. The list stays the same when one of the two is out of range. */
 export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
     const next = [...list]
     if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return next
@@ -12,7 +12,7 @@ export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
     return next
 }
 
-/** The list with `item` put in at `index`, held within the list's ends. */
+/** Puts `item` in a list at `index`, inside the ends of the list. */
 export function insertItem<T>(list: readonly T[], item: T, index: number): T[] {
     const next = [...list]
     next.splice(Math.max(0, Math.min(index, list.length)), 0, item)
@@ -20,8 +20,8 @@ export function insertItem<T>(list: readonly T[], item: T, index: number): T[] {
 }
 
 /**
- * Where a one-step move from `index` lands, `by` places along a list of `count` items, or
- * undefined when it would leave the list.
+ * The new index after a move of `by` places from `index` in a list of `count` items. It is
+ * undefined when the move goes out of the list.
  */
 export function stepTo(index: number, by: number, count: number): number | undefined {
     const to = index + by

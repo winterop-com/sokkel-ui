@@ -63,8 +63,9 @@ export function columnBands(columns: readonly { band?: string }[]): ColumnBand[]
 }
 
 /**
- * Column ids in the order a table draws them: those `order` names first, once each, then the rest
- * in their given order, the first column staying first whatever the order says, as each row's title.
+ * The ids of the columns in the order in which a table draws them. The columns in `order` come
+ * first, each one time, and then the others in their given order. The first column always stays
+ * first, whatever `order` says, because it is the title of each row.
  */
 export function columnOrder(order: readonly string[], columns: readonly string[]): string[] {
     if (columns.length < 2) return [...columns]

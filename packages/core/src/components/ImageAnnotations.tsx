@@ -10,8 +10,9 @@ import { IMAGE_ANNOTATIONS_PART } from './ImageAnnotations.shared'
 export { IMAGE_ANNOTATIONS_PART, IMAGE_ANNOTATIONS_WORDS } from './ImageAnnotations.shared'
 
 /**
- * A box over an image, in shares of the image's size from its top left corner: `x` and `w` of its
- * width, `y` and `h` of its height, each from 0 to 1, so a box holds at any size the image is drawn.
+ * A box over an image, in shares of the image's size from its top left corner. `x` and `w` are
+ * shares of its width, and `y` and `h` are shares of its height. Each is from 0 to 1, so the box is
+ * correct at every size of the image.
  */
 export interface ImageBox {
     id: string
@@ -19,13 +20,13 @@ export interface ImageBox {
     y: number
     w: number
     h: number
-    /** What the box holds, written on its tag. */
+    /** The name of what is in the box, written on its tag. */
     label?: string
-    /** How sure the finder is, from 0 to 1, written on its tag after the label. */
+    /** The confidence of the detection, from 0 to 1, written on the tag after the label. */
     confidence?: number
 }
 
-/** A rectangle over an image in shares of its size, as `ImageBox` places one: a box drawn on it, not yet named. */
+/** A rectangle over an image in shares of its size, like an `ImageBox`. It is a new box that has no name yet. */
 export interface ImageRect {
     x: number
     y: number
@@ -34,7 +35,7 @@ export interface ImageRect {
 }
 
 export interface ImageAnnotationsWords {
-    /** Said to a screen reader on a picture that draws, with `onDraw`. */
+    /** The text for a screen reader on a picture that a person can draw on, with `onDraw`. */
     draw: string
 }
 
@@ -45,18 +46,19 @@ export interface ImageAnnotationsProps {
     src: string
     alt: string
     boxes: readonly ImageBox[]
-    /** Each box's tag starts with its place in `boxes`, from 1. */
+    /** Each box's tag starts with the box's place in `boxes`, counted from 1. */
     numbered?: boolean
-    /** How a confidence is written; a whole percent in the locale by default. */
+    /** Writes a confidence. The default is a full percent in the locale. */
     format?: (value: number) => string
     /** The id of the box to draw as active. */
     active?: string
-    /** The box under the pointer, or `undefined` when the pointer leaves it. */
+    /** Called with the box under the pointer, or with `undefined` when the pointer leaves it. */
     onActiveChange?: (id: string | undefined) => void
     /**
-     * Turns the picture into a place to draw: a drag over it draws a new box, dashed while it is
-     * drawn, and hears its rectangle when the pointer is let go, for the app to add as a box and
-     * name. Escape drops the box being drawn, and a drag too small to see draws nothing.
+     * Lets a person draw on the picture. A drag over the picture draws a new box, with a dashed
+     * edge during the drag. When the person releases the pointer, the callback gets the box's
+     * rectangle, which the app can add as a box and name. Escape removes the box during the drag. A
+     * drag that is too small to see draws nothing.
      */
     onDraw?: (rect: ImageRect) => void
     size?: 'fill' | 'screen'
@@ -65,21 +67,21 @@ export interface ImageAnnotationsProps {
 }
 
 /**
- * An image with boxes drawn over it, such as what a detector found. The image keeps its aspect
- * ratio and the boxes move with it. Each box carries a tag at its top edge, inside the box when it
- * sits at the image's top: its number (with `numbered`), its label and its confidence, any of them
- * left out when not given.
+ * An image with boxes over it, such as the objects that a detector found. The image keeps its
+ * aspect ratio, and the boxes move with it. Each box has a tag at its top edge, or inside the box
+ * when the box is at the top of the image. The tag shows the box's number (with `numbered`), its
+ * label and its confidence, if they are given.
  *
- * `active` and `onActiveChange` tie the boxes to a list beside them, such as a `BarList` with the
- * same ids: the box under the pointer is reported, the active one is drawn on a tint, and the rest
- * step back.
+ * `active` and `onActiveChange` connect the boxes to a list beside them, such as a `BarList` with
+ * the same ids. The callback gets the box under the pointer. The active box has a tint, and the
+ * others are less visible.
  *
- * With `onDraw` a drag over the picture draws a new box, under a crosshair, and the app hears its
- * rectangle when it is let go: it adds the box to `boxes` and names it, such as in a list beside
- * the picture.
+ * With `onDraw`, a drag over the picture draws a new box, and the pointer is a crosshair. When the
+ * person releases the pointer, the app gets the box's rectangle. The app adds the box to `boxes`
+ * and names it, for example in a list beside the picture.
  *
- * `size`: `fill` takes its container's width; `screen` keeps the image's own size, no larger than
- * the screen, as a full screen view shows it.
+ * `size`: `fill` takes the width of the container. `screen` keeps the image's own size, but no
+ * larger than the screen, as in a full screen view.
  */
 export function ImageAnnotations({
     src,

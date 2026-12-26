@@ -19,15 +19,15 @@ import { LOADING_PART } from './Loading.shared'
 
 export { LOADING_PART, LOADING_WORDS } from './Loading.shared'
 
-/** The words the loading parts say to a screen reader, each overridden by a part's own `label`. */
+/** The words that the loading parts give to a screen reader. A part's own `label` overrides its word. */
 export interface LoadingWords {
-    /** A bar's, an overlay's, a skeleton's and a pending spinner's name. */
+    /** The name of a bar, an overlay, a skeleton and a pending spinner. */
     label: string
     /** `PageProgress`'s name. */
     page: string
 }
 
-/** Whether a wait has lasted `delay` milliseconds; false again as soon as it is over. */
+/** Whether a wait has lasted `delay` milliseconds. It is false again immediately after the wait ends. */
 export function useLongWait(waiting: boolean, delay: number): boolean {
     const [long, setLong] = useState(waiting && delay <= 0)
     useEffect(() => {
@@ -46,8 +46,8 @@ export function useLongWait(waiting: boolean, delay: number): boolean {
 }
 
 /**
- * A loading bar's color: `primary` in the primary color, `muted` in the muted ink, `current` in the
- * ink of the words around it, for a line inside a row or a chip of its own tone.
+ * A loading bar's color. `primary` is the primary color, and `muted` is the muted ink. `current` is
+ * the ink of the words around the bar, for a line in a row or in a chip with its own tone.
  */
 export type LoadingBarTone = 'primary' | 'muted' | 'current'
 
@@ -62,9 +62,10 @@ export interface LoadingBarProps {
 }
 
 /**
- * A thin bar for a wait: filled to `value` (0 to 100) when the progress is known, a sliding segment
- * when it is not. It takes the width it is given; `tone="current"` draws it in the ink around it, so
- * a line under a row's words or in a critical notice wears their color.
+ * A thin bar for a wait. It fills to `value` (0 to 100) when the progress is known, and shows a
+ * sliding segment when it is not. It takes the width of its place. `tone="current"` draws it in the
+ * ink around it. Thus a line under a row's words or in a critical notice has the color of those
+ * words.
  */
 export function LoadingBar({ value = null, label: given, tone = 'primary', className }: LoadingBarProps) {
     const words = useWords(LOADING_PART)
@@ -100,9 +101,9 @@ export interface PageProgressProps {
 }
 
 /**
- * The bar along the top of a page while it loads: shown only once the load has taken `delay`
- * milliseconds, it runs to the end and fades when the load is over. Placed in the shell's top bar
- * or at the top of a page; `fixed` pins it to the window's top edge instead.
+ * The bar along the top of a page while the page loads. It shows only after the load has taken
+ * `delay` milliseconds. When the load is complete, the bar goes to the end and fades. Put it in the
+ * shell's top bar or at the top of a page. `fixed` puts it at the window's top edge.
  */
 export function PageProgress({ loading, value = null, delay = 200, fixed = false, label: given }: PageProgressProps) {
     const words = useWords(LOADING_PART)
@@ -147,9 +148,10 @@ export interface LoadingOverlayProps {
 }
 
 /**
- * An element that is loading again: once the wait has taken `delay` milliseconds its content dims
- * and stops taking input, a bar runs along its top edge, and a screen reader hears that it is
- * busy. The content stays in place, so nothing jumps when it returns.
+ * An element that loads again, with its content dimmed and a bar along its top edge. This look
+ * starts after the wait has taken `delay` milliseconds, and the content then takes no input. A
+ * screen reader gets the information that it is busy. The content stays in place, so nothing jumps
+ * when the wait ends.
  */
 export function LoadingOverlay({ loading, delay = 300, label: given, className, children }: LoadingOverlayProps) {
     const words = useWords(LOADING_PART)
@@ -187,8 +189,9 @@ export interface ListSkeletonProps {
 }
 
 /**
- * The shape of a list before its rows arrive: rows of uneven length with a short value at the
- * end, or a grid of cards. It holds the list's height, so the page does not jump when it fills.
+ * The shape of a list before its rows arrive: rows of different lengths with a short value at the
+ * end, or a grid of cards. It keeps the list's height, so that the page does not jump when the rows
+ * arrive.
  */
 export function ListSkeleton({ rows, kind = 'row', label: given, className }: ListSkeletonProps) {
     const words = useWords(LOADING_PART)
@@ -227,8 +230,8 @@ export interface PendingProps {
 }
 
 /**
- * A spinner for a wait of unknown length that appears only after a quarter second, so a fast
- * answer never flashes it. It centers itself in the space it is given.
+ * A spinner for a wait of unknown length. It shows only after a quarter of a second, so that a fast
+ * answer never makes it flash. It is in the center of its space.
  */
 export function Pending({ label: given, className }: PendingProps) {
     const words = useWords(LOADING_PART)

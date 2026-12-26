@@ -6,68 +6,87 @@ import { dictationMode, dictationProblem, dictationSupport, recognitionText, rec
 export { dictationMode, dictationProblem, dictationSupport, insertTranscript, recognitionText } from './use-dictation.shared'
 
 /**
- * Dictation: speech turned into text for a field, with no engine of the library's own. The app
- * either transcribes a recording itself (`transcribe`: the microphone is recorded with
- * `MediaRecorder` and the recording handed over when the person stops), or opts in to the browser's
- * own speech recognition (`recognition`), which some browsers run on their maker's servers, so it
- * is never used unasked. Given both, the browser's recognition is used where there is one and the
- * recording elsewhere; given neither, or neither works here, there is nothing to dictate with.
+ * Dictation: speech becomes text for a field, without an engine in the library. There are two
+ * methods:
+ *
+ * - The app transcribes a recording (`transcribe`). `MediaRecorder` records the microphone, and the
+ *   app gets the recording when the person stops.
+ * - The browser's own speech recognition writes the text (`recognition`). Some browsers run it on
+ *   the servers of their maker, so the app must turn it on.
+ *
+ * With both, the hook uses the browser's recognition where there is one, and the recording
+ * elsewhere. With neither, or when neither works here, dictation is not possible.
  */
 
-/** Where a dictation stands: waiting, hearing, turning what it heard into text, or failed. */
+/** The state of a dictation: idle, in progress, in transcription, or failed. */
 export type DictationState = 'idle' | 'recording' | 'transcribing' | 'error'
 
-/** How a dictation hears: a recording for the app's transcriber, or the browser's recognition. */
+/** The method of a dictation: a recording for the app's transcriber, or the browser's recognition. */
 export type DictationMode = 'recording' | 'recognition'
 
-/** Why a dictation failed: the microphone was refused, there is none (or nothing to record with), or the text could not be had. */
+/**
+ * Why a dictation failed. The person or the browser refused the microphone, there is no microphone
+ * or recorder, or there was an error on the way to the text.
+ */
 export type DictationProblem = 'refused' | 'missing' | 'failed'
 
-/** What the page offers to dictate with. */
+/** The methods of dictation that the page has. */
 export interface DictationSupport {
-    /** The browser has speech recognition. */
+    /** Whether the browser has speech recognition. */
     recognition: boolean
-    /** The browser records with `MediaRecorder`, and a microphone can be asked for. */
+    /** Whether the browser records with `MediaRecorder`, and the page can ask for a microphone. */
     recording: boolean
 }
 
 export interface DictationOptions {
-    /** Turns a recording into text; the microphone is recorded and the recording handed over when the person stops. */
+    /**
+     * Changes a recording into text. The hook records the microphone, and calls this with the
+     * recording when the person stops.
+     */
     transcribe?: (audio: Blob, options: { signal: AbortSignal }) => Promise<string>
-    /** Uses the browser's own speech recognition where it has one, ahead of `transcribe`. */
+    /** Uses the browser's own speech recognition where there is one, in place of `transcribe`. */
     recognition?: boolean
-    /** The language spoken, as a BCP 47 tag, for the browser's recognition: the page's language when absent. */
+    /**
+     * The language of the speech, as a BCP 47 tag, for the browser's recognition. The default is
+     * the language of the page.
+     */
     lang?: string
-    /** Opens what is recorded: the microphone through `getUserMedia` when absent. */
+    /** Opens the stream to record. The default is the microphone through `getUserMedia`. */
     microphone?: () => Promise<MediaStream>
-    /** The longest a recording runs, in seconds, before it stops on its own and is transcribed. */
+    /**
+     * The maximum length of a recording, in seconds. The recording then stops by itself, and the
+     * transcription starts.
+     */
     limit?: number
-    /** The state it starts in, for a still such as a story: nothing records, and stopping or cancelling returns to idle. */
+    /**
+     * The state at the start, for a static view such as a story. Nothing records, and stop or
+     * cancel returns to idle.
+     */
     defaultState?: DictationState
-    /** Hears the text once a dictation ends with some. */
+    /** Called with the text at the end of a dictation that has text. */
     onText: (text: string) => void
-    /** Hears each failure with its error. */
+    /** Called with the error on each failure. */
     onError?: (error: unknown) => void
 }
 
-/** A dictation's state and its moves, for a field's microphone button. */
+/** The state of a dictation and its actions, for the microphone button of a field. */
 export interface Dictation {
     state: DictationState
-    /** How it hears here; null when there is nothing to dictate with. */
+    /** The method in use here, or null when dictation is not possible. */
     mode: DictationMode | null
-    /** Why it failed, while `error`. */
+    /** Why the dictation failed, in the state `error`. */
     problem: DictationProblem | undefined
-    /** Whole seconds since the recording began. */
+    /** The full seconds since the start of the recording. */
     seconds: number
-    /** The stream recorded, while recording, for a level drawn from it. */
+    /** The stream during a recording, for a drawing of its sound level. */
     stream: MediaStream | null
-    /** What the browser's recognition has heard so far. */
+    /** The words from the browser's recognition up to now. */
     heard: string
-    /** Starts hearing; the microphone is asked for now. */
+    /** Starts the dictation, and asks for the microphone at that moment. */
     start: () => void
-    /** Stops hearing and turns what was heard into text. */
+    /** Stops the recording and changes the speech into text. */
     stop: () => void
-    /** Stops hearing, or stops the transcription, and drops what was heard. */
+    /** Stops the recording or the transcription, and discards the speech. */
     cancel: () => void
 }
 
@@ -78,10 +97,12 @@ interface Session {
 }
 
 /**
- * Dictation for a field: `start` asks for the microphone and hears, `stop` turns what was heard
- * into text and hands it to `onText`, and `cancel` drops it, while a recording or a transcription
- * runs. The state says which, with the seconds heard, the stream for a level, and why it failed.
- * `Composer` draws it with its `dictation`; an app's own field can use it the same way.
+ * Dictation for a field. `start` asks for the microphone and starts. `stop` changes the speech into
+ * text and gives it to `onText`. `cancel` discards the speech, during a recording or a
+ * transcription.
+ *
+ * The result has the state, the seconds, the stream for a sound level, and the cause of a failure.
+ * `Composer` uses this hook for its `dictation`, and an app's own field can use it in the same way.
  */
 export function useDictation(options: DictationOptions): Dictation {
     const latest = useRef(options)

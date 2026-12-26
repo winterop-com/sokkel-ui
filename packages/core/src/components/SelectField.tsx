@@ -10,71 +10,76 @@ import { worst } from './IssueMark.shared'
 import { ThemeSwatch } from './theme-swatch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 
-/** One choice in a select field. */
+/** One option in a select field. */
 export interface SelectFieldOption {
     value: string
     label: string
-    /** Drawn before the label, in the list and in the select once chosen, such as a status dot or a kind's icon. */
+    /**
+     * The part before the label, such as a status dot or the icon of a kind. It shows in the list, and
+     * in the select when the option is selected.
+     */
     icon?: ReactNode
     /**
-     * The theme whose sample leads the option in place of an icon, drawn in that theme as the theme
-     * picker draws it. Among options that have one, an option without one leads with an empty
-     * dashed box, so the labels line up.
+     * The theme whose sample is before the option in place of an icon, with the look that it has in
+     * the theme picker. If some options have a sample, an option without one has an empty dashed box,
+     * so that the labels align.
      */
     swatch?: string
     /**
-     * A quiet fact about the option in the list, such as the value it would inherit or what a role
-     * may do: at the row's end, or under the label with `detailPlacement="below"`. The select shows
-     * it only with `chosenDetail`.
+     * A muted fact about the option in the list, such as the value that it would inherit or what a
+     * role can do. It is at the end of the row, or under the label with `detailPlacement="below"`. The
+     * select shows it only with `chosenDetail`.
      */
     detail?: ReactNode
-    /** Shown in the list but not chosen. */
+    /** The option shows in the list, but the user cannot select it. */
     disabled?: boolean
 }
 
 export interface SelectFieldProps {
     id: string
     label: string
-    /** A short note beside the label: a unit, a format, a default. */
+    /** A short note beside the label: a unit, a format or a default. */
     hint?: string
-    /** The hint names a key, so it is drawn in the code face. */
+    /** The hint is the name of a key, so it shows in the code face. */
     keyHint?: boolean
-    /** A sentence between the label and the select: what the question asks. */
+    /** A sentence between the label and the select that explains the question. */
     description?: string
     /** A sentence under the select. */
     help?: string
     required?: boolean
     /** How `required` is marked: a star in the label, or the word after it. */
     requiredMark?: RequiredMark
-    /** What applies when nothing is chosen, under the select: "Default is api". */
+    /** The value that applies when nothing is selected, under the select: "Default is api". */
     fallback?: string
     /** Why the value is refused, as one critical issue. */
     error?: string | null
     issues?: readonly Issue[]
     /**
-     * Where the issues are said: behind the issue mark at the select's end (`mark`), or as lines under
-     * the select in their ink (`below`), for a short form where the reason is the one thing to read.
+     * Where the issues show. `mark` puts them behind the issue mark at the select's end. `below` puts
+     * them as lines under the select in their ink, for a short form where the reason is the only thing
+     * to read.
      */
     issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
     options: readonly SelectFieldOption[]
-    /** The chosen option's value; an empty string, or a value no option has, chooses none. */
+    /** The value of the selected option. An empty string, or a value that no option has, selects none. */
     value?: string
     defaultValue?: string
-    /** Shown while nothing is chosen. */
+    /** The text while nothing is selected. */
     placeholder?: string
-    /** The options' labels set in the code face, for keys and names. */
+    /** Shows the labels of the options in the code face, for keys and names. */
     mono?: boolean
-    /** Where each option's `detail` goes in the list: at the row's end, or on a second line under its label. */
+    /** The place of each option's `detail` in the list: at the end of the row, or on a second line under its label. */
     detailPlacement?: 'end' | 'below'
-    /** The select shows the chosen option's `detail` after its label, quiet, on its one line. */
+    /** The select shows the `detail` of the selected option after its label, muted and on the same line. */
     chosenDetail?: boolean
     autoFocus?: boolean
     readOnly?: boolean
     /**
-     * Why the value cannot be changed now: given, the field is shut and says why on hover, focus and
-     * a tap, and the reason is its description, as a shut button's is.
+     * Why the user cannot change the value now. With a reason, the field is disabled and shows the
+     * reason on hover, on focus and on a tap. The reason is also its description, as for a disabled
+     * button.
      */
     reason?: ReactNode
     disabled?: boolean
@@ -85,14 +90,16 @@ export interface SelectFieldProps {
 }
 
 /**
- * A labeled choice from a list: a `Field` with the library's select inside, wired together, laid
- * out as `TextField` and `NumberField` are. The label names the select, the help line describes
- * it, and an issue marks it invalid and draws its edge. `placeholder` shows while nothing is
- * chosen; `readOnly` shows the value with its list closed. An option's `icon`, or a theme's
- * `swatch`, goes before its label in the list and in the select once chosen, 8 before it. Its
- * `detail` is a quiet fact at the end of its row in the list, or on a second line under its label
- * with `detailPlacement="below"`; `chosenDetail` shows the chosen option's detail in the select
- * too, after its label.
+ * A choice from a list, with a label. It is a `Field` with the library's select inside, and has the
+ * layout of `TextField` and `NumberField`. The label names the select, and the help line describes it.
+ * An issue marks the select as invalid and gives its edge a color. `placeholder` shows while nothing
+ * is selected. `readOnly` shows the value, and the list does not open.
+ *
+ * The `icon` of an option, or the `swatch` of a theme, is before its label, with a space of 8. It
+ * shows in the list, and in the select when the option is selected. The `detail` of an option is a
+ * muted fact at the end of its row in the list. With `detailPlacement="below"`, it is on a second line
+ * under the label. `chosenDetail` also shows the detail of the selected option in the select, after
+ * its label.
  */
 export function SelectField({
     id,

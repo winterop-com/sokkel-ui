@@ -17,29 +17,29 @@ export type { FieldSize } from './entry.shared'
 /** One axis of a vector. */
 export type VectorAxis = 'x' | 'y' | 'z' | 'w'
 
-/** The axes a vector has: two, three or four. */
+/** The axes of a vector: two, three or four. */
 export type VectorAxes = 'xy' | 'xyz' | 'xyzw'
 
-/** The words a vector field says: each axis's name, which names its number. */
+/** The words of a vector field: the name of each axis, which is the name of its number field. */
 export type VectorFieldWords = Record<VectorAxis, string>
 
 export interface VectorFieldProps {
-    /** The first axis's input id, which a `PropertyRow`'s `htmlFor` names; the others add `-y`, `-z` and `-w`. */
+    /** The id of the input of the first axis, to which `htmlFor` of a `PropertyRow` can refer. The others add `-y`, `-z` and `-w`. */
     id: string
-    /** What the vector is, said to a screen reader as the group's name and before each axis. */
+    /** The name of the vector. A screen reader reads it as the name of the group and before each axis. */
     label: string
-    /** One number for each axis, held from outside with `onValueChange`. */
+    /** One number for each axis, when the app controls them with `onValueChange`. */
     value?: readonly number[]
-    /** The numbers it starts with when `value` is not given; zeros by default. */
+    /** The numbers at the start, when there is no `value`. The default is zeros. */
     defaultValue?: readonly number[]
-    /** Called with every axis's number each time one changes. */
+    /** Called with the numbers of all axes each time one changes. */
     onValueChange?: (value: number[]) => void
     axes?: VectorAxes
-    /** How far an arrow key moves an axis, and a drag on its tag a pixel; a tenth with Shift. */
+    /** The change of an axis for each press of an arrow key, and for each pixel of a drag on its tag. With Shift, it is a tenth of this. */
     step?: number
-    /** How many decimals each number is written with; as typed when not given. */
+    /** The number of decimals of each number. By default, a number stays as the user typed it. */
     precision?: number
-    /** The fields' height and text: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
+    /** The height and text of the fields: `md` in a form, `sm` and `xs` in a dense row such as in an inspector. */
     size?: FieldSize
     disabled?: boolean
     readOnly?: boolean
@@ -48,14 +48,17 @@ export interface VectorFieldProps {
 }
 
 /**
- * Two, three or four numbers in one row, as a 3D tool's inspector writes a position, a rotation or
- * a scale: each axis a number field with a tag before it in the axis's color (X red, Y green, Z blue,
- * W violet). A drag sideways on a tag scrubs that axis, a `step` a pixel and a tenth of one with
- * Shift; the arrow keys step the focused axis. An axis emptied keeps its number, and shows it again
- * once left.
+ * Two, three or four numbers in one row, as for a position, a rotation or a scale in the inspector of
+ * a 3D tool. Each axis is a number field with a tag before it in the color of the axis (X red, Y
+ * green, Z blue, W violet).
  *
- * On a phone the axes wrap so each has room for its number and a tag wide enough to drag: two axes
- * stay side by side, three stand one under another, and four stand two by two.
+ * A sideways drag on a tag changes that axis by one `step` for each pixel, and by a tenth of it with
+ * Shift. The arrow keys change the focused axis by one step. If the user empties an axis, it keeps
+ * its number, and shows it again after the user leaves the field.
+ *
+ * On a phone, the axes wrap, so that each one has space for its number and a tag that is wide enough
+ * to drag. Two axes stay side by side, three are one below the other, and four are in two rows of
+ * two.
  */
 export function VectorField({
     id,

@@ -1,6 +1,6 @@
 /**
- * A part's words against a catalog: the message id each word is held under, and the words
- * translated from a catalog of ICU messages in a locale. `LocaleProvider` translates with it and
+ * The words of a part and a catalog: the message id of each word, and the translation of the words
+ * from a catalog of ICU messages in a locale. `LocaleProvider` translates with it, and
  * `bun run messages` lists the ids with it.
  */
 import { createElement, Fragment, isValidElement, type ReactNode } from 'react'
@@ -54,7 +54,10 @@ function argsOf(part: WordsPart<object>): Readonly<Record<string, string | undef
     return (part.args ?? {}) as Readonly<Record<string, string | undefined>>
 }
 
-/** A message id and its English value as a catalog lists them, for each word of a part, `from` parts left out. */
+/**
+ * The message id and the English value of each word of a part, in the form of a catalog. The words
+ * from the `from` parts are not included.
+ */
 export function partMessageIds(part: WordsPart<object>): [id: string, value: unknown, args: string | undefined][] {
     const out: [string, unknown, string | undefined][] = []
     const args = argsOf(part)
@@ -70,7 +73,7 @@ export function partMessageIds(part: WordsPart<object>): [id: string, value: unk
     return out
 }
 
-/** A part's words translated from a catalog in a locale: each word the catalog holds, the rest as they are. */
+/** Translates the words of a part from a catalog in a locale. A word that is not in the catalog stays as it is. */
 export function translateWords<W extends object>(part: WordsPart<W>, messages: Readonly<Record<string, string>>, locale: string): W {
     const allArgs = argsOf(part as WordsPart<object>)
     const translate = (value: unknown, path: string): unknown => {

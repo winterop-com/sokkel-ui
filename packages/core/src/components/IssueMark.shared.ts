@@ -11,10 +11,10 @@ export function worst(issues: readonly Issue[]): Issue['tone'] | null {
 
 export const ISSUE_WORDS: IssueWords = { issueCritical: 'Error: ', issueWarning: 'Warning: ' }
 
-/** Where a catalog holds the words before an issue. */
+/** Where a catalog holds the words that come before an issue. */
 export const ISSUE_PART: WordsPart<IssueWords> = { id: 'issue', words: ISSUE_WORDS }
 
-/** Every issue said as one sentence, for a control's `aria-label` or description. */
+/** The text of all issues as one sentence, for a control's `aria-label` or description. */
 export function spoken(issues: readonly Issue[], words: IssueWords = ISSUE_WORDS): string {
     return issues
         .map(

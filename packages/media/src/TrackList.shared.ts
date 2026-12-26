@@ -17,5 +17,5 @@ export const TRACK_LIST_PART: WordsPart<TrackListWords> = {
 /** A track list's phrases as ICU messages in English, for the catalog. */
 export const TRACK_LIST_MESSAGES: WordMessages<TrackListWords> = { play: 'Play {title}', disc: 'Disc {disc}' }
 
-/** A list longer than this draws only the rows in view, and a few around them, unless `windowed` says otherwise. */
+/** The number of tracks above which a list draws only the rows in view, and a few around them. `windowed` can change this. */
 export const TRACK_WINDOW_FROM = 200

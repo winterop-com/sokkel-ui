@@ -44,83 +44,101 @@ function useMathEngine(needed: boolean): MathEngine | undefined {
 }
 
 /**
- * GitHub-flavored markdown, as an assistant or a description writes it: fenced code highlighted
- * with a copy button, mermaid fences drawn as diagrams, links opening in a new tab, and a quote
- * whose first line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` drawn as
- * a callout. Raw HTML is escaped and shown as typed unless `allowHtml` is set; then it is read and
- * sanitized, with rehype-raw and rehype-sanitize loaded the first time a text allows it. While
- * `streaming`, a mermaid fence shows its source until the message completes.
+ * GitHub-flavored markdown, such as a text from an assistant or a description. Fenced code has
+ * highlighting and a copy button, and mermaid fences show as diagrams. Links open in a new tab. A
+ * quote whose first line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` shows
+ * as a callout. While `streaming`, a mermaid fence shows its source until the message is complete.
  *
- * `math` (on by default) draws LaTeX with KaTeX: `$…$` and `\(…\)` inline, `$$…$$`, `\[…\]` and a
- * `math` fence on a line of their own. KaTeX loads the first time a message holds math, its
- * stylesheet with it. A single `$` is math only as Pandoc reads it (a non-space after the opening
- * one, a non-space before the closing one and no digit after it, on one line), so "costs $5 and
- * $10" stays prices; turn `math` off where every `$` is a dollar. A formula KaTeX cannot read shows
- * its source in the error color.
+ * Raw HTML is escaped and shows as typed unless `allowHtml` is set. With `allowHtml`, it is read
+ * and sanitized, and rehype-raw and rehype-sanitize load the first time that a text permits it.
  *
- * `anchors` gives each heading the id `headingId` makes of its text, for a table of contents to
- * link to; `markdownHeadings` lists the same ids from the source.
+ * `math` (on by default) draws LaTeX with KaTeX: `$…$` and `\(…\)` inline, and `$$…$$`, `\[…\]` and
+ * a `math` fence on their own lines. KaTeX and its stylesheet load the first time that a message
+ * has math. A formula that KaTeX cannot read shows its source in the error color.
  *
- * `parts` embeds an app's own parts in the text without splitting it, so headings, anchors and
- * the flow stay one document's. The text marks where each goes with an HTML comment,
- * `<!-- part:ID -->` (letters, digits, `-`, `_`, `.` and `:` in the ID), and `parts[ID]`, or
- * `parts(ID)` when it is a function, is drawn there. `partMarker` changes the word before the
- * colon, for texts written with another, such as `<!-- snippet:ID -->`. A part is drawn as a block when the marker stands on a line of its own between blank lines, inline when it
- * sits in a sentence. The marker works with `allowHtml` off, and a reader of the raw text sees
- * nothing; a marker whose ID `parts` lacks draws nothing.
+ * A single `$` is math only by the rule of Pandoc, on one line. The opening one has a non-space
+ * after it, and the closing one has a non-space before it and no digit after it. Thus "costs $5 and
+ * $10" stays prices. Turn `math` off where every `$` is a dollar.
  *
- * Fences are highlighted by Shiki in the `code-*` tokens: the common languages, `jq`, `ansi` output,
- * and any an app adds with `registerLanguage` from `lib/highlighter`.
+ * `anchors` gives each heading the id that `headingId` makes from its text, so that a table of
+ * contents can link to it. `markdownHeadings` lists the same ids from the source.
  *
- * `inlineCode` picks how code inside a sentence is drawn, and `caret` marks where a streaming
- * answer's next words will land.
+ * `parts` puts an app's own parts in the text and does not split it. Thus the headings, the anchors
+ * and the flow are those of one document. The text marks the place of each part with an HTML
+ * comment, `<!-- part:ID -->`, with letters, digits, `-`, `_`, `.` and `:` in the ID. `parts[ID]`,
+ * or `parts(ID)` when it is a function, shows there. `partMarker` changes the word before the
+ * colon, for texts that use a different one, such as `<!-- snippet:ID -->`.
  *
- * `links` draws the links of linked notes: `[[Note]]` as a link to the note of that name,
- * `[[Note|words]]` showing the words, `[[Note#Heading]]` naming the heading too, each followed by
- * `onOpen`, and a link to a note `exists` says is not there drawn faint. `label` gives the words a
- * link without its own shows, such as a note's title for its path. With `onTag` each `#tag` is
- * a chip that follows the tag. Neither is read in code. `wikiLinksIn` and `tagsIn` in
- * `lib/wiki-links` read the same links and tags from the text, for backlinks and a list of tags.
+ * A part is a block when its marker is on its own line between blank lines, and inline when the
+ * marker is in a sentence. The marker works with `allowHtml` off, and a reader of the text does not
+ * see it. A marker whose ID is not in `parts` draws nothing.
  *
- * `mentions` draws each `@handle` of the people it lists as a chip in the primary wash, one naming
- * the reader (`me`) in the warning wash, and with `onOpen` a button that follows the person. Code,
- * links and math keep theirs as text. `mentionsIn` in `lib/mentions` reads the same mentions.
+ * Shiki highlights the fences in the `code-*` tokens. It knows the common languages, `jq`, `ansi`
+ * output, and all languages that an app adds with `registerLanguage` from `lib/highlighter`.
  *
- * `onLink` keeps the links the app answers for in the page, such as the times in a podcast's show
- * notes, which seek the player; a press with a modifier key, or on a link it declines, opens a new tab.
- * `live={false}` draws every link as its words, a `[[link]]` as the words it shows, for a text set
- * inside something pressed as a whole, and `highlight` marks where some words stand, as a search's
- * matches are marked: a backlink's line drawn in the row that opens its note.
+ * `inlineCode` sets how code inside a sentence looks. `caret` marks the place of the next words of
+ * a streaming answer.
  *
- * For text other people wrote, `images={false}` draws each image as its alt text and address, so
- * nothing is fetched, and `linkSchemes` lists the schemes a link may have to be live, `relative`
- * standing for a path, a query or a fragment: any other link is drawn as its words, with no anchor.
- * An address starting with `//` leaves the app on the page's scheme, so it is live only without a
- * list, and a `javascript:`, `vbscript:` or `data:` link never is. `headingOffset` moves headings
- * down, so `#` in a text set under the page's own headings is no second h1, and `inline` draws only
- * the content of paragraphs, for one line of help, laying out any block as its text. A table whose
- * header cells are all empty, as a key/value table written `| | |` has, is drawn without the header.
+ * `links` draws the links of linked notes. `[[Note]]` is a link to the note with that name,
+ * `[[Note|words]]` shows the words, and `[[Note#Heading]]` also names the heading. `onOpen` follows
+ * each of them. A link to a note that does not exist, by `exists`, is faint. `label` gives the
+ * words of a link that has none of its own, such as a note's title for its path.
  *
- * Linked notes are read as their vaults write them. A YAML frontmatter block at the top is left out
- * (`frontmatter="show"` draws it as YAML code above the text, and `splitFrontmatter` hands it to the
- * app to read), and an HTML comment is never drawn, HTML allowed or not. A callout's marker may be
- * followed by its title (`> [!warning] Before a rerun`) and by `-` or `+`, which folds it closed or
- * open under its title; the further markers notes use (`info`, `todo`, `success`, `question`,
- * `danger`, `bug` and the like) draw as the nearest of the five kinds, titled with the marker's own
- * word, and any other marker leaves a quote. `==words==` is drawn highlighted. With `links`,
- * `![[Note]]` embeds a note, drawn by `links.embed` or as a link in a frame, `![[chart.png|300]]`
- * draws an image 300 wide, and `![[file.pdf]]` links to the file. `resolveUrl` rewrites each image's
- * and link's address first, such as a relative path to the app's own server. A `%% comment %%` is
- * hidden, as an HTML comment is. Not read, and so shown as typed: inline footnotes `^[...]` and block
- * ids `^id`; a single line break stays a space, as CommonMark has it.
+ * With `onTag`, each `#tag` is a chip that follows the tag. Neither links nor tags are read in
+ * code. `wikiLinksIn` and `tagsIn` in `lib/wiki-links` read the same links and tags from the text,
+ * for backlinks and a list of tags.
  *
- * `line` opens the text at a line of its source, as a check naming `notes/x.md:174` does: once
- * drawn, the innermost block written across the line, or the first after it, is scrolled into view,
- * marked for a moment and given the focus. A `tree` carries the lines in its nodes' `position`
- * (`parseMarkdown(text, { positions: true })`, or a server's own); each block whose lines are known
- * carries them as `data-line` and `data-line-end`, for an app that scrolls by itself.
+ * `mentions` shows each `@handle` of the people in its list as a chip with the primary tint. A chip
+ * that names the reader (`me`) has the warning tint. With `onOpen`, the chip is a button that
+ * follows the person. In code, links and math, a handle stays text. `mentionsIn` in `lib/mentions`
+ * reads the same mentions.
  *
- * `measure` holds the prose to a reading measure in a wide pane, tables and code keeping the full width.
+ * `onLink` keeps in the page the links that the app handles, such as the times in a podcast's show
+ * notes, which move the player. A press with a modifier key, or on a link that the app does not
+ * handle, opens a new tab.
+ *
+ * `live={false}` shows every link as its words, and a `[[link]]` as the words that it shows. Use it
+ * for a text inside an element that a person presses as one piece. `highlight` marks where the text
+ * has some words, like the matches of a search. An example of both is a backlink's line in the row
+ * that opens its note.
+ *
+ * For text that other people wrote, `images={false}` shows each image as its alt text and address,
+ * so that the browser fetches nothing. `linkSchemes` lists the schemes that a live link can have,
+ * with `relative` for a path, a query or a fragment. All other links show as their words, with no
+ * anchor. An address that starts with `//` leaves the app on the page's scheme, so it is live only
+ * without a list. A `javascript:`, `vbscript:` or `data:` link never is.
+ *
+ * `headingOffset` moves headings down, so that `#` in a text under the page's own headings does not
+ * make a second h1. `inline` draws only the content of paragraphs, for one line of help, and shows
+ * each block as its text. A table whose header cells are all empty, such as a key/value table
+ * written `| | |`, shows without the header.
+ *
+ * Linked notes are read in the format of their vaults:
+ * - A YAML frontmatter block at the top is omitted. `frontmatter="show"` shows it as YAML code
+ *   above the text, and `splitFrontmatter` gives it to the app to read.
+ * - An HTML comment never shows, with or without HTML permitted. A `%% comment %%` is also hidden.
+ * - A title can come after a callout's marker (`> [!warning] Before a rerun`). A `-` or `+` there
+ *   folds the callout closed or open under its title.
+ * - Notes also use other markers: `info`, `todo`, `success`, `question`, `danger`, `bug` and
+ *   similar ones. They show as the nearest of the five kinds, with the marker's own word as the
+ *   title. An unknown marker makes a plain quote.
+ * - `==words==` shows as highlighted text.
+ * - With `links`, `![[Note]]` embeds a note, which `links.embed` draws or which shows as a link in
+ *   a frame. `![[chart.png|300]]` draws an image 300 wide, and `![[file.pdf]]` links to the file.
+ * - `resolveUrl` first changes the address of each image and link, such as a relative path to an
+ *   address on the app's own server.
+ * - Inline footnotes `^[...]` and block ids `^id` are not read, and thus show as typed. A single
+ *   line break stays a space, as in CommonMark.
+ *
+ * `line` opens the text at a line of its source, for example from a check that names
+ * `notes/x.md:174`. After the text is drawn, the innermost block that contains the line, or the
+ * first block after it, scrolls into view. It has a mark for a moment and gets the focus. A `tree`
+ * has the lines in the `position` of its nodes (`parseMarkdown(text, { positions: true })`, or a
+ * server's own). Each block with known lines has them as `data-line` and `data-line-end`, for an
+ * app that scrolls by itself.
+ *
+ * `measure` limits the prose to a reading measure in a wide pane, while tables and code keep the
+ * full width.
  */
 export const Markdown = memo(function Markdown(props: MarkdownProps) {
     return <MarkdownView {...props} useMath={useMathEngine} Diagram={MermaidDiagram} />

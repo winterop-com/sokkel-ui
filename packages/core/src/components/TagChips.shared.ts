@@ -18,8 +18,8 @@ export const TAG_CHIPS_PART: WordsPart<TagChipsWords> = {
 export const TAG_CHIPS_MESSAGES: WordMessages<TagChipsWords> = { more: '+{count, number}', rest: '{count} more: {tags}' }
 
 /**
- * How many chips of these widths fit a room, the gap between each two, with room kept for the
- * chip that counts the rest whenever some are left out.
+ * The number of chips with these widths that fit a space, with the gap between them. If some do not
+ * fit, it keeps space for the chip with the count of the others.
  */
 export function fitCount(widths: readonly number[], room: number, gap: number, moreWidth: number): number {
     const all = widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(0, widths.length - 1)

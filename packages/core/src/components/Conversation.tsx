@@ -6,19 +6,19 @@ import { ChatTyping } from './ChatMessage'
 export interface ConversationProps {
     /** The head of the conversation, such as a `ChannelHeader`. */
     header?: ReactNode
-    /** Who is writing now, under the messages. */
+    /** The people who write now, below the messages. */
     typing?: ReactNode
-    /** The box at the foot, such as a `MessageComposer`. */
+    /** The box at the bottom, such as a `MessageComposer`. */
     composer?: ReactNode
-    /** The messages, such as `ChatDay`s of `ChatMessage`s, oldest first. */
+    /** The messages, such as `ChatDay`s of `ChatMessage`s, with the oldest first. */
     children: ReactNode
     className?: string
 }
 
 /**
- * A conversation's column, as a team chat lays it out: the header on top, the messages scrolling
- * under it from their end, as a conversation opens at its latest message, then who is typing and
- * the composer at the foot. The column fills the height it is given.
+ * The column of a conversation in a team chat. The header is at the top, and the messages scroll
+ * below it and start at the latest one. The people who write now and the composer are at the
+ * bottom. The column fills the height of its box.
  */
 export function Conversation({ header, typing, composer, children, className }: ConversationProps) {
     return (
@@ -38,21 +38,22 @@ export function Conversation({ header, typing, composer, children, className }: 
 }
 
 export interface ConversationStartProps {
-    /** The person's picture, such as a `PersonAvatar` at `xl`; drawn as given. */
+    /** The person's picture, such as a `PersonAvatar` at `xl`. It shows as given. */
     picture?: ReactNode
-    /** The channel's icon, drawn on a tile in the primary wash when there is no `picture`. */
+    /** The icon of the channel, on a tile with a light primary ground, when there is no `picture`. */
     icon?: ReactNode
     title: ReactNode
-    /** What the conversation is, under its name. */
+    /** What the conversation is about, below its name. */
     children?: ReactNode
-    /** Buttons that get it going: add people, set a topic. */
+    /** Buttons for the first steps: add people, set a topic. */
     actions?: ReactNode
     className?: string
 }
 
 /**
- * The start of a conversation, at the top of its messages: a large picture of the person, or the
- * channel's icon on a tile, its name, a line on what it is, and the ways to get it going.
+ * The start of a conversation, above its messages. It shows a large picture of the person, or the
+ * icon of the channel on a tile. Then come the name, a line about the conversation, and buttons for
+ * the first steps.
  */
 export function ConversationStart({ picture, icon, title, children, actions, className }: ConversationStartProps) {
     return (
@@ -73,22 +74,23 @@ export function ConversationStart({ picture, icon, title, children, actions, cla
 }
 
 export interface ThreadViewProps {
-    /** The message the thread started from, as a `ChatMessage`. */
+    /** The first message of the thread, as a `ChatMessage`. */
     parent: ReactNode
     /** The reply box, such as a `MessageComposer`. */
     composer?: ReactNode
-    /** The replies, oldest first, as `ChatMessage`s. */
+    /** The replies, as `ChatMessage`s, with the oldest first. */
     children?: ReactNode
-    /** Who is writing a reply now, under the replies, as the conversation shows it. */
+    /** The people who write a reply now, below the replies, as in the conversation. */
     typing?: ReactNode
     className?: string
 }
 
 /**
- * A thread, as a side panel shows it: the message it started from, its replies right under it, and
- * the reply box after the last one, all in one column that scrolls. Replies by the same author in a
- * row are given `continued`, so they read as one run. `typing` says who is writing a reply, between
- * the last reply and the box, as `Conversation` says it over its composer.
+ * A thread in a side panel. The first message, the replies and the reply box are in one column that
+ * scrolls. The replies are directly below the first message, and the box is after the last reply.
+ * Give `continued` to the replies in a row from the same author, so that they look like one group.
+ * `typing` shows who writes a reply, between the last reply and the box, as `Conversation` does
+ * above its composer.
  */
 export function ThreadView({ parent, composer, children, typing, className }: ThreadViewProps) {
     return (

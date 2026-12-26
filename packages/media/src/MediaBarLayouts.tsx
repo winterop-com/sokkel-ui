@@ -19,15 +19,15 @@ import {
     type Deck,
 } from './MediaBarParts'
 
-/** What every arrangement of the bar is given. */
+/** The props of every layout of the bar. */
 export interface BarProps {
     deck: Deck
-    /** The bar's height and its own width, in pixels. */
+    /** The height and the width of the bar, in pixels. */
     height: number
     width: number
-    /** The visualizer drawn faint behind the words once the bar grows. */
+    /** The visualizer, which is faint behind the words when the bar is tall. */
     visualizer?: ReactNode
-    /** Opens the fullscreen view; no fullscreen button without it. */
+    /** Opens the fullscreen view. Without it, there is no fullscreen button. */
     onFullscreen?: () => void
 }
 
@@ -40,12 +40,13 @@ function Expand({ deck, onFullscreen, corner = false }: { deck: Deck; onFullscre
 export type LineBarProps = BarProps
 
 /**
- * The one-line bar, drawn by every layout until it grows: what plays at the left with the cover
- * growing with the height, the transport over the position in the middle, the speed, the volume
- * and the extra controls at the right. Under `WIDE` it folds into two rows, the title beside the
- * transport over the position, the speed, the extra controls and the fullscreen button at the
- * position's end, so the title keeps its room. The deck's face takes the place of
- * the words and the position.
+ * The bar with one line, which every layout uses until the bar is taller. The current item is at the left,
+ * with a cover that grows with the height. The playback buttons are above the position in the middle. The
+ * speed, the volume and the extra controls are at the right.
+ *
+ * Below `WIDE`, it becomes two rows, so that the title has sufficient room. The title is beside the playback
+ * buttons, and the position is below them. The speed, the extra controls and the fullscreen button are at the
+ * end of the position. The deck's face replaces the words and the position.
  */
 export function LineBar({ deck, height, width, onFullscreen }: LineBarProps) {
     if (deck.face !== undefined) return <FaceBar deck={deck} height={height} width={width} onFullscreen={onFullscreen} />
@@ -206,12 +207,13 @@ function FaceRows({ deck, height, width, onFullscreen }: BarProps) {
 export type RowsBarProps = BarProps
 
 /**
- * `rows`: the cover at the left across both rows; the words, the transport (centered) and the
- * volume in the top row; and the waveform, as wide as the rest of the bar, in the bottom row. The
- * visualizer rises behind the top row and stands on the waveform. The fullscreen button ends the
- * top row until the row is tall enough to give it the corner. On a narrow bar the cover moves
- * into the top row beside the words, and the volume is left to the device. The deck's face takes
- * the place of the words and the waveform.
+ * The `rows` layout. The cover is at the left across both rows. The top row has the words, the playback
+ * buttons (centered) and the volume. The bottom row has the waveform, as wide as the remaining bar.
+ *
+ * The visualizer is behind the top row, on top of the waveform. The fullscreen button is at the end of the
+ * top row, and moves to the corner when the row is tall enough. On a narrow bar, the cover moves into the top
+ * row beside the words, and the device controls the volume. The deck's face replaces the words and the
+ * waveform.
  */
 export function RowsBar({ deck, height, width, visualizer, onFullscreen }: RowsBarProps) {
     if (deck.face !== undefined) return <FaceBar deck={deck} height={height} width={width} onFullscreen={onFullscreen} grown />
@@ -265,12 +267,13 @@ export function RowsBar({ deck, height, width, visualizer, onFullscreen }: RowsB
 export type PanelBarProps = BarProps
 
 /**
- * `panel`: the large now-playing panel. The cover is flush and as tall as the bar at its left
- * edge; the words and the waveform fill the room over the transport, the visualizer rising behind
- * the words and standing on the waveform; shuffle, repeat and the transport run along the foot
- * with the volume and the extra controls at its end; the fullscreen button keeps the room's top
- * right corner. On a narrow bar a smaller cover moves beside the words and the transport is
- * centered at the foot.
+ * The `panel` layout, the large panel of the current item. The cover is at the left edge, touches the edges
+ * and is as tall as the bar. The words and the waveform fill the space above the playback buttons. The
+ * visualizer is behind the words, on top of the waveform.
+ *
+ * Shuffle, repeat and the playback buttons are along the bottom, with the volume and the extra controls at
+ * the end. The fullscreen button is in the top right corner. On a narrow bar, a smaller cover is beside the
+ * words, and the playback buttons are centered at the bottom.
  */
 export function PanelBar({ deck, height, width, visualizer, onFullscreen }: PanelBarProps) {
     const narrow = width < WIDE
@@ -309,11 +312,13 @@ export function PanelBar({ deck, height, width, visualizer, onFullscreen }: Pane
 export type StageBarProps = BarProps
 
 /**
- * `stage`: three columns, the cover at the left, inset and growing; the stage in the middle,
- * centered on the bar, with the words over a wide waveform and the transport under it; the volume
- * and the extra controls at the foot of the right column, and the fullscreen button in the top
- * right corner. The visualizer rises behind the stage from the cover to the bar's end, standing
- * on the waveform. On a narrow bar the stage has the whole width.
+ * The `stage` layout, with three columns. The cover is at the left with a margin, and grows. The stage is in
+ * the middle, centered on the bar, with the words above a wide waveform and the playback buttons below it.
+ * The right column has the volume and the extra controls at the bottom, and the fullscreen button in the top
+ * right corner.
+ *
+ * The visualizer is behind the stage, from the cover to the end of the bar, on top of the waveform. On a
+ * narrow bar, the stage has the full width.
  */
 export function StageBar({ deck, height, width, visualizer, onFullscreen }: StageBarProps) {
     const narrow = width < WIDE

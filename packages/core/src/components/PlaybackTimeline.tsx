@@ -18,15 +18,15 @@ export { LIVE_SNAP, PLAYBACK_TIMELINE_PART, PLAYBACK_TIMELINE_WORDS, scrubTime, 
 export type { TimelineTime } from '../lib/time-axis'
 
 export interface PlaybackTimelineWords {
-    /** The live button's word, the readout's while live, and the live edge's chip. */
+    /** The word of the live button, of the readout while live, and of the chip at the live edge. */
     live: string
-    /** The live button's name while playing back, saying a press returns to live. */
+    /** The name of the live button during playback of the past, which tells that a press returns to live. */
     goLive: string
     play: string
     pause: string
     stepBack: string
     stepForward: string
-    /** The playhead's name, as a slider, where no `label` names what is played back. */
+    /** The name of the playhead, as a slider, when there is no `label` for the subject. */
     position: string
 }
 
@@ -50,25 +50,25 @@ export interface PlaybackTimelineProps {
     from: TimelineTime
     /** Where the axis ends. */
     to: TimelineTime
-    /** The live edge, drawn as a line with its chip; `to` by default. Nothing is played back past it. */
+    /** The live edge, drawn as a line with its chip. The default is `to`. Playback never goes past it. */
     live?: TimelineTime
-    /** The time shown, in milliseconds since the epoch; null while live. */
+    /** The shown time, in milliseconds since the epoch. It is null while live. */
     value: number | null
-    /** Hears the time a scrub, a step or playing moves to, or null once it returns to live. */
+    /** Called with the new time after a scrub, a step or playback, or with null when it returns to live. */
     onValueChange: (value: number | null) => void
-    /** Whether it plays, held by the app; it holds this itself from `defaultPlaying` without. */
+    /** Whether it plays, when the app controls it. Without it, the timeline keeps this state itself, from `defaultPlaying`. */
     playing?: boolean
     defaultPlaying?: boolean
     onPlayingChange?: (playing: boolean) => void
-    /** How many times real time playing runs: 60 plays a minute a second. */
+    /** The speed of playback as a multiple of real time. For example, 60 plays a minute each second. */
     rate?: number
-    /** How far a step moves, in milliseconds: a minute by default; with Shift the arrows move a tick. */
+    /** The length of a step, in milliseconds. The default is a minute. With Shift, the arrow keys move by one tick. */
     step?: number
-    /** Counts over time, in bins of one size from `from` to `to`, drawn as a strip of bars under the ticks. */
+    /** Counts over time, in bins of equal size from `from` to `to`, drawn as a strip of bars above the tick labels. */
     activity?: readonly number[]
-    /** What is played back ("Harbor watch"), naming the playhead for a screen reader. */
+    /** The subject of the playback ("Harbor watch"), which names the playhead for a screen reader. */
     label?: string
-    /** The IANA zone ticks and the readout are written in; the browser's own when left out. */
+    /** The IANA time zone of the ticks and the readout. The default is that of the browser. */
     timeZone?: string
     locale?: string
     words?: Partial<PlaybackTimelineWords>
@@ -76,13 +76,16 @@ export interface PlaybackTimelineProps {
 }
 
 /**
- * A time to look back at what happened, such as the tracks on a map an hour ago: an axis with day
- * and hour ticks on the zone's clock, the live edge marked, a strip of activity over it (counts in
- * plain SVG bars), and a playhead to drag or move with the keys. Play moves the time on at `rate`
- * times real time, Step back and Step forward move it by `step`, and Live returns to now; a drag or a
- * step that reaches the live edge, or ends within a few pixels of it, returns to live too, as does
- * playing up to it. The time is held by the app (`value`, null while live), so a map shows the same.
- * Its axis is `RunTimeline`'s, drawn by the same parts.
+ * A time control to look back at past events, such as the tracks on a map an hour ago. It has an
+ * axis with day and hour ticks in the time zone, with a mark at the live edge. A strip above the
+ * tick labels shows the activity, as counts in plain SVG bars. A person drags the playhead or moves
+ * it with the keys.
+ *
+ * Play moves the time forward at `rate` times real time. Step back and Step forward move it by
+ * `step`, and Live returns to now. The time also returns to live when a drag, a step or playback
+ * reaches the live edge. A drag that ends within a few pixels of that edge does the same. The app
+ * controls the time (`value`, null while live), so that a map can show the same time. The axis is
+ * that of `RunTimeline`, drawn by the same parts.
  */
 export function PlaybackTimeline({
     from: fromTime,

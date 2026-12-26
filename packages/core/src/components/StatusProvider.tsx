@@ -15,26 +15,27 @@ interface StatusDefaults {
 
 const StatusDefaultsContext = createContext<StatusDefaults>({ dot: false, fallback: 'neutral' })
 
-/** Whether a `StatusChip` inside the nearest provider draws its dot when not told. */
+/** Whether a `StatusChip` inside the nearest provider shows its dot by default. */
 export function useStatusDot(): boolean {
     return useContext(StatusDefaultsContext).dot
 }
 
 export interface StatusProviderProps {
-    /** The app's own states, by the value its data holds; a run state named here takes the app's words or color. */
+    /** The app's own states, by the value in its data. A run state with an entry here gets the words or color of the app. */
     statuses?: StatusMap
-    /** Every `StatusChip` inside draws its dot unless told otherwise. */
+    /** Every `StatusChip` inside shows its dot by default. */
     dot?: boolean
-    /** The color a state none of the maps knows is drawn in; neutral by default. */
+    /** The color of a state that no map knows. The default is neutral. */
     fallback?: StatusColor
     children: ReactNode
 }
 
 /**
- * Tells every status part inside it the app's own states, so a chip, a dot or a timeline says
- * `draft` or `published` in the app's words and colors without being told each time. The run states
- * stay known; naming one here changes its words or color. `dot` gives every `StatusChip` inside its
- * dot, and `fallback` colors a state no map knows. A provider inside another adds to it.
+ * Gives the app's own states to every status part inside it. A chip, a dot or a timeline then shows
+ * `draft` or `published` in the words and colors of the app, without more props. The run states
+ * stay available, and an entry with the name of one changes its words or color. `dot` gives every
+ * `StatusChip` inside its dot, and `fallback` is the color of a state that no map knows. A provider
+ * inside another one adds to it.
  */
 export function StatusProvider({ statuses, dot, fallback, children }: StatusProviderProps) {
     const outer = useContext(StatusMapContext)
@@ -51,22 +52,22 @@ export function StatusProvider({ statuses, dot, fallback, children }: StatusProv
     )
 }
 
-/** A state as the status parts draw it: its words, its color, and that color as a CSS color. */
+/** How the status parts show a state: its words, its color, and that color as a CSS color. */
 export interface StatusLook {
     label: string
     color: StatusColor
-    /** The color as the raw token, for a part that takes a CSS color (`Stat`'s and `Segmented`'s `dot`). */
+    /** The color as the raw token, for a part that takes a CSS color (`dot` of `Stat` and `Segmented`). */
     css: string
-    /** The color's ink as the raw token, for words or an outline in the color. */
+    /** The text color of the state as the raw token, for words or an outline. */
     ink: string
-    /** Whether the state is happening now, so its dot pulses. */
+    /** Whether the state happens now, so that its dot pulses. */
     live: boolean
 }
 
 /**
- * A state looked up as the status parts look it up: in `statuses` when given, then the nearest
- * `StatusProvider`, then the run states. A state none of them knows is said by its name and drawn
- * neutral.
+ * Finds a state as the status parts do: in `statuses` if given, then in the nearest
+ * `StatusProvider`, then in the run states. A state that none of them knows shows its name in the
+ * neutral color.
  */
 export function useStatus(status: string, statuses?: StatusMap): StatusLook {
     const provided = useContext(StatusMapContext)

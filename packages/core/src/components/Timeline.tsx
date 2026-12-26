@@ -11,12 +11,12 @@ export type TimelineTone = 'neutral' | 'running' | 'succeeded' | 'failed' | 'wai
 export interface TimelineEvent {
     id: string
     title: ReactNode
-    /** When it happened, already written for a reader: `14:02:11`, `3 min ago`. */
+    /** When the event occurred, as text for a reader: `14:02:11`, `3 min ago`. */
     at?: ReactNode
     detail?: ReactNode
-    /** What sits under the event at full size and ink, such as an answer or a card. */
+    /** The content under the event in full size and color, such as an answer or a card. */
     content?: ReactNode
-    /** The state the event left things in: one of the tones, or any state the status map knows, drawn in its color. */
+    /** The state after the event: one of the tones, or any state in the status map, in its color. */
     tone?: TimelineTone | (string & {})
     /** An icon in place of the dot. */
     icon?: ReactNode
@@ -28,9 +28,9 @@ export interface TimelineProps {
 }
 
 /**
- * Events in the order they happened, on a rail: a run's steps, a job's history, an audit
- * trail. Each event's dot is inked by its state, a run state or one the app names in the status map;
- * its time sits at the right in tabular figures.
+ * Events in their order along a vertical line: the steps of a run, the history of a job, an audit
+ * trail. The dot of each event has the color of its state. This is a run state or one that the app
+ * names in the status map. The time of the event is at the right, in digits of equal width.
  */
 export function Timeline({ events, className }: TimelineProps) {
     return (

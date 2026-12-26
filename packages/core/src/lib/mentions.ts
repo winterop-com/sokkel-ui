@@ -1,18 +1,18 @@
 /**
- * Mentions in a message's text: a person is mentioned as `@` and their handle (`@ada`), the
- * token the composers put in and an app reads back with `mentionsIn`.
+ * Mentions in the text of a message. A mention of a person is `@` and their handle (`@ada`). The
+ * composers insert this text, and an app reads it with `mentionsIn`.
  */
 
-/** A person a composer can mention. */
+/** A person that a user can mention in a composer. */
 export interface MentionPerson {
     id: string
-    /** The name shown in the suggestions: "Ada Berg". */
+    /** The name in the suggestions: "Ada Berg". */
     name: string
-    /** What follows the `@` in the text: letters, digits, `.`, `_` and `-`; the id by default. */
+    /** The text after the `@`: letters, digits, `.`, `_` and `-`. The default is the id. */
     handle?: string
-    /** A picture of them, as `PersonAvatar` takes it. */
+    /** A picture of the person, in the form that `PersonAvatar` takes. */
     image?: string
-    /** A second line in the suggestions, such as their role. */
+    /** A second line in the suggestions, such as the role of the person. */
     detail?: string
 }
 
@@ -21,7 +21,7 @@ const HANDLE = /[\p{L}\p{M}\p{N}._-]/u
 /** The longest handle a query reads before it gives up on the `@`. */
 const LONGEST = 48
 
-/** The handle a person is mentioned by: their own, or their id. */
+/** The handle for a mention of a person: their own handle, or their id. */
 export function handleOf(person: Pick<MentionPerson, 'id' | 'handle'>): string {
     return person.handle ?? person.id
 }
@@ -32,8 +32,9 @@ function opens(before: string | undefined): boolean {
 }
 
 /**
- * The mention being typed at the caret, if any: where its `@` is and what follows it up to the
- * caret. An `@` inside a word (an address such as `ada@example.org`) starts none.
+ * The mention that the user types at the caret, or null. It gives the place of its `@`, and the text
+ * from there to the caret. An `@` inside a word (an address such as `ada@example.org`) does not
+ * start a mention.
  */
 export function mentionQuery(text: string, caret: number): { start: number; query: string } | null {
     let index = Math.min(Math.max(0, caret), text.length) - 1
@@ -47,8 +48,8 @@ export function mentionQuery(text: string, caret: number): { start: number; quer
 }
 
 /**
- * The text with the mention typed from `start` to `caret` made into `@handle` and a space after
- * it (unless one follows already), and the caret after that space.
+ * Changes the mention from `start` to `caret` into `@handle` with a space after it, unless there is
+ * a space already. The new caret is after that space.
  */
 export function insertMention(text: string, start: number, caret: number, handle: string): { value: string; caret: number } {
     let end = caret
@@ -61,14 +62,17 @@ export function insertMention(text: string, start: number, caret: number, handle
     return { value, caret: start + token.length + 1 }
 }
 
-/** One mention in a text: where its `@` starts, where its handle ends, and the id of the person it names. */
+/** One mention in a text: the start of its `@`, the end of its handle, and the id of the person. */
 export interface MentionSpan {
     start: number
     end: number
     id: string
 }
 
-/** Every mention of one of `people` in the text, in order, each `@handle` from its `@` to its handle's end. */
+/**
+ * Every mention of one of `people` in the text, in order. Each one is an `@handle`, from its `@` to
+ * the end of the handle.
+ */
 export function mentionSpans(text: string, people: readonly Pick<MentionPerson, 'id' | 'handle'>[]): MentionSpan[] {
     const byHandle = new Map(people.map((person) => [handleOf(person).toLowerCase(), person.id]))
     const spans: MentionSpan[] = []
@@ -84,15 +88,18 @@ export function mentionSpans(text: string, people: readonly Pick<MentionPerson, 
     return spans
 }
 
-/** The ids of the people the text mentions, each once, in the order first mentioned. */
+/**
+ * The ids of the people in the mentions of the text. Each id is in the list one time, in the order
+ * of the first mention.
+ */
 export function mentionsIn(text: string, people: readonly Pick<MentionPerson, 'id' | 'handle'>[]): string[] {
     return [...new Set(mentionSpans(text, people).map((span) => span.id))]
 }
 
 /**
- * The people a query suggests, best first: a handle or a name that starts with it, then one with
- * a word that starts with it, then one that holds it, each in the list's order; all of them, up to
- * `limit`, for an empty query.
+ * The people that match a query, with the best first. First is a handle or a name that starts with
+ * the query. Next is one with a word that starts with it, and then one that contains it. Equal
+ * matches are in the order of the list. An empty query gives all people, up to `limit`.
  */
 export function matchPeople<P extends MentionPerson>(people: readonly P[], query: string, limit = 8): P[] {
     const wanted = query.trim().toLowerCase()
@@ -114,15 +121,16 @@ export function matchPeople<P extends MentionPerson>(people: readonly P[], query
 }
 
 /**
- * What a key does in open suggestions: close them, move the choice a step or to the first or last,
- * pick it, hold it until the search answers, or nothing.
+ * The effect of a key in open suggestions: close them, move the choice one step or to the first or
+ * last, pick it, hold it until the search answers, or nothing.
  */
 export type MentionKey = 'close' | 'down' | 'up' | 'first' | 'last' | 'pick' | 'hold'
 
 /**
- * What a key does while suggestions show `count` people. While the app's search has not answered the
- * query typed (`searching`), the people shown belong to an older one, so Enter and Tab pick no one
- * and are kept from the field, where Enter would send the raw `@` text.
+ * The effect of a key while the suggestions show `count` people. While the search of the app has no
+ * results for the typed query (`searching`), the people in the list are from an older query. Thus
+ * Enter and Tab then pick nobody. The field does not get these keys, because Enter would send the
+ * raw `@` text.
  */
 export function mentionKey(key: string, count: number, searching: boolean): MentionKey | undefined {
     if (key === 'Escape') return 'close'

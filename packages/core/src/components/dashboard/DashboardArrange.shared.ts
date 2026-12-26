@@ -32,9 +32,10 @@ export const DASHBOARD_ARRANGE_MESSAGES: WordMessages<DashboardArrangeWords> = {
 }
 
 /**
- * Where a thing lands among `ids` once dropped before or after the panel `over`, or at the end for
- * null: its place in the list with the moved panel taken out (`moved`), or in the whole list for a
- * new one. Undefined where a panel lands where it was.
+ * Where an item lands among `ids` after a drop before or after the panel `over`, or at the end for
+ * null. For a moved panel (`moved`), this is its place in the list without that panel. For a new
+ * panel, it is the place in the full list. The result is undefined when a panel lands in its old
+ * place.
  */
 export function arrangedIndex(
     ids: readonly string[],

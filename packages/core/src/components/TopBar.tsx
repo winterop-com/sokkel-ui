@@ -17,66 +17,69 @@ export { TOP_BAR_PART, TOP_BAR_WORDS } from './TopBar.shared'
 export interface Crumb {
     label: string
     href?: string
-    /** Drawn in the code face, as an addressable code is. */
+    /** Shows the crumb in the code face, as for a code with an address. */
     code?: boolean
 }
 
-/** What the trail's last crumb is: the current screen, or the last screen above it. */
+/** What the last crumb of the trail is: the current screen, or the last screen above it. */
 export type TrailEnd = 'current' | 'ancestor'
 
 export interface TopBarProps {
     /**
-     * The trail to the current screen. In `Shell`'s `top`, a trail a screen states with
-     * `useShellTrail` is drawn in its place while that screen is mounted.
+     * The trail to the current screen. In `top` of `Shell`, the trail that a mounted screen gives with
+     * `useShellTrail` shows in its place.
      */
     trail?: readonly Crumb[]
     /**
-     * `current` (the default): the last crumb is the current screen, plain words marked as the page,
-     * and on a phone it is the only crumb shown. `ancestor`: the trail holds only the screens above
-     * the current one, whose own heading names it, so every crumb with an `href` is a link, a chevron
-     * follows the last, and on a phone the last crumb alone is shown as the way back, after a chevron
-     * pointing back.
+     * What the last crumb is.
+     *
+     * - `current` (the default): the last crumb is the current screen, as plain text with a mark for
+     *   the page. On a phone, it is the only crumb that shows.
+     * - `ancestor`: the trail has only the screens above the current one, because the screen's own
+     *   heading names it. Every crumb with an `href` is a link, and a chevron follows the last. On a
+     *   phone, only the last crumb shows, as the way back, after a chevron that points back.
      */
     trailEnds?: TrailEnd
-    /** The app's mark before the trail, for a screen without the rail that carries it. */
+    /** The app's mark before the trail, for a screen without the rail that usually shows it. */
     mark?: ReactNode
     /**
-     * Opens the command palette from the button at the bar's end; in a `Shell` with a `palette` the
-     * button opens the shell's. No button is drawn without either.
+     * Opens the command palette from the button at the end of the bar. In a `Shell` with a `palette`,
+     * the button opens the shell's palette. Without both, there is no button.
      */
     onSearch?: () => void
     /**
-     * Whether the palette's button is drawn (the default). `false` leaves it out even in a `Shell`
-     * with a `palette`, as for a top bar drawn as a specimen inside a page that has its own.
+     * Whether the button of the palette shows. The default is true. `false` leaves it out, also in a
+     * `Shell` with a `palette`. Use it for a sample of a top bar inside a page that has its own.
      */
     palette?: boolean
     /**
-     * A search field drawn at the bar's start, before the trail, such as `SearchField` or `Search`
-     * with its results under it, which `/` focuses. The palette's button stays at the bar's end;
-     * on a phone, where that button is an icon, the field gives way to it.
+     * A search field at the start of the bar, before the trail. An example is `SearchField`, or
+     * `Search` with its results under it, and `/` moves the focus to it. The button of the palette
+     * stays at the end of the bar. On a phone, where that button is an icon, the field leaves space for
+     * it.
      */
     search?: ReactNode
     /**
-     * The keys that open the palette, shown in its button. Shown only when bound: given here by an
-     * app that binds them itself, or as `shortcutLabel('k')` (⌘K on a Mac, Ctrl K elsewhere) in a
-     * `Shell` that holds the palette.
+     * The keys that open the palette, shown in its button. They show only when they are bound. Give
+     * them here if the app binds them itself. In a `Shell` with the palette, they come from
+     * `shortcutLabel('k')` (⌘K on a Mac, Ctrl K on other systems).
      */
     shortcut?: string
     actions?: ReactNode
     /**
-     * What stands in the bar's middle, such as play controls or a mode switch: centered on the bar
-     * whatever its start and end hold, which is the window's center where the bar spans it. Below
-     * `md` it wraps to a row of its own under them, centered.
+     * The content in the middle of the bar, such as play controls or a mode switch. It is in the center
+     * of the bar for any content at the start and end. That is the center of the window where the bar
+     * has its full width. Below `md`, it is centered in a separate row under them.
      */
     center?: ReactNode
     words?: Partial<TopBarWords>
 }
 
-/** The words a top bar says. */
+/** The words of a top bar. */
 export interface TopBarWords {
-    /** The palette's button, where no search field stands beside it. */
+    /** The button of the palette, where there is no search field beside it. */
     search: string
-    /** The palette's button beside a search field. */
+    /** The button of the palette beside a search field. */
     palette: string
     trail: string
 }
@@ -86,15 +89,16 @@ const CRUMB_LINK =
     'rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid'
 
 /**
- * What the shell's top bar holds: a search field and the trail to the current screen at the left,
- * the button that opens the command palette and the screen's actions at the right. The field
- * stands first, so it stays in one place from screen to screen. On a phone the trail keeps only
- * its last step and the palette's button becomes an icon, a finger's size. With `trailEnds="ancestor"` the trail
- * holds only the screens above the current one, every crumb a link, and on a phone its last crumb
- * is the way back. `mark` puts the app's mark before the
- * rest where no rail shows it; `AppBar` is the bar itself for a screen drawn without `Shell`. As
- * `Shell`'s `top`, it draws the trail a mounted screen states with `useShellTrail` in place of its own,
- * keeping its search, palette button and actions.
+ * The content of the shell's top bar. A search field and the trail to the current screen are at the
+ * left. The button that opens the command palette and the actions of the screen are at the right. The
+ * field is first, so that it stays in the same place on every screen. On a phone, the trail shows only
+ * its last step, and the button of the palette becomes an icon with the size for a finger.
+ *
+ * With `trailEnds="ancestor"`, the trail has only the screens above the current one, and every crumb is
+ * a link. On a phone, its last crumb is the way back. `mark` puts the app's mark first where no rail
+ * shows it. For a screen without `Shell`, use `AppBar`, which is the bar itself. As `top` of `Shell`,
+ * it shows the trail that a mounted screen gives with `useShellTrail` in place of its own. It keeps its
+ * search, palette button and actions.
  */
 export function TopBar({
     trail: ownTrail = [],

@@ -17,9 +17,9 @@ function sameField(a: unknown, b: unknown): boolean {
 }
 
 /**
- * Whether two specs hold the same value in every field: the rows by identity, and a field holding
- * a list or a record (`y`, `fieldNames`, `colors`, `steps`) by its entries at any depth, so one written inline does not
- * build the chart again on every draw.
+ * Whether two specs hold the same value in every field. It compares the rows by identity. It compares a field that
+ * holds a list or a record (`y`, `fieldNames`, `colors`, `steps`) by its entries at any depth. Thus such a field
+ * written inline does not build the chart again on every render.
  */
 export function sameSpec(a: ChartSpec, b: ChartSpec): boolean {
     const keys = Object.keys(a) as (keyof ChartSpec)[]

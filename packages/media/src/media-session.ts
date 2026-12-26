@@ -18,22 +18,22 @@ export const MEDIA_SESSION_ACTIONS: readonly MediaSessionActionName[] = [
     'seekto',
 ]
 
-/** What each of the system's controls does; a control with no handler is not offered. */
+/** The actions of the system's controls. A control without a handler does not show. */
 export interface MediaSessionHandlers {
     play?: () => void
     pause?: () => void
     stop?: () => void
     previoustrack?: () => void
     nexttrack?: () => void
-    /** Moves back by the seconds given: the system's own offset, or the session's `skip` back. */
+    /** Moves back by the given number of seconds: the system's own offset, or the `skip` back of the session. */
     seekbackward?: (seconds: number) => void
-    /** Moves forward by the seconds given: the system's own offset, or the session's `skip` forward. */
+    /** Moves forward by the given number of seconds: the system's own offset, or the `skip` forward of the session. */
     seekforward?: (seconds: number) => void
-    /** Goes to the second given. */
+    /** Goes to the given second. */
     seekto?: (seconds: number) => void
 }
 
-/** A picture of what plays: its address and, when known, its size ("512x512") and type. */
+/** A picture of the current item: its address and, if known, its size ("512x512") and type. */
 export interface MediaSessionImage {
     src: string
     sizes?: string
@@ -41,41 +41,44 @@ export interface MediaSessionImage {
 }
 
 /**
- * A picture drawn on a canvas, such as a record's drawn cover (`coverArtwork` in `Artwork`), handed
- * to the system at each size it asks for as an image's address.
+ * A picture that the app draws on a canvas, such as the drawn cover of a record (`coverArtwork` in
+ * `Artwork`). The system gets it as the address of an image, at each size that it asks for.
  */
 export interface MediaSessionDrawing {
-    /** Says which picture it is, such as the record's id: the system is not told one with the same key again. */
+    /** Identifies the picture, such as by the id of the record. A picture with the same key is not sent to the system again. */
     key: string
-    /** Draws the picture on a square canvas `size` pixels across. */
+    /** Draws the picture on a square canvas that is `size` pixels wide. */
     draw: (context: CanvasRenderingContext2D, size: number) => void
-    /** The sizes it is drawn at, in pixels across: `MEDIA_ARTWORK_SIZES` by default. */
+    /** The sizes of the drawing, in pixels. The default is `MEDIA_ARTWORK_SIZES`. */
     sizes?: readonly number[]
 }
 
 /** The sizes a drawn picture is handed to the system at, in pixels across: the ones its widgets and lock screens ask for. */
 export const MEDIA_ARTWORK_SIZES: readonly number[] = [96, 128, 192, 256, 384, 512]
 
-/** What plays, as the system is told it. */
+/** The data about the current item for the system. */
 export interface MediaSessionInfo {
     title: string
     artist?: string
     album?: string
-    /** A picture's address, the picture at several sizes, or a picture drawn on a canvas. */
+    /** The address of a picture, a picture at more than one size, or a picture that is drawn on a canvas. */
     artwork?: string | readonly MediaSessionImage[] | MediaSessionDrawing
-    /** The length in seconds. Zero, unknown or infinite, as on a live stream, tells no position. */
+    /** The length in seconds. When it is zero, unknown or infinite, as for a live stream, the system gets no position. */
     duration?: number
-    /** Seconds from the start. */
+    /** The number of seconds from the start. */
     position?: number
-    /** The playback speed, as a multiple of normal: 1 by default. */
+    /** The speed of the playback, as a multiple of the normal speed. The default is 1. */
     rate?: number
     playing: boolean
     handlers?: MediaSessionHandlers
-    /** How far `seekbackward` and `seekforward` move when the system gives no offset, in seconds: 15 by default, or each its own. */
+    /**
+     * The interval of `seekbackward` and `seekforward` in seconds, when the system gives no offset. The
+     * default is 15. The two can be different.
+     */
     skip?: MediaSkip
 }
 
-/** How far a skip moves, in seconds: one interval both ways, or each way its own, as back 15 and forward 30. */
+/** The interval of a skip, in seconds: one for both directions, or one for each, such as 15 back and 30 forward. */
 export type MediaSkip = number | { readonly back: number; readonly forward: number }
 
 /** The seconds a skip moves one way. */

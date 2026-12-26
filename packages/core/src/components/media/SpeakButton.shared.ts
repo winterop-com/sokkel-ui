@@ -1,7 +1,7 @@
 import type { WordsPart } from '../../lib/words'
 import type { SpeakState, SpeakPress, SpeakButtonWords } from './SpeakButton'
 
-/** What a press does in `state`, with the audio fetched before or not; after a failure it fetches again. */
+/** The effect of a press in `state`. `kept` tells whether the audio is already fetched. After a failure, a press fetches it again. */
 export function speakPress(state: SpeakState, kept: boolean): SpeakPress {
     if (state === 'loading') return 'cancel'
     if (state === 'playing') return 'stop'

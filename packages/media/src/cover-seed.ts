@@ -1,17 +1,18 @@
 /**
- * Which drawn cover a record wears when it has no picture: a motif over a gradient between two
- * hues, chosen from a stable id, so the same record wears the same cover in a grid, a list and the
- * player, in every session, and a grid of records without pictures does not look all alike. Pure,
- * so the choice has tests: `Artwork` draws a cover's shapes (`coverShapes`) as an SVG, and
- * `drawCover` draws them on a canvas, for the media session's artwork.
+ * The drawn cover of a record without a picture. It is a motif on a gradient between two hues, chosen from a
+ * stable id. Thus a record has the same cover in a grid, a list and the player, in every session. The records
+ * without pictures in a grid do not all look the same.
+ *
+ * The choice is a pure function, so it has tests. `Artwork` draws the shapes of a cover (`coverShapes`) as an
+ * SVG, and `drawCover` draws them on a canvas for the artwork of the media session.
  */
 
-/** The shapes a drawn cover is made of. */
+/** The motifs of a drawn cover. */
 export type ArtworkMotif = 'sun' | 'rings' | 'bands' | 'dots' | 'wave' | 'peaks'
 
 export const ARTWORK_MOTIFS: readonly ArtworkMotif[] = ['sun', 'rings', 'bands', 'dots', 'wave', 'peaks']
 
-/** The hues a drawn cover is painted in, each a token, so a theme can change them. */
+/** The hues of a drawn cover. Each is a token, so a theme can change it. */
 export const ARTWORK_HUES = {
     blue: 'var(--kind-blue)',
     teal: 'var(--kind-teal)',
@@ -27,7 +28,7 @@ export type ArtworkHue = keyof typeof ARTWORK_HUES
 
 const HUE_NAMES = Object.keys(ARTWORK_HUES) as ArtworkHue[]
 
-/** A drawn cover: a motif over a gradient from one hue to another. */
+/** A drawn cover: a motif on a gradient from one hue to another. */
 export interface ArtworkCover {
     motif: ArtworkMotif
     from: ArtworkHue
@@ -35,9 +36,9 @@ export interface ArtworkCover {
 }
 
 /**
- * A string as an unsigned 32-bit number, the same in every build: FNV-1a over its UTF-16 code
- * units, then mixed so every bit depends on every character and the low bits spread as well as
- * the high ones.
+ * Changes a string into an unsigned 32-bit number, which is the same in every build. It is FNV-1a on the
+ * UTF-16 code units, and then a mix. The mix makes every bit depend on every character, and spreads the low
+ * bits as well as the high bits.
  */
 export function seedHash(seed: string): number {
     let hash = 0x811c9dc5
@@ -54,8 +55,8 @@ export function seedHash(seed: string): number {
 }
 
 /**
- * The cover a seed wears. The motif, the first hue and the second come from separate bits of the
- * hash, so they vary apart, and the two hues always differ, so every cover is a gradient.
+ * The cover for a seed. The motif, the first hue and the second hue come from separate bits of the hash, so
+ * they vary independently. The two hues are always different, so every cover is a gradient.
  */
 export function coverFor(seed: string): ArtworkCover {
     const hash = seedHash(seed)

@@ -33,55 +33,56 @@ const TABLET = 1280
 
 export interface MediaFullscreenProps {
     deck: Deck
-    /** The bar's layout, which the view is arranged after. */
+    /** The layout of the bar, which also sets that of the view. */
     layout: MediaBarLayout
-    /** The visualizer, drawn at full strength; a `SoundVisualizer` takes the kind picked here. */
+    /** The visualizer, at full strength. A `SoundVisualizer` gets the kind that the user chooses here. */
     visualizer?: ReactNode
-    /** Whether the kind can be picked: only a `SoundVisualizer` takes it. */
+    /** Whether the user can choose the kind. This is possible only for a `SoundVisualizer`. */
     pickable: boolean
-    /** The words of what plays, such as a `Lyrics`, drawn in the visualizer's place while `lyricsShown`. */
+    /** The lyrics of the current item, such as a `Lyrics`. They are in place of the visualizer while `lyricsShown` is true. */
     lyrics?: ReactNode
     lyricsShown?: boolean
-    /** The corner's lyrics button, drawn with `lyrics`, shows and hides them through this. */
+    /** Shows and hides the lyrics, from the lyrics button in the corner. The button shows only with `lyrics`. */
     onLyricsShownChange?: (shown: boolean) => void
-    /** Controls for what plays, such as a star for it, at the end of the line under its title. */
+    /** Controls for the current item, such as a star, at the end of the line below its title. */
     actions?: ReactNode
     kind: SoundKind
     onKindChange: (kind: SoundKind) => void
     /**
-     * The app's own looks for the visualizer, which the picker offers in place of the library's
-     * kinds, reporting the id chosen. The app draws the one chosen, so the visualizer is then
-     * drawn as given, its kind and look its own.
+     * The app's own looks for the visualizer. The picker lists them in place of the library's kinds, and
+     * reports the chosen id. The app draws the chosen look, so the view then draws the visualizer as given,
+     * with its own kind and look.
      */
     visualizerOptions?: readonly MediaVisualizerOption[]
-    /** The id of the option shown. */
+    /** The id of the current option. */
     visualizerOption?: string
     onVisualizerOptionChange?: (id: string) => void
     onLeave: () => void
     /**
-     * Whether to ask the browser for its fullscreen, as a press of the bar's button does. Without
-     * it, and where the browser refuses, the view fills the window instead.
+     * Whether to ask the browser for full screen, as a press on the button of the bar does. Without it, or
+     * when the browser refuses, the view fills the window.
      */
     native: boolean
 }
 
 /**
- * The player's now-playing view over the whole screen, opened from the bar: what plays at full
- * size, the visualizer at full strength, the waveform and the transport, arranged after the
- * bar's layout. The title is never cut short: it has the room its line has and wraps onto as many
- * lines as it needs. The corner holds the visualizer's picker, of the library's kinds or of the
- * app's own `visualizerOptions`, and the button that leaves; Escape leaves too. Given `lyrics`, the
- * corner's lyrics button shows them in the visualizer's place: between the head and the waveform,
- * above the liner, or across the stage. `actions`, such as a star for what plays, end the line
- * under its title.
+ * The player's view of the current item on the full screen, which opens from the bar. It shows the words at
+ * full size, the visualizer at full strength, the waveform and the playback buttons, arranged as the layout
+ * of the bar. The title is never cut, and wraps onto as many lines as necessary. `actions`, such as a star,
+ * are at the end of the line below the title.
  *
- * It is a dark room in every scheme and theme: the `.dark` class around an element scoped to the
- * document's theme, so the theme's own dark tokens hold inside whatever the page wears.
+ * The corner has the button that closes the view, and Escape also closes it. The corner also has the picker
+ * of the visualizer, with the library's kinds or the app's own `visualizerOptions`. With `lyrics`, the lyrics
+ * button in the corner shows them in place of the visualizer. They are then between the head and the
+ * waveform, above the liner, or across the stage.
  *
- * It goes full screen through `lib/fullscreen`: the browser's, or in a desktop shell the window's own
- * once the app hands it over (`desktop.setFullscreen` on `Shell`). It follows it, so the browser's or
- * the window's own way out closes it. Drawn without asking, or refused, it covers the window from a
- * portal on the body.
+ * The view is a dark room in every color scheme and theme. The `.dark` class is around an element with the
+ * theme of the document. Thus the theme's own dark tokens apply in it for any scheme of the page.
+ *
+ * The view goes to full screen through `lib/fullscreen`. It uses that of the browser. In a desktop shell, it
+ * uses that of the window after the app supplies it (`desktop.setFullscreen` on `Shell`). When the user
+ * leaves full screen with the browser or the window, the view closes. If it does not ask for full screen, or
+ * the browser refuses, it covers the window from a portal on the body.
  */
 export function MediaFullscreen(props: MediaFullscreenProps) {
     if (typeof document === 'undefined') return null

@@ -12,55 +12,61 @@ import { DETECTION_GALLERY_PART } from './DetectionGallery.shared'
 
 export { DETECTION_GALLERY_MESSAGES, DETECTION_GALLERY_PART, DETECTION_GALLERY_WORDS } from './DetectionGallery.shared'
 
-/** One time something was seen: where, when, and a frame to show it by. */
+/** One time that something was seen: the place, the time, and a frame that shows it. */
 export interface Sighting {
     id: string
-    /** What was seen, such as person or vehicle. */
+    /** What was seen, such as a person or a vehicle. */
     label?: string
     affiliation?: TrackAffiliation
     /** Where it was seen, such as the camera's name. */
     place?: string
     /** When it was seen, as the app writes it. */
     when: string
-    /** A frame of the video it was seen in, or a crop of it already made. */
+    /** A frame of the video, or an image that is already cut from it. */
     image: string
-    /** The detection's box in the frame, in shares of it; the tile shows a square around it. Without it, the whole image. */
+    /**
+     * The box of the detection in the frame, in shares of the frame. The tile shows a square around
+     * it. Without it, the tile shows the full image.
+     */
     box?: DetectionBox
-    /** The frame's width for each unit of its height; 16:9 by default. */
+    /** The width of the frame for each unit of its height. The default is 16:9. */
     aspect?: number
-    /** How sure the finder was, from 0 to 1. */
+    /** The confidence of the finder, from 0 to 1. */
     confidence?: number
-    /** A short clip of the sighting, played muted while the pointer rests on its tile. */
+    /** A short clip of the sighting. It plays muted while the pointer is on its tile. */
     preview?: string
-    /** It calls for a look: ringed in the critical color. */
+    /** The sighting needs attention. Its tile has a ring in the critical color. */
     alert?: boolean
 }
 
 export interface DetectionGalleryWords {
-    /** A sighting as a button, by what it is and when. */
+    /** The name of a sighting as a button, from what it is and when it was. */
     open: (name: string, when: string) => string
 }
 
 export interface DetectionGalleryProps {
     sightings: readonly Sighting[]
-    /** The sighting drawn as chosen. */
+    /** The id of the chosen sighting. */
     selected?: string
-    /** Makes each tile a button that picks its sighting, such as to seek the player to it. */
+    /** Makes each tile a button that chooses its sighting, for example to move the player to it. */
     onSelect?: (id: string) => void
-    /** How a confidence is written; a whole percent in the locale by default. */
+    /** Writes a confidence. The default is a whole percent in the locale. */
     format?: (value: number) => string
-    /** The narrowest a tile gets before the gallery takes a column away. */
+    /** The minimum width of a tile. Below it, the gallery removes a column. */
     min?: 'xs' | 'sm' | 'md'
     words?: Partial<DetectionGalleryWords>
     className?: string
 }
 
 /**
- * Each time something was seen, as a tile: a square crop of the frame around it, taken in the browser
- * from the frame and the box the app hands in, with how sure the finder was over its corner, and under
- * it what it is (a dot in its affiliation's color), where and when. A tile with a `preview` plays it
- * muted while the pointer rests on it. With `onSelect` each tile is a button, so a press can take the
- * player to the moment; one that calls for a look is ringed in the critical color.
+ * All the times that something was seen, one tile each. The tile shows a square part of the frame
+ * around the thing. The browser cuts it from the frame and the box that the app gives. The confidence
+ * of the finder is on top of its corner. Below the image are what it is (with a dot in the color of
+ * its affiliation), where and when.
+ *
+ * A tile with a `preview` plays it muted while the pointer is on the tile. With `onSelect`, each tile
+ * is a button, so that a press can move the player to the moment. A sighting that needs attention has
+ * a ring in the critical color.
  */
 export function DetectionGallery({
     sightings,

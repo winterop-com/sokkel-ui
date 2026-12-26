@@ -12,12 +12,13 @@ export { PICTURE_ZONES_MESSAGES, PICTURE_ZONES_PART, PICTURE_ZONES_WORDS } from 
 /** A point of a picture, in shares of its width and height from its top left corner. */
 export type PicturePoint = readonly [x: number, y: number]
 
-/** How a zone stands out: the primary color, or a warning or critical tone for one that raises alerts. */
+/** The look of a zone: the primary color, or a warning or critical tone for a zone that raises alerts. */
 export type ZoneTone = 'primary' | 'warning' | 'critical'
 
 /**
- * A part of a picture a finder watches: a `region` (a closed shape, three points or more) or a
- * `line` (a tripwire, two points or more) that something crossing raises.
+ * A part of a picture that a detector watches. A `region` is a closed shape with three or more
+ * points. A `line` is a tripwire with two or more points, which raises an alert when something
+ * crosses it.
  */
 export interface PictureZone {
     id: string
@@ -28,31 +29,42 @@ export interface PictureZone {
 }
 
 export interface PictureZonesWords {
-    /** What the layer is called to a screen reader. */
+    /** The name of the layer for a screen reader. */
     zones: string
-    /** A corner's handle, by its zone's name and its place in it. */
+    /** The handle of a corner, from the name of its zone and its place in the zone. */
     point: (zone: string, place: number) => string
-    /** What drawing asks of the viewer. */
+    /** The instruction to a person who draws. */
     drawing: string
-    /** Where the drawing cursor stands, in whole percent of the picture across and down, said as it moves. */
+    /** The place of the drawing cursor, in full percent of the picture across and down. A screen reader reads it when the cursor moves. */
     cursor: (across: number, down: number) => string
-    /** Said once Enter places a point at the cursor, by its place in the zone drawn. */
+    /** Read when Enter puts a point at the cursor. It gets the place of the point in the new zone. */
     placed: (place: number) => string
 }
 
 export interface PictureZonesProps {
     zones: readonly PictureZone[]
-    /** The zone drawn as chosen; with `onZonesChange` its corners have handles to move. */
+    /** The selected zone. With `onZonesChange`, its corners have handles that move them. */
     selected?: string
-    /** Makes each zone pressable: a press picks it, or lets the picked one go. The zones' names become a list of one tab stop, the arrows moving between them and Enter picking. */
+    /**
+     * Lets a person press each zone. A press selects the zone, or clears the selection of the
+     * selected one. The names of the zones become a list with one tab stop. The arrow keys move
+     * between them, and Enter selects.
+     */
     onSelect?: (id: string | undefined) => void
-    /** Makes the selected zone's corners movable, by dragging or with the arrow keys; called with every zone, the moved one changed. */
+    /**
+     * Lets a person move the corners of the selected zone with a drag or with the arrow keys. It is
+     * called with all the zones, in which the moved zone has changed.
+     */
     onZonesChange?: (zones: PictureZone[]) => void
-    /** Draws a new zone of this kind: each press, or Enter at the cursor the arrows move, adds a point; a double press, or Enter at the last point, finishes and Escape gives up. */
+    /**
+     * Draws a new zone of this kind. Each press adds a point. From the keyboard, the arrow keys
+     * move a cursor and Enter adds a point at it. A double press, or Enter at the last point,
+     * completes the zone, and Escape cancels it.
+     */
     draw?: 'region' | 'line'
-    /** Called with the points of a zone drawn, once it has enough (three for a region, two for a line). */
+    /** Called with the points of a new zone when it has sufficient points: three for a region, two for a line. */
     onDrawn?: (points: PicturePoint[]) => void
-    /** Called when drawing is given up. */
+    /** Called when a person cancels the drawing. */
     onDrawCancel?: () => void
     words?: Partial<PictureZonesWords>
     className?: string
@@ -77,13 +89,17 @@ const ARROWS: Record<string, PicturePoint> = { ArrowLeft: [-1, 0], ArrowRight: [
 const LIST_KEYS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
 
 /**
- * The parts of a picture a finder watches, drawn over it: regions as tinted shapes and tripwires as
- * lines, each in its tone with its name at its first point. Inside a `VideoPlayer`'s `picture` they
- * move with the view. With `onSelect` a press picks a zone, and the zones' names are a list of one
- * tab stop that the arrows move through and Enter picks from; with `onZonesChange` the selected
- * zone's corners are handles a viewer drags, or moves with the arrow keys; with `draw` each press
- * adds a point of a new zone, or the arrows move a cursor and Enter places a point at it, and a
- * double press or Enter at the last point hands its points to `onDrawn`.
+ * The parts of a picture that a detector watches, drawn over the picture. Regions are tinted shapes
+ * and tripwires are lines. Each is in its tone, with its name at its first point. Inside the
+ * `picture` of a `VideoPlayer`, they move with the view.
+ *
+ * With `onSelect`, a press selects a zone. The names of the zones are then a list with one tab
+ * stop. The arrow keys move through it, and Enter selects. With `onZonesChange`, the corners of the
+ * selected zone are handles that a person drags, or moves with the arrow keys.
+ *
+ * With `draw`, each press adds a point of a new zone. From the keyboard, the arrow keys move a
+ * cursor, and Enter adds a point at it. A double press or Enter at the last point gives the points
+ * to `onDrawn`.
  */
 export function PictureZones({
     zones,

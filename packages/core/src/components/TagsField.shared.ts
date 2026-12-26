@@ -25,13 +25,13 @@ export const TAGS_FIELD_MESSAGES: WordMessages<TagsFieldWords> = {
     full: 'Up to {count, plural, one {# tag} other {# tags}}',
 }
 
-/** What adding tags left out: the last one already in, or the first one past the maximum. */
+/** The tags that were not added: the last one that is already in the field, or the first one above the maximum. */
 export type TagsRefusal = { kind: 'duplicate'; tag: string } | { kind: 'full'; max: number }
 
 /**
- * Adds each of `raws` in turn to `tags`, normalized, skipping an empty one, one already in and any
- * past `max`, each checked against the tags added before it, so a paste of several adds them all in
- * one change.
+ * Adds each of `raws` in turn to `tags`, after it normalizes it. It skips an empty tag, a tag that
+ * is already there and any tag above `max`. It compares each tag with those added before it, so a
+ * paste of several tags adds them all in one change.
  */
 export function addTags(
     tags: readonly string[],
@@ -54,9 +54,9 @@ export function addTags(
 }
 
 /**
- * The suggestion marked after a key, of `count` offered, or `undefined` for a key that moves no
- * mark. The arrows stop at the first and the last, as every list of choices does, and Home and End
- * reach them; ArrowUp with none marked marks the last.
+ * The highlighted suggestion after a key, from `count` suggestions, or `undefined` for a key that
+ * does not move the highlight. The arrow keys stop at the first and the last, as in every list of
+ * choices, and Home and End go to them. If there is no highlight, ArrowUp highlights the last one.
  */
 export function markAfter(key: string, marked: number, count: number): number | undefined {
     if (count === 0) return undefined

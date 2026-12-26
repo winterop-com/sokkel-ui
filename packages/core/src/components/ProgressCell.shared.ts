@@ -1,25 +1,28 @@
-/** Which paint a progress cell's bar takes while partial: `primary`, as `Progress` fills, or `good`, as a done bar is. */
+/** The color of a progress cell's bar while it is partial: `primary`, as for `Progress`, or `good`, as for a complete bar. */
 export type ProgressCellTone = 'primary' | 'good'
 
-/** How a progress cell stands: partial, every step done, nothing done yet, or failed at the step it reached. */
+/** The state of a progress cell: partial, all steps done, no step done, or failed at the step that it reached. */
 export type ProgressCellState = 'rest' | 'good' | 'done' | 'zero' | 'failed'
 
-/** The steps done, whole, from 0 up to the total; a total under 1 has none. */
+/** The number of steps done, as an integer from 0 to the total. A total below 1 has none. */
 export function progressDone(value: number, max: number): number {
     if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) return 0
     return Math.min(Math.max(0, Math.floor(value)), Math.floor(max))
 }
 
 /**
- * The share of the steps done, 0 to 1, which a column of progress cells sorts by (`sortValue`):
- * 1 of 2 before 2 of 3, and a thing with no steps as 0.
+ * The share of the steps done, from 0 to 1. A column of progress cells sorts by it (`sortValue`): 1
+ * of 2 comes before 2 of 3, and a thing with no steps is 0.
  */
 export function progressShare(value: number, max: number): number {
     const total = Number.isFinite(max) ? Math.floor(max) : 0
     return total <= 0 ? 0 : progressDone(value, max) / total
 }
 
-/** How a cell stands for its count: failed wins, then done (every step of at least one), then nothing done, then the tone. */
+/**
+ * The state of a cell for its count. Failed has priority. Then comes done, when there is at least
+ * one step and all are done. Then comes no step done, and last the tone.
+ */
 export function progressState(
     value: number,
     max: number,
@@ -33,7 +36,7 @@ export function progressState(
     return tone === 'good' ? 'good' : 'rest'
 }
 
-/** The count's room in figures: `max/max` written out, so cells with the same total line their bars up. */
+/** The width of the count in characters. It is that of `max/max`, so that the bars of cells with the same total align. */
 export const progressCountChars = (max: number): number => {
     const total = String(Math.max(0, Number.isFinite(max) ? Math.floor(max) : 0))
     return total.length * 2 + 1

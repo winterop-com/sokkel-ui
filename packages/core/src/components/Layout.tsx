@@ -4,10 +4,10 @@ import { cn } from '../lib/cn'
 import { FieldRows } from './field-rows'
 
 /**
- * The gaps a layout puts between its cells, smallest to largest. A gap that falls between two steps
- * takes the smaller one, keeping the library's density. `page` is the density's gap
- * between a page's sections, `section` its gap between a section's head and body, and `inspector`
- * its gap between a list and its inspector, so all three tighten with compact density.
+ * The gaps between the cells of a layout, smallest to largest. For a gap between two steps, use the
+ * smaller step, which keeps the library's density. `page` is the density's gap between a page's
+ * sections. `section` is its gap between a section's head and body. `inspector` is its gap between
+ * a list and its inspector. Thus all three are smaller with compact density.
  */
 export const GAP = {
     none: 'gap-0',
@@ -44,12 +44,13 @@ const ROW_GAP: Record<Gap, string> = {
     inspector: 'gap-y-(--density-inspector-gap)',
 }
 
-/** The window widths a layout can change at: 40, 48, 64 and 80rem. */
+/** The window widths where a layout can change: 40, 48, 64 and 80rem. */
 export type Breakpoint = 'sm' | 'md' | 'lg' | 'xl'
 
 /**
- * The widths of a room a layout can change at: 24, 28, 32, 36, 42 and 48rem. A room is the nearest
- * layout above marked `room`, so a part answers to the space it is given rather than to the window.
+ * The widths of a room where a layout can change: 24, 28, 32, 36, 42 and 48rem. A room is the
+ * nearest layout above with `room`. Thus a part adapts to the space that it has, and not to the
+ * window.
  */
 export type RoomSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl'
 
@@ -104,22 +105,22 @@ const JUSTIFY = {
     between: 'justify-between',
 } as const
 
-/** The element a layout draws as, for the document's outline. */
+/** The element that a layout renders, for the document's outline. */
 type As = 'div' | 'span' | 'p' | 'label' | 'section' | 'ul' | 'ol' | 'li' | 'dl' | 'nav' | 'header' | 'footer' | 'form' | 'main' | 'aside'
 
-/** A layout passes the element's own attributes through: an id, `dir`, a role, data attributes, a form's submit. */
+/** A layout passes the element's own attributes to it, such as an id, `dir`, a role, data attributes or a form's submit handler. */
 interface Base extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'className'> {
     children?: ReactNode
     gap?: Gap
     as?: As
-    /** Hidden below this window width, shown from it: for a page's own structure. */
+    /** Hides the layout below this window width and shows it from that width. Use it for a page's own structure. */
     from?: Breakpoint
-    /** Hidden while the room it sits in is narrower than this: for a part inside a component. */
+    /** Hides the layout while its room is narrower than this. Use it for a part inside a component. */
     fromRoom?: RoomSize
     /**
-     * Makes this layout a room: the parts inside it that answer to a room's width measure this one.
-     * A room takes its width from where it sits, never from its content, so it suits a page body,
-     * a panel or a cell that fills its share of a row.
+     * Makes this layout a room. The parts inside it that adapt to the width of a room measure this
+     * one. A room gets its width from its place, never from its content. Thus it is correct for a
+     * page body, a panel, or a cell that fills its share of a row.
      */
     room?: boolean
     className?: string
@@ -133,10 +134,10 @@ function shown({ from, fromRoom, room }: Pick<Base, 'from' | 'fromRoom' | 'room'
 export type StackProps = Base & { align?: keyof typeof ALIGN; justify?: keyof typeof JUSTIFY; reverse?: boolean }
 
 /**
- * Cells one under the other, each as wide as the stack. The stack itself may shrink below its
- * content's width, so in a row or a grid it gives way instead of pushing its container wider.
- * `justify` places the cells along a stack taller than they are, such as at its foot; `reverse`
- * draws the last cell first, so a scrolling stack opens at its end, as a chat does.
+ * Cells one under the other, each as wide as the stack. The stack itself can shrink below the width
+ * of its content. Thus in a row or a grid, it shrinks and does not make its container wider.
+ * `justify` places the cells along a stack that is taller than they are, such as at its foot.
+ * `reverse` draws the last cell first, so that a scrolling stack opens at its end, as in a chat.
  */
 export function Stack({
     children,
@@ -175,21 +176,23 @@ export type RowProps = Base & {
     wrap?: boolean
     rowGap?: Gap
     inline?: boolean
-    /** Stacks the cells below this window width: for a page's own structure. */
+    /** Puts the cells one under the other below this window width. Use it for a page's own structure. */
     stackBelow?: Breakpoint
-    /** Stacks the cells while the room the row sits in is narrower than this: for a part inside a component. */
+    /** Puts the cells one under the other while the row's room is narrower than this. Use it for a part inside a component. */
     stackBelowRoom?: RoomSize
 }
 
 /**
- * Cells side by side, centered on one line. `wrap` lets them flow onto more lines when the row runs
- * out of room, `rowGap` setting the space between those lines. Without it, a cell that truncates
- * gives way first while icons, avatars and buttons keep their width. A row that must give way
- * inside another row sets `min-w-0`. `justify="between"` sends the first cell to the start and the
- * last to the end. `stackBelow` stacks the cells below a window width, as a phone wants a page's
- * list and its detail one under the other; `stackBelowRoom` stacks them while the room the row sits
- * in is narrow, for a row inside a component that may be given a side panel or a whole page.
- * `inline` makes the row a run of text's size, inside a sentence.
+ * Cells side by side, centered on one line. `wrap` lets them continue on more lines when the row
+ * has no more room, and `rowGap` sets the space between those lines. Without `wrap`, a cell that
+ * truncates shrinks first, while icons, avatars and buttons keep their width. If a row must shrink
+ * inside another row, give it `min-w-0`. `justify="between"` puts the first cell at the start and
+ * the last cell at the end.
+ *
+ * `stackBelow` puts the cells one under the other below a window width, such as a page's list and
+ * its detail on a phone. `stackBelowRoom` does the same while the row's room is narrow. Use it for
+ * a row in a component that can be in a side panel or on a full page. `inline` gives the row the
+ * size of a piece of text, for use in a sentence.
  */
 export function Row({
     children,
@@ -231,7 +234,7 @@ export function Row({
 
 export type CenterProps = Omit<Base, 'gap'>
 
-/** One cell centered both ways in the room it is given: an icon in its tile, a line in an empty area. */
+/** One cell in the center of its room, horizontally and vertically, such as an icon in its tile or a line in an empty area. */
 export function Center({ children, as: Tag = 'div', from, fromRoom, room, className, ...props }: CenterProps) {
     return (
         <Tag {...props} className={cn('flex items-center justify-center', shown({ from, fromRoom, room }), className)}>
@@ -266,19 +269,19 @@ export type ColumnsProps = Base & {
     align?: 'start' | 'stretch'
     rowGap?: Gap
     /**
-     * Lines up the fields in it: each `Field` shares its label, description, control and help
-     * rows with the fields beside it, so the controls of a row stand level when one field has a
-     * description and its neighbor has none. Every cell is then a field.
+     * Aligns the fields in the grid. Each `Field` shares the rows for its label, description,
+     * control and help with the fields beside it. Thus the controls of a row align when one field
+     * has a description and the next one has none. Every cell must then be a field.
      */
     fields?: boolean
 }
 
 /**
- * Cells in a grid of equal columns: up to `count` side by side, and fewer as the room narrows,
- * so no column gets narrower than `min`, down to one. `count="fill"` sets no limit: as many
- * columns as fit, for a gallery of tiles. The columns follow the room the grid is
- * given, not the window, so a grid in a side panel stacks while the same grid on a page spreads
- * out. With `fields` the fields in a row line up their controls.
+ * Cells in a grid of equal columns. There are up to `count` side by side, and fewer in a narrower
+ * room, down to one, so that no column is narrower than `min`. `count="fill"` sets no limit: there
+ * are as many columns as fit, for a gallery of tiles. The columns depend on the room of the grid,
+ * not on the window. Thus a grid in a side panel has one column, while the same grid on a page has
+ * more. With `fields`, the controls of the fields in a row align.
  */
 export function Columns({
     children,
@@ -353,10 +356,10 @@ export interface SplitProps {
 }
 
 /**
- * The main content with an aside beside it: details, help, a summary. When the container is too
- * narrow for both, the aside goes under the main content, or above it when it stands at the start.
- * Side by side the two keep their own heights, unless `align="stretch"` makes them as tall as each
- * other, as two boxes on a page want.
+ * The main content with an aside beside it, such as details, help or a summary. When the container
+ * is too narrow for both, the aside goes under the main content, or above it when `side` is the
+ * start. Side by side, the two keep their own heights. `align="stretch"` gives them the same
+ * height, for two boxes on a page.
  */
 export function Split({ children, aside, side = 'end', width = 'md', gap = 'xl', align = 'start', className }: SplitProps) {
     return (
@@ -381,8 +384,9 @@ export function Split({ children, aside, side = 'end', width = 'md', gap = 'xl',
 export type FillProps = Omit<Base, 'gap'> & { scroll?: boolean }
 
 /**
- * The cell that takes the room left in a stack or a row: a list under a header, an editor beside a
- * toolbar. `scroll` scrolls what does not fit inside it, so the page around it stays still.
+ * The cell that takes the rest of the room in a stack or a row. Examples are a list under a header
+ * or an editor beside a toolbar. `scroll` scrolls the content that does not fit inside the cell, so
+ * that the page around it does not move.
  */
 export function Fill({ children, scroll = false, as: Tag = 'div', from, fromRoom, room, className, ...props }: FillProps) {
     return (

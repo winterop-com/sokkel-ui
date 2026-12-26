@@ -9,23 +9,23 @@ import type { CheckResponse } from '../checks'
 const MINUTE = 60_000
 
 export interface ServerSimOptions {
-    /** What tells one simulated server from another: its latency and its bad spells are drawn from it. */
+    /** The id of the simulated server. Its latency and its bad periods come from the id. */
     id: string
-    /** What the spells are drawn from. The same seed, the same history. 0 by default. */
+    /** The seed for the bad periods. The same seed gives the same history. The default is 0. */
     seed?: number
-    /** The latency it answers round, in milliseconds. 180 by default. */
+    /** The approximate latency of the answers, in milliseconds. The default is 180. */
     latency?: number
-    /** The share of ten-minute spells it runs slow in, from 0 to 1. 0.08 by default. */
+    /** The share of ten-minute periods in which the server is slow, from 0 to 1. The default is 0.08. */
     slow?: number
-    /** The share of ten-minute spells it does not answer in, from 0 to 1. 0.02 by default. */
+    /** The share of ten-minute periods in which the server does not answer, from 0 to 1. The default is 0.02. */
     silent?: number
 }
 
-/** What a simulated server answers a request with while it is well. */
+/** The answer of a simulated server to a request in a good period. */
 export interface ServerAnswer {
-    /** 200 unless given. */
+    /** The HTTP status. The default is 200. */
     status?: number
-    /** The body, as text or as a value written as JSON. */
+    /** The body, as text or as a value to write as JSON. */
     body?: unknown
 }
 
@@ -45,7 +45,7 @@ function hash(key: string, seed: number): number {
 /** How long one spell of a simulated server lasts: it is well, slow or silent for the whole of it. */
 const SPELL = 10 * MINUTE
 
-/** How a simulated server is at a moment: `well`, `slow` or `silent`. */
+/** The state of a simulated server at a time: `well`, `slow` or `silent`. */
 export function serverSpell(at: number, options: ServerSimOptions): 'well' | 'slow' | 'silent' {
     const draw = hash(`${options.id}-spell-${String(Math.floor(at / SPELL))}`, options.seed ?? 0)
     const silent = options.silent ?? 0.02
@@ -54,10 +54,11 @@ export function serverSpell(at: number, options: ServerSimOptions): 'well' | 'sl
 }
 
 /**
- * What a simulated server answers one request made at a moment, in milliseconds since the epoch, in
- * the shape `evaluateCheck` takes: the answer the app names with a latency round the server's own,
- * several times that in a slow spell, and no answer at all in a silent one. `path` tells one request
- * of a round from another, so two checks made together take different times.
+ * The answer of a simulated server to one request at a time, in milliseconds since the epoch, in the shape
+ * for `evaluateCheck`. It is the answer that the app gives, with a latency near that of the server. In a slow
+ * period, the latency is several times higher. In a silent period, there is no answer.
+ *
+ * `path` identifies one request of a round, so two checks at the same time have different latencies.
  */
 export function simulateAnswer(at: number, options: ServerSimOptions, answer: ServerAnswer = {}, path = ''): CheckResponse {
     const seed = options.seed ?? 0

@@ -12,16 +12,16 @@ export { DRAGGABLE_TRACK_LIST_MESSAGES, DRAGGABLE_TRACK_LIST_PART, DRAGGABLE_TRA
 
 export type { Track } from './TrackList'
 
-/** The words a draggable list says beyond a track list's, each with an English default. */
+/** The words of a draggable list in addition to those of a track list, each with an English default. */
 export interface DraggableTrackListWords extends TrackListWords {
-    /** The grip's name: what a drag from it, or from the keyboard, carries. */
+    /** The name of the grip, which tells what a drag from it, or from the keyboard, moves. */
     drag: (title: string) => string
 }
 
 export interface DraggableTrackListProps extends Omit<TrackListProps, 'words' | 'row'> {
     /**
-     * What a target elsewhere on the page takes the rows as, such as a playlist in the rail that
-     * `accepts` this kind; each row's drag carries its `Track` as its value.
+     * The kind of the rows for a target elsewhere on the page, such as a playlist in the rail that `accepts`
+     * this kind. The value of each row's drag is its `Track`.
      */
     kind: string
     words?: Partial<DraggableTrackListWords>
@@ -72,12 +72,16 @@ function RowGrip({ title }: { title: string }) {
 }
 
 /**
- * A track list whose rows are dragged elsewhere on the page, such as a song onto a playlist in the
- * rail: a `TrackList` whose rows drag as a whole once a mouse moves a few pixels or a finger holds
- * still a moment, the title on a small card following the pointer, and whose grip at each row's end picks
- * the row up from the keyboard, the arrows carrying it to a target and Space or Enter dropping it.
- * A press still plays the row. Each row's drag is of `kind`, carrying its `Track`; the target is
- * the app's, inside the same `DragDrop` the app draws around the page. The list keeps its own order.
+ * A track list whose rows the user can drag to other places on the page, such as a song to a playlist in the
+ * rail. The list keeps its own order.
+ *
+ * It is a `TrackList` whose rows drag as one piece. A drag starts when a mouse moves a few pixels, or when a
+ * finger holds still for a moment. A small card with the title follows the pointer. With the keyboard, the
+ * grip at the end of a row picks up the row. The arrow keys then move it to a target, and Space or Enter
+ * drops it. A press still plays the row.
+ *
+ * Each drag has the given `kind` and contains the `Track` of the row. The target belongs to the app, and must
+ * be in the same `DragDrop`, which the app puts around the page.
  */
 export function DraggableTrackList({ kind, actions, words: given, ...list }: DraggableTrackListProps) {
     const words = useWords(DRAGGABLE_TRACK_LIST_PART, given)

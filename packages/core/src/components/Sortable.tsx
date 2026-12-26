@@ -27,15 +27,15 @@ import { SORTABLE_PART, sortableStep } from './Sortable.shared'
 
 export { SORTABLE_MESSAGES, SORTABLE_PART, SORTABLE_WORDS, sortableStep } from './Sortable.shared'
 
-/** The words a sortable group says, each with an English default. */
+/** The words of a sortable group, each with an English default. */
 export interface SortableWords {
-    /** A grip's name: what a drag or the arrow keys on it move. */
+    /** The name of a grip, which tells what a drag or the arrow keys move. */
     move: (item: string) => string
-    /** Said once an item is moved from the keyboard, its new place counted from 1. */
+    /** The announcement after a move from the keyboard. The first place is 1. */
     moved: (item: string, place: number, count: number) => string
 }
 
-/** How items move aside as one is dragged: down a list, or across and down a grid. */
+/** How items move during a drag: down a list, or across and down a grid. */
 export type SortableLayout = 'list' | 'grid'
 
 interface Group {
@@ -64,17 +64,17 @@ export interface SortableGroupProps {
     /** The keys of the items, in their order. */
     ids: readonly string[]
     layout?: SortableLayout
-    /** Moves the item at `from` to `to`, both places among `ids`; the group draws the order it is given. */
+    /** Moves the item at `from` to `to`, which are both places in `ids`. The group always draws the given order. */
     onMove: (from: number, to: number) => void
-    /** What a screen reader and a grip call the item with this key. */
+    /** The name of the item with this key, for a screen reader and a grip. */
     label: (id: string) => string
-    /** What a target outside the group takes the items as; only the group's own places take them without it. */
+    /** The kind of the items for a target outside the group. Without it, only the group's own places take them. */
     kind?: string
-    /** The app's value of an item, for a target outside the group that takes it. */
+    /** The app's value of an item, for a target outside the group. */
     value?: (id: string) => unknown
-    /** What follows the pointer while the item is dragged; its label on a card without it. */
+    /** What follows the pointer during a drag of the item. The default is its label on a card. */
     preview?: (id: string) => ReactNode
-    /** Whether an item of another group may be dropped among these; the drop is the app's to hear with `useDragDrop`. */
+    /** Whether a person can drop an item of another group among these. The app gets the drop with `useDragDrop`. */
     accepts?: (drag: DragData) => boolean
     disabled?: boolean
     words?: Partial<SortableWords>
@@ -82,14 +82,16 @@ export interface SortableGroupProps {
 }
 
 /**
- * The order of a set of `SortableItem`s, the library's layer over the drag engine for anything put
- * in order by hand. An item is dragged by its grip (`SortableGrip`) or as a whole, the rest moving
- * aside to show where it lands; letting go calls `onMove(from, to)`, and Escape puts it back. With
- * the grip focused, the arrow keys move the item a place, the focus following it, and Space or Enter
- * picks it up to move it further. A screen reader hears each step.
+ * A set of `SortableItem`s that a person can put in order. It is the library's layer over the drag
+ * engine for every list with a manual order.
  *
- * Inside a `DragDrop` the app draws around several parts, an item can be dropped on another part's
- * target that takes its `kind`, such as a folder of a tree.
+ * A person drags an item by its grip (`SortableGrip`) or as a whole, and the other items move to
+ * show where it will go. A release calls `onMove(from, to)`, and Escape returns the item. When the
+ * grip has the focus, the arrow keys move the item by one place, and the focus moves with it. Space
+ * or Enter picks the item up for a longer move. A screen reader announces each step.
+ *
+ * Inside a `DragDrop` around several parts, a person can also drop an item on a target of another
+ * part that takes its `kind`. An example is a folder in a tree.
  */
 export function SortableGroup({
     ids,
@@ -177,25 +179,25 @@ interface ItemContext {
 
 const ItemContext = createContext<ItemContext | null>(null)
 
-/** The grip of the sortable item around it, for an item that draws its own. */
+/** The grip of the sortable item around it, for an item that draws its own grip. */
 export function useSortableHandle(): ItemContext | null {
     return useContext(ItemContext)
 }
 
 export type SortableItemProps = HTMLAttributes<HTMLElement> & {
-    /** The item's key among the group's `ids`. */
+    /** The key of the item in the `ids` of the group. */
     id: string
-    /** The element it is drawn as, such as `li` in a list. */
+    /** The element of the item, such as `li` in a list. */
     as?: ElementType
-    /** `grip`: dragged by the `SortableGrip` inside it. `item`: the whole item is the grip, and takes the focus. */
+    /** With `grip`, the `SortableGrip` inside the item drags it. With `item`, the full item is the grip, and gets the focus. */
     handle?: 'grip' | 'item'
     ref?: Ref<HTMLElement>
     children?: ReactNode
 }
 
 /**
- * One item of a `SortableGroup`. While it is dragged it stays in its place, faded, as the space it
- * will leave, and a copy follows the pointer.
+ * One item of a `SortableGroup`. During a drag, it stays in its place with a faded look, to show the
+ * space that it will leave. A copy follows the pointer.
  */
 export function SortableItem({ id, as: Tag = 'div', handle: by = 'grip', ref, className, style, children, ...props }: SortableItemProps) {
     const group = useContext(GroupContext)
@@ -274,18 +276,18 @@ export function SortableItem({ id, as: Tag = 'div', handle: by = 'grip', ref, cl
 }
 
 export type SortableGripProps = Omit<DragGripProps, 'handle' | 'label'> & {
-    /** Its name; `words.move` of the item's label by default. */
+    /** The name of the grip. The default is `words.move` with the label of the item. */
     label?: string
 }
 
-/** The grip of the sortable item it is drawn in, named for the item it moves. */
+/** The grip of the sortable item that contains it. Its name includes the item that it moves. */
 export function SortableGrip({ label, ...props }: SortableGripProps) {
     const item = useContext(ItemContext)
     if (item === null) return null
     return <DragGrip {...props} handle={item.handle} label={label ?? item.words.move(item.label)} />
 }
 
-/** What an item is drawn with: its place, whether it is the one being dragged, and whether this is the copy following the pointer. */
+/** The state of an item for its render: its place, whether a person drags it, and whether this is the copy that follows the pointer. */
 export interface SortableItemState {
     index: number
     dragging: boolean
@@ -294,18 +296,18 @@ export interface SortableItemState {
 
 interface SortableBaseProps<T> {
     items: readonly T[]
-    /** Each item's key, stable across moves. */
+    /** The key of each item, which stays the same when the item moves. */
     itemKey: (item: T) => string
-    /** What a screen reader and the grip call an item. */
+    /** The name of an item for a screen reader and the grip. */
     itemLabel: (item: T) => string
-    /** Draws an item's own content; the list draws the grip and the room around it. */
+    /** Draws the content of an item. The list draws the grip and the space around it. */
     renderItem: (item: T, state: SortableItemState) => ReactNode
-    /** Moves the item at `from` to `to`; the list draws the order it is given. */
+    /** Moves the item at `from` to `to`. The list always draws the given order. */
     onMove: (from: number, to: number) => void
-    /** What a target outside the list takes its items as, such as a tree's folders; only the list takes them without it. */
+    /** The kind of the items for a target outside the list, such as the folders of a tree. Without it, only the list takes them. */
     kind?: string
     disabled?: boolean
-    /** What the list is, for a screen reader. */
+    /** The name of the list for a screen reader. */
     label?: string
     words?: Partial<SortableWords>
     className?: string
@@ -313,34 +315,44 @@ interface SortableBaseProps<T> {
 }
 
 export interface SortableListProps<T> extends SortableBaseProps<T> {
-    /** `grip`: each row is dragged by a grip at its `gripSide`. `item`: the whole row is the grip, for rows with nothing else to press. */
+    /**
+     * With `grip`, a grip at the `gripSide` of each row drags it. With `item`, the full row is the
+     * grip, for rows with nothing else to press.
+     */
     handle?: 'grip' | 'item'
     gripSide?: 'start' | 'end'
-    /** `boxed`: the rows in a bordered surface with rules between them. `plain`: the rows on the ground they are drawn on, a little apart. */
+    /**
+     * `boxed` puts the rows in a surface with a border and lines between them. `plain` puts the rows
+     * on the background of the page, with a small space between them.
+     */
     variant?: 'boxed' | 'plain'
 }
 
 /**
- * A list the reader puts in order: each row a grip and the app's own content. Dragging a grip lifts
- * a copy of the row and moves the rest aside to show where it lands, scrolling the box around it at
- * its edges; letting go calls `onMove(from, to)`, and Escape puts it back. With a grip focused, the
- * up and down arrows move its row a place, the focus following it, and Space or Enter picks it up.
+ * A list that the reader can put in order. Each row has a grip and the app's own content. A drag on
+ * a grip lifts a copy of the row, and the other rows move to show where it will go. The box around
+ * the list scrolls when the drag is at its edges. A release calls `onMove(from, to)`, and Escape
+ * returns the row.
+ *
+ * When a grip has the focus, the up and down arrow keys move its row by one place, and the focus
+ * moves with it. Space or Enter picks the row up.
  */
 export function SortableList<T>({ handle = 'grip', gripSide = 'start', variant = 'boxed', ...props }: SortableListProps<T>) {
     return <SortableItems {...props} layout="list" handle={handle} gripSide={gripSide} boxed={variant === 'boxed'} />
 }
 
 export interface SortableGridProps<T> extends SortableBaseProps<T> {
-    /** `item`: the whole card is the grip and takes the focus. `grip`: the app draws a `SortableGrip` in each card. */
+    /** With `item`, the full card is the grip and gets the focus. With `grip`, the app draws a `SortableGrip` in each card. */
     handle?: 'item' | 'grip'
-    /** The least width of a cell; the grid fits as many across as its room holds. */
+    /** The minimum width of a cell. The grid puts as many cells in a row as fit its space. */
     minItemWidth?: string
 }
 
 /**
- * Cards the reader puts in order, as many across as the room holds. A card is dragged as a whole or
- * by its `SortableGrip`, the rest moving aside; letting go calls `onMove(from, to)`, and Escape puts
- * it back. With a card focused, the arrow keys move it a place, and Space or Enter picks it up.
+ * Cards that the reader can put in order, with as many in a row as fit the space. A person drags a
+ * card as a whole or by its `SortableGrip`, and the other cards move. A release calls
+ * `onMove(from, to)`, and Escape returns the card. When a card has the focus, the arrow keys move it
+ * by one place, and Space or Enter picks it up.
  */
 export function SortableGrid<T>({ handle = 'item', minItemWidth = '12rem', ...props }: SortableGridProps<T>) {
     return <SortableItems {...props} layout="grid" handle={handle} minItemWidth={minItemWidth} />

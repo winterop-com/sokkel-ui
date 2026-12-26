@@ -1,7 +1,10 @@
 import { BREAKPOINTS } from '../lib/breakpoints'
 import type { MediaStore } from './use-mobile'
 
-/** The window narrower than the `md` breakpoint (`breakpoint-md`, 768): a phone, or a foldable folded. */
+/**
+ * The media query for a window narrower than the `md` breakpoint (`breakpoint-md`, 768): a phone,
+ * or a foldable when it is folded.
+ */
 export const MOBILE_QUERY = `(max-width: ${String(BREAKPOINTS.md - 1)}px)`
 
 /** A media query of the window as a store, for `useSyncExternalStore`. */

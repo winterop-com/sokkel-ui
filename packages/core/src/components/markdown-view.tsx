@@ -70,7 +70,7 @@ function fence(children: ReactNode): { language: string; value: string } {
     return { language: /language-([\w-]+)/.exec(className)?.[1] ?? 'text', value: text(children).replace(/\n$/, '') }
 }
 
-/** One heading of a markdown text: its level, its text, and the id `anchors` gives it. */
+/** One heading of a markdown text: its level, its text, and the id that `anchors` gives it. */
 export interface MarkdownHeading {
     id: string
     label: string
@@ -79,7 +79,7 @@ export interface MarkdownHeading {
 
 export type { CalloutKind, MarkdownNode, MarkdownTree }
 
-/** The words markdown says: each callout's title, and the words of its code blocks and diagrams. */
+/** The words of markdown: the title of each callout, and the words of its code blocks and diagrams. */
 export interface MarkdownWords extends Record<CalloutKind, string> {
     /** The words of each code block's copy button. */
     code: Partial<CodeBlockWords>
@@ -110,59 +110,68 @@ function hastText(node: HastNode): string {
     return (node.children ?? []).map(hastText).join('')
 }
 
-/** The app's own parts: a map by ID, or a function that draws the part an ID names. */
+/** The app's own parts: a map by ID, or a function that draws the part with a given ID. */
 export type MarkdownParts = Readonly<Record<string, ReactNode>> | ((id: string) => ReactNode)
 
 /**
- * Links between notes and tags on them, followed by the app: `[[Note]]`, `[[Note|words]]` and
- * `[[Note#Heading]]` call `onOpen`, and with `onTag` each `#tag` calls it.
+ * Links between notes, and tags on them, which the app follows. A press on `[[Note]]`,
+ * `[[Note|words]]` or `[[Note#Heading]]` calls `onOpen`. With `onTag`, a press on a `#tag` calls
+ * it.
  */
 export interface MarkdownLinks {
-    /** Follows a `[[link]]`: the note it names, and the heading after its `#`, if any. */
+    /** Follows a `[[link]]`. It gets the note that the link names, and the heading after its `#`, if there is one. */
     onOpen: (target: string, heading?: string) => void
     /**
-     * The address a `[[link]]` (and an embed's framed link) carries, such as `#/page/notes/a.md`,
-     * so the browser can open it in a new tab or copy it. A plain press still calls `onOpen`; a
-     * press with a modifier key or another button is the browser's. Without it, or when it returns
-     * nothing, the link carries `#` and every press calls `onOpen`.
+     * The address of a `[[link]]`, and of an embed's framed link, such as `#/page/notes/a.md`. With
+     * it, the browser can open the link in a new tab or copy it. A plain press still calls
+     * `onOpen`. The browser handles a press with a modifier key or another button. Without this
+     * prop, or when it returns nothing, the link's address is `#` and every press calls `onOpen`.
      */
     href?: (target: string, heading?: string) => string | undefined
-    /** Whether the note a link names exists; a link to one that does not is drawn faint, so a press can offer to make it. */
+    /**
+     * Whether the note that a link names exists. A link to a note that does not exist is faint, so
+     * that a press can offer to make the note.
+     */
     exists?: (target: string) => boolean
     /**
-     * The words a `[[link]]` with no label of its own shows, such as the note's title in place of
-     * its path: `[[notes/git-rebase]]` read as "Rebasing with git". `target` is what stands before
-     * the link's first `#`, trimmed, as written, so a vault's prefix stays in it
-     * (`tools:notes/x` in `[[tools:notes/x#Usage]]`), and `heading` what stands after that `#`,
-     * trimmed (`Usage`), or `undefined` when there is none. It is asked only for a link without a
-     * label: `[[notes/x|the steps]]` keeps its words. `undefined` or empty words keep the link's own,
-     * the target with the heading after a chevron. It changes only what is drawn: `onOpen`, `href`,
-     * `exists` and `embed` still get the target. The words are drawn as text, never read as
-     * markdown or HTML. An embed drawn as its framed link takes them too, and so does a link drawn as
-     * its words with `live={false}`. A new function draws the text again, so an app keeps one
-     * across renders.
+     * The words of a `[[link]]` that has no label of its own, such as the note's title in place of
+     * its path. For example, `[[notes/git-rebase]]` can show "Rebasing with git".
+     *
+     * `target` is the text before the link's first `#`, trimmed, as written. Thus the prefix of a
+     * vault stays in it (`tools:notes/x` in `[[tools:notes/x#Usage]]`). `heading` is the text after
+     * that `#`, trimmed (`Usage`), or `undefined` when there is none.
+     *
+     * Only a link without a label calls it: `[[notes/x|the steps]]` keeps its words. If it returns
+     * `undefined` or empty words, the link keeps its own words, which are the target and then the
+     * heading after a chevron. It changes only the shown words: `onOpen`, `href`, `exists` and
+     * `embed` still get the target. The words show as text, and are never read as markdown or HTML.
+     *
+     * An embed that shows as its framed link also uses these words, and so does a link that shows
+     * as its words with `live={false}`. A new function draws the text again, so an app must keep
+     * the same function across renders.
      */
     label?: (target: string, heading?: string) => string | undefined
-    /** Follows a `#tag`, named without its `#`; without it a tag stays text. */
+    /** Follows a `#tag`. It gets the tag's name without the `#`. Without this prop, a tag stays text. */
     onTag?: (tag: string) => void
     /**
-     * Draws a `![[Note]]` embed: the note it names and the heading after its `#` (`markdownSection`
-     * gives the text under it), set off by a rule at its start. Without it, or when it returns
-     * nothing, the embed is drawn as a link to the note in a frame of its own.
+     * Draws a `![[Note]]` embed. It gets the note that the embed names and the heading after its
+     * `#`, and `markdownSection` gives the text under that heading. A line at its start separates
+     * the embed from the text. Without this prop, or when it returns nothing, the embed shows as a
+     * link to the note in its own frame.
      */
     embed?: (target: string, heading?: string) => ReactNode
 }
 
 /**
- * People a text can mention as `@handle` (`lib/mentions`): each mention of one of them is drawn as a
- * chip, in the primary wash, or the warning wash when it names the reader.
+ * The people that a text can mention as `@handle` (`lib/mentions`). A mention of one of them shows
+ * as a chip with the primary tint. If it names the reader, the chip has the warning tint.
  */
 export interface MarkdownMentions {
-    /** The people who can be mentioned; an `@` naming no one of them stays text. */
+    /** The people that a text can mention. An `@` that names none of them stays text. */
     people: readonly Pick<MentionPerson, 'id' | 'name' | 'handle'>[]
-    /** The reader's id: a mention of them is drawn in the warning wash. */
+    /** The reader's id. A mention of the reader has the warning tint. */
     me?: string
-    /** Follows a mention, such as to the person's profile; without it a mention is a chip, not a button. */
+    /** Follows a mention, such as to the person's profile. Without it, a mention is a chip and not a button. */
     onOpen?: (id: string) => void
 }
 
@@ -584,7 +593,7 @@ function useHtmlEngine(needed: boolean): HtmlEngine | undefined {
     return needed ? (loaded ?? loadedHtml()) : undefined
 }
 
-/** The math engine `Markdown` draws formulas with, handed to the view so this module never names it. */
+/** The math engine that `Markdown` draws formulas with. The view gets it as a prop, so that this module never imports it. */
 export type MathEngine = Pick<typeof import('../lib/katex'), 'remarkMath' | 'rehypeKatex'>
 
 /** A diagram drawn from a `mermaid` fence, handed to the view so this module never names the engine. */
@@ -634,7 +643,7 @@ const PROSE = cn(
     '[&_mark[data-marked]]:rounded-mini [&_mark[data-marked]]:bg-warning/25 [&_mark[data-marked]]:box-decoration-clone [&_mark[data-marked]]:text-inherit',
 )
 
-/** How code inside a sentence is drawn. */
+/** How code inside a sentence looks. */
 export type MarkdownInlineCode = 'chip' | 'plain' | 'wash'
 
 /**
@@ -645,7 +654,7 @@ export type MarkdownInlineCode = 'chip' | 'plain' | 'wash'
 /** Paragraphs, lists, quotes and headings held to the reading measure; tables, code, diagrams, math and parts keep the full width. */
 const MEASURE = '[&>:is(p,ul,ol,dl,blockquote,h1,h2,h3,h4,h5,h6)]:max-w-(--reading-measure)'
 
-/** How a measured text stands in its pane: at the start, or centered. */
+/** The place of a text with a measure in its pane: at the start, or centered. */
 export type MarkdownMeasureAlign = 'start' | 'center'
 
 /**
@@ -672,113 +681,133 @@ const INLINE_CODE: Record<MarkdownInlineCode, string> = {
 const CARET =
     '[:is(&>p:last-child,&>:is(ol,ul):last-child>li:last-child,&>table:last-child>:last-child>tr:last-child>:last-child,&>[data-slot=code-block]:last-child_[data-slot=code-block-line]:last-child>*)]:after:ml-0.5 [:is(&>p:last-child,&>:is(ol,ul):last-child>li:last-child,&>table:last-child>:last-child>tr:last-child>:last-child,&>[data-slot=code-block]:last-child_[data-slot=code-block-line]:last-child>*)]:after:inline-block [:is(&>p:last-child,&>:is(ol,ul):last-child>li:last-child,&>table:last-child>:last-child>tr:last-child>:last-child,&>[data-slot=code-block]:last-child_[data-slot=code-block-line]:last-child>*)]:after:h-4 [:is(&>p:last-child,&>:is(ol,ul):last-child>li:last-child,&>table:last-child>:last-child>tr:last-child>:last-child,&>[data-slot=code-block]:last-child_[data-slot=code-block-line]:last-child>*)]:after:w-1.5 [:is(&>p:last-child,&>:is(ol,ul):last-child>li:last-child,&>table:last-child>:last-child>tr:last-child>:last-child,&>[data-slot=code-block]:last-child_[data-slot=code-block-line]:last-child>*)]:after:translate-y-0.5 [:is(&>p:last-child,&>:is(ol,ul):last-child>li:last-child,&>table:last-child>:last-child>tr:last-child>:last-child,&>[data-slot=code-block]:last-child_[data-slot=code-block-line]:last-child>*)]:after:animate-pulse [:is(&>p:last-child,&>:is(ol,ul):last-child>li:last-child,&>table:last-child>:last-child>tr:last-child>:last-child,&>[data-slot=code-block]:last-child_[data-slot=code-block-line]:last-child>*)]:after:bg-foreground motion-reduce:[:is(&>p:last-child,&>:is(ol,ul):last-child>li:last-child,&>table:last-child>:last-child>tr:last-child>:last-child,&>[data-slot=code-block]:last-child_[data-slot=code-block-line]:last-child>*)]:after:animate-none'
 
-/** What an address in the text is for: an image's source, or a link's target. */
+/** The use of an address in the text: the source of an image, or the target of a link. */
 export type MarkdownUrlUse = 'image' | 'link'
 
-/** Rewrites an address in the text before it is drawn, such as a relative path to the app's own server. */
+/** Changes an address in the text before the text is drawn, such as a relative path to an address on the app's own server. */
 export type MarkdownUrlResolver = (url: string, use: MarkdownUrlUse) => string
 
-/** What becomes of a text's frontmatter: left out, shown as YAML above the text, or read as markdown. */
+/** What to do with a text's frontmatter: omit it, show it as YAML above the text, or read it as markdown. */
 export type MarkdownFrontmatter = 'hide' | 'show' | 'markdown'
 
 export interface MarkdownProps {
     /** The text, as written. */
     content?: string
     /**
-     * The text already read into its tree, as `parseMarkdown` from `lib/markdown-tree` reads it (on a
-     * server, once for every renderer): drawn in place of `content`, with nothing read again. The tree
-     * holds what the text says; what the app allows (`links`, `images`, `linkSchemes`, `resolveUrl`,
-     * `live`, `allowHtml`) is held as it is drawn, as for text. It draws as its text does with `links`
-     * (and `onTag`) given; without them a `[[link]]` is its words and a `#tag` its text, and an image
-     * embed still an image (`images={false}` holds it to text). Its math is drawn as written where
-     * `math` is off. `frontmatter="markdown"` and `partMarker` are the reader's, so a tree keeps what it
-     * was read with. No node's `data` is drawn: only text read here may name an element.
+     * The text already read into its tree by `parseMarkdown` from `lib/markdown-tree`, for example
+     * once on a server for every renderer. It shows in place of `content`, and nothing is read
+     * again.
+     *
+     * The tree has the contents of the text. The permissions of the app (`links`, `images`,
+     * `linkSchemes`, `resolveUrl`, `live`, `allowHtml`) apply when it is drawn, as for text. A tree
+     * looks the same as its text with `links` (and `onTag`). Without them, a `[[link]]` shows as
+     * its words and a `#tag` as its text. An image embed is still an image, unless `images={false}`
+     * makes it text. Where `math` is off, its math shows as written.
+     *
+     * `frontmatter="markdown"` and `partMarker` apply when the text is read, so a tree keeps the
+     * values that it was read with. The `data` of a node is never used: only text that is read here
+     * can name an element.
      */
     tree?: MarkdownTree
     /**
-     * What becomes of a YAML frontmatter block at the top of the text (`---` on the first line, closed
-     * by `---` or `...`, every line between reading as properties, so a text that opens with a rule
-     * and a sentence keeps them): left out (the default), shown as YAML code above the text, or read
-     * as markdown, as CommonMark reads it, a rule and a heading.
+     * What to do with a YAML frontmatter block at the top of the text. The block has `---` on the
+     * first line and `---` or `...` on the last line, and every line between them reads as
+     * properties. Thus a text that starts with a rule and a sentence keeps them. By default, the
+     * block is omitted. It can also show as YAML code above the text. If it is read as markdown, it
+     * becomes a rule and a heading, as in CommonMark.
      */
     frontmatter?: MarkdownFrontmatter
     /**
-     * Rewrites each image's and link's address before it is drawn, its use naming which: a relative
-     * path such as `attachments/pic.png` pointed at the app's own server. It gets the address as the
-     * text has it, percent-encoded; links between notes and tags never come here. A link's result is
-     * then held to `linkSchemes`; an image's may be a `blob:` or `data:image/` address, which the text
-     * itself can never give. Pass the same function each render, or each render parses again.
+     * Changes the address of each image and link before it is drawn. For example, it can point a
+     * relative path such as `attachments/pic.png` at the app's own server. The second argument
+     * tells whether it is an image or a link. The function gets the address as the text has it,
+     * percent-encoded. It never gets links between notes, or tags.
+     *
+     * The result for a link must then agree with `linkSchemes`. The result for an image can be a
+     * `blob:` or `data:image/` address, which the text itself can never give. Pass the same
+     * function at each render, or each render parses the text again.
      */
     resolveUrl?: MarkdownUrlResolver
     streaming?: boolean
-    /** Reads raw HTML in the text and sanitizes it; off, it is shown as typed. */
+    /** Reads raw HTML in the text and sanitizes it. When it is off, the HTML shows as typed. */
     allowHtml?: boolean
-    /** Draws images; off, an image is its alt text and address as plain text, and nothing is fetched. On by default. */
+    /**
+     * Draws images. When it is off, an image shows as its alt text and address in plain text, and
+     * the browser fetches nothing. The default is on.
+     */
     images?: boolean
     /**
-     * The schemes a link may have to be drawn live, such as `['https', 'mailto']`, with `relative`
-     * for a path, a query or a fragment. Any other link is drawn as its words. By default http,
-     * https, irc, ircs, mailto, xmpp and relative links are live. A `javascript:` link never is.
+     * The schemes that a live link can have, such as `['https', 'mailto']`, with `relative` for a
+     * path, a query or a fragment. All other links show as their words. By default, http, https,
+     * irc, ircs, mailto, xmpp and relative links are live. A `javascript:` link never is.
      */
     linkSchemes?: readonly string[]
     /**
-     * Draws only the content of paragraphs, for one line of help, in a span that takes its container's
-     * type and color: a block in the text is laid out as its text.
+     * Draws only the content of paragraphs, for one line of help. It is in a span with the type and
+     * color of its container, and a block in the text shows as its text.
      */
     inline?: boolean
-    /** Moves every heading down this many levels, to h6 at most, so a `#` in a text set under a page's own headings is no second h1. */
+    /**
+     * Moves every heading down by this number of levels, to h6 at most. Thus a `#` in a text under
+     * a page's own headings does not make a second h1.
+     */
     headingOffset?: number
     /** Gives every heading an id made from its text. */
     anchors?: boolean
-    /** How code inside a sentence is drawn: filled chips by default. */
+    /** How code inside a sentence looks. The default is filled chips. */
     inlineCode?: MarkdownInlineCode
-    /** A caret after the last words while `streaming`. */
+    /** Shows a caret after the last words while `streaming`. */
     caret?: boolean
-    /** Draws LaTeX math with KaTeX, loaded the first time a message holds math. On by default. */
+    /** Draws LaTeX math with KaTeX, which loads the first time that a message has math. The default is on. */
     math?: boolean
     /**
-     * Reads `\[...\]` inside a sentence as math, as chat models write it. Off by default, where it
-     * is escaped brackets as in CommonMark and only `\[...\]` on lines of its own is display math.
+     * Reads `\[...\]` inside a sentence as math, as chat models write it. The default is off. Then
+     * it is escaped brackets, as in CommonMark, and only `\[...\]` on its own lines is display
+     * math.
      */
     inlineBracketMath?: boolean
-    /** Heading sizes: within a message (the default), or a document's from a page title down. */
+    /** The sizes of the headings: those of a message (the default), or those of a document, which start with a page title. */
     scale?: 'message' | 'document'
     /**
-     * Holds paragraphs, lists, quotes and headings to a reading measure (`--reading-measure`, 68
-     * characters), while tables, code, diagrams, math and parts keep the full width: a document
-     * read in a wide pane. Off, every block takes the full width, as a message in a narrow column does.
+     * Limits paragraphs, lists, quotes and headings to a reading measure (`--reading-measure`, 68
+     * characters). Tables, code, diagrams, math and parts keep the full width. Use it for a
+     * document in a wide pane. When it is off, every block takes the full width, as in a message in
+     * a narrow column.
      */
     measure?: boolean
     /**
-     * Where a measured text stands: `start`, its prose at the pane's start beside full-width blocks;
-     * or `center`, a reading column in the middle, with tables growing past it to the pane's width.
+     * The place of a text with a measure. With `start`, its prose is at the pane's start beside
+     * full-width blocks. With `center`, it is a reading column in the middle, and tables can be
+     * wider than it, up to the pane's width.
      */
     measureAlign?: MarkdownMeasureAlign
-    /** The app's own parts by ID, a map or a function, each drawn where the text has the marker `<!-- part:ID -->`. */
+    /** The app's own parts by ID, as a map or a function. Each one shows where the text has the marker `<!-- part:ID -->`. */
     parts?: MarkdownParts
-    /** The word a part's marker starts with: `part` by default. */
+    /** The word at the start of a part's marker. The default is `part`. */
     partMarker?: string
-    /** Draws `[[links]]` between notes, and `#tags` with `onTag`, as links the app follows. */
+    /** Draws `[[links]]` between notes as links that the app follows, and `#tags` too with `onTag`. */
     links?: MarkdownLinks
     /**
-     * False draws every link as its words, a `[[link]]` as the words it shows, for a text set inside
-     * something pressed as a whole, such as a backlink's line in a row that opens its note.
+     * With false, every link shows as its words, and a `[[link]]` as the words that it shows. Use
+     * it for a text inside an element that a person presses as one piece. An example is a
+     * backlink's line in a row that opens its note.
      */
     live?: boolean
-    /** Marks each place these words stand in the text, in any case and outside code, as a search's matches are marked. */
+    /** Marks each place where the text has these words, in upper or lower case and outside code, like the matches of a search. */
     highlight?: string
     /**
-     * Opens the text at this line of its source (1-based): once drawn, the innermost block written
-     * across the line, or the first after it, is scrolled into view, marked for a moment and given the
-     * focus. A `tree` needs its nodes' `position` for it; `content` is read with them while it is set.
+     * Opens the text at this line of its source, counted from 1. After the text is drawn, the
+     * innermost block that contains the line, or the first block after it, scrolls into view. It
+     * has a mark for a moment and gets the focus. A `tree` must have the `position` of its nodes
+     * for this. `content` is read with positions while this prop is set.
      */
     line?: number
-    /** Draws each `@handle` of one of these people, outside code and links, as a chip. */
+    /** Shows each `@handle` of one of these people as a chip, outside code and links. */
     mentions?: MarkdownMentions
     /**
-     * Follows a link inside the app: called with a link's address on a plain press, which stays in
-     * the page when it answers true, such as a time in an episode's notes (`#t=754`) or a route of
-     * the app's own. Any other link opens in a new tab.
+     * Follows a link inside the app. A plain press on a link calls it with the link's address. If
+     * it returns true, the press stays in the page. Examples are a time in an episode's notes
+     * (`#t=754`) or a route of the app. All other links open in a new tab.
      */
     onLink?: (href: string) => boolean
     className?: string

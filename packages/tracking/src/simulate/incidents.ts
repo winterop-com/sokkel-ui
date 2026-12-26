@@ -12,7 +12,7 @@ const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
 export interface IncidentSimOptions {
-    /** What the incidents are drawn from. The same seed, the same events. 0 by default. */
+    /** The seed for the incidents. The same seed gives the same events. The default is 0. */
     seed?: number
 }
 
@@ -101,8 +101,9 @@ function quakeOf(slot: number, seed: number): UsgsQuake | undefined {
 }
 
 /**
- * The earthquakes of the day before a moment, in milliseconds since the epoch, newest first, as a
- * USGS summary feed answers: magnitudes from 2.5, each with its place, depth and significance.
+ * The earthquakes of the day before a time, in milliseconds since the epoch, newest first. They have the form
+ * of a USGS summary feed. The magnitudes are from 2.5, and each earthquake has its place, depth and
+ * significance.
  */
 export function simulateQuakes(at: number, options: IncidentSimOptions = {}): UsgsFeed {
     const seed = options.seed ?? 0
@@ -238,9 +239,9 @@ const DISASTERS: readonly Disaster[] = [
 const DISASTER_CYCLE = 16
 
 /**
- * The disasters that hold at a moment, in milliseconds since the epoch, as a GDACS event list
- * answers: cyclones, floods, an eruption, fires and a drought, each lasting days, with its alert
- * level and its own measure.
+ * The active disasters at a time, in milliseconds since the epoch, in the form of a GDACS event list. They
+ * are cyclones, floods, an eruption, fires and a drought. Each lasts for days, and has its alert level and
+ * its own measure.
  */
 export function simulateDisasters(at: number, options: IncidentSimOptions = {}): GdacsFeed {
     const seed = options.seed ?? 0
@@ -358,8 +359,8 @@ function warningOf(area: number, slot: number, seed: number): MetAlert | undefin
 }
 
 /**
- * The weather warnings issued by a moment, in milliseconds since the epoch, as MetAlerts answers:
- * those that hold and those issued for the hours ahead, each with the area it covers.
+ * The weather warnings issued before a time, in milliseconds since the epoch, in the form of an answer from
+ * MetAlerts. They are the active warnings and those for the next hours, each with its area.
  */
 export function simulateWarnings(at: number, options: IncidentSimOptions = {}): MetAlertsFeed {
     const seed = options.seed ?? 0

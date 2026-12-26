@@ -12,79 +12,86 @@ import { DEPARTURE_BOARD_PART } from './DepartureBoard.shared'
 export { DEPARTURE_BOARD_MESSAGES, DEPARTURE_BOARD_PART, DEPARTURE_BOARD_WORDS } from './DepartureBoard.shared'
 
 /**
- * How a departure runs: on time; late, with a new time; cancelled; replaced, such as by a bus; or
- * leaving from another track than planned.
+ * The status of a departure: on time, late with a new time, cancelled, replaced (such as by a bus),
+ * or on a different track than planned.
  */
 export type DepartureStatus = 'onTime' | 'delayed' | 'cancelled' | 'replaced' | 'changed'
 
-/** How loud a departure is, beyond its status: something to watch, or something about to be lost. */
+/**
+ * How strong the look of a departure is, in addition to its status. It is for a thing to watch, or a
+ * departure that the traveler will soon miss.
+ */
 export type DepartureTone = 'warning' | 'critical'
 
 /** One departure on the board. */
 export interface Departure {
     id: string
-    /** When it leaves, as the app writes it, such as 12:05. */
+    /** The departure time, as the app writes it, such as 12:05. */
     time: string
-    /** The new time, when it runs late: the planned one is struck through beside it. */
+    /** The new time of a late departure. The planned time is beside it, with a line through it. */
     expected?: string
-    /** The line it runs as. */
+    /** The line of the departure. */
     line?: { code: string; hue?: LineHue; name?: string }
-    /** Where it goes. */
+    /** The destination. */
     destination: string
-    /** Where it calls on the way, in order. */
+    /** The stops on the way, in order. */
     via?: readonly string[]
-    /** The track or platform it leaves from. */
+    /** The track or platform of the departure. */
     track?: string
-    /** On time by default. */
+    /** The default is on time. */
     status?: DepartureStatus
-    /** What the status means, in the app's words, such as which stretch is cancelled; in the status's color, in place of the stops. */
+    /**
+     * What the status means, in the app's own words, such as the cancelled part of the route. It is
+     * in the color of the status and replaces the stops.
+     */
     note?: ReactNode
     /**
-     * The row's own ink in place of the status's warning: its time, its mark and its note, the
-     * critical one's mark pulsing. Given to an on-time departure, it draws the mark and note too.
+     * The ink of the row, in place of the warning ink of the status. It applies to the time, the mark
+     * and the note, and the mark pulses for the critical one. On a departure that is on time, it also
+     * adds the mark and the note.
      */
     tone?: DepartureTone
-    /** The row's own word in the status column, in place of the board's word for its status. */
+    /** The row's own word in the status column. It replaces the board's word for the status. */
     statusWord?: string
-    /** Who runs it, such as an operator's mark, at the row's end. */
+    /** The operator, such as its mark, at the end of the row. */
     operator?: ReactNode
 }
 
 export interface DepartureBoardWords {
     title: string
-    /** The track column's head. */
+    /** The head of the track column. */
     track: string
-    /** The status said in its column, by status; delayed says the new time. */
+    /** The words in the status column, for each status. A delayed departure shows its new time there. */
     cancelled: string
     replaced: string
     changed: string
     delayed: (time: string) => string
-    /** Before the stops it calls at. */
+    /** The word before the stops. */
     via: string
-    /** Said where there is nothing to leave. */
+    /** The text when there are no departures. */
     empty: string
-    /** The last line where rows are left out: how many. */
+    /** The last line where the board leaves rows out: how many. */
     more: (count: number) => string
 }
 
-/** `md` for a board in a page, `lg` for a screen on a wall read from across a hall. */
+/** `md` is for a board in a page. `lg` is for a wall screen that people read from across a hall. */
 export type DepartureBoardSize = 'md' | 'lg'
 
 export interface DepartureBoardProps {
     departures: readonly Departure[]
-    /** A second title beside the first, lighter, such as the same word in another language. */
+    /** A second, lighter title beside the first, such as the same word in another language. */
     subtitle?: ReactNode
-    /** The time, drawn large at the head's end. */
+    /** The current time, large at the end of the head. */
     clock?: ReactNode
-    /** Whether the stops are shown: they give way to the status's note either way. */
+    /** Whether the stops show. The note of a status replaces them with either value. */
     showVia?: boolean
     size?: DepartureBoardSize
     /**
-     * Fills the height it is given and draws only the rows that fit it, the last line saying how many
-     * more there are, as a board on a wall that never scrolls.
+     * Fills the height of its box and shows only the rows that fit. The last line gives the number of
+     * the other rows. Use it for a board on a wall that never scrolls.
      */
     fit?: boolean
-    /** Departures the app leaves out beyond those given, counted in the last line's "and N more". */
+    /** The number of departures that the app leaves out of the given ones. The last line, "and N more", counts them. */
     more?: number
     words?: Partial<DepartureBoardWords>
     className?: string
@@ -136,12 +143,17 @@ function StatusMark({ status, tone, size }: { status: DepartureStatus; tone?: De
 }
 
 /**
- * The departures from a station, as its board shows them: a head with the title (and a second one
- * beside it) and the clock, then one row a departure, in the order given: the time (a late one's
- * struck through beside its new time), the line's badge, where it goes, how it runs, the track, and
- * where it calls on the way, which a cancelled, replaced or changed departure gives up to what that
- * means. A status that changes the journey is said in the warning color with its mark. In a narrow
- * room each row's stops and note go under where it goes; `lg` sets it for a wall.
+ * The departures from a station, as on its board. The head has the title, an optional second title
+ * beside it, and the clock. Then there is one row for each departure, in the given order. A row
+ * shows:
+ *
+ * - the time, where a late one has a line through it, beside its new time
+ * - the badge of the line, and the destination
+ * - the status and the track
+ * - the stops on the way, or for a cancelled, replaced or changed departure, what the status means
+ *
+ * A status that changes the journey is in the warning color with its mark. In a narrow space, the
+ * stops and the note of each row are below the destination. `lg` is the size for a wall.
  */
 export function DepartureBoard({
     departures,

@@ -23,26 +23,30 @@ import {
 } from './queue'
 
 export interface QueueControls<T> {
-    /** The whole state, to keep and give back as `order` and `start` another time. */
+    /** The full state. An app can store it, and give it back later as `order` and `start`. */
     queue: Queue<T>
-    /** The current item's index in the list, or -1 in an empty queue. */
+    /** The index of the current item in the list, or -1 in an empty queue. */
     index: number
     item: T | undefined
     shuffle: boolean
     repeat: RepeatMode
-    /** Whether next and previous have somewhere to go, for a player to draw them enabled. */
+    /** Whether next and previous have an item to go to, so that a player can enable their buttons. */
     hasNext: boolean
     hasPrevious: boolean
-    /** Goes to the next item; false when there is none. */
+    /** Goes to the next item. The result is false when there is none. */
     next: () => boolean
     /**
-     * Goes to the item before, or says to start this one again: past the first `RESTART_AFTER`
-     * seconds of it, given its `position`, and at the start of a queue that does not repeat.
+     * Goes to the item before this one (`moved`), or tells the player to start this one again (`restart`). It
+     * is `restart` when `position` is past the first `RESTART_AFTER` seconds, and at the start of a queue
+     * that does not repeat.
      */
     previous: (position?: number) => 'moved' | 'restart'
-    /** Moves on once the current item has played to its end: to another item, the same one again, or nowhere. */
+    /**
+     * Goes to the next item after the current one has played to its end. The result is another item
+     * (`moved`), the same item again (`again`), or no item (`finished`).
+     */
     ended: () => 'moved' | 'again' | 'finished'
-    /** Makes the item at `index` in the list current. */
+    /** Makes the item at `index` in the list the current item. */
     play: (index: number) => void
     setShuffle: (shuffle: boolean, options?: { seed?: number | string; order?: readonly number[] }) => void
     setRepeat: (repeat: RepeatMode) => void
@@ -50,17 +54,17 @@ export interface QueueControls<T> {
     remove: (indexes: number | readonly number[]) => void
     /** Moves the item at position `from` in the play order to `to`. */
     move: (from: number, to: number) => void
-    /** Starts a new queue, such as an album played from its third track. */
+    /** Starts a new queue, for example an album from its third track. */
     load: (items: readonly T[], options?: QueueOptions) => void
 }
 
 /**
- * A queue held in state: the list, the order it plays in, shuffle and repeat, and the steps a
- * player takes through it, over the pure helpers in `queue`. A shuffle is drawn from `seed` when
- * one is given, so the same seed shuffles the same way every time. It answers what the player
- * should do (play another item, the same again, or stop) and leaves playing to the app. `items`
- * and `options` are read once, as the queue starts, as a state's first value is; `load` starts it
- * again from another list.
+ * A queue in React state: the list, its play order, shuffle and repeat, and the steps of a player through it.
+ * It uses the pure functions in `queue`. A `seed` makes a shuffle that is the same each time.
+ *
+ * The queue tells the player what to do (play another item, play the same again, or stop), and the app does
+ * the playback. The hook reads `items` and `options` one time, when the queue starts, as for the first value
+ * of a state. `load` starts the queue again from another list.
  */
 export function useQueue<T>(items: readonly T[], options: QueueOptions = {}): QueueControls<T> {
     const [queue, setQueue] = useState(() => createQueue(items, options))

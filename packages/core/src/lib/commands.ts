@@ -6,32 +6,37 @@ import { DEFAULT_TEXT_SIZE, THEMES, type Scheme, type ThemeOption, type ThemeSet
 import type { WordsPart } from './words'
 
 /**
- * The palette's active row among the rows it draws, in their order: the one chosen while it is still
- * drawn, else the first, as rows appear or change (a search's results arriving after the commands
- * went away among them); empty while no row is drawn.
+ * The active row of the palette among its visible rows. It is the chosen row while that is visible, or else the first
+ * one. This also applies when the rows change, such as when the results of a search arrive after the commands are
+ * gone. It is empty while there is no row.
  */
 export function activeRow(chosen: string, rows: readonly string[]): string {
     return rows.includes(chosen) ? chosen : (rows[0] ?? '')
 }
 
-/** What running a palette command tells the palette. */
+/** The functions that a palette command uses to report to the palette. */
 export interface CommandRun {
-    /** The command is done: the palette closes. */
+    /** The command is complete, and the palette closes. */
     done: () => void
-    /** The command's promise is pending (true) or has settled (false). */
+    /** The promise of the command is pending (true) or settled (false). */
     busy: (pending: boolean) => void
-    /** The command was refused, in its own words or none. */
+    /** The command failed, with its own reason or none. */
     refused: (reason: string | undefined) => void
-    /** Whether the palette still waits on this run: false once it has closed or opened again. */
+    /** Whether the palette still waits for this run. It is false after the palette closes or opens again. */
     current: () => boolean
 }
 
 /**
- * Runs a palette command as the palette does: done at once when it answers nothing, or once the
- * promise it answers is fulfilled; refused when it throws or its promise is rejected, the palette
- * staying open to say why. A run the palette no longer waits on settles unheard. The command is
- * handed a signal, and the answer lets the run go: it aborts that signal while the command's
- * promise is pending, and does nothing once it has settled or for a command that answered nothing.
+ * Runs a palette command in the same way as the palette.
+ *
+ * - If the command returns nothing, it is complete immediately. If it returns a promise, it is complete when the
+ *   promise is fulfilled.
+ * - If the command throws or its promise is rejected, the command is refused. The palette stays open to show the
+ *   reason.
+ * - If the palette does not wait for the run any more, the result has no effect.
+ *
+ * The command gets a signal. The returned function aborts that signal while the promise of the command is pending. It
+ * does nothing after the promise settles, or for a command that returned nothing.
  */
 export function runCommand(onSelect: (run: PaletteRun) => unknown, run: CommandRun): () => void {
     const controller = new AbortController()
@@ -71,18 +76,19 @@ export function runCommand(onSelect: (run: PaletteRun) => unknown, run: CommandR
     return letGo
 }
 
-/** Why a command was refused, in the words it was refused with: an error's message or a string; undefined for none. */
+/** The reason for a refused command: the message of an error, or a string. It is undefined when there is none. */
 export function refusalOf(reason: unknown): string | undefined {
     const said = reason instanceof Error ? reason.message : typeof reason === 'string' ? reason : undefined
     return said === undefined || said.trim() === '' ? undefined : said
 }
 
 /**
- * The palette's groups in the order it lists them. Groups of one title are drawn as one, at the
- * first one's place and with the lowest rank among them; within it, the first command of an id
- * stands and a later one of the same id is left out, so a screen's command overrides the app's
- * when the screen's groups come first. Empty groups are left out, and the rest are sorted by
- * `rank`, lowest first (0 when not given), keeping their order at equal rank.
+ * Puts the groups of the palette in the order of its list. It joins groups with the same title at the place of the
+ * first one, with the lowest rank of them.
+ *
+ * In a joined group, the first command with an id stays, and later ones with the same id are left out. Thus the
+ * command of a screen replaces that of the app when the groups of the screen come first. Empty groups are left out.
+ * The others are in the order of `rank`, with the lowest first (0 is the default), and keep their order at equal rank.
  */
 export function mergeCommands(groups: readonly PaletteGroup[]): PaletteGroup[] {
     const merged = new Map<string, { rank: number; order: number; kind?: string; commands: PaletteCommand[]; ids: Set<string> }>()
@@ -110,10 +116,15 @@ export function mergeCommands(groups: readonly PaletteGroup[]): PaletteGroup[] {
 }
 
 /**
- * How well a command answers a query when every word typed must match: 0 when a word is found in
- * none of its label, keywords, hint, code, second line and `group`; else 4 for a label starting
- * with the query, 3 for a label holding it, 2 for a label holding every word, and 1 for the rest.
- * Case is ignored, and an empty query answers 1 for every command.
+ * The score of a command for a query, where every typed word must match. It is 0 when a word is not in the label,
+ * keywords, hint, code, second line or `group`. If all words match, the score is:
+ *
+ * - 4 for a label that starts with the query
+ * - 3 for a label that contains the query
+ * - 2 for a label that contains every word
+ * - 1 for the others
+ *
+ * The case of the letters does not matter. An empty query gives 1 for every command.
  */
 export function termScore(command: PaletteCommand, query: string, group = ''): number {
     const asked = query.trim().toLowerCase()
@@ -138,9 +149,9 @@ export function termScore(command: PaletteCommand, query: string, group = ''): n
 }
 
 /**
- * The groups a query leaves, by `score` (0 leaves a command out): each group's commands best
- * first, the groups by their best command, ties in the order given, empty groups left out. An
- * empty query leaves the groups as they are.
+ * Filters the groups for a query by `score`, where 0 leaves a command out. In each group, the best commands are first,
+ * and the groups are in the order of their best command. Equal scores keep their order, and empty groups are left out.
+ * An empty query leaves the groups as they are.
  */
 export function filterCommands(
     groups: readonly PaletteGroup[],
@@ -161,7 +172,7 @@ export function filterCommands(
         .map((one) => one.group)
 }
 
-/** The words a place commands group says: its title, unless `placeCommands` is given its own. */
+/** The words of a group of place commands: its title, unless the app gives `placeCommands` its own. */
 export interface PlaceCommandWords {
     title: string
 }
@@ -172,10 +183,10 @@ export const PLACE_COMMAND_WORDS: PlaceCommandWords = { title: 'Go to' }
 export const PLACE_COMMAND_PART: WordsPart<PlaceCommandWords> = { id: 'placeCommand', words: PLACE_COMMAND_WORDS }
 
 /**
- * A "Go to" group for the command palette, made from the rail's groups: every entry that leads
- * somewhere, the entries folded under a parent included, hinted by its description, or else by its
- * parent's label, and found by its `keywords` too.
- * `navigate` is called with the entry's `href` and the entry.
+ * A "Go to" group for the command palette, made from the groups of the rail. It has every entry that leads to a place,
+ * and also the entries folded under a parent. The hint of an entry is its description, or else the label of its
+ * parent. A search also finds the `keywords` of an entry. `navigate` is called with the `href` of the entry and the
+ * entry.
  */
 export function placeCommands(
     groups: readonly RailGroup[],
@@ -215,9 +226,9 @@ export interface AppearanceCommandWords {
     large: string
     larger: string
     theme: string
-    /** The hint on the choice in use. */
+    /** The hint on the current choice. */
     current: string
-    /** The palette foot's word for choosing one of these rows. */
+    /** The word at the bottom of the palette for the choice of one of these rows. */
     switch: string
 }
 
@@ -243,8 +254,8 @@ export const APPEARANCE_COMMAND_WORDS: AppearanceCommandWords = {
 export const APPEARANCE_COMMAND_PART: WordsPart<AppearanceCommandWords> = { id: 'appearanceCommand', words: APPEARANCE_COMMAND_WORDS }
 
 /**
- * The parts of the look the palette offers, each the choice in use and how to change it, for an
- * app that keeps its look itself; a part without its callback is not offered.
+ * The parts of the look in the palette, each with its current choice and a function to change it. It is for an app
+ * that stores its look itself. A part without its callback is not in the palette.
  */
 export interface AppearanceParts {
     scheme?: Scheme
@@ -257,20 +268,24 @@ export interface AppearanceParts {
     onThemeChange?: (theme: string) => void
 }
 
-/** What `appearanceCommands` offers beyond the parts: the themes listed and the words. */
+/** The options of `appearanceCommands` in addition to the parts: the list of themes and the words. */
 export interface AppearanceCommandOptions {
-    /** The themes the Theme group lists, every theme in the tokens when not given. */
+    /** The themes in the Theme group. The default is every theme in the tokens. */
     themes?: readonly ThemeOption[]
     words?: Partial<AppearanceCommandWords>
 }
 
 /**
- * Command palette groups that change the look: the scheme (light, dark, the system's), the
- * density, the text size, and the themes, the choice in use hinted. Given `useAppearance`'s settings and setter,
- * each command answers with the whole settings, one part changed. Given the parts instead, each
- * with its callback (`onSchemeChange`, `onDensityChange`, `onTextSizeChange`, `onThemeChange`), each command calls its
- * part's, so an app that keeps its look under its own keys is never overruled; a part without a
- * callback is left out.
+ * Groups for the command palette that change the look: the scheme (light, dark, or that of the system), the density,
+ * the text size, and the themes. A hint marks the current choice.
+ *
+ * There are two forms:
+ *
+ * - With the settings and the setter of `useAppearance`, each command calls the setter with the full settings and one
+ *   changed part.
+ * - With the parts and their callbacks (`onSchemeChange`, `onDensityChange`, `onTextSizeChange`, `onThemeChange`),
+ *   each command calls the callback of its part. Thus an app that stores its look under its own keys keeps control of
+ *   it. A part without a callback is left out.
  */
 export function appearanceCommands(
     settings: ThemeSettings,

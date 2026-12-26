@@ -13,20 +13,25 @@ export { attachmentOf, composerFileOf, accepts, UPLOAD_WORDS } from './use-uploa
 export type { RefusalReason, RefusedFile, Upload, UploadContext, UploadOptions, Uploader, UploadState, UploadWords } from '../lib/uploads'
 
 /**
- * Files being uploaded, each through the app's `upload(file, { signal, onProgress })`: files not
- * matching `accept` (MIME types, `image/*` families, `.csv` extensions), larger than `maxSize` or
- * past `maxFiles` are refused with a reason; each accepted file goes up at once, with its progress
- * and state; `cancel` aborts its signal while it is going up, and `remove` drops it when done.
+ * Uploads files, each through the app's `upload(file, { signal, onProgress })`. The upload of each
+ * accepted file starts immediately, with its progress and state. `cancel` aborts the signal of a
+ * file in upload, and `remove` removes a complete file.
  *
- * `files`, `onRemove` and `onCancel` go straight to `AttachmentList` (`composerFiles` to `Composer`,
- * `tray` with `onRetry`, `onCancel` and `onClose` to `UploadTray`); `add` takes what a file input
- * or a drop gives. `attachment` adds to how a file is drawn once it is up, from what the uploader
- * answered: a picture for an image, a recording to play. An uploader that cannot be stopped may
- * ignore the signal: what it answers after a cancel is dropped.
+ * The hook refuses some files, with a reason: a file that does not match `accept` (MIME types,
+ * `image/*` families, `.csv` extensions), a file larger than `maxSize`, and a file past `maxFiles`.
+ *
+ * - Give `files`, `onRemove` and `onCancel` to `AttachmentList`. For `Composer`, use
+ *   `composerFiles`.
+ * - Give `tray`, `onRetry`, `onCancel` and `onClose` to `UploadTray`.
+ * - Call `add` with the files from a file input or a drop.
+ *
+ * `attachment` adds to the tile of a complete file, from the result of the uploader: a picture for
+ * an image, or a recording to play. An uploader that cannot stop can ignore the signal, because the
+ * hook drops a result that arrives after a cancel.
  */
 export function useUploads<R = unknown>(
     options: UploadOptions<R> & {
-        /** More of a file's tile once it is up: its picture, its kind, where to play it. */
+        /** Additions to the tile of a complete file: its picture, its kind, or the address to play it from. */
         attachment?: (upload: Upload<R>) => Partial<AttachmentFile>
     },
 ) {
@@ -71,25 +76,25 @@ export function useUploads<R = unknown>(
     return {
         uploads,
         refused: refused as readonly RefusedFile[],
-        /** Takes files from an input or a drop; answers with those refused. */
+        /** Takes files from an input or a drop, and returns the files that it refused. */
         add: (list: Iterable<File> | ArrayLike<File>) => own.add(Array.from(list)),
         cancel: own.cancel,
         remove: own.remove,
         retry: own.retry,
         clear: own.clear,
         clearRefused: own.clearRefused,
-        /** Whether any file is still going up. */
+        /** Whether a file is in upload. */
         busy: uploads.some((upload) => upload.state === 'uploading'),
-        /** The uploads shaped for `AttachmentList`. */
+        /** The uploads in the form for `AttachmentList`. */
         files,
         onRemove: own.remove,
         onCancel: own.cancel,
-        /** The uploads shaped for `Composer`'s `attachments`, with `onRemove` and `onCancel` beside them. */
+        /** The uploads in the form for the `attachments` of `Composer`. Use `onRemove` and `onCancel` with them. */
         composerFiles,
-        /** The uploads, and the files refused as failed with their reason, shaped for `UploadTray`. */
+        /** The uploads in the form for `UploadTray`. The refused files show as failed, with their reason. */
         tray,
         onRetry: own.retry,
-        /** Closes the tray: stops every upload and forgets every file. */
+        /** Closes the tray: stops every upload and removes every file. */
         onClose: own.clear,
     }
 }

@@ -137,13 +137,13 @@ export interface BoundWords {
     use: (bound: string) => string
 }
 
-/** The props every typed field shares: its label, help and issues, its value, its bounds and its input. */
+/** The props that all typed fields share: the label, help and issues, the value, its bounds and the input. */
 export interface EntryFieldProps<V> {
     id: string
     label: string
     /** A short note beside the label: a unit, a format, a default. */
     hint?: string
-    /** A sentence between the label and the input: what the question asks. */
+    /** A sentence between the label and the input that explains the question. */
     description?: string
     /** A sentence under the input. */
     help?: string
@@ -151,55 +151,59 @@ export interface EntryFieldProps<V> {
     required?: boolean
     /** How `required` is marked: a star in the label, or the word after it. */
     requiredMark?: RequiredMark
-    /** What applies when the field is left empty, under the input: "Default is 3 retries". */
+    /** The value that applies when the field is empty, shown under the input: "Default is 3 retries". */
     fallback?: string
-    /** Why the value is refused, as one critical issue, beside what the field finds itself. */
+    /** Why the value is refused, as one critical issue, together with the issue that the field finds itself. */
     error?: string | null
     issues?: readonly Issue[]
     /**
-     * Where the issues are said: behind the issue mark at the input's end (`mark`), or as lines under
-     * the input in their ink (`below`), for a short form where the reason is the one thing to read.
+     * Where the issues show. `mark` puts them behind the issue mark at the input's end. `below`
+     * puts them as lines under the input, in their ink, for a short form where the reason is the
+     * only thing to read.
      */
     issuePlacement?: IssuePlacement
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
-    /** The value, held from outside with `onValueChange`; null for none. */
+    /** The value, when the app controls it with `onValueChange`. Null is no value. */
     value?: V | null
     /** The value it starts with when `value` is not given. */
     defaultValue?: V | null
     /**
-     * Called with each value typed or picked that reads, and null when the field is emptied or its
-     * text no longer reads, so a form never sends a value the field shows as wrong.
+     * Called with each typed or picked value that the field can read. It gets null when the field
+     * is empty or its text is not a value. Thus a form never sends a value that the field shows as
+     * wrong.
      */
     onValueChange?: (value: V | null) => void
     /**
-     * Told what the field finds wrong itself (text that does not read, or a value outside the
-     * bounds), and null once it is put right or the field is taken away, so a form can count it and
-     * hold its submit. It is told at once, before the field shows it.
+     * Called with the issue that the field finds itself: text that is not a value, or a value
+     * outside the bounds. It gets null when the issue is corrected or the field is removed, so that
+     * a form can count the issue and block its submit. The call is immediate, before the field
+     * shows the issue.
      */
     onIssueChange?: (issue: Issue | null) => void
-    /** The lowest value allowed; one under it is kept and said, with an action that puts in the bound. */
+    /** The lowest permitted value. The field keeps a lower value and shows an issue, with an action that sets the value to the bound. */
     min?: V
-    /** The highest value allowed. */
+    /** The highest permitted value. */
     max?: V
     placeholder?: string
-    /** The value set in the code face, as keys and stamps are. */
+    /** Shows the value in the code face, as for keys and timestamps. */
     mono?: boolean
     /**
-     * Why the value cannot be changed now: given, the field is shut and says why on hover, focus and
-     * a tap, and the reason is its description, as a shut button's is.
+     * Why a person cannot change the value now. With a reason, the field is disabled and shows the
+     * reason on hover, on focus and on a tap. The reason is also the field's description, as for a
+     * disabled button.
      */
     reason?: ReactNode
     disabled?: boolean
     readOnly?: boolean
     autoFocus?: boolean
     onBlur?: () => void
-    /** Classes for the field, such as its span in a grid; for the input's frame when `bare`. */
+    /** Classes for the field, such as its span in a grid. With `bare`, they are for the input's frame. */
     className?: string
     /**
-     * Drawn without its label and issue mark, for a form or a table cell that draws its own around
-     * it: `label` names the input, the issues given color its edge, and what it finds wrong itself
-     * goes only to `onIssueChange`.
+     * Draws the field without its label and issue mark, for a form or a table cell that draws its
+     * own. `label` names the input, and the given issues color its edge. An issue that the field
+     * finds itself goes only to `onIssueChange`.
      */
     bare?: boolean
 }

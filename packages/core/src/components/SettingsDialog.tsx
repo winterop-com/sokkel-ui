@@ -18,7 +18,7 @@ export { SETTINGS_DIALOG_PART, SETTINGS_DIALOG_WORDS, filterSettings } from './S
 
 export { type Setting, type SettingsGroup, type SettingsSection, type SettingsWords } from './settings-parts'
 
-/** The words a settings dialog says. */
+/** The words of a settings dialog. */
 export interface SettingsDialogWords extends SettingsWords {
     close: string
     back: string
@@ -28,42 +28,44 @@ export interface SettingsDialogProps {
     open: boolean
     onOpenChange: (open: boolean) => void
     groups: readonly SettingsGroup[]
-    /** The id of the chosen section. */
+    /** The id of the selected section. */
     active: string
     onActiveChange: (id: string) => void
     search: string
     onSearchChange: (search: string) => void
     phoneStart?: 'list' | 'section'
-    /** The note at the start of the footer, in place of the words' `saved`: when the settings were last saved, or how they sync. */
+    /** The note at the start of the footer, in place of `saved` from the words: when the settings were last saved, or how they sync. */
     footer?: ReactNode
     /**
-     * Adds Reset to defaults at the start of the footer, which asks once more before it calls this.
-     * It is given the shown section's id when `resetScope` is `section`, and nothing when it is `all`.
-     * A section with `reset: false` shows none while it is the shown one, under a `section` reset.
+     * Adds Reset to defaults at the start of the footer, which asks the user to confirm before it
+     * calls this. The callback gets the id of the shown section when `resetScope` is `section`, and
+     * nothing when it is `all`. For a `section` reset, a section with `reset: false` does not show the
+     * button.
      */
     onReset?: (section?: string) => void
-    /** What Reset to defaults puts back: the shown section (the default) or every setting. */
+    /** What Reset to defaults resets: the shown section (the default) or every setting. */
     resetScope?: 'section' | 'all'
     words?: Partial<SettingsDialogWords>
 }
 
 /**
- * A large dialog of settings: the navigation on the left, a search over every setting at its top
- * and the sections under their group titles, and the chosen section's rows on the right, which
- * scroll on their own.
+ * A large dialog for settings, with the navigation on the left and the rows of the selected section on
+ * the right. The navigation has a search over every setting at its top, and the sections under the
+ * titles of their groups. The rows scroll separately.
  *
- * A search narrows the rows to those whose title, description or `keywords` match, or whose
- * section's name does, and the navigation to the sections that still have one. When the chosen
- * section has none left, the first section that does is shown.
+ * A search shows only the rows whose title, description or `keywords` match, or whose section name
+ * matches. The navigation shows only the sections that still have a row. If the selected section has
+ * no rows left, the dialog shows the first section that has some.
  *
- * A footer under both, outside the scrolling, says that changes are kept as they are made (or
- * the app's own `footer`) and ends with Done, which closes the dialog. `onReset` adds Reset to
- * defaults at its start, for the shown section or for every setting, asked once more before it runs.
+ * A footer under both does not scroll. Its text tells that the app keeps each change when the user
+ * makes it, or is the app's own `footer`. Done at its end closes the dialog. `onReset` adds Reset to
+ * defaults at the start of the footer, for the shown section or for every setting. It asks the user to
+ * confirm before it runs.
  *
  * Below `md` (768), on a phone or a foldable, the dialog fills the screen and the navigation is a
- * list to go into: choosing a section shows its rows, and a back button returns to the list.
- * `phoneStart` says which of the two it opens on. The footer stays at the foot of the screen, clear of the home indicator,
- * and a section's reset shows only inside the section.
+ * list. The user selects a section to see its rows, and a back button returns to the list.
+ * `phoneStart` sets which of the two shows first. The footer stays at the foot of the screen, above
+ * the home indicator. The reset of a section shows only inside the section.
  */
 export function SettingsDialog({
     open,

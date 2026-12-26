@@ -7,14 +7,14 @@ export type { MediaChapter } from '@winterop-com/sokkel-ui/lib/chapters'
 
 export interface ChapterListProps {
     chapters: readonly MediaChapter[]
-    /** The length of the whole, in seconds, where the last chapter ends. */
+    /** The length of the full work, in seconds. The last chapter ends there. */
     duration: number
-    /** Seconds from the start of the whole; the chapter it falls in is marked. */
+    /** The number of seconds from the start of the full work. The chapter at this position has a mark. */
     position?: number
     playing?: boolean
     onSeek?: (seconds: number) => void
     progress?: TrackProgress
-    /** Whether the chapter playing is kept in view as it changes. */
+    /** Whether the list keeps the current chapter in view when it changes. */
     follow?: boolean
     variant?: 'boxed' | 'plain'
     className?: string
@@ -22,17 +22,18 @@ export interface ChapterListProps {
 }
 
 /**
- * The chapters of a book, a podcast or a long work, in order: each one's number, its title over
- * where it starts, and its length at the end, the last one's running to `duration`. The chapter
- * playing at `position` is marked as `TrackList` marks the playing row and kept in view, brought to
- * the middle when it is out of view, never while the reader scrolls; pressing a chapter seeks to
- * its start through `onSeek`. `progress` shows how far the chapter playing has played, as the time
- * left or a line along its foot.
+ * The chapters of a book, a podcast or a long work, in order. Each row has the number of the chapter, its
+ * title above its start time, and its length at the end. The last chapter continues to `duration`.
  *
- * The chapters and the position count on the whole, the same as `MediaBar`'s `chapters`
- * (`chapterStarts` makes them) and its `timeline`; a book over several files maps the whole to a
- * file and back with `fileAt` and `timelinePosition` in `timeline`, so a chapter may run across
- * files.
+ * The chapter at `position` has the same mark as the current row in `TrackList`. When it is out of view, the
+ * list scrolls it to the middle, but never while the user scrolls. A press on a chapter seeks to its start
+ * through `onSeek`. `progress` shows how much of the current chapter has played, as the time left or as a
+ * line along the bottom of the row.
+ *
+ * The chapters and the position are in the time of the full work, the same as the `chapters` (from
+ * `chapterStarts`) and the `timeline` of `MediaBar`. For a book in more than one file, `fileAt` and
+ * `timelinePosition` in `timeline` change a position in the full work into a file and back. Thus a chapter
+ * can continue across files.
  */
 export function ChapterList({
     chapters,

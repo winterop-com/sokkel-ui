@@ -13,39 +13,39 @@ import { PERMISSION_MATRIX_PART, has } from './PermissionMatrix.shared'
 
 export { PERMISSION_MATRIX_MESSAGES, PERMISSION_MATRIX_PART, PERMISSION_MATRIX_WORDS, countChanges } from './PermissionMatrix.shared'
 
-/** One role, a column of the matrix. A locked role is built in, and its column is read-only. */
+/** One role, which is a column of the matrix. A locked role is built in, and its column is read-only. */
 export interface MatrixRole {
     id: string
     label: string
-    /** The role's code, drawn in the code face under the label when it differs from it. */
+    /** The role's code, in the code face under the label when the two differ. */
     code?: string
     locked?: boolean
-    /** A quiet line under the role's label, such as how many members hold it. */
+    /** A quiet line under the role's label, such as the number of members with the role. */
     note?: ReactNode
 }
 
-/** One permission, a row of the matrix. */
+/** One permission, which is a row of the matrix. */
 export interface MatrixPermission {
     id: string
     label: string
-    /** The permission's key, drawn in the code face beside its label. */
+    /** The permission's key, in the code face beside its label. */
     code?: string
     description?: string
 }
 
-/** A titled run of rows: every permission over one kind of thing. */
+/** A set of rows with a title: all permissions for one kind of thing. */
 export interface MatrixGroup {
     id: string
     label: string
     permissions: readonly MatrixPermission[]
 }
 
-/** The permissions each role holds, by role id. */
+/** The permissions of each role, by role id. */
 export type Grants = Readonly<Record<string, readonly string[]>>
 
 export interface PermissionMatrixWords {
     permission: string
-    /** The picker's name when one role shows at a time. */
+    /** The name of the picker when only one role shows at a time. */
     role: string
     builtIn: string
     changed: string
@@ -57,7 +57,7 @@ export interface PermissionMatrixProps {
     roles: readonly MatrixRole[]
     groups: readonly MatrixGroup[]
     value: Grants
-    /** The grants as last saved; cells that differ from it are marked. */
+    /** The last saved grants. Cells that differ from them have a mark. */
     saved?: Grants
     onGrantChange?: (role: string, permission: string, granted: boolean) => void
     className?: string
@@ -71,14 +71,16 @@ interface MatrixLine {
 }
 
 /**
- * Roles against permissions as a grid of checkboxes, drawn by `DataTable`: a column per role, a
- * row per permission, the rows grouped by what they act on, each group's head counting what every
- * role holds of it and folding the group.
+ * Roles and permissions as a grid of checkboxes, which `DataTable` draws. There is a column for
+ * each role and a row for each permission. The rows are in groups by the kind of thing that they
+ * act on. The head of each group counts the permissions that every role has in it, and folds the
+ * group.
  *
- * A locked role is built in: its column is drawn with a lock and its boxes are read-only. Given
- * `saved`, a box that differs from it is marked as changed, so unsaved edits show where they are.
- * When the box is too narrow for every role's column, it shows one role at a time with a picker
- * above to choose which, so a phone reads one column instead of scrolling through all of them.
+ * A locked role is built in. Its column has a lock, and its checkboxes are read-only. With `saved`,
+ * a checkbox that differs from it has a mark, so that a person sees where the unsaved changes are.
+ * If the box is too narrow for all the columns, it shows one role at a time, with a picker above to
+ * choose the role. Thus on a phone, a person reads one column and does not scroll through all of
+ * them.
  */
 export function PermissionMatrix({ roles, groups, value, saved, onGrantChange, className, words: given }: PermissionMatrixProps) {
     const words = useWords(PERMISSION_MATRIX_PART, given)

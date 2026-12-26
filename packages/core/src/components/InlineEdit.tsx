@@ -26,50 +26,51 @@ export { INLINE_EDIT_PART, INLINE_EDIT_WORDS } from './InlineEdit.shared'
 
 export type { EditedValue, EditOption, EditorKind, EditValue, EditWords }
 
-/** The words an inline edit says, in English unless an app passes its own. */
+/** The words of an inline edit, in English unless an app gives its own. */
 export interface InlineEditWords extends EditWords {
-    /** What pressing the value does, said to a screen reader after it. */
+    /** What a press on the value does. A screen reader reads it after the value. */
     edit: string
-    /** Drawn for a value that is empty, unless `placeholder` says otherwise. */
+    /** The text for an empty value, unless `placeholder` gives a different one. */
     empty: string
 }
 
 export interface InlineEditProps<K extends EditorKind = 'text'> {
-    /** The value's name, which names the editor: Schedule, Retries, Owner. */
+    /** The value's name, such as Schedule, Retries or Owner. It also names the editor. */
     label: string
     /**
-     * Which control edits the value: a line of text (the default), several lines, a number, a date
-     * (`YYYY-MM-DD`), a time of day (`HH:mm`; the number, the date and the time null when emptied),
-     * or one of `options`.
+     * The control that edits the value. It edits one line of text (the default), more lines, a
+     * number, a date (`YYYY-MM-DD`), a time of day (`HH:mm`), or one of `options`. An empty number,
+     * date or time gives null.
      */
     editor?: K
-    /** The choices a `select` offers. */
+    /** The choices of a `select`. */
     options?: readonly EditOption[]
-    /** The value shown; given none, the part holds its own from `defaultValue` and keeps what saves. */
+    /** The shown value. Without it, the part keeps its own value from `defaultValue` and updates it after each successful save. */
     value?: EditedValue<K>
     defaultValue?: EditedValue<K>
     /**
-     * Saves a value. A promise holds the editor pending until it settles; a rejection keeps the
-     * editor open on the typed value, its message said by the mark at the editor's end.
+     * Saves a value. If it returns a promise, the editor is pending until the promise settles. If
+     * the promise rejects, the editor stays open with the typed value, and the mark at the editor's
+     * end shows the message.
      */
     onSave: (value: EditedValue<K>) => void | Promise<void>
-    /** Checks a value before it is saved: a message refuses it, as a rejection would. */
+    /** Checks a value before a save. A returned message refuses the value, as a rejection does. */
     validate?: (value: EditedValue<K>) => string | null | undefined
-    /** How the value is drawn at rest; its text, its figures or its option's label by default. */
+    /** Draws the value when nobody edits it. The default is its text, its number or the label of its option. */
     display?: (value: EditedValue<K>) => ReactNode
-    /** `field` (the default) a field's value in body text; `title` a page title in its type. */
+    /** `field`, the default, shows a field's value in body text. `title` shows a page title in the type of a title. */
     variant?: 'field' | 'title'
-    /** What leaving the editor does: saves what is typed (the default) or drops it. */
+    /** What happens when a person leaves the editor. `save`, the default, saves the typed value, and `cancel` discards it. */
     blur?: 'save' | 'cancel'
-    /** Shows the value read only, with no way to edit it. */
+    /** Makes the value read-only. */
     disabled?: boolean
-    /** Drawn for an empty value, and in an empty editor. */
+    /** The text for an empty value, and in an empty editor. */
     placeholder?: string
-    /** The day a date editor's calendar starts its weeks on: 1 for Monday (the default), 0 for Sunday. */
+    /** The first day of the week in a date editor's calendar: 1 for Monday (the default), 0 for Sunday. */
     weekStartsOn?: 0 | 1
     /**
-     * Opens with the editor showing, as a story draws a state still: `true`, or what is typed
-     * with a save running or refused.
+     * Starts with the editor open, for example for a static state in a story. Give `true`, or the
+     * typed text with a save that is running or refused.
      */
     defaultEditing?: boolean | { draft?: string; saving?: boolean; error?: string }
     words?: Partial<InlineEditWords>
@@ -77,23 +78,25 @@ export interface InlineEditProps<K extends EditorKind = 'text'> {
 }
 
 /**
- * A value shown as text that turns into an editor on a press, Enter or F2, and back once saved.
- * Enter saves a line of text, a number, a date, a time or a choice; a text of several lines keeps Enter for a new
- * line and saves on ⌘ or Ctrl with Enter or with its Save button. Escape drops what was typed, and
- * leaving the editor saves it (or drops it, with `blur="cancel"`). An unchanged value closes with
- * no save.
+ * A value shown as text that becomes an editor on a press, Enter or F2, and becomes text again
+ * after a save. Enter saves a line of text, a number, a date, a time or a choice. In a text of more
+ * than one line, Enter starts a new line, and ⌘ or Ctrl with Enter, or the Save button, saves.
+ * Escape discards the typed value. When a person leaves the editor, it saves the value, or discards
+ * it with `blur="cancel"`. An unchanged value closes without a save.
  *
- * The app's `onSave` runs the save: while its promise runs the editor holds the typed value with
- * a spinner, and a rejection keeps the editor open on it with a critical edge and the rejection's
- * message in the mark at its end, opened at once. Typing clears the refusal; leaving an unchanged
- * refused value does not save it again. A number, a date or a time is typed into `NumberField`,
- * `DateField` or `TimeField` drawn bare, the date with its calendar and the time with its list of
- * times; text none of them can read, or a value
- * `validate` refuses, is refused the same way before the app is asked.
+ * The app's `onSave` does the save. While its promise is pending, the editor shows the typed value
+ * with a spinner. If the promise rejects, the editor stays open with that value and a critical
+ * edge. The mark at its end opens immediately with the message. The refusal clears when the person
+ * types. If the person leaves a refused value unchanged, the editor does not save it again.
  *
- * `variant="field"` sizes the value and its editor alike, so nothing moves as it opens;
- * `variant="title"` draws both in a page title's type, for `PageHeader`'s `title`. A disabled
- * value is read only.
+ * A person types a number, a date or a time into a bare `NumberField`, `DateField` or `TimeField`.
+ * The date has its calendar, and the time has its list of times. The editor refuses text that these
+ * fields cannot read, and a value that `validate` refuses, in the same way, and does not call the
+ * app.
+ *
+ * `variant="field"` gives the value and its editor the same size, so nothing moves when it opens.
+ * `variant="title"` shows both in the type of a page title, for the `title` of `PageHeader`. A
+ * disabled value is read-only.
  */
 export function InlineEdit<K extends EditorKind = 'text'>(props: InlineEditProps<K>) {
     const { label, variant = 'field', blur = 'save', disabled = false, placeholder, defaultEditing = false, className } = props
@@ -276,14 +279,15 @@ export function InlineEdit<K extends EditorKind = 'text'>(props: InlineEditProps
 }
 
 export interface InlineValueProps {
-    /** The value, such as one the app works out rather than one a person sets. */
+    /** The value, such as one that the app calculates and that a person does not set. */
     children: ReactNode
     className?: string
 }
 
 /**
- * A value no one edits, drawn in the place and type an `InlineEdit` field draws its value at rest,
- * so it lines up with the editable rows around it, as in a `DescriptionList` of a record's settings.
+ * A value that nobody edits. It has the same place and type as the value in an `InlineEdit` field.
+ * Thus it aligns with the editable rows around it, as in a `DescriptionList` of a record's
+ * settings.
  */
 export function InlineValue({ children, className }: InlineValueProps) {
     return (

@@ -2,9 +2,9 @@ import type { MouseEvent, CSSProperties } from 'react'
 import type { DesktopWindow, DesktopShell } from './desktop'
 
 /**
- * What a press in the strip does its own job with, so it never moves the window. The library's
- * stylesheet opts the same list out of Electron's drag region; `data-window-no-drag` marks
- * anything else.
+ * The controls in the strip that use a press themselves, so that the press never moves the window.
+ * The stylesheet of the library excludes the same list from the drag region of Electron.
+ * `data-window-no-drag` marks any other element.
  */
 export const WINDOW_CONTROLS = [
     'a',
@@ -32,8 +32,9 @@ const CONTROLS = WINDOW_CONTROLS.join(', ')
 const PRIMARY = 0
 
 /**
- * What a press on `target` does to the window: `drag` or `zoom` (the second press of a double
- * click) when it lands in a `data-window-drag` strip outside its controls, nothing otherwise.
+ * The effect of a press on `target` on the window. There is an effect only when the press is in a
+ * `data-window-drag` strip and not on its controls. It is `drag`, or `zoom` for the second press of
+ * a double click.
  */
 export function windowPress({ button, detail, target }: { button: number; detail: number; target: unknown }): 'drag' | 'zoom' | undefined {
     if (button !== PRIMARY || !isElement(target)) return undefined
@@ -50,8 +51,9 @@ function isElement(target: unknown): target is Pick<Element, 'closest'> {
 }
 
 /**
- * The mouse-down handler a frame puts on its root, which every strip inside it is delegated to:
- * a press calls `onWindowDrag`, a double press `onWindowZoom`. Undefined when the app gave neither.
+ * The mouse-down handler for the root of a frame, which handles every strip inside it. A press
+ * calls `onWindowDrag`, and a double press calls `onWindowZoom`. It is undefined when the app gives
+ * neither.
  */
 export function windowPressHandler(desktop: DesktopWindow | undefined): ((event: MouseEvent) => void) | undefined {
     if (desktop?.onWindowDrag === undefined && desktop?.onWindowZoom === undefined) return undefined
@@ -62,20 +64,23 @@ export function windowPressHandler(desktop: DesktopWindow | undefined): ((event:
     }
 }
 
-/** Whether the frame leaves room for the window's own buttons: asked for, and not in full screen. */
+/**
+ * Whether the frame leaves space for the window's own buttons. It does when the app requests it,
+ * but not in full screen.
+ */
 export function hasTrafficLights(desktop: DesktopWindow | undefined, fullscreen = false): boolean {
     const lights = desktop?.trafficLights
     if (fullscreen || desktop?.fullscreen === true) return false
     return lights === true || (typeof lights === 'number' && lights > 0)
 }
 
-/** The style that sets the room for the window's buttons when the app gave it in pixels. */
+/** The style that sets the space for the window's buttons, when the app gives it in pixels. */
 export function trafficLightsStyle(desktop: DesktopWindow | undefined): CSSProperties | undefined {
     const lights = desktop?.trafficLights
     return typeof lights === 'number' && lights > 0 ? ({ '--spacing-traffic-lights': `${String(lights)}px` } as CSSProperties) : undefined
 }
 
-/** Which desktop shell a user agent and the window's globals describe, or undefined for a browser. */
+/** The desktop shell for a user agent and the globals of the window, or undefined for a browser. */
 export function desktopShellOf(userAgent: string, globals: object): DesktopShell | undefined {
     if ('__TAURI_INTERNALS__' in globals || '__TAURI__' in globals) return 'tauri'
     return /\belectron\//i.test(userAgent) ? 'electron' : undefined
@@ -87,7 +92,7 @@ export function desktopShell(): DesktopShell | undefined {
     return desktopShellOf(navigator.userAgent, window)
 }
 
-/** Whether this page runs in a desktop shell (Electron or Tauri) rather than a browser. */
+/** Whether this page runs in a desktop shell (Electron or Tauri) and not in a browser. */
 export function isDesktopShell(): boolean {
     return desktopShell() !== undefined
 }

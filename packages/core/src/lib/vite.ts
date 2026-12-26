@@ -1,11 +1,12 @@
 /// <reference types="node" />
 /**
- * A Vite plugin that gives an app the stylesheet of the parts it imports alone. Where the app imports
- * the core's `styles.css`, from its stylesheet or its code, it becomes `styles-base.css` and the list
- * of sources, `sources/<module>.css`, of every module of the library the app's code imports, and the
- * add-ons' `styles.css` go, their lists taking their place. The app's code is read from Vite's root,
- * from every file a relative import there reaches, and from every package it imports that depends on
- * the library.
+ * A Vite plugin that gives an app the stylesheet of only the parts that it imports. The app imports the
+ * core's `styles.css` from its stylesheet or its code. The plugin replaces it with `styles-base.css`
+ * and the list of sources, `sources/<module>.css`, of every library module that the app's code imports.
+ * It removes the `styles.css` of the add-ons, and their lists replace them.
+ *
+ * The plugin reads the app's code from the root of Vite, and from every file that a relative import
+ * there reaches. It also reads every imported package that depends on the library.
  *
  *   // vite.config.ts
  *   import tailwindcss from '@tailwindcss/vite'
@@ -18,7 +19,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path'
 import type { Plugin, ResolvedConfig } from 'vite'
 
 export interface SokkelStylesOptions {
-    /** The folders the app's code is read from; Vite's root when not given. A relative path is taken from the root. */
+    /** The folders with the code of the app. The default is the root of Vite. A relative path starts at the root. */
     dirs?: readonly string[]
 }
 
@@ -81,9 +82,10 @@ function drawsTheLibrary(dir: string): boolean {
 }
 
 /**
- * The library modules the code under `dirs` imports, as `<package>/<module>`, sorted: read from every
- * file there, every file their relative imports reach, and every package they import that depends on
- * the library itself, such as an app's own shared package. A file that cannot be read is passed over.
+ * The library modules that the code in `dirs` imports, as `<package>/<module>`, in sorted order. The
+ * function reads every file there, and every file that their relative imports reach. It also reads
+ * every imported package that itself depends on the library, such as an app's own shared package. It
+ * ignores a file that it cannot read.
  */
 export function importedModules(dirs: readonly string[], skip: ReadonlySet<string> = new Set()): string[] {
     const queue = dirs.flatMap((dir) => codeUnder(dir, OUTPUT, skip))
@@ -119,9 +121,9 @@ export function importedModules(dirs: readonly string[], skip: ReadonlySet<strin
 }
 
 /**
- * A stylesheet with the core's `styles.css` import replaced by `styles-base.css` and the `@import`s
- * in `lists`, and every add-on's `styles.css` import taken out; undefined, and left as it is, when it
- * does not import the core's `styles.css`.
+ * Changes a stylesheet that imports the core's `styles.css`. `styles-base.css` and the `@import`s in
+ * `lists` replace that import, and the `styles.css` import of every add-on is removed. If the
+ * stylesheet does not import the core's `styles.css`, the result is undefined and nothing changes.
  */
 export function leanStylesheet(css: string, lists: readonly string[]): string | undefined {
     if (![...css.matchAll(STYLES_IMPORT)].some(([, pkg]) => pkg === CORE)) return undefined
@@ -146,11 +148,13 @@ function writeChanged(file: string, text: string): void {
 }
 
 /**
- * The plugin: put it before `tailwindcss()` in `plugins`. In the dev server a change to the app's
- * code that adds or drops an import of the library, a new file's included, writes the stylesheet again.
- * There the lists go into a file of their own in Vite's cache folder, which the stylesheet imports:
- * Tailwind builds a stylesheet again only when a file it read changed on disk, not when a plugin
- * hands it other text, so the lists' file changing is what makes it draw a newly imported part.
+ * The plugin. Put it before `tailwindcss()` in `plugins`.
+ *
+ * In the dev server, a change in the app's code can add or remove an import of the library, also in a
+ * new file. The plugin then writes the stylesheet again. There, the lists go into a separate file in
+ * the cache folder of Vite, which the stylesheet imports. Tailwind builds a stylesheet again only when
+ * a file that it read changes on disk, and not when a plugin gives it other text. Thus the change of
+ * that file makes Tailwind draw a part that is imported for the first time.
  */
 export function sokkelStyles(options: SokkelStylesOptions = {}): Plugin {
     let config: ResolvedConfig | undefined

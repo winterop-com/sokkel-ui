@@ -3,16 +3,16 @@ import type { ExpressionSpecification } from 'maplibre-gl'
 import type { TrackAffiliation } from './TrackLayer'
 
 /**
- * The color an overlay on a map is drawn in: a track affiliation's, so a zone, a sensor's cover or a
- * link reads as the side it belongs to; `primary` for what belongs to the app itself, such as the
- * area it serves; or `plain` for what belongs to no side.
+ * The color of an overlay on a map. It is that of a track affiliation, so that a zone, a sensor's cover or a
+ * link shows the side that it belongs to. `primary` is for the things of the app itself, such as the area
+ * that it serves. `plain` is for the things that belong to no side.
  */
 export type MapTone = TrackAffiliation | 'primary' | 'plain'
 
-/** Every tone, in the order a legend lists them. */
+/** All tones, in the order of a legend. */
 export const MAP_TONES: readonly MapTone[] = ['friend', 'hostile', 'neutral', 'unknown', 'pending', 'primary', 'plain']
 
-/** The color each tone is drawn in: the affiliations' tokens, the primary token, and the muted foreground for plain. */
+/** The color of each tone: the tokens of the affiliations, the primary token, and the muted foreground for plain. */
 export const MAP_TONE_COLORS: Record<MapTone, string> = {
     friend: 'var(--track-friend)',
     hostile: 'var(--track-hostile)',
@@ -23,10 +23,10 @@ export const MAP_TONE_COLORS: Record<MapTone, string> = {
     plain: 'var(--muted-foreground)',
 }
 
-/** The feature property an overlay stores each feature's tone under. */
+/** The feature property that contains the tone of each feature. */
 export const TONE_PROPERTY = 'tone'
 
-/** A `match` on the tone property: each tone's color, plain for a tone it does not know. */
+/** A `match` expression on the tone property. It gives the color of each tone, and the plain color for an unknown tone. */
 export function toneColor(colors: Record<MapTone, string>): ExpressionSpecification {
     return [
         'match',
@@ -36,7 +36,7 @@ export function toneColor(colors: Record<MapTone, string>): ExpressionSpecificat
     ] as unknown as ExpressionSpecification
 }
 
-/** A tone as given, or plain for one it does not know. */
+/** The given tone, or plain for an unknown tone. */
 export function toneOf(tone: string | undefined): MapTone {
     return (MAP_TONES as readonly string[]).includes(tone ?? '') ? (tone as MapTone) : 'plain'
 }

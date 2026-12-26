@@ -48,16 +48,16 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
 
 export type SheetContentProps = SheetPrimitive.Popup.Props & {
     side?: 'top' | 'right' | 'bottom' | 'left'
-    /** How wide a side sheet opens on a wide window; on a phone `md` and `lg` take the whole width. */
+    /** The width of a side sheet on a wide window. On a phone, `md` and `lg` take the full width. */
     size?: 'sm' | 'md' | 'lg' | 'xl'
-    /** The parts sit against each other with no gap, for a header and a body that draw their own rule and padding. */
+    /** Removes the gap between the parts, for a header and a body that draw their own line and padding. */
     flush?: boolean
     showCloseButton?: boolean
-    /** The corner close's name; the sheet's `close` word without it. */
+    /** The name of the close button in the corner. The default is the sheet's word `close`. */
     closeLabel?: string
 }
 
-/** The words a sheet's corner close says. */
+/** The words of the close button in the corner of a sheet. */
 export interface SheetWords {
     close: string
 }

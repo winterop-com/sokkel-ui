@@ -1,12 +1,13 @@
 /**
- * A markdown text read into the tree `Markdown` draws, for a server or an app that reads a text
- * once and draws it, or reads it, many times: on the web with `Markdown`'s `tree`, and in any other
- * renderer that reads the same tree. It names no React and no DOM.
+ * Reads a markdown text into the tree that `Markdown` draws. It is for a server or an app that reads a
+ * text one time, and then draws or reads it many times. On the web, give the tree to `tree` of
+ * `Markdown`. Any other renderer that reads the same tree can also use it. The module does not use React
+ * or the DOM.
  *
- * The tree is mdast (CommonMark, GitHub-flavored markdown and math) with the nodes linked notes add:
- * `yaml` (the frontmatter, its `properties` read), `callout` and `calloutTitle`, `wikiLink`, `embed`,
- * `tag`, `highlight` and `part`. HTML comments are left out. sokkel-design's `markdown/` holds its
- * schema and the texts every reader of it must read the same.
+ * The tree is mdast (CommonMark, GitHub-flavored markdown and math) with nodes for linked notes: `yaml`
+ * (the frontmatter, with its `properties`), `callout` and `calloutTitle`, `wikiLink`, `embed`, `tag`,
+ * `highlight` and `part`. HTML comments are left out. The `markdown/` folder of sokkel-design holds the
+ * schema, and the texts that every reader of the tree must read in the same way.
  */
 
 import remarkMath from 'remark-math'
@@ -17,21 +18,25 @@ import { parseTree, type MarkdownNode, type MarkdownTree } from './markdown-pars
 export { splitFrontmatter } from './markdown-parse'
 export type { CalloutKind, MarkdownNode, MarkdownTree } from './markdown-parse'
 
-/** What `parseMarkdown` reads. Each is on by default. */
+/** The options of `parseMarkdown`. The syntax options are on by default. */
 export interface ParseMarkdownOptions {
-    /** LaTeX math as `math` and `inlineMath`; off, every `$` is a dollar. */
+    /** LaTeX math as `math` and `inlineMath`. When it is off, every `$` is a dollar. */
     math?: boolean
     /** `[[links]]` and `![[embeds]]`. */
     wikiLinks?: boolean
     /** `#tags`, with `wikiLinks`. */
     tags?: boolean
-    /** A frontmatter block at the top as a `yaml` node; off, it is read as markdown, a rule and a heading. */
+    /**
+     * A frontmatter block at the top as a `yaml` node. When it is off, the block is read as markdown: a
+     * rule and a heading.
+     */
     frontmatter?: boolean
-    /** The word a part's marker starts with: `part` by default, for `<!-- part:ID -->`. */
+    /** The word at the start of the marker for a part. The default is `part`, for `<!-- part:ID -->`. */
     partMarker?: string
     /**
-     * Keeps each node's place in the text (`position`), off by default: the nodes notes add too, a link,
-     * embed, tag or highlight on what was written for it. The words a link or embed shows have none.
+     * Keeps the place of each node in the text (`position`). Off by default. The nodes for notes (a
+     * link, embed, tag or highlight) also have the place of their own text. The words that a link or
+     * embed shows have no place.
      */
     positions?: boolean
 }
@@ -42,8 +47,9 @@ function asJson(value: unknown): unknown {
 }
 
 /**
- * A markdown text read into its tree. The frontmatter's YAML is read too: a mapping becomes the
- * `yaml` node's `properties`, as JSON values; YAML that does not read, or is not a mapping, has none.
+ * Reads a markdown text into its tree. It also reads the YAML of the frontmatter. A mapping becomes the
+ * `properties` of the `yaml` node, as JSON values. YAML that cannot be read, or is not a mapping, gives
+ * no `properties`.
  */
 export function parseMarkdown(text: string, options: ParseMarkdownOptions = {}): MarkdownTree {
     const math = options.math ?? true
@@ -70,7 +76,7 @@ export function parseMarkdown(text: string, options: ParseMarkdownOptions = {}):
     return tree
 }
 
-/** A tree's frontmatter: its YAML as written, and its properties when they read. */
+/** The frontmatter of a tree: its YAML as written, and its properties when the YAML can be read. */
 export function frontmatterOf(tree: MarkdownTree): { yaml: string; properties?: Record<string, unknown> } | undefined {
     const first: MarkdownNode | undefined = tree.children[0]
     if (first?.type !== 'yaml') return undefined

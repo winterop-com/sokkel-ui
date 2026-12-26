@@ -6,8 +6,8 @@ import { writeDay } from '../../lib/dates'
 import { writeCount } from '../../lib/numbers'
 
 /**
- * One thing on a calendar: a job's run, a meeting, a day away. A timed event runs from `start`
- * to `end`; an all-day event covers the days from `start` to `end`, both included.
+ * One item on a calendar: the run of a job, a meeting, a day away. A timed event goes from `start`
+ * to `end`. An all-day event covers the days from `start` to `end`, and includes both.
  */
 export interface CalendarEvent {
     id: string
@@ -15,17 +15,17 @@ export interface CalendarEvent {
     start: Date
     end: Date
     allDay?: boolean
-    /** The color of the calendar it belongs to. */
+    /** The color of the event's calendar. */
     color?: KindColor
-    /** A short line under the title: a host, a room. */
+    /** A short line below the title: a host, a room. */
     detail?: string
-    /** Drawn faded, as an event that was cancelled or skipped. */
+    /** Shows the event faded, for an event that was cancelled or skipped. */
     muted?: boolean
 }
 
 /**
- * A stretch of empty time pressed or dragged on a calendar, for a new event: a timed one's start and
- * end, or an all-day one's first and last day at their midnights.
+ * A length of empty time that the user presses or drags on a calendar, for a new event. A timed slot
+ * has a start and an end. An all-day slot has its first and last day, at their midnights.
  */
 export interface CalendarSlot {
     start: Date
@@ -33,19 +33,19 @@ export interface CalendarSlot {
     allDay: boolean
 }
 
-/** The working day, outside of which a week grid shades the hours. */
+/** The working day. A week grid shades the hours outside it. */
 export interface WorkingHours {
-    /** The hour the working day starts, as 8, or 8.5 for half past. */
+    /** The hour when the working day starts, such as 8, or 8.5 for half past eight. */
     start: number
-    /** The hour it ends. */
+    /** The hour when the working day ends. */
     end: number
-    /** The weekdays worked, 0 for Sunday; Monday to Friday without it. */
+    /** The working weekdays, with 0 for Sunday. The default is Monday to Friday. */
     days?: readonly number[]
 }
 
 const WORKDAYS: readonly number[] = [1, 2, 3, 4, 5]
 
-/** The stretches of a day outside the working hours, as hours from its midnight: the whole day when it is not worked. */
+/** The parts of a day outside the working hours, as hours from its midnight. This is the full day when it is not a working day. */
 export function offHours(day: Date, working: WorkingHours): [number, number][] {
     if (!(working.days ?? WORKDAYS).includes(day.getDay())) return [[0, 24]]
     const start = Math.min(Math.max(working.start, 0), 24)
@@ -59,8 +59,9 @@ export function offHours(day: Date, working: WorkingHours): [number, number][] {
 }
 
 /**
- * The stretch a press at minute `anchor` dragged to minute `at` covers, snapped to `step`: from the
- * anchor down to where the pointer is, or from there up to the anchor's step when dragged above it.
+ * The time range of a drag from minute `anchor` to minute `at`, snapped to `step`. It goes from the
+ * anchor down to the pointer. When the pointer is above the anchor, it goes from the pointer to the
+ * end of the anchor's step.
  */
 export function stretchOf(anchor: number, at: number, step: number): { from: number; to: number } {
     const day = 24 * 60
@@ -69,27 +70,27 @@ export function stretchOf(anchor: number, at: number, step: number): { from: num
     return end > start ? { from: start, to: end } : { from: Math.min(end, start), to: start + step }
 }
 
-/** A day's wall date at `minute` from its midnight; past the day's end, the next day's. */
+/** The wall date of a day at `minute` from its midnight. After the end of the day, it is the date of the next day. */
 export function atMinute(day: Date, minute: number): Date {
     return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minute)
 }
 
-/** A timed event placed in a day's column: which share of the width it takes, and where. */
+/** A timed event in the column of a day: its share of the width, and its place. */
 export interface PlacedEvent<E extends CalendarEvent = CalendarEvent> {
     event: E
-    /** Minutes from the day's midnight to the event's start and end, clipped to the day. */
+    /** Minutes from the midnight of the day to the start and end of the event, clipped to the day. */
     from: number
     to: number
-    /** The column it stands in, counted from 0, and how many columns its cluster splits into. */
+    /** The column of the event, counted from 0, and the number of columns in its cluster. */
     column: number
     columns: number
 }
 
 /**
- * The timed events that touch `day`, laid out to split the width where they overlap: events that
- * overlap, directly or through others, form a cluster, each event takes the first column free at
- * its start, and every event of a cluster shares the cluster's column count. An event shorter
- * than `minMinutes` is laid out as if it lasted that long, since that is how tall it is drawn.
+ * The timed events that touch `day`, with places that divide the width where they overlap. Events
+ * that overlap, directly or through others, form a cluster. Each event takes the first column that
+ * is free at its start, and all the events of a cluster have the same column count. An event shorter
+ * than `minMinutes` gets a place as if it had that length, because the grid draws it that tall.
  */
 export function layoutDay<E extends CalendarEvent>(events: readonly E[], day: Date, minMinutes = 30): PlacedEvent<E>[] {
     const dayStart = startOfDay(day)
@@ -131,15 +132,15 @@ export function layoutDay<E extends CalendarEvent>(events: readonly E[], day: Da
 }
 
 /**
- * The minute of its day a time stands at on the wall clock, which is where a day's grid draws it:
- * 10:00 is minute 600 on a day the clocks change too, though more or fewer real minutes have
- * passed since midnight.
+ * The minute of its day for a time on the wall clock. The grid of a day draws the time at this
+ * minute. Thus 10:00 is minute 600 also on a day when the clocks change, although more or fewer real
+ * minutes passed since midnight.
  */
 export function gridMinute(date: Date): number {
     return Math.round(date.getHours() * 60 + date.getMinutes() + (date.getSeconds() + date.getMilliseconds() / 1000) / 60)
 }
 
-/** An all-day event placed on a strip of days: its first day's index, how many days it spans, and its row. */
+/** An all-day event on a strip of days: the index of its first day, its number of days, and its row. */
 export interface PlacedSpan<E extends CalendarEvent = CalendarEvent> {
     event: E
     start: number
@@ -148,8 +149,8 @@ export interface PlacedSpan<E extends CalendarEvent = CalendarEvent> {
 }
 
 /**
- * The all-day events that touch `days`, each clipped to them and set in the first row where it
- * fits, longer ones first, so the strip is as short as it can be.
+ * The all-day events that touch `days`, each clipped to them. Each event takes the first row where
+ * it fits, with the longer events first. Thus the strip is as short as possible.
  */
 export function layoutSpans<E extends CalendarEvent>(events: readonly E[], days: readonly Date[]): PlacedSpan<E>[] {
     if (days.length === 0) return []
@@ -177,7 +178,7 @@ export function layoutSpans<E extends CalendarEvent>(events: readonly E[], days:
     return spans
 }
 
-/** The events on one day, all-day ones first, then by when they start. */
+/** The events on one day: all-day events first, then the others by start time. */
 export function eventsOn<E extends CalendarEvent>(events: readonly E[], day: Date): E[] {
     const dayStart = startOfDay(day)
     const dayEnd = endOfDay(day)
@@ -190,30 +191,30 @@ export function eventsOn<E extends CalendarEvent>(events: readonly E[], day: Dat
         .sort((a, b) => Number(b.allDay === true) - Number(a.allDay === true) || a.start.getTime() - b.start.getTime())
 }
 
-/** The days of the week that holds `day`. */
+/** The days of the week that contains `day`. */
 export function weekOf(day: Date, weekStartsOn: 0 | 1 = 1): Date[] {
     const start = startOfDay(addDays(day, -((day.getDay() - weekStartsOn + 7) % 7)))
     return Array.from({ length: 7 }, (_, index) => addDays(start, index))
 }
 
-/** The words every calendar view shares, with English defaults. */
+/** The words that all the calendar views share, with English defaults. */
 export interface CalendarWords {
     allDay: string
-    /** A time of day, as `09:30`. */
+    /** A time of day, such as `09:30`. */
     time: (date: Date) => string
-    /** An hour on the grid's gutter, given as a time on that hour, as `09:00`. */
+    /** An hour in the gutter of the grid, from a time on that hour, such as `09:00`. */
     hour: (date: Date) => string
-    /** A weekday's short name. */
+    /** The short name of a weekday. */
     weekday: (date: Date) => string
-    /** A day's number in its month. */
+    /** The number of a day in its month. */
     dayNumber: (date: Date) => string
-    /** The cue under the events a full day has no room for. */
+    /** The line below the events of a full day, for those that do not fit. */
     more: (count: number) => string
     now: string
     empty: string
-    /** Said once an event is moved or resized from the keyboard: where it now is. */
+    /** The announcement after a move or resize of an event from the keyboard: its new time. */
     changed: (title: string, start: Date, end: Date, allDay: boolean) => string
-    /** What an event that can be changed says of its keys. */
+    /** The text that names the keys of an event that the user can change. */
     changeKeys: string
 }
 

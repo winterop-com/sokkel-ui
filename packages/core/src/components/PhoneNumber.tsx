@@ -10,28 +10,31 @@ import { PHONE_NUMBER_PART, telHref } from './PhoneNumber.shared'
 
 export { PHONE_NUMBER_MESSAGES, PHONE_NUMBER_PART, PHONE_NUMBER_WORDS, telHref } from './PhoneNumber.shared'
 
-/** The words a phone number says. */
+/** The words of a phone number. */
 export interface PhoneNumberWords {
     /** The link's name for a screen reader: "Call +47 22 33 44 55". */
     call: (phone: string) => string
 }
 
 export interface PhoneNumberProps {
-    /** The number as it is written for a reader, such as `+47 22 33 44 55`; it is drawn as given. */
+    /** The number in the form that people read, such as `+47 22 33 44 55`. It shows as given. */
     value: string
-    /** Where a press goes; the number's `tel:` address by default, its separators taken out. */
+    /** The address of a press. The default is the number's `tel:` address, without its separators. */
     href?: string
-    /** Drawn as text without the link, such as for a number that cannot be called from here. */
+    /** Shows text without the link, such as for a number that a person cannot call from here. */
     plain?: boolean
     words?: Partial<PhoneNumberWords>
     className?: string
 }
 
 /**
- * A phone number as a value: written as given, in tabular figures and never broken across lines,
- * after a phone glyph, and a `tel:` link that calls it on a phone, named "Call" and the number for
- * a screen reader. On a phone its hit area is a finger tall, the line keeping its height. It is the value of a `DescriptionList`'s
- * fact, a table's cell or a card's line; `plain` draws it without the link.
+ * A phone number as a value, with a `tel:` link that calls the number on a phone. It shows as
+ * given, in tabular figures, never breaks across lines, and has a phone icon before it. For a
+ * screen reader, its name is "Call" and the number. On a phone, its hit area has the height of a
+ * touch target, and the line keeps its height.
+ *
+ * Use it as the value of a fact in a `DescriptionList`, a table's cell or a card's line. `plain`
+ * shows it without the link.
  */
 export function PhoneNumber({ value, href, plain = false, words: said, className }: PhoneNumberProps) {
     const words = useWords(PHONE_NUMBER_PART, said)

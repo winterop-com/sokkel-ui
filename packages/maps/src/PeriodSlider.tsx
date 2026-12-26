@@ -11,7 +11,7 @@ import { PERIOD_SLIDER_PART } from './PeriodSlider.shared'
 
 export { PERIOD_SLIDER_PART, PERIOD_SLIDER_WORDS } from './PeriodSlider.shared'
 
-/** One step of a period slider: what it answers with and what it is called. */
+/** One step of a period slider: its id and its label. */
 export interface Period {
     id: string
     label: string
@@ -25,22 +25,22 @@ export interface PeriodSliderWords {
 }
 
 export interface PeriodSliderProps {
-    /** What the periods are of, such as "Rainfall"; it names the slider for a screen reader. */
+    /** The subject of the periods, such as "Rainfall". It is the name of the slider for a screen reader. */
     label: string
     periods: readonly Period[]
-    /** The id of the period shown. */
+    /** The id of the current period. */
     value: string
     onValueChange: (id: string) => void
-    /** Milliseconds between steps while playing. */
+    /** The number of milliseconds between steps while it plays. */
     interval?: number
     words?: Partial<PeriodSliderWords>
     className?: string
 }
 
 /**
- * Steps through a fixed run of periods, such as the months of a year: a slider with one stop per
- * period, buttons for the period before and after, and a play button that advances one period at
- * a time and stops at the last.
+ * A slider through a fixed list of periods, such as the months of a year. The slider has one stop for each
+ * period. It has buttons for the period before and the period after, and a play button. Play moves forward
+ * one period at a time and stops at the last.
  */
 export function PeriodSlider({ label, periods, value, onValueChange, interval = 1200, words, className }: PeriodSliderProps) {
     const said = useWords(PERIOD_SLIDER_PART, words)

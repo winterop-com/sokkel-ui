@@ -1,7 +1,7 @@
 import type { WordsPart } from '../lib/words'
 import type { PageStateWords, ReadOutcome, PageStateTone } from './PageState'
 
-/** A page state's own words in English; a state with words of its own starts from these. */
+/** A page state's own words in English. A state that has its own words starts from these. */
 export const PAGE_STATE_WORDS: PageStateWords = {
     loading: 'Loading',
     refused: 'The server refused this read',
@@ -15,8 +15,9 @@ export const PAGE_STATE_WORDS: PageStateWords = {
 export const PAGE_STATE_PART: WordsPart<PageStateWords> = { id: 'pageState', words: PAGE_STATE_WORDS }
 
 /**
- * The heading over a failed read: a 404 is an absence and no answer is silence, not a refusal. In
- * the `warning` tone a refusal is said of a part of the page, not of the page.
+ * The heading over a failed read. A 404 means that there is no such thing, and no answer is not a
+ * refusal, so the two have their own headings. In the `warning` tone, the heading for a refusal is
+ * about a part of the page, not about the page.
  */
 export function pageStateHeading(
     outcome: ReadOutcome | null | undefined,

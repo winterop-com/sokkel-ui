@@ -14,25 +14,25 @@ import { ITEM_CARD_PART } from './ItemCard.shared'
 
 export { ITEM_CARD_PART, ITEM_CARD_WORDS } from './ItemCard.shared'
 
-/** A fact at a card's foot: what it is, and its value. */
+/** A fact at the foot of a card: its name and its value. */
 export interface CardFact {
     label: ReactNode
     value: ReactNode
 }
 
-/** The words an item card says. */
+/** The words of an item card. */
 export interface ItemCardWords {
     menu: string
 }
 
 export interface ItemCardProps {
-    /** The name; with none, the code is the title. */
+    /** The name. Without it, the code is the title. */
     title?: ReactNode
     code?: string
     description?: ReactNode
-    /** A glyph on a tile of its own before the title, saying what kind of thing the card is. */
+    /** An icon on its own tile before the title, which shows what kind of thing the card is. */
     icon?: ReactNode
-    /** Drawn edge to edge at the top: artwork, a preview. */
+    /** Content from edge to edge at the top, such as artwork or a preview. */
     media?: ReactNode
     status?: ReactNode
     facts?: readonly CardFact[]
@@ -40,25 +40,27 @@ export interface ItemCardProps {
     menu?: ReactNode
     href?: string
     onSelect?: () => void
-    /** Marks the chosen card when the cards are a set to choose from. */
+    /** Marks the chosen card in a set of cards to choose from. */
     selected?: boolean
-    /** How many lines the title may take before it is cut short. */
+    /** The maximum number of lines for the title. A longer title is cut short. */
     titleLines?: TitleLines
     className?: string
     words?: Partial<ItemCardWords>
 }
 
 /**
- * The card for one thing: a project, a job, an album, a plan. Its title is the thing's name, or its
- * code when it has none; the code is drawn once, in the code face, as `ItemHeading` draws it. An icon on a tile may lead the
- * title; a description, a status and facts at the foot follow, and media, such as artwork, may sit
- * on top. In a box of fixed height, such as a table's grid of cards, the media gives up height first.
+ * The card for one thing, such as a project, a job, an album or a plan. Its title is the thing's
+ * name, or its code when it has no name. The code shows only once, in the code face, as in
+ * `ItemHeading`. An icon on a tile can be before the title. A description, a status and facts at
+ * the foot come after it, and media, such as artwork, can be at the top. In a box of fixed height,
+ * such as a table's grid of cards, the media shrinks first.
  *
- * Given `href` or `onSelect` the whole card is one control, washing on hover and drawing the
- * focus outline when reached by keyboard; `selected` marks the chosen card of a set, as a plan
- * picker does. A `menu` sits at the head's right and stays its own control.
+ * With `href` or `onSelect`, the full card is one control. It has a tint on hover, and the focus
+ * outline when a person reaches it with the keyboard. `selected` marks the chosen card of a set, as
+ * in a plan picker. A `menu` is at the right of the head and stays a separate control.
  *
- * The title takes up to `titleLines` lines, two by default; one cut short shows its whole text on hover.
+ * The title takes up to `titleLines` lines, two by default. A title that is cut short shows its
+ * full text on hover.
  */
 export function ItemCard({
     title,

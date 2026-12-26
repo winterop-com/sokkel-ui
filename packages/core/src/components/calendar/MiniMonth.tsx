@@ -13,13 +13,13 @@ export { MINI_MONTH_MESSAGES, MINI_MONTH_PART, MINI_MONTH_WORDS } from './MiniMo
 export interface MiniMonthWords {
     previous: string
     next: string
-    /** The month's title over the grid. */
+    /** The title of the month above the grid. */
     title: (month: Date) => string
-    /** A weekday's one-letter name over its column. */
+    /** The one-letter name of a weekday, above its column. */
     weekday: (date: Date) => string
-    /** A day's number in its month. */
+    /** The number of a day in its month. */
     dayNumber: (date: Date) => string
-    /** A day's full name, for a screen reader. */
+    /** The full name of a day, for a screen reader. */
     day: (date: Date) => string
 }
 
@@ -30,9 +30,9 @@ export interface MiniMonthProps {
     value?: Date
     onValueChange?: (day: Date) => void
     now?: Date
-    /** The days in view in the main calendar, washed. */
+    /** The days in view in the main calendar. They have a light ground. */
     range?: { start: Date; end: Date }
-    /** Days that carry a dot. */
+    /** The days that have a dot. */
     marked?: readonly Date[]
     weekStartsOn?: 0 | 1
     className?: string
@@ -40,10 +40,10 @@ export interface MiniMonthProps {
 }
 
 /**
- * A small month for a calendar's sidebar: the month's title with back and forward, and its days
- * in whole weeks. Today wears the accent, the chosen day a ring, and the days in `range`, such as
- * the week in view, a faint wash. A day in `marked` carries a dot under its number, for a day with
- * events. Pressing a day chooses it.
+ * A small month for the sidebar of a calendar. It shows the title of the month with back and
+ * forward buttons, and the days in whole weeks. Today has the accent color, and the chosen day has
+ * a ring. The days in `range`, such as the week in view, have a light ground. A day in `marked` has
+ * a dot under its number, for a day with events. A press on a day chooses it.
  */
 export function MiniMonth({
     month,

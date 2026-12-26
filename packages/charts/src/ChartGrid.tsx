@@ -17,35 +17,42 @@ import { useBuilder } from './use-builder'
 
 export type ChartGridProps = ChartSpec & {
     kind: ChartKind
-    /** What the charts show, for a screen reader; each chart adds its label. */
+    /** What the charts show, for a screen reader. Each chart adds its own label. */
     label: string
-    /** The field whose labels each get a chart. */
+    /** The field that splits the rows into charts, one for each label. */
     facet: string
-    /** The facet's labels in this order first. */
+    /** The labels of the facet that come first, in this order. */
     facetOrder?: readonly string[]
-    /** The most charts side by side. */
+    /** The maximum number of charts side by side. */
     columns?: ComponentProps<typeof Columns>['count']
-    /** The narrowest a chart may get before the grid drops a column. */
+    /** The minimum width of a chart. Below it, the grid removes a column. */
     narrowest?: ComponentProps<typeof Columns>['min']
     hidden?: ReadonlySet<string>
     hovered?: string | null
-    /** A frame's export handle, left empty: a grid draws no one image, so its frame offers no Export. */
+    /** The export handle of a frame, which stays empty. A grid does not draw one image, so its frame has no Export. */
     handle?: Ref<ChartHandle | null>
-    /** Whether a frame draws the grid in its expanded window, as its state says; the grid draws the same either way. */
+    /**
+     * Whether the grid is in the expanded window of a frame, from the state of the frame. The grid
+     * looks the same in both places.
+     */
     windowed?: boolean
-    /** Each chart's size. */
+    /** The size of each chart. */
     chartClassName?: string
     className?: string
 }
 
 /**
- * Small multiples: the same chart once per label of `facet`, each drawn from that label's rows,
- * headed by the label and laid out in `Columns`. The charts share one scale, so a bar of the same
- * height is the same figure in each (each value axis by its place, a histogram's bins, a radar's and
- * a bullet chart's ends), and one set of colors and orders, so a series keeps its color
- * and a category its place in every chart and one legend serves them all. Inside a `ChartFrame`
- * with `fit`, pass the frame's state through and give the frame `chartLegend` for the same spec.
- * Keep `rows` stable between renders, as the charts are built again when they change.
+ * Small multiples: the same chart one time for each label of `facet`. Each chart draws the rows of
+ * its label, has the label as its heading, and has its place in `Columns`.
+ *
+ * The charts share one scale, so a bar of the same height is the same figure in each. They share
+ * each value axis by its place, the bins of a histogram, and the ends of a radar and a bullet chart.
+ * The charts also share the colors and the orders. Thus a series keeps its color and a category
+ * keeps its place in every chart, and one legend is correct for all.
+ *
+ * Inside a `ChartFrame` with `fit`, pass the state of the frame to the grid, and give the frame
+ * `chartLegend` for the same spec. Keep `rows` stable between renders, because the charts are built
+ * again when they change.
  */
 export function ChartGrid({
     kind,

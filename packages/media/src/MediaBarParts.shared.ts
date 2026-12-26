@@ -60,12 +60,12 @@ export const MEDIA_BAR_MESSAGES: WordMessages<MediaBarWords> = {
 
 type Look = Pick<SoundVisualizerProps, 'kind' | 'align' | 'middle'>
 
-/** The kind a `SoundVisualizer` in the slot draws, or nothing for any other node, whose kind cannot be picked. */
+/** The kind of a `SoundVisualizer`. It is undefined for any other node, because the user cannot choose the kind of that node. */
 export function kindOf(visualizer: ReactNode): SoundKind | undefined {
     return isSoundVisualizer(visualizer) ? (visualizer.props.kind ?? 'spectrum') : undefined
 }
 
-/** The slot drawn with `look`: a `SoundVisualizer` takes it, any other node is drawn as given. */
+/** The visualizer with `look`. A `SoundVisualizer` gets the look, and any other node does not change. */
 export function drawVisualizer(visualizer: ReactNode, look: Look): ReactNode {
     return isSoundVisualizer(visualizer) ? cloneElement(visualizer, look) : visualizer
 }

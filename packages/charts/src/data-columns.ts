@@ -2,15 +2,18 @@ import { formatNumber, labelOf, numberOf, type Row } from './data'
 import type { ChartKind } from './kinds'
 import { fieldsOf, unitAt, type ChartSpec } from './kinds/spec'
 
-/** One column of a chart's data view: a field of its rows, named as the chart names it. */
+/** One column of a chart's data view: a field of its rows, with the name that the chart uses. */
 export interface DataViewColumn {
     field: string
     header: string
-    /** A field of figures, aligned to the end and sorted as numbers. */
+    /** Whether the field holds figures. Its column aligns to the end and sorts as numbers. */
     numeric: boolean
-    /** Which `y` field's unit its figures take. */
+    /** The index of the `y` field that gives the unit of the figures. */
     unit: number
-    /** A field of `dataFields`, which the chart does not draw: written as it is, not in the chart's format and unit. */
+    /**
+     * Whether the field is from `dataFields`, which the chart does not draw. The view shows its value as it is, without
+     * the format and unit of the chart.
+     */
     plain?: boolean
 }
 
@@ -18,12 +21,15 @@ export interface DataViewColumn {
 const NUMERIC_X: readonly ChartKind[] = ['scatter', 'parallel', 'histogram']
 
 /**
- * The columns a chart's rows are shown in: the fields its spec reads, from the outermost in (the
- * grid's facet, a nesting path, `x`, `series`), then its figures (a candlestick's `ohlc` fields,
- * `y`, `value`, `history` and `points`), each once and headed by its name in `fieldNames`. A fan's bands stand around its `y`
- * in quantile order: the bands' lows from the outermost in, then `y`, then their highs from the
- * innermost out. The spec's `dataFields` follow. A spec that names no field shows every field of
- * its rows.
+ * The columns of a chart's data view. They are the fields that the spec reads, each one time, with the name from
+ * `fieldNames` as the head:
+ *
+ * - the outermost fields first: the facet of the grid, a nesting path, `x`, `series`
+ * - then the figures: the `ohlc` fields of a candlestick, `y`, `value`, `history` and `points`
+ * - then the `dataFields` of the spec
+ *
+ * The bands of a fan are around its `y` in the order of the quantiles. The low fields come first, from the outermost
+ * in, then `y`, then the high fields from the innermost out. A spec that names no field shows every field of its rows.
  */
 export function dataColumns(kind: ChartKind, spec: ChartSpec, facet?: string): DataViewColumn[] {
     const columns: DataViewColumn[] = []
@@ -55,8 +61,8 @@ export function dataColumns(kind: ChartKind, spec: ChartSpec, facet?: string): D
 }
 
 /**
- * A cell of the data view as the chart writes it: a figure in the spec's format and unit, `-` where
- * it is missing, a label or a field of `dataFields` as it is.
+ * A cell of the data view, as the chart writes it. A figure has the format and unit of the spec, and a missing figure
+ * is `—`. A label or a field of `dataFields` stays as it is.
  */
 export function dataCell(column: DataViewColumn, row: Row, spec: ChartSpec): string {
     const value = row[column.field]
@@ -70,12 +76,14 @@ export function dataCell(column: DataViewColumn, row: Row, spec: ChartSpec): str
 const WIDEST_LABEL = 14
 
 /**
- * The track of a data view's column, as wide as its longest cell or head: about 0.55rem a
- * character of the cells' type (the head's smaller type at 0.85 of that), with the cell's padding,
- * and wider where the frame has room. A column of labels, the pinned first one among them, stops
- * growing at 14rem. In rem, so head and rows share the track whatever their type, and as one
- * length, so the table counts it toward its least width and its pinned column holds as the rest
- * scroll.
+ * The track of a data view's column, as wide as its longest cell or head. It is wider when the frame has room.
+ *
+ * Each character counts as about 0.55rem in the type of the cells, and the smaller type of the head counts as 0.85 of
+ * that. The padding of the cell is added. A column of labels, which includes the pinned first column, does not grow
+ * above 14rem.
+ *
+ * The width is in rem, so the head and the rows share the track with any type size. It is one length, so the table
+ * counts it in its minimum width, and the pinned column stays in place while the others scroll.
  */
 export function dataTrack(column: DataViewColumn, spec: ChartSpec): string {
     let widest = Math.ceil(column.header.length * 0.85)

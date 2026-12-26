@@ -4,11 +4,14 @@ import type { LegendItem } from './ChartLegend'
 import type { ChartLegendSource } from './chart-legend'
 
 /**
- * The legend a `ChartFrame` shows for a chart of this spec: one entry per series in the color the
- * chart gives it, with its figures for the frame's table mode, or what the kind lists instead. It
- * names the legend and imports none: the frame loads that kind's legend, and the shaping it needs,
- * the first time it lists one, never another kind's and never a builder. Keep the spec stable
- * between renders, as for `Chart`. `chartLegendItems` gives the entries themselves.
+ * The legend of a `ChartFrame` for a chart of this spec. It has one entry for each series in the
+ * color of the chart, with the figures for the table mode of the frame. Some kinds list other
+ * entries.
+ *
+ * This function only names the legend and imports none. The frame loads the legend of that kind,
+ * with the data functions that it needs, the first time it lists one. It never loads the legend of
+ * another kind or a builder. Keep the spec stable between renders, as for `Chart`.
+ * `chartLegendItems` gives the entries themselves.
  */
 export function chartLegend(kind: ChartKind, spec: ChartSpec): ChartLegendSource {
     return { kind, spec }
@@ -17,7 +20,7 @@ export function chartLegend(kind: ChartKind, spec: ChartSpec): ChartLegendSource
 // Each kind's legend once loaded, so a frame that lists one already here lists it at once.
 export const loaded = new Map<ChartKind, KindLegend>()
 
-/** Fetches a kind's legend, and the registry that knows its file, the first time one of its kind is listed. */
+/** Loads the legend of a kind, and the registry that knows its file, the first time a legend of that kind is listed. */
 export async function load(kind: ChartKind): Promise<KindLegend> {
     const known = loaded.get(kind)
     if (known !== undefined) return known
@@ -26,7 +29,10 @@ export async function load(kind: ChartKind): Promise<KindLegend> {
     return legend
 }
 
-/** The entries of a chart's legend, once the kind's legend has loaded: for a test, or an app that lists them itself. */
+/**
+ * The entries of a chart's legend, after the legend of the kind loads. Use it in a test, or in an
+ * app that lists the entries itself.
+ */
 export async function chartLegendItems(kind: ChartKind, spec: ChartSpec): Promise<LegendItem[]> {
     return (await load(kind))(spec)
 }

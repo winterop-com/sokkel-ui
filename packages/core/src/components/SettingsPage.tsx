@@ -16,56 +16,58 @@ import { Button } from './ui/button'
 
 export { type Setting, type SettingsGroup, type SettingsSection, type SettingsWords } from './settings-parts'
 
-/** The words a settings page says: a settings dialog's, from the same messages, without its Close. */
+/** The words of a settings page. They are those of a settings dialog, from the same messages, without its Close. */
 export interface SettingsPageWords extends SettingsWords {
     back: string
 }
 
 export interface SettingsPageProps {
-    /** The sections under their group titles, as `SettingsDialog` takes them, so an app shows the same settings either way. */
+    /** The sections under the titles of their groups, as for `SettingsDialog`, so that an app can show the same settings in both. */
     groups: readonly SettingsGroup[]
-    /** The id of the chosen section. */
+    /** The id of the selected section. */
     active: string
     onActiveChange: (id: string) => void
     search: string
     onSearchChange: (search: string) => void
-    /** Which of the two a narrow page opens on: the list of sections, or the chosen section. */
+    /** What a narrow page shows first: the list of sections, or the selected section. */
     phoneStart?: 'list' | 'section'
-    /** The note at the start of the foot, in place of the words' `saved`. */
+    /** The note at the start of the foot, in place of `saved` from the words. */
     footer?: ReactNode
-    /** In the note's place: that the settings could not be kept, and why. */
+    /** The message that the app could not save the settings, and why. It shows in place of the note. */
     footError?: ReactNode
     /**
-     * Adds Reset to defaults at the start of the foot, which asks once more before it calls this. It
-     * is given the shown section's id when `resetScope` is `section`, and nothing when it is `all`.
-     * A section with `reset: false` shows none while it is the shown one, under a `section` reset.
+     * Adds Reset to defaults at the start of the foot, which asks the user to confirm before it calls
+     * this. The callback gets the id of the shown section when `resetScope` is `section`, and nothing
+     * when it is `all`. For a `section` reset, a section with `reset: false` does not show the
+     * button.
      */
     onReset?: (section?: string) => void
-    /** What Reset to defaults puts back: the shown section (the default) or every setting. */
+    /** What Reset to defaults resets: the shown section (the default) or every setting. */
     resetScope?: 'section' | 'all'
-    /** Adds Done at the foot's end, which closes the window the page fills. */
+    /** Adds Done at the end of the foot, which closes the window that the page fills. */
     onDone?: () => void
     /**
-     * A head with the title over the page, for a window of its own: the window is moved by it, and
-     * with `desktop.trafficLights` it leaves room for the window's own buttons.
+     * Adds a head with the title above the page, for a page in its own window. A drag on the head
+     * moves the window. With `desktop.trafficLights`, the head leaves space for the window's own
+     * buttons.
      */
     head?: boolean
-    /** The desktop window the page fills, as `Shell` takes it: how its head moves it, and its buttons. */
+    /** The desktop window that the page fills, as for `Shell`: how its head moves it, and its buttons. */
     desktop?: DesktopWindow
-    /** `card` (the default) gathers dense rows on a card; `ruled` draws a settings dialog's rows on the page itself. */
+    /** `card` (the default) puts dense rows together on a card. `ruled` puts the rows of a settings dialog on the page itself. */
     rows?: 'ruled' | 'card'
     className?: string
     words?: Partial<SettingsPageWords>
 }
 
 /**
- * An app's settings filling the room they are given, such as a window of their own: a settings
- * dialog's sections, search, rows and reset with no box and no backdrop, as a dialog that fills a
- * small window is a box in a box. Give it a box with a height, such as the window.
+ * The settings of an app that fill their space, such as a separate window. It has the sections,
+ * search, rows and reset of a settings dialog, but no box and no backdrop. A dialog that fills a
+ * small window would be a box in a box. Put the page in a box with a height, such as the window.
  *
- * The rows are dense and gathered on a card, and follow the density; `rows` `ruled` gives them as the
- * dialog has them. Under 560 pixels of its own width, whatever the window's, the page shows the list
- * of sections or one section, with Back in its head.
+ * The rows are dense and together on a card, and they follow the density. With `rows` `ruled`, they
+ * are as in the dialog. If the page itself is narrower than 560 pixels, it shows the list of sections
+ * or one section, with Back in its head. The width of the window has no effect on this.
  */
 export function SettingsPage({
     groups,

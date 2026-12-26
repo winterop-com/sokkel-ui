@@ -10,37 +10,40 @@ import { composing, type ComposingPress } from './keys'
 import { localeNumber, type NumberFormat } from './numbers'
 import type { WordsPart } from './words'
 
-/** Which control edits a value: a line of text, several lines, a number, a date, a time of day, or one of a list. */
+/**
+ * The control that edits a value: one line of text, several lines, a number, a date, a time of day,
+ * or a choice from a list.
+ */
 export type EditorKind = 'text' | 'multiline' | 'number' | 'date' | 'time' | 'select'
 
-/** One choice a select editor offers. */
+/** One choice in a select editor. */
 export interface EditOption {
     value: string
-    /** Said in the list and in place of the value; the value itself when absent. */
+    /** The text in the list and in place of the value. The default is the value itself. */
     label?: string
 }
 
-/** A value an editor edits: text, a number, or null for none. */
+/** A value for an editor: text, a number, or null for no value. */
 export type EditValue = string | number | null
 
 /**
- * The value an editor of a kind gives: a number from `number`, a day (`YYYY-MM-DD`) from `date` and
- * a time of day (`HH:mm`) from `time`, each null for none; text from the rest.
+ * The value from an editor of each kind. It is a number from `number`, a day (`YYYY-MM-DD`) from
+ * `date` and a time of day (`HH:mm`) from `time`, each null for no value. It is text from the others.
  */
 export type EditedValue<K extends EditorKind> = K extends 'number' ? number | null : K extends 'date' | 'time' ? string | null : string
 
 /**
- * The words an editor says, in English unless an app passes its own; what a refusal's mark says
- * before its message is the mark's own English unless given.
+ * The words of an editor, in English unless an app gives its own. The words before the message of a
+ * refusal are those of the issue mark, also in English by default.
  */
 export interface EditWords extends Partial<IssueWords> {
-    /** The spinner's name while a save runs. */
+    /** The name of the spinner during a save. */
     saving: string
-    /** What a refused save says when the app's error carries no message. */
+    /** The text for a refused save when the error of the app has no message. */
     failed: string
-    /** What a number editor says of text that is not a number. */
+    /** The text of a number editor for input that is not a number. */
     notNumber: string
-    /** The multi-line editor's buttons. */
+    /** The buttons of the editor with several lines. */
     save: string
     cancel: string
 }
@@ -192,7 +195,7 @@ export function editCycle(state: EditState, action: EditAction): EditState {
     }
 }
 
-/** A cell by its row's key and its column's id. */
+/** A cell by the key of its row and the id of its column. */
 export interface CellAt {
     row: string
     column: string

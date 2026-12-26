@@ -8,27 +8,28 @@ export interface SourceSheetProps {
     onOpenChange: (open: boolean) => void
     title: ReactNode
     description?: ReactNode
-    /** The source: an object is written as indented JSON. */
+    /** The source. An object shows as indented JSON. */
     value: string | object
     language?: string
-    /** The width in pixels, held from outside with `onSizeChange`. */
+    /** The width in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the left edge drags to resize the sheet. */
+    /** Whether a person can drag the left edge to resize the sheet. */
     resizable?: boolean
     minSize?: number
-    /** The widest a drag takes the sheet; most of the window when not given. */
+    /** The maximum width of the sheet in a drag. The default is most of the window. */
     maxSize?: number
-    /** The width the sheet opens at and a double click on the edge returns to. */
+    /** The width of the sheet when it opens. A double click on the edge returns to it. */
     defaultSize?: number
     words?: Partial<DetailSheetWords>
 }
 
 /**
- * A record's source in a sheet from the right: what the server holds for it, highlighted, with a
- * copy button. A screen opens it from a "View source" action so the raw form is one press away
- * without taking the page. It is a `DetailSheet` whose body is the source, and resizes as one does:
- * its left edge drags, it holds its width from `defaultSize`, and `resizable={false}` turns that off.
+ * The source of a record in a sheet from the right. It shows what the server has for the record,
+ * highlighted, with a copy button. A screen opens it from a "View source" action. The user can then
+ * see the raw form with one press and stay on the page. It is a `DetailSheet` with the source as its
+ * body, and it resizes in the same way. A drag on its left edge changes the width, which starts at
+ * `defaultSize`, and `resizable={false}` makes it fixed.
  */
 export function SourceSheet({
     open,

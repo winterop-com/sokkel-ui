@@ -5,36 +5,36 @@ import { useEffect, useState, type RefObject } from 'react'
 export { bufferAhead, formatBitrate, formatResolution, readVideoStats } from './video-stats.shared'
 
 /**
- * One reading of how a video is playing, for a stats overlay: what the element knows (the picture's
- * size, what is buffered, the frames), with what the source's engine knows beside it (the link's
- * bandwidth, the rendition playing). A fact nobody can tell is null, never a zero, which would
- * read as a measurement.
+ * One reading of the playback of a video, for a stats overlay. It has the information of the
+ * element: the picture's size, the buffer and the frames. It also has that of the source's engine:
+ * the bandwidth and the current rendition. An unknown value is null, never zero, because a zero
+ * looks like a measurement.
  */
 export interface VideoStats {
     /** The picture's size as decoded, or null before the first frame. */
     resolution: { width: number; height: number } | null
-    /** The bitrate the playing rendition declares, in bits per second. */
+    /** The bitrate that the current rendition declares, in bits per second. */
     bitrate: number | null
     /** The engine's estimate of the link's bandwidth, in bits per second. */
     bandwidth: number | null
-    /** Seconds buffered past the playhead. */
+    /** The seconds in the buffer after the playhead. */
     bufferAhead: number
-    /** Frames the browser dropped, and of how many it has shown, where it counts them. */
+    /** The number of frames that the browser dropped, and the number that it has shown, if the browser counts them. */
     droppedFrames: number | null
     totalFrames: number | null
-    /** The rendition playing, counting from 0, and how many there are, where an engine picks among them. */
+    /** The current rendition, counted from 0, and the number of renditions, if an engine selects one of them. */
     level: number | null
     levels: number | null
-    /** What plays the media: an engine's name, `native` where the browser plays it itself, or null for a plain file. */
+    /** What plays the media: the name of an engine, `native` when the browser plays it itself, or null for a plain file. */
     engine: string | null
-    /** Whether the media is live, with no end yet, where the engine says. */
+    /** Whether the media is live, with no end yet, if the engine gives this information. */
     live: boolean | null
     playing: boolean
-    /** `HTMLMediaElement.readyState`: 0 has nothing, 4 enough to play through. */
+    /** `HTMLMediaElement.readyState`: 0 is no data, and 4 is sufficient data to play to the end. */
     readyState: number
 }
 
-/** A video element as far as a reading looks at it. */
+/** The properties of a video element that a reading uses. */
 export interface StatsElement {
     currentTime: number
     paused: boolean
@@ -46,21 +46,22 @@ export interface StatsElement {
     getVideoPlaybackQuality?: () => { droppedVideoFrames: number; totalVideoFrames: number }
 }
 
-/** What reads a player's stats: its handle, through `ref`. */
+/** The object that reads the stats of a player: its handle, through `ref`. */
 export interface StatsReader {
     stats: () => VideoStats | null
 }
 
 export interface UseVideoStatsOptions {
-    /** How often to read, in milliseconds. */
+    /** The time between two readings, in milliseconds. */
     interval?: number
-    /** Whether to read at all: off, as while the overlay is closed, nothing runs. */
+    /** Whether to read the stats. When it is off, for example while the overlay is closed, nothing runs. */
     enabled?: boolean
 }
 
 /**
- * Reads a `VideoPlayer`'s stats through its handle every `interval` while `enabled`, for an overlay
- * the app shows and hides: null until the first reading, and again once turned off.
+ * Reads the stats of a `VideoPlayer` through its handle at every `interval` while `enabled`, for an
+ * overlay that the app shows and hides. The result is null until the first reading, and again after
+ * it is turned off.
  */
 export function useVideoStats(
     player: RefObject<StatsReader | null>,

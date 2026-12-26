@@ -14,7 +14,7 @@ export function text(node: ReactNode): string {
     return ''
 }
 
-/** The id a heading is given under `anchors`: its text lowercased, spaces as dashes, punctuation dropped. */
+/** The id of a heading with `anchors`. It is the heading's text in lowercase, with dashes for spaces and no punctuation. */
 export function headingId(text: string): string {
     return text
         .toLowerCase()
@@ -162,10 +162,11 @@ function headingWords(headings: readonly ScannedHeading[], definitions: readonly
 }
 
 /**
- * The headings of a markdown text, or of its tree, at the given levels, in order, outside code and
- * frontmatter: written with `#` or underlined with `===` or `---`. Each has the words it shows and the
- * id `anchors` gives it, a repeated heading numbered after the first. A text is read as `Markdown` reads
- * it with `links`, so a `[[link]]` in a heading is the words it shows.
+ * The headings of a markdown text, or of its tree, at the given levels, in order. It finds headings
+ * with `#` and headings underlined with `===` or `---`, but none in code and frontmatter. Each has
+ * its shown words and the id that `anchors` gives it. A repeated heading gets a number after the
+ * first one. The function reads a text as `Markdown` does with `links`, so a `[[link]]` in a
+ * heading becomes the words that it shows.
  */
 export function markdownHeadings(content: string | MarkdownTree, levels: readonly number[] = [2, 3]): MarkdownHeading[] {
     const unique = uniqueIds()
@@ -189,10 +190,11 @@ export function markdownHeadings(content: string | MarkdownTree, levels: readonl
 }
 
 /**
- * The text under one heading of a markdown text, named by its words or by the id `anchors` gives it
- * (`-1` and on for a repeated one): the heading and what follows, up to the next heading at its level
- * or above, outside code and frontmatter. Undefined when no heading has that name. For a
- * `![[Note#Heading]]` embed drawn by `links.embed`.
+ * The text under one heading of a markdown text. Name the heading by its words or by the id that
+ * `anchors` gives it (`-1` and higher for a repeated one). The result has the heading and the text
+ * after it, up to the next heading at its level or above. It ignores headings in code and
+ * frontmatter. The result is undefined when no heading has that name. Use it for a
+ * `![[Note#Heading]]` embed that `links.embed` draws.
  */
 export function markdownSection(content: string, heading: string): string | undefined {
     const { lines, headings, definitions } = scanHeadings(content)
@@ -264,9 +266,10 @@ let html: Promise<HtmlEngine> | undefined
 let htmlReady: HtmlEngine | undefined
 
 /**
- * Loads what `allowHtml` reads raw HTML with (rehype-raw and rehype-sanitize), once, and resolves
- * when it is ready. A text with `allowHtml` loads it itself and draws its words without the tags
- * until then; an app that knows such a text is coming can call it ahead, so it draws whole at once.
+ * Loads the tools that read raw HTML for `allowHtml` (rehype-raw and rehype-sanitize), once, and
+ * resolves when they are ready. A text with `allowHtml` loads them itself, and until then it shows
+ * its words without the tags. If an app knows that such a text is coming, it can call this first,
+ * so that the text shows correctly at once.
  */
 export function loadHtml(): Promise<void> {
     html ??= import('../lib/markdown-html').then(

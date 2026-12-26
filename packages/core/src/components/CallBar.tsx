@@ -30,16 +30,16 @@ import { CALL_BAR_PART, CALL_BAR_SHORTCUTS } from './CallBar.shared'
 
 export { CALL_BAR_PART, CALL_BAR_SHORTCUTS, CALL_BAR_WORDS } from './CallBar.shared'
 
-/** One input or output a call can use: a microphone, a camera, a speaker. */
+/** One input or output that a call can use: a microphone, a camera, a speaker. */
 export interface CallDevice {
     id: string
     label: string
 }
 
-/** A list of devices of one kind under its heading, the chosen one checked: the microphones, or the speakers. */
+/** A list of devices of one kind below its heading, such as the microphones or the speakers. The chosen device has a check. */
 export interface CallDeviceList {
     id: string
-    /** The list's heading in the menu, such as Microphone or Speaker. */
+    /** The heading of the list in the menu, such as Microphone or Speaker. */
     label: string
     devices: readonly CallDevice[]
     /** The id of the device in use. */
@@ -47,39 +47,39 @@ export interface CallDeviceList {
     onSelect: (id: string) => void
 }
 
-/** A row the app adds to the bar's more menu: captions, a layout, settings. */
+/** A row that the app adds to the more menu of the bar: captions, a layout, settings. */
 export interface CallBarItem {
     id: string
     label: string
     icon?: ReactNode
     onSelect: () => void
-    /** On or off, for a row that toggles, drawn with a check. */
+    /** On or off, for a row that toggles. The row shows a check for on. */
     checked?: boolean
     disabled?: boolean
 }
 
-/** The bar's menus and its reactions, one open at a time. */
+/** The menus of the bar and its reactions. Only one is open at a time. */
 export type CallBarMenu = 'microphone' | 'camera' | 'reactions' | 'more'
 
-/** The keys that turn the microphone and the camera on and off; `false` leaves one unbound. */
+/** The keys that turn the microphone and the camera on and off. `false` binds no key. */
 export interface CallBarShortcuts {
     microphone?: KeyChord | false
     camera?: KeyChord | false
 }
 
-/** The words a call bar says. */
+/** The words of a call bar. */
 export interface CallBarWords {
-    /** The bar's name. */
+    /** The name of the bar. */
     label: string
     mute: string
     unmute: string
-    /** The name of the microphone's chevron, which opens its devices. */
+    /** The name of the chevron of the microphone, which opens its devices. */
     microphoneDevices: string
     cameraOff: string
     cameraOn: string
-    /** The name of the camera's chevron, which opens its devices. */
+    /** The name of the chevron of the camera, which opens its devices. */
     cameraDevices: string
-    /** The microphone's and the camera's rows in the more menu, which open their devices, in a narrow room. */
+    /** The rows of the microphone and the camera in the more menu, in a narrow space. They open their devices. */
     microphone: string
     camera: string
     share: string
@@ -87,53 +87,59 @@ export interface CallBarWords {
     raiseHand: string
     more: string
     leave: string
-    /** The shortcuts dialog's heading for the bar's keys. */
+    /** The heading of the bar's keys in the shortcuts dialog. */
     shortcutGroup: string
-    /** The shortcuts dialog's rows for the bar's keys. */
+    /** The rows of the bar's keys in the shortcuts dialog. */
     shortcutMicrophone: string
     shortcutCamera: string
-    /** The reaction bar's words. */
+    /** The words of the reaction bar. */
     reactionBar: Partial<ReactionBarWords>
 }
 
 export interface CallBarProps {
-    /** Whether the microphone is muted, drawn in the critical tone. */
+    /** Whether the microphone is muted. The button is then in the critical tone. */
     muted?: boolean
-    /** Offers the microphone button, called with the state a press asks for. */
+    /** Adds the microphone button. Called with the new state on a press. */
     onMutedChange?: (muted: boolean) => void
-    /** The microphone's devices (microphones, speakers), offered from the chevron beside it. */
+    /** The devices of the microphone (microphones, speakers), in the menu of the chevron beside it. */
     microphones?: readonly CallDeviceList[]
-    /** Whether the camera is off, drawn in the critical tone. */
+    /** Whether the camera is off. The button is then in the critical tone. */
     cameraOff?: boolean
-    /** Offers the camera button, called with the state a press asks for. */
+    /** Adds the camera button. Called with the new state on a press. */
     onCameraOffChange?: (off: boolean) => void
-    /** The camera's devices, offered from the chevron beside it. */
+    /** The devices of the camera, in the menu of the chevron beside it. */
     cameras?: readonly CallDeviceList[]
-    /** Whether the screen is being shared, drawn pressed. */
+    /** Whether the user shares the screen. The button then shows as pressed. */
     sharing?: boolean
-    /** Offers the share button. */
+    /** Adds the share button. */
     onSharingChange?: (sharing: boolean) => void
-    /** Offers the reactions toggle, which stands the reaction bar over the bar; called with the emoji given and its name. */
+    /** Adds the reactions toggle, which shows the reaction bar above this bar. Called with the chosen emoji and its name. */
     onReact?: (emoji: string, name: string) => void
-    /** The quick reactions, `QUICK_REACTIONS` by default. */
+    /** The quick reactions. The default is `QUICK_REACTIONS`. */
     reactions?: readonly (string | QuickReaction)[]
-    /** The reaction bar's full list's options: recent emoji, skin tone. */
+    /** The options of the full list in the reaction bar: recent emoji, skin tone. */
     reactionPicker?: ReactionPickerOptions
-    /** Whether a hand is raised, drawn pressed. */
+    /** Whether the user's hand is raised. The button then shows as pressed. */
     handRaised?: boolean
-    /** Offers the raise-hand button. */
+    /** Adds the raise-hand button. */
     onHandRaisedChange?: (raised: boolean) => void
-    /** The app's rows in the more menu: captions, a layout, settings. */
+    /** The rows of the app in the more menu: captions, a layout, settings. */
     more?: readonly CallBarItem[]
-    /** Offers the leave button. */
+    /** Adds the leave button. */
     onLeave?: () => void
-    /** Which menu is open, when the app holds it. */
+    /** Which menu is open, when the app controls it. */
     openMenu?: CallBarMenu | null
     defaultOpenMenu?: CallBarMenu | null
     onOpenMenuChange?: (menu: CallBarMenu | null) => void
-    /** `floating` is a round bar on a popup's ground over the call's picture; `docked` a strip across its foot. */
+    /**
+     * `floating` is a round bar with the ground of a popup, on top of the picture of the call.
+     * `docked` is a strip across the bottom of the picture.
+     */
     placement?: 'floating' | 'docked'
-    /** Binds the microphone's and the camera's keys while the bar is mounted: `true` for `CALL_BAR_SHORTCUTS`, or the app's own. */
+    /**
+     * Binds the keys of the microphone and the camera while the bar is mounted. `true` uses
+     * `CALL_BAR_SHORTCUTS`, and an object gives the app's own keys.
+     */
     shortcuts?: boolean | CallBarShortcuts
     className?: string
     words?: Partial<CallBarWords>
@@ -207,18 +213,27 @@ function DeviceGroups({ lists }: { lists: readonly CallDeviceList[] }) {
 }
 
 /**
- * The controls of a video or audio call, as a round bar floating over the call's picture or docked
- * across its foot: the microphone and the camera, each with a chevron opening the app's list of
- * devices with the chosen one checked; sharing the screen; reactions, a toggle that stands the
- * `ReactionBar` over the bar; raising a hand; more, the app's own rows; and leave. A muted
- * microphone and a camera turned off are drawn in the critical tone; sharing, a raised hand and
- * open reactions are drawn pressed. Each control is offered when its handler is given.
+ * The controls of a video or audio call. The bar is round and floats on top of the call's picture,
+ * or is docked across its bottom. Each control shows only with its handler:
  *
- * Every control is round, and a finger square below `md`. The arrows move between the bar's
- * buttons, stopping at its first and last; `shortcuts` binds ⌘D and ⌘E (Ctrl elsewhere) for the
- * microphone and the camera, said in their tooltips and the shortcuts dialog. The bar measures its
- * room: under 36rem the share and hand buttons move into more, and under 26rem the device lists
- * follow as submenus there, so it never widens the page.
+ * - the microphone and the camera, each with a chevron that opens the app's list of devices, with a
+ *   check on the chosen one
+ * - the share button for the screen
+ * - the reactions, a toggle that shows the `ReactionBar` above the bar
+ * - the raise-hand button
+ * - more, with the app's own rows
+ * - leave
+ *
+ * A muted microphone and a camera that is off are in the critical tone. A shared screen, a raised
+ * hand and open reactions show as pressed.
+ *
+ * Every control is round, and large enough for a finger below `md`. The arrows move between the
+ * buttons of the bar, and stop at the first and the last. `shortcuts` binds ⌘D and ⌘E (Ctrl on
+ * other systems) for the microphone and the camera. Their tooltips and the shortcuts dialog show
+ * the keys.
+ *
+ * The bar measures its space. Under 36rem, the share and hand buttons move into more. Under 26rem,
+ * the device lists also move there, as submenus. Thus the bar never makes the page wider.
  */
 export function CallBar({
     muted = false,

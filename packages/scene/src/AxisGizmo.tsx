@@ -44,17 +44,17 @@ const INK: Record<'x' | 'y' | 'z', { fill: string; stroke: string }> = {
 const noSource = () => () => {}
 
 export interface AxisGizmoProps {
-    /** The view shown under the gizmo. Inside a `SceneCanvas` and without it, the canvas's view. */
+    /** The view with its name below the gizmo. In a `SceneCanvas`, the default is the view of the canvas. */
     view?: SceneView
     defaultView?: SceneView
-    /** Hears the view an axis was pressed for. */
+    /** Called with the view of an axis on a press. */
     onViewChange?: (view: SceneView) => void
     /**
-     * The camera's turn, `[x, y, z, w]`, which turns the axes. Inside a `SceneCanvas` and without it,
-     * the canvas's camera; elsewhere the turn of `view`.
+     * The turn of the camera, `[x, y, z, w]`, which turns the axes. In a `SceneCanvas`, the default is that
+     * of the camera of the canvas. In other places, it is the turn of `view`.
      */
     orientation?: Orientation
-    /** Hides the view's name under the gizmo. */
+    /** Hides the name of the view below the gizmo. */
     hideLabel?: boolean
     size?: 'sm' | 'md'
     className?: string
@@ -62,12 +62,14 @@ export interface AxisGizmoProps {
 }
 
 /**
- * The axes of a 3D viewport, turned as its camera is: X, Y and Z in their axis colors with their
- * letters, the opposite ends faint, the nearer drawn over the farther, on a round face. Pressing an
- * end, or Enter or Space on it, looks down that axis (Right, Left, Top, Bottom, Front, Back), and the
- * view's name stands under the gizmo, Perspective while the camera is off the axes. Inside a `SceneCanvas`
- * it follows the canvas's camera and turns it; elsewhere it holds the view itself from `defaultView`
- * (persp), or follows `view`.
+ * The axes of a 3D viewport, turned as its camera. X, Y and Z are in their axis colors with their letters, on
+ * a round face. The opposite ends are faint, and the nearer ends cover the farther ends.
+ *
+ * A press on an end, or Enter or Space on it, turns the view to that axis (Right, Left, Top, Bottom, Front,
+ * Back). The name of the view is below the gizmo, and is Perspective while the camera is not on an axis.
+ *
+ * In a `SceneCanvas`, the gizmo follows the camera of the canvas and turns it. In other places, it controls
+ * the view itself and starts with `defaultView` (persp), or follows `view`.
  */
 export function AxisGizmo({
     view,

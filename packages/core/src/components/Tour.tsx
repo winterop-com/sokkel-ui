@@ -11,20 +11,23 @@ import { SPOTLIGHT_PAD, TOUR_PART, spotlightHole } from './Tour.shared'
 
 export { SPOTLIGHT_PAD, TOUR_MESSAGES, TOUR_PART, TOUR_WORDS, spotlightHole } from './Tour.shared'
 
-/** One stop of a tour: the part of the page it points at, and what it says about it. */
+/** One step of a tour: the part of the page that it shows, and the text about it. */
 export interface TourStep {
-    /** The element pointed at, found by this selector when the step opens; without one, the step stands in the middle of the page. */
+    /** The selector of the target element, which the tour finds when the step opens. Without it, the step is in the middle of the page. */
     target?: string
     title: string
     body: ReactNode
-    /** The side of the target the step's card opens on. */
+    /** The side of the target on which the card of the step opens. */
     side?: 'top' | 'bottom' | 'left' | 'right'
-    /** Lets the target take presses through the spotlight, for a step that asks a person to try it; the page around it never does. */
+    /**
+     * Lets the user press the target through the spotlight, for a step that asks a person to try
+     * it. The user can never press the page around it.
+     */
     interactive?: boolean
 }
 
 export interface TourWords {
-    /** Where the tour is, by the step and how many there are. */
+    /** The place in the tour, from the step and the number of steps. */
     progress: (step: number, steps: number) => string
     back: string
     next: string
@@ -34,11 +37,11 @@ export interface TourWords {
 
 export interface TourProps {
     steps: readonly TourStep[]
-    /** Whether the tour is showing. */
+    /** Whether the tour shows. */
     open: boolean
-    /** Called with false when the tour ends: done, skipped, or dismissed with Escape. */
+    /** Called with false when the tour ends: it is done, the user skips it, or the user presses Escape. */
     onOpenChange: (open: boolean) => void
-    /** The step shown, from 0, held from outside with `onStepChange`. */
+    /** The shown step, from 0, when the app controls it with `onStepChange`. */
     step?: number
     onStepChange?: (step: number) => void
     words?: Partial<TourWords>
@@ -75,13 +78,17 @@ function useTargetBox(selector: string | undefined, open: boolean): { element: E
 }
 
 /**
- * A guided tour of a page: one step at a time, each a card beside the part of the page it is about,
- * that part cut out of a dimmed page and ringed. A tour holds the page: a backdrop under the dim
- * takes every press outside the card, the target's too unless its step is `interactive`, and focus
- * stays in the card until the tour ends, then goes back where it was.
- * The card says where the tour is, its title and its words, and moves back and on; the last step's
- * button ends it, as Skip tour and Escape do. A step with no target, or one whose target is not on
- * the page, stands in the middle. The app keeps whether the tour has been seen.
+ * A guided tour of a page, one step at a time. Each step is a card beside the part of the page that
+ * it is about. The page is dim, except for that part, which has a ring.
+ *
+ * The user cannot use the page during a tour. A backdrop under the dim layer takes every press
+ * outside the card, also on the target unless its step is `interactive`. The focus stays in the
+ * card until the tour ends, and then returns to its earlier place.
+ *
+ * The card shows the place in the tour, its title and its text, and moves back and forward. The
+ * button of the last step ends the tour, and so do Skip tour and Escape. A step without a target,
+ * or with a target that is not on the page, is in the middle. The app stores whether the user saw
+ * the tour.
  */
 export function Tour({ steps, open, onOpenChange, step, onStepChange, words: given }: TourProps) {
     const words = useWords(TOUR_PART, given)

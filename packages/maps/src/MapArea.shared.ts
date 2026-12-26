@@ -16,7 +16,7 @@ export const MAP_AREA_WORDS: MapAreaWords = {
 /** Where a catalog holds an area tool's words. */
 export const MAP_AREA_PART: WordsPart<MapAreaWords> = { id: 'mapArea', words: MAP_AREA_WORDS }
 
-/** A handle on a drawn area: a box's corners and middle, a circle's middle and edge. */
+/** A handle on a drawn area: the corners and the middle of a box, or the center and the edge of a circle. */
 export type AreaHandle = 'northwest' | 'northeast' | 'southeast' | 'southwest' | 'move' | 'radius'
 
 /** How many steps a circle's outline takes. */
@@ -29,7 +29,7 @@ const boundsOf = (positions: readonly LngLat[]): Bounds => [
     Math.max(...positions.map((at) => at[1])),
 ]
 
-/** The box with two opposite corners, whichever two they are. */
+/** The box with two opposite corners, in any order. */
 export function boxArea(one: LngLat, other: LngLat): DrawnArea {
     const [west, east] = [Math.min(one[0], other[0]), Math.max(one[0], other[0])]
     const [south, north] = [Math.min(one[1], other[1]), Math.max(one[1], other[1])]
@@ -47,18 +47,21 @@ export function boxArea(one: LngLat, other: LngLat): DrawnArea {
     }
 }
 
-/** The circle round a center, `radius` meters across the ground to its edge, its outline closed. */
+/** The circle around a center, with a closed outline. `radius` is in meters on the ground, from the center to the edge. */
 export function circleArea(center: LngLat, radius: number): DrawnArea {
     const positions = arc(center, radius, 0, 360, CIRCLE_STEPS)
     return { shape: 'circle', bounds: boundsOf(positions), positions, center, radius }
 }
 
-/** An area of a shape from where a drag started to where it is: a box corner to corner, a circle from its center. */
+/**
+ * An area of a shape, from the start of a drag to its position now. A box goes from corner to corner, and a
+ * circle goes out from its center.
+ */
 export function drawnArea(shape: MapAreaShape, from: LngLat, to: LngLat): DrawnArea {
     return shape === 'box' ? boxArea(from, to) : circleArea(from, distance(from, to))
 }
 
-/** The handles an area is adjusted by, and where each stands. */
+/** The handles with which the user adjusts an area, and their positions. */
 export function areaHandles(area: DrawnArea): { key: AreaHandle; at: LngLat }[] {
     if (area.shape === 'circle') {
         return [
@@ -77,8 +80,9 @@ export function areaHandles(area: DrawnArea): { key: AreaHandle; at: LngLat }[] 
 }
 
 /**
- * The area with a handle taken to a position: a corner moves its two edges (past the opposite
- * corner the box turns over), the middle moves the whole area, and a circle's edge sets its radius.
+ * The area after a handle moves to a position. A corner moves its two edges, and when it goes past the
+ * opposite corner, the box turns over. The middle moves the full area, and the edge of a circle sets its
+ * radius.
  */
 export function moveHandle(area: DrawnArea, handle: AreaHandle, to: LngLat): DrawnArea {
     if (handle === 'move') {

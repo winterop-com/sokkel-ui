@@ -24,43 +24,43 @@ export type { AsyncLoad, AsyncPage } from './AsyncSelect'
 
 export type { FieldSize } from './entry.shared'
 
-/** One object or asset a field points at. */
+/** One object or asset that a field refers to. */
 export interface Reference {
     id: string
     label: string
-    /** What sort of thing it is, such as `texture` or `prefab`, which `accept` is held to. */
+    /** The type of the thing, such as `texture` or `prefab`. The field compares it with `accept`. */
     kind?: string
 }
 
-/** The words a reference field says. */
+/** The words of a reference field. */
 export interface ReferenceFieldWords {
-    /** Said while it points at nothing. */
+    /** The text while the field refers to nothing. */
     none: string
     /** The button that opens the search list. */
     pick: string
-    /** The button that points it at nothing. */
+    /** The button that empties the field. */
     clear: string
-    /** Said while a thing it takes is dragged over it. */
+    /** The text while a person drags a thing that the field takes over it. */
     drop: (item: string) => string
 }
 
 export interface ReferenceFieldProps {
     id?: string
-    /** What it points at, held from outside with `onValueChange`. */
+    /** The thing that the field refers to, when the app controls it with `onValueChange`. */
     value?: Reference | null
     defaultValue?: Reference | null
     onValueChange?: (value: Reference | null) => void
-    /** The kinds it takes, from the list and from a drop; every kind without it. */
+    /** The kinds that the field takes, from the list and from a drop. Without it, the field takes every kind. */
     accept?: readonly string[]
-    /** Every thing it can point at, held here and narrowed as the search is typed. */
+    /** All the things that the field can refer to. The search text filters them in the browser. */
     options?: readonly Reference[]
-    /** Answers a search with the things it can point at, as `AsyncSelect`'s `load` does. */
+    /** Answers a search with the things that the field can refer to, as `load` of `AsyncSelect` does. */
     loadOptions?: AsyncLoad<Reference>
-    /** A thing's icon, before its name in the field and in the list, such as its kind's. */
+    /** The icon of a thing, before its name in the field and in the list, such as the icon of its kind. */
     renderIcon?: (reference: Reference) => ReactNode
-    /** What the field is called, for a screen reader, where no label names it. */
+    /** The name of the field for a screen reader, where no label names it. */
     label?: string
-    /** The field's height and text: `md` in a form, `sm` and `xs` in a dense row such as an inspector's. */
+    /** The height and text of the field: `md` in a form, `sm` and `xs` in a dense row such as in an inspector. */
     size?: FieldSize
     disabled?: boolean
     invalid?: boolean
@@ -99,18 +99,18 @@ function useDropLayer(): DropLayer | undefined {
 }
 
 /**
- * Points at one object or asset, such as a texture, a clip or a prefab in a scene: its icon and
- * name in a field, a button that clears it, and a pick button that opens a search list of the
- * things it can point at (an `AsyncSelect` over `options`, or `loadOptions` for a search the app
- * answers), narrowed to the kinds it `accept`s.
+ * A field that refers to one object or asset, such as a texture, a clip or a prefab in a scene. It
+ * shows the icon and the name, a button that clears it, and a pick button. The pick button opens a
+ * search list of the things that the field can refer to, limited to the kinds in `accept`. The list
+ * is an `AsyncSelect` over `options`, or over `loadOptions` for a search that the app answers.
  *
- * `size` draws it as the other fields of a row: `md` in a form, `sm` and `xs` in a dense row such as
- * an inspector's `PropertyRow`.
+ * `size` makes it the same as the other fields of a row: `md` in a form, `sm` and `xs` in a dense
+ * row such as an inspector's `PropertyRow`.
  *
- * Inside a `DragDrop` it also takes a thing dropped on it, such as an asset grid's tile or a row of
- * a listing: a drag that carries an `id` (in its `value`, or its `value.row`) of a kind it takes.
- * While one is over it, the field's edge is dashed in the primary color and it says what dropping
- * sets. The drag engine is loaded the first time a field is drawn.
+ * Inside a `DragDrop`, a person can also drop a thing on it, such as a tile of an asset grid. The
+ * drag must carry an `id` (in its `value`, or its `value.row`) of a kind that the field takes. While
+ * such a thing is over the field, the field has a dashed edge in the primary color and tells what
+ * the drop sets. The drag engine loads the first time a field shows.
  */
 export function ReferenceField({
     id,

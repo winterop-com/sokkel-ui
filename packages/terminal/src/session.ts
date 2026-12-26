@@ -1,10 +1,10 @@
-/** One thing run in a terminal: the command typed and what it wrote. */
+/** One command in a terminal: its text and its output. */
 export interface TerminalEntry {
     id: string
     command?: string
-    /** What the command wrote, with ANSI escape codes, newlines and carriage returns as written. */
+    /** The output of the command, with its ANSI escape codes, newlines and carriage returns. */
     output?: string
-    /** How the command ended, drawn after its output: 0 is success. */
+    /** The exit code of the command, shown after its output. 0 is success. */
     exitCode?: number
 }
 

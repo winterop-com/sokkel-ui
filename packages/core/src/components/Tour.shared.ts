@@ -17,12 +17,12 @@ export const TOUR_MESSAGES: WordMessages<TourWords> = {
     progress: '{step, number} of {steps, number}',
 }
 
-/** How far the spotlight's ring stands out from its target, in pixels. */
+/** The distance between the ring of the spotlight and its target, in pixels. */
 export const SPOTLIGHT_PAD = 4
 
 /**
- * A clip path for the tour's backdrop with a hole where the spotlight stands, so presses there reach
- * the target and presses anywhere else land on the backdrop.
+ * A clip path for the backdrop of the tour, with a hole at the spotlight. A press in the hole goes
+ * to the target, and a press at any other place goes to the backdrop.
  */
 export function spotlightHole(box: { left: number; top: number; width: number; height: number }): string {
     const left = box.left - SPOTLIGHT_PAD

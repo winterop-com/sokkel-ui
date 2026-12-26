@@ -16,7 +16,7 @@ import { BOARD_CARD_PART } from './BoardCard.shared'
 
 export { BOARD_CARD_MESSAGES, BOARD_CARD_PART, BOARD_CARD_WORDS } from './BoardCard.shared'
 
-/** A label on a card: its name, and the color it wears, which follows from the name by default. */
+/** A label on a card: its name and its color. By default, the name sets the color. */
 export interface BoardLabelSpec {
     name: string
     color?: KindColor
@@ -41,53 +41,54 @@ export function BoardLabel({ name, color, className }: BoardLabelProps) {
 
 export interface BoardCardWords {
     menu: string
-    /** How a due date is written. */
+    /** Writes a due date. */
     due: (date: Date) => string
-    /** The due date's tooltip, with whether it has passed. */
+    /** The tooltip of the due date, which also says whether the date is past. */
     dueTitle: (date: Date, overdue: boolean) => string
     comments: (count: number) => string
     checklist: (done: number, total: number) => string
     assignee: (name: string) => string
-    /** The grip's name, what the keyboard picks the card up by. */
+    /** The name of the grip, which lets the keyboard pick up the card. */
     move: (card: string) => string
 }
 
 export interface BoardCardProps {
-    /** What a move names the card by. */
+    /** The id of the card in a move. */
     id: string
     code?: string
     title: ReactNode
     labels?: readonly BoardLabelSpec[]
     assignee?: { name: string; color?: KindColor; image?: string }
     due?: Date
-    /** Today, against which the due date is judged. */
+    /** The current date, for the check of the due date. */
     now?: Date
-    /** A finished item's due date is never overdue. */
+    /** Marks the item as finished. Its due date is then never overdue. */
     done?: boolean
     comments?: number
     checklist?: { done: number; total: number }
     selected?: boolean
     onSelect?: () => void
-    /** Dropdown menu items behind the head's more button. */
+    /** The items of the dropdown menu behind the more button in the head. */
     menu?: ReactNode
-    /** How many lines the title may take before it is cut short. */
+    /** The maximum number of lines in the title. An ellipsis cuts a longer title. */
     titleLines?: TitleLines
     className?: string
     words?: Partial<BoardCardWords>
 }
 
 /**
- * One work item on a board: its code in the code face, its title, its labels, and a foot with
- * the due date, the counts of comments and checklist items, and the assignee. A due date that has
- * passed is drawn in the critical ink, and one that falls today in the warning ink; `now` says
- * what today is.
+ * One work item on a board. It shows the code in the code face, the title and the labels. Its foot has the
+ * due date, the counts of comments and checklist items, and the assignee. A past due date is in the
+ * critical ink, and a due date of today is in the warning ink. `now` sets the current date.
  *
- * The whole card is one control that opens the item; `selected` marks the open one. A `menu`,
- * such as "Move to", sits at the head's right and keeps its own press. Inside a `Board` the card
- * drags from anywhere, and from the keyboard by the grip beside its menu; it fades while it is
- * dragged, a copy of it follows the pointer, and a line above it shows a card landing before it.
+ * The full card is one control that opens the item, and `selected` marks the open one. A `menu`, such as
+ * "Move to", is at the right of the head, and a press on it does not open the card. Inside a `Board`, the
+ * user can drag the card from any point, or from the keyboard by the grip beside its menu. During the drag
+ * the card fades, and a copy of it follows the pointer. A line above a card shows that the dragged card
+ * would land before it.
  *
- * The title takes up to `titleLines` lines, three by default; one cut short shows its whole text on hover.
+ * The title has a maximum of `titleLines` lines, with three as the default. A cut title shows its full
+ * text on hover.
  */
 export function BoardCard(props: BoardCardProps) {
     const { id, code, title, selected = false, className } = props

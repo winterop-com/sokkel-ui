@@ -1,6 +1,6 @@
 /**
- * Calls `check` when one of `cells` changes size or what it holds, and once as it starts, so a
- * change made before it started counts too. Returns the function that stops watching.
+ * Calls `check` when one of `cells` changes its size or content. It also calls it one time at the
+ * start, so that an earlier change counts too. Returns the function that stops this.
  */
 export function watchCells(cells: readonly Element[], check: () => void): () => void {
     const sizes = new ResizeObserver(check)
@@ -17,8 +17,8 @@ export function watchCells(cells: readonly Element[], check: () => void): () => 
 }
 
 /**
- * The way down to the row with `key`: its top-level row and the keys of the rows above it, top
- * first, through the children `childRows` knows. Undefined when no row known has the key.
+ * The path to the row with `key`: its top-level row and the keys of the rows above it, the top
+ * first. It searches the children that `childRows` knows. Undefined when no known row has the key.
  */
 export function rowPath<T>(
     rows: readonly T[],

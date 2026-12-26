@@ -7,5 +7,5 @@ export const SCHEME_CHOICE_WORDS: SchemeChoiceWords = { scheme: 'Scheme', system
 /** Where a catalog holds a scheme choice's words. */
 export const SCHEME_CHOICE_PART: WordsPart<SchemeChoiceWords> = { id: 'schemeChoice', words: SCHEME_CHOICE_WORDS }
 
-/** The schemes in the order offered when not given: the default, following the device, first. */
+/** The default schemes, in order. The first is the default, which follows the device. */
 export const SCHEMES_OFFERED: readonly Scheme[] = ['system', 'light', 'dark']

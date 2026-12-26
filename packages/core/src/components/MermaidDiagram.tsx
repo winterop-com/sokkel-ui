@@ -123,7 +123,7 @@ export interface MermaidDiagramWords {
     expand: string
     /** The window's close button's label. */
     close: string
-    /** Said in the diagram's place while it is open in the window. */
+    /** The text in the diagram's place while it is open in the window. */
     away: string
     /** The copy button's label, and its label for a moment after a press. */
     copy: string
@@ -133,24 +133,24 @@ export interface MermaidDiagramWords {
 export interface MermaidDiagramProps {
     code: string
     streaming?: boolean
-    /** The window's title when the diagram is expanded; `Diagram` by default. */
+    /** The window's title when the diagram is expanded. The default is `Diagram`. */
     title?: ReactNode
-    /** Opens the diagram in the window at first. */
+    /** Opens the diagram in the window at the start. */
     defaultExpanded?: boolean
     words?: Partial<MermaidDiagramWords>
 }
 
 /**
- * A mermaid diagram, drawn in the current theme's colors and typeface and redrawn when the scheme,
- * the theme or a token override changes. Its source shows
- * while the diagram loads, while it is still streaming, and when it does not parse; a toggle flips
- * between the two. Mermaid loads the first time a diagram is drawn.
+ * A mermaid diagram in the colors and typeface of the current theme. It draws again when the
+ * scheme, the theme or a token override changes. The source shows while the diagram loads, while it
+ * streams, and when it does not parse. A toggle changes between the diagram and the source. Mermaid
+ * loads the first time that a diagram is drawn.
  *
- * A diagram is drawn whole: one wider than its box shrinks to fit it, so nothing of it is cut off
- * at any width. An expand button beside the toggle opens the diagram near full screen through
- * `WindowedPane`, drawn as large as the window allows and never with labels under the smallest text
- * size, so a wide one is read there, panning where the window is narrower; Escape or the close
- * button brings it back.
+ * The full diagram always shows. A diagram that is wider than its box shrinks to fit it, so that no
+ * part is cut off at any width. An expand button beside the toggle opens the diagram near full
+ * screen through `WindowedPane`. There it is as large as the window permits, and its labels are
+ * never smaller than the smallest text size. Thus a person can read a wide diagram there, and pan
+ * it where the window is narrower. Escape or the close button closes the window.
  */
 export function MermaidDiagram({ code, streaming = false, title, defaultExpanded = false, words: given }: MermaidDiagramProps) {
     const words = useWords(MERMAID_DIAGRAM_PART, given)

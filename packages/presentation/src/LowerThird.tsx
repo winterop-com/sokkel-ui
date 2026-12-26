@@ -29,40 +29,49 @@ const SIZES: Record<VideoOverlaySize, { kicker: string; headline: string; pad: s
 }
 
 export interface LowerThirdProps {
-    /** The large line: who or what is on screen, such as "Juniper → Larkspur · 2024". */
+    /** The large line, which names the person or the thing on the screen, such as "Juniper → Larkspur · 2024". */
     headline: ReactNode
-    /** The small line over it, in the accent's ink, letter-spaced and in capitals, such as "Same project, new name". */
+    /** The small line above the headline, in spaced capitals in the ink of the accent, such as "Same project, new name". */
     kicker?: ReactNode
-    /** The accent's bar down the start edge and the kicker's ink: the theme's own by default. */
+    /** The color of the bar along the start edge, and the ink of the kicker. The default is the theme's own accent. */
     tone?: VideoOverlayTone
-    /** How large it is drawn, each size stepping up the type scale as the player grows: `md` by default. */
+    /** The size of the title. The default is `md`. Each size uses larger type when the player grows. */
     size?: VideoOverlaySize
     /**
-     * Whether it shows, held by the app. Left out, it shows while the player's playhead is within
-     * `from` and `to`, or all the time when neither is given.
+     * Whether the title shows, when the app controls it. By default, it shows while the position of the
+     * player is between `from` and `to`, or always when there is neither.
      */
     open?: boolean
-    /** Where it shows from, in seconds of the video it is drawn over; read off the player it is drawn in. */
+    /**
+     * The second of the video at which the title starts to show. The title reads the position from the player
+     * that contains it.
+     */
     from?: number
-    /** Where it hides again, in seconds: up to, not into, this second. */
+    /** The second at which the title hides again. The title does not show at this second. */
     to?: number
-    /** Heard with true as the playhead enters the span and false as it leaves it, when the app does not hold `open`. */
+    /**
+     * Called with true when the position goes into the span, and with false when it leaves it, if the app
+     * does not control `open`.
+     */
     onOpenChange?: (open: boolean) => void
     className?: string
 }
 
 /**
- * A title over a video, as a documentary names who or what is on screen: a card at the lower left
- * of the picture, a solid bar in the accent down its start edge, a small kicker letter-spaced in
- * capitals in the accent's ink, and a large bold headline under it, on a dark translucent ground so
- * it reads over any picture. It goes in `VideoPlayer`'s `overlay`, so it stays in full screen.
+ * A title on top of a video that names the person or the thing on the screen, as in a documentary. It is a
+ * card at the lower left of the picture. A solid bar in the accent color is along its start edge. A small
+ * kicker in spaced capitals, in the ink of the accent, is above a large bold headline. The dark translucent
+ * background makes it legible on any picture. Put it in the `overlay` of `VideoPlayer`, so that it also shows
+ * in full screen.
  *
- * It shows while the app's `open` holds, or while the player's playhead is between `from` and `to`,
- * sliding in from its start edge and fading (at once, under reduced motion), and slides back out
- * as it hides. It keeps above what the player draws at its bottom (`--video-bottom-held`): above
- * the controls while they show, and above two lines of captions while a caption track is on, so
- * captions keep their line under it. Each size steps up the type scale as the player grows, so it
- * holds its share of the picture in full screen.
+ * The title shows while the app's `open` is true, or while the position of the player is between `from` and
+ * `to`. It slides in from its start edge and fades in, and slides out when it hides. With reduced motion,
+ * this is immediate.
+ *
+ * It stays above the items that the player draws at the bottom (`--video-bottom-held`). These are the
+ * controls while they show, and two lines of captions while a caption track is on. Thus the captions keep
+ * their place below it. Each size uses larger type when the player grows, so the title keeps its share of the
+ * picture in full screen.
  */
 export function LowerThird({ headline, kicker, tone = 'primary', size = 'md', open, from, to, onOpenChange, className }: LowerThirdProps) {
     const video = useVideoPicture()

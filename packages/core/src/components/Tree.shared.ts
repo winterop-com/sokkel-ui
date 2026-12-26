@@ -26,7 +26,7 @@ export const TREE_MESSAGES: WordMessages<TreeWords> = {
     rename: 'Rename {item}',
 }
 
-/** A node's children as far as they are known: given, loaded, or not yet. */
+/** The known children of a node: from the app, from a load, or undefined when they are not loaded yet. */
 export function childrenOf(node: TreeNode, loads: TreeLoads = NO_LOADS): readonly TreeNode[] | undefined {
     if (node.children !== undefined) return node.children
     const load = loads.get(node.id)
@@ -34,8 +34,8 @@ export function childrenOf(node: TreeNode, loads: TreeLoads = NO_LOADS): readonl
 }
 
 /**
- * The lazy nodes among `rows` whose load has ended at a version of their children other than the
- * one `versionOf` says now, so their children are out of date and load again.
+ * The lazy nodes in `rows` whose children are out of date, and must load again. Their load ended at a
+ * version of the children that is different from the version that `versionOf` gives now.
  */
 export function staleLoads(
     rows: readonly TreeRow[],
@@ -52,20 +52,23 @@ export function staleLoads(
 }
 
 /**
- * The row that takes the tree's one tab stop: the current row while it is drawn, and the first row
- * drawn while it is not, such as a long tree scrolled past it, so Tab still reaches the tree.
+ * The row that is the one tab stop of the tree. It is the current row if it shows. If it does not, as
+ * after a scroll in a long tree, it is the first shown row. Thus Tab can still go to the tree.
  */
 export function tabStop(shown: readonly TreeRow[], current: TreeRow | undefined): TreeRow | undefined {
     if (current !== undefined && shown.includes(current)) return current
     return shown.find((row) => row.status === undefined)
 }
 
-/** Whether a node opens: it is given a list of children, even an empty one, or is marked as having some to load. */
+/** Whether a node can open: it has a list of children, also an empty one, or a mark that it has children to load. */
 export function isBranch(node: TreeNode, _loads: TreeLoads = NO_LOADS): boolean {
     return node.children !== undefined || node.hasChildren === true
 }
 
-/** The ids of every node whose label or one of whose descendants' labels matches the query, with their ancestors. */
+/**
+ * The ids of every node that matches the query, and of their ancestors. A node matches when its label
+ * or the label of a descendant matches.
+ */
 export function treeMatches(nodes: readonly TreeNode[], query: string, loads: TreeLoads = NO_LOADS): Set<string> {
     const needle = query.trim().toLowerCase()
     const keep = new Set<string>()
@@ -83,7 +86,7 @@ export function treeMatches(nodes: readonly TreeNode[], query: string, loads: Tr
     return keep
 }
 
-/** The ids of a node's ancestors, from the top level down to its parent, or null when the loaded tree does not hold it. */
+/** The ids of a node's ancestors, from the top level to its parent, or null when the node is not in the loaded tree. */
 export function treeAncestors(nodes: readonly TreeNode[], id: string, loads: TreeLoads = NO_LOADS): string[] | null {
     const visit = (list: readonly TreeNode[], path: string[]): string[] | null => {
         for (const node of list) {
@@ -97,8 +100,9 @@ export function treeAncestors(nodes: readonly TreeNode[], id: string, loads: Tre
 }
 
 /**
- * Which part of a row a point at `y` is in, given the row's top and height: a branch takes its
- * middle half as inside and its quarters as before and after; a leaf splits at its middle.
+ * The part of a row that contains a point at `y`, from the top and height of the row. For a branch,
+ * the middle half is inside, and the upper and lower quarters are before and after. A leaf splits at
+ * its middle.
  */
 export function dropPart(y: number, top: number, height: number, branch: boolean): TreeDropPart {
     const at = height > 0 ? (y - top) / height : 0.5
@@ -106,7 +110,7 @@ export function dropPart(y: number, top: number, height: number, branch: boolean
     return at < 0.25 ? 'before' : at > 0.75 ? 'after' : 'inside'
 }
 
-/** The children of a branch, or the top level for null, as far as they are known. */
+/** The children of a branch, or the top level for null, if they are known. */
 export function treeLevel(nodes: readonly TreeNode[], into: string | null, loads: TreeLoads = NO_LOADS): readonly TreeNode[] | undefined {
     if (into === null) return nodes
     const visit = (list: readonly TreeNode[]): readonly TreeNode[] | undefined | null => {
@@ -120,7 +124,10 @@ export function treeLevel(nodes: readonly TreeNode[], into: string | null, loads
     return visit(nodes) ?? undefined
 }
 
-/** A node's parent (null for the top level) and its place among its parent's children, or null when the loaded tree does not hold it. */
+/**
+ * The parent of a node (null for the top level) and its place among the children of the parent. Null
+ * when the node is not in the loaded tree.
+ */
 export function treePlace(
     nodes: readonly TreeNode[],
     id: string,
@@ -133,7 +140,7 @@ export function treePlace(
     return { parent, index }
 }
 
-/** The node with `id`, as far as the tree is loaded. */
+/** The node with `id`, if it is in the loaded tree. */
 export function treeNode(nodes: readonly TreeNode[], id: string, loads: TreeLoads = NO_LOADS): TreeNode | undefined {
     for (const node of nodes) {
         if (node.id === id) return node
@@ -156,10 +163,12 @@ function bandOf(nodes: readonly TreeNode[], id: string | null, order: TreeOrder 
 }
 
 /**
- * Where a node dropped on a part of a row lands: at the end of the row's branch, or beside the row
- * in the row's own level. `id` is the node moved, left out of the count, or null for a thing from
- * outside the tree. Under an `order` the place is counted among the node's band, and a place beside
- * a row of another band, or beside any row in a sorted tree, is undefined. Undefined too when the
+ * The new place of a node after a drop on a part of a row. It is at the end of the row's branch, or
+ * beside the row in the row's own level. `id` is the moved node, which the count leaves out, or null
+ * for a thing from outside the tree.
+ *
+ * With an `order`, the place counts among the band of the node. The result is undefined for a place
+ * beside a row of a different band, or beside any row in a sorted tree. It is also undefined when the
  * level is not loaded.
  */
 export function treeTarget(
@@ -180,7 +189,7 @@ export function treeTarget(
     return at === -1 ? undefined : { into, index: part === 'before' ? at : at + 1 }
 }
 
-/** Where a node dropped on the tree's own ground lands: at the top level's end, among its band under an `order`. */
+/** The new place of a node after a drop on the background of the tree. It is the end of the top level, among its band with an `order`. */
 export function treeTopTarget(nodes: readonly TreeNode[], id: string | null, loads: TreeLoads = NO_LOADS, order?: TreeOrder): TreeTarget {
     return { into: null, index: peers(nodes, id, bandOf(nodes, id, order, loads), order).length }
 }
@@ -195,8 +204,9 @@ function placeIn(nodes: readonly TreeNode[], id: string, loads: TreeLoads, order
 }
 
 /**
- * Whether a node may be moved to a place: never into itself or below itself, and never to where it
- * already is. A place in its own level reorders it, save in a sorted tree, where it changes nothing.
+ * Whether a node can move to a place. It can never move into itself or below itself, or to its
+ * current place. A place in its own level changes the order, except in a sorted tree, where it
+ * changes nothing.
  */
 export function canMoveTo(
     nodes: readonly TreeNode[],
@@ -214,9 +224,10 @@ export function canMoveTo(
 }
 
 /**
- * Where a node goes on a key, or undefined when it cannot go that way. Under an `order` it steps
- * among its band, goes in at its band's end, and out beside its parent when they share a band, else
- * to its band's start; in a sorted tree it only goes in and out, at its band's end.
+ * The place to which a key moves a node, or undefined when it cannot move that way. With an `order`,
+ * the node moves by one place among its band. It goes in at the end of its band. It goes out beside
+ * its parent when they have the same band, or else to the start of its band. In a sorted tree, it
+ * only goes in and out, at the end of its band.
  */
 export function treeKeyTarget(
     nodes: readonly TreeNode[],
@@ -249,9 +260,9 @@ export function treeKeyTarget(
 }
 
 /**
- * The tree with the node `id` moved to `target`, for an app that holds its tree whole: taken from
- * where it is and put among the target's children at its place. A target that held no children
- * gets them.
+ * The tree after the node `id` moves to `target`, for an app that keeps its full tree. The node
+ * leaves its old place and goes to its new place among the children of the target. If the target had
+ * no children, it gets a list with the node.
  */
 export function moveTreeNode(nodes: readonly TreeNode[], id: string, target: TreeTarget): TreeNode[] {
     let moved: TreeNode | undefined
@@ -283,7 +294,7 @@ export function moveTreeNode(nodes: readonly TreeNode[], id: string, target: Tre
     return into(rest)
 }
 
-/** The ids of every node with a chosen node somewhere under it. */
+/** The ids of every node with a selected node at any level below it. */
 export function treeHolding(nodes: readonly TreeNode[], chosen: ReadonlySet<string>, loads: TreeLoads = NO_LOADS): Set<string> {
     const out = new Set<string>()
     const visit = (node: TreeNode): boolean => {
@@ -297,9 +308,9 @@ export function treeHolding(nodes: readonly TreeNode[], chosen: ReadonlySet<stri
 }
 
 /**
- * The rows a reader sees: the open nodes' children in order, or every match and its ancestors while
- * searching. An open node whose children are not loaded yet shows a loading or a failed row under it,
- * and an open branch with nothing in it an empty row.
+ * The rows that a reader sees: the children of the open nodes in order, or during a search every
+ * match and its ancestors. An open node whose children are not loaded yet has a loading or a failed
+ * row under it. An open branch without children has an empty row.
  */
 export function visibleRows(
     nodes: readonly TreeNode[],
@@ -336,8 +347,9 @@ const TAIL_MAX = 24
 const TAIL_CHARS = 12
 
 /**
- * Where `cut="middle"` splits a label: the part from its last separator on, when that is short, as
- * the ": Sheet 170" that tells a series apart; else its last words. 0 keeps it whole.
+ * The index at which `cut="middle"` splits a label. The tail starts at the last separator, when the
+ * part after it is short, such as the ": Sheet 170" that is different in each label of a series.
+ * Otherwise the tail is the last words. 0 does not split the label.
  */
 export function labelTail(label: string): number {
     const at = Math.max(...TAIL_SEPARATORS.map((separator) => label.lastIndexOf(separator)))
@@ -350,8 +362,9 @@ export function labelTail(label: string): number {
 }
 
 /**
- * Where a middle cut may start its tail, longest first: `labelTail`'s split, then each word after it,
- * so a row too narrow for the whole tail keeps its last word or two rather than cutting at the end.
+ * The places where the tail of a middle cut can start, the longest tail first. They are the split of
+ * `labelTail`, then each word after it. Thus a row that is too narrow for the full tail keeps its
+ * last one or two words, and is not cut at the end.
  */
 export function tailStarts(label: string, from: number): number[] {
     const starts = [from]

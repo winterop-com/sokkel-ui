@@ -18,10 +18,14 @@ const SYNTAX: ProgramSyntax = {
 }
 
 /**
- * FHIRPath as a CodeMirror stream parser: a name followed by `(` is a function, a name after `.` is
- * a member even when it is spelled like a keyword, `%name` and `$this` are bound from outside the
- * expression, a backticked name is a name, a single-quoted text is a string, and `@2026-01-01` is a
- * date.
+ * FHIRPath as a CodeMirror stream parser. It reads these tokens:
+ *
+ * - a name before `(` is a function
+ * - a name after `.` is a member, also when it is spelled as a keyword
+ * - `%name` and `$this` are names that get their value outside the expression
+ * - text in backticks is a name
+ * - text in single quotes is a string
+ * - `@2026-01-01` is a date
  */
 export const fhirpathParser: StreamParser<ProgramState> & { name: string } = {
     name: 'fhirpath',
@@ -34,7 +38,7 @@ export const fhirpathParser: StreamParser<ProgramState> & { name: string } = {
     },
 }
 
-/** FHIRPath as a plugin's language: `language="fhirpath"`, written as `text/fhirpath` or `application/fhirpath`. */
+/** FHIRPath for a plugin: `language="fhirpath"`, with the media type `text/fhirpath` or `application/fhirpath`. */
 export const fhirpathLanguage: PluginLanguage = {
     name: 'fhirpath',
     language: fhirpathParser as StreamParser<unknown> & { name: string },

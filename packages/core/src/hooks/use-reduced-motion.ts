@@ -27,9 +27,10 @@ function snapshot(): boolean {
 }
 
 /**
- * Whether motion is reduced: the look's own setting when it says (`motion` in `useAppearance`,
- * worn as `data-motion` on `<html>`), else the system's, following either as it changes. For motion
- * drawn by script, such as a canvas or a scroll, which `motion.css` cannot stop; false on the server.
+ * Whether motion is reduced. The setting of the look comes first (`motion` in `useAppearance`, which
+ * sets `data-motion` on `<html>`). Without it, the setting of the system applies. The result follows
+ * the changes of both. Use it for motion from a script, such as on a canvas or in a scroll, which
+ * `motion.css` cannot stop. On the server it is false.
  */
 export function useReducedMotion(): boolean {
     return useSyncExternalStore(subscribe, snapshot, () => false)

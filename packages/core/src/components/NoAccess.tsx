@@ -15,9 +15,9 @@ export { NO_ACCESS_PART, NO_ACCESS_WORDS, initialOf } from './NoAccess.shared'
 
 export interface NoAccessWords {
     title: string
-    /** Why, said under the title when the app gives no `reason` of its own. */
+    /** The reason under the title when the app does not give its own `reason`. */
     reason: string
-    /** Over the account's name. */
+    /** The text above the account's name. */
     signedInAs: string
     signOut: string
 }
@@ -27,38 +27,41 @@ export interface NoAccessProps {
     mark?: ReactNode
     /** The app's name, in its bar after the mark. */
     name?: string
-    /** Who is signed in. */
+    /** The account that is signed in. */
     account: string
-    /** A line under the account's name, such as the address or the role it holds. */
+    /** A line under the account's name, such as its address or its role. */
     detail?: ReactNode
-    /** The account's picture, drawn over its initial once it has loaded. */
+    /** The account's picture, which replaces its initial after it has loaded. */
     image?: string
-    /** Why this account cannot use the app, such as the role it lacks; a general line when not given. */
+    /** Why this account cannot use the app, such as the role that it does not have. Without it, a general line shows. */
     reason?: ReactNode
-    /** Signs the account out, so another can sign in. */
+    /** Signs the account out, so that a person can sign in with another one. */
     onSignOut: () => void
-    /** A sign-out under way: its button waits. */
+    /** A sign-out is in progress, and its button waits. */
     busy?: boolean
     /**
-     * Another way on beside Sign out, such as a button that asks for access. The row is the card's
-     * width, so an action that takes the full width (a form) is as wide as the card, with Sign out
-     * under it.
+     * Another action beside Sign out, such as a button that asks for access. The row has the width
+     * of the card. Thus an action that takes the full width, such as a form, is as wide as the
+     * card, with Sign out under it.
      */
     action?: ReactNode
-    /** The icon over the title; a crossed shield by default. */
+    /** The icon over the title. The default is a crossed shield. */
     icon?: ReactNode
-    /** The desktop window the screen stands in, when its native title bar is hidden; leave it off in a browser. */
+    /** The desktop window around the screen, when its native title bar is hidden. Do not give it in a browser. */
     desktop?: DesktopWindow
     className?: string
     words?: Partial<NoAccessWords>
 }
 
 /**
- * The full-window screen for an account that is signed in but cannot use the app, drawn outside the
- * shell: the app's bar with its `mark` and `name`, and under it, centered, a title saying there is
- * no access and the `reason` why, who is signed in (`account`, with a `detail` such as the address
- * and the `image`, or else the initial), and Sign out, with an `action` of the app's beside it, such
- * as asking for access. With `desktop` the bar is the window's title strip.
+ * The full-window screen for an account that is signed in but cannot use the app. Draw it outside
+ * the shell. The app's bar with its `mark` and `name` is at the top. With `desktop`, this bar is
+ * the window's title strip.
+ *
+ * Below the bar, centered, are a title that there is no access, the `reason`, and the account that
+ * is signed in. The account has its name (`account`), a `detail` such as the address, and the
+ * `image` or else the initial. Sign out is at the end, with the app's own `action` beside it, such
+ * as a request for access.
  */
 export function NoAccess({
     mark,

@@ -18,9 +18,9 @@ export const PHONE_NUMBER_MESSAGES: WordMessages<PhoneNumberWords> = {
 }
 
 /**
- * The `tel:` address of a number written for a reader: its leading plus, its digits, and the
- * pause and tone marks a dialer reads (`*`, `#`, `,` and `;`), the spaces, dashes, dots and
- * parentheses between them taken out.
+ * The `tel:` address of a number in the form that people read. It keeps the plus at the start, the
+ * digits, and the pause and tone marks that a dialer reads (`*`, `#`, `,` and `;`). It removes the
+ * spaces, dashes, dots and parentheses.
  */
 export function telHref(number: string): string {
     const trimmed = number.trim()

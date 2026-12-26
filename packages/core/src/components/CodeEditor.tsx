@@ -107,15 +107,15 @@ export {
 export type { CodeSchemaWords } from './code/schema'
 export { useControlledDocument, useSharedDocument, useSharedText, type SharedDocument } from './code/shared'
 
-/** The languages the editor carries itself. */
+/** The languages that are part of the editor. */
 type BuiltInLanguage = 'json' | 'yaml' | 'jq' | 'markdown' | 'sql' | 'shell' | 'jinja' | 'text'
 
-/** The languages the editor knows by name: its own, and those the installed plugins give it (see `lib/plugins`). */
+/** The languages that the editor knows by name: its own, and those from the installed plugins (see `lib/plugins`). */
 export type CodeLanguageName = BuiltInLanguage | Extract<keyof PluginLanguageNames, string>
 
 /**
- * A language described by its tokens: a CodeMirror stream parser with a name. The editor knows it by
- * its name, so one written inline in each render is not parsed again; a new name is a new language.
+ * A language described by its tokens: a CodeMirror stream parser with a name. The editor identifies it by the
+ * name, so an inline one in each render is not parsed again. A new name is a new language.
  */
 export type CodeLanguageSpec = StreamParser<unknown> & { name: string }
 
@@ -123,29 +123,32 @@ export type CodeLanguageSpec = StreamParser<unknown> & { name: string }
 export type CodeLanguage = CodeLanguageName | LanguageSupport | CodeLanguageSpec
 
 /**
- * A place in the code to mark: an error a check found, a warning, the line a run stopped on. With
- * only `line` the whole line is washed in its tone. With `from` (and `to`) a range is underlined:
- * columns on `line` counted from 1, `to` the column after the last; without `line`, offsets into the
- * document counted from 0. In a JSON or YAML document `path` underlines the value it names instead,
- * with its key, such as `['name', 0, 'family']` for a server's finding about that value; it follows
- * the value as the document is edited, and marks nothing while the document has no such value. A
- * `message` puts a dot in the gutter and says itself on hover.
+ * A place in the code to mark, such as an error from a check, a warning, or the line where a run stopped.
+ *
+ * - With only `line`, the full line has a light ground in its tone.
+ * - With `from` (and `to`), a range has an underline. On a `line`, these are columns counted from 1, and `to`
+ *   is the column after the last. Without `line`, they are offsets into the document, counted from 0.
+ * - In a JSON or YAML document, `path` underlines the value that it names, with its key. An example is
+ *   `['name', 0, 'family']`, for a server's message about that value. The mark follows the value when the
+ *   document changes. It shows nothing while the document has no such value.
+ *
+ * A `message` puts a dot in the gutter, and shows on hover.
  */
 export interface CodeMark {
     line?: number
     from?: number
     to?: number
-    /** The value the mark is about in a JSON or YAML document, in place of `line`, `from` and `to`. */
+    /** The value that the mark is about, in a JSON or YAML document. It replaces `line`, `from` and `to`. */
     path?: readonly (string | number)[]
     tone: 'error' | 'warning' | 'info'
     message?: string
 }
 
 /**
- * One thing the editor's checks found, as a problems list shows it: the line and column it starts
- * at and ends before (counted from 1), the same as offsets into the document (from 0), how bad it is
- * and what it says. Pass `{ line, from: column, to: endColumn }` or `{ from, to }` back as `reveal`
- * to go to it.
+ * One problem from the editor's checks, for a problems list. It has the line and column where it starts and
+ * where it ends, counted from 1. It also has the same places as offsets into the document, counted from 0.
+ * The end is after the last character. `tone` gives the severity, and `message` gives the text. To go to the
+ * problem, pass `{ line, from: column, to: endColumn }` or `{ from, to }` back as `reveal`.
  */
 export interface CodeProblem {
     line: number
@@ -156,27 +159,27 @@ export interface CodeProblem {
     to: number
     tone: 'error' | 'warning' | 'info'
     message: string
-    /** The path of the value it is about in a JSON or YAML document, when the schema check found it. */
+    /** The path of the value that the problem is about, in a JSON or YAML document, when it comes from the schema check. */
     path?: readonly (string | number)[]
 }
 
-/** A word the editor offers while typing. */
+/** A word that the editor offers while the user types. */
 export interface CodeCompletion {
     label: string
     /** A few words beside the label, such as a signature or a type. */
     detail?: string
-    /** What the word does, shown beside the list. */
+    /** What the word does. It shows beside the list. */
     docs?: string
-    /** The icon it is drawn with. */
+    /** The icon of the word. */
     kind?: 'function' | 'keyword' | 'variable' | 'property' | 'constant' | 'type' | 'enum' | 'text'
-    /** The text inserted, when it is not the label. */
+    /** The text to insert, when it is not the label. */
     apply?: string
 }
 
 /**
- * A place to select and bring into view: a whole `line` counted from 1, columns `from` and `to` on
- * it, or, without `line`, offsets into the document counted from 0. In a JSON or YAML document
- * `path` names a value instead, such as `['steps', 2]`, selected with its key.
+ * A place to select and bring into view. It is a full `line` counted from 1, or the columns `from` and `to`
+ * on it. Without `line`, it is offsets into the document, counted from 0. In a JSON or YAML document, `path`
+ * names a value, such as `['steps', 2]`, and selects it with its key.
  */
 export interface CodeRange {
     line?: number
@@ -185,18 +188,18 @@ export interface CodeRange {
     path?: readonly (string | number)[]
 }
 
-/** Where the word being completed stands: the text before it on its line. */
+/** The context of the word that the user types: the text before it on its line. */
 export interface CodeCompletionContext {
     before: string
 }
 
-/** The words offered for the word being typed, by the word and where it stands. */
+/** Returns the completions for the word that the user types, from the word and its context. */
 export type CodeCompletionSource = (
     word: string,
     context: CodeCompletionContext,
 ) => readonly CodeCompletion[] | Promise<readonly CodeCompletion[]>
 
-/** A schema a document names by its `$schema` address, found by the app; nothing when it has none. */
+/** Finds a schema by the `$schema` address in a document. The app gives this function, which returns nothing when it has no such schema. */
 export type CodeSchemaResolver = (address: string) => JsonSchema | undefined | Promise<JsonSchema | undefined>
 
 /** How long typing in a document's `$schema` address pauses before the address is resolved, in milliseconds. */
@@ -205,7 +208,7 @@ const RESOLVE_PAUSE = 500
 /** The JSON Schema 2020-12 dialect, which a schema document names; the checker carries it, so a schema written in it is checked without a fetch. */
 const DRAFT_2020 = 'https://json-schema.org/draft/2020-12/schema'
 
-/** A key binding's handler, given the document. */
+/** The handler of a key binding. It gets the document. */
 export type CodeKeyHandler = (value: string) => void
 
 const NAMED: Record<Exclude<BuiltInLanguage, LazyLanguage>, () => Extension> = {
@@ -218,9 +221,9 @@ const NAMED: Record<Exclude<BuiltInLanguage, LazyLanguage>, () => Extension> = {
 
 const built = new WeakMap<CodeLanguageSpec, LanguageSupport>()
 
-/** The words a code editor says itself, beside its schema check's. */
+/** The words of a code editor, apart from those of its schema check. */
 export interface CodeEditorWords {
-    /** Read to a screen reader on the editable text: how to leave an editor whose Tab indents. */
+    /** The text for a screen reader on the editable text. It tells how to leave an editor where Tab indents. */
     leave: string
 }
 
@@ -475,7 +478,7 @@ interface MarkSet {
 
 const setMarks = StateEffect.define<MarkSet>()
 
-/** The languages whose documents a mark's `path` reads. */
+/** The languages of the documents that the `path` of a mark can address. */
 type PathLanguage = SchemaLanguage | undefined
 
 /** A mark's range in the document, or null for a whole-line mark or one outside the document. */
@@ -558,7 +561,7 @@ function wordAt(state: EditorState, pos: number): { from: number; to: number; te
     return { from: line.from + start, to: line.from + end, text: line.text.slice(start, end) }
 }
 
-/** The names a `[[link]]` completes from: a list, or a function of what is typed after the brackets. */
+/** The names that complete a `[[link]]`: a list, or a function of the text after the brackets. */
 export type CodeLinks = readonly CodeCompletion[] | ((query: string) => readonly CodeCompletion[] | Promise<readonly CodeCompletion[]>)
 
 /** Whether the follow key is held: ⌘ on an Apple device, Ctrl elsewhere, as CodeMirror's Mod reads. */
@@ -593,144 +596,164 @@ function followLinks(follow: () => ((link: WikiLink) => void) | undefined): Exte
 }
 
 export interface CodeEditorProps {
-    /** The document, held from outside with `onValueChange`; left out with `doc`. */
+    /** The document, when the app controls it with `onValueChange`. Do not set it with `doc`. */
     value?: string
-    /** Called with the document after each change, its own or, with `doc`, another editor's. */
+    /** Called with the document after each change. With `doc`, this includes the changes of another editor. */
     onValueChange?: (value: string) => void
     /**
-     * A document shared with other editors (`useSharedDocument`), in place of `value`: an edit in
-     * any of them shows in all, one undo history serves them all, and each keeps its own caret and
-     * selection. The editor opens at the caret the last one left, so a pane opened again in a
-     * window goes on where it was. Keep the same document for the editor's life.
+     * A document shared with other editors (`useSharedDocument`), in place of `value`. An edit in one editor
+     * shows in all of them, and they share one undo history. Each editor keeps its own caret and selection.
+     * The editor opens at the last caret of the editor that was used last. Thus a pane that opens again in a
+     * window continues from the same place. Use the same document for the life of the editor.
      */
     doc?: SharedDocument
     language?: CodeLanguage
     readOnly?: boolean
     lineNumbers?: boolean
     /**
-     * Shades the caret's line while the editor has focus; on by default, off for an app whose people
-     * turn it off, and `always` keeps it shaded while the focus is elsewhere, as a reader may choose.
+     * Shades the line of the caret while the editor has the focus. On by default. An app can turn it off, for
+     * people who do not want it. With `always`, the shade stays while the focus is elsewhere.
      */
     activeLine?: boolean | 'always'
-    /** Folds long lines at the editor's edge instead of scrolling sideways. */
+    /** Wraps long lines at the edge of the editor. Without it, the editor scrolls sideways. */
     wrap?: boolean
     marks?: readonly CodeMark[]
     /**
-     * Words offered while typing, beside the language's own: a list, or a function of the word being
-     * typed (a leading `$` or `@` included, a `.` not) and of what comes before it on its line, so the
-     * words can follow where the word is, such as inside an expression's `#{`.
+     * Words to offer while the user types, beside those of the language. Give a list, or a function of the
+     * typed word and of the text before it on its line. The word includes a `$` or `@` at its start, but not
+     * a `.`. With the text before the word, the function can offer different words in different places, such
+     * as inside the `#{` of an expression.
      */
     completions?: readonly CodeCompletion[] | CodeCompletionSource
     /**
-     * Whether the language's own words (jq's built-ins) are offered beside `completions`; an app's
-     * word replaces the language's of the same label either way, its detail and docs being its own.
+     * Whether to offer the language's own words (the built-in filters of jq) beside `completions`. With
+     * either value, an app's word replaces the language's word with the same label, because it has its own
+     * detail and docs.
      */
     languageWords?: boolean
-    /** The names a `[[link]]` to another note completes from as it is typed, such as every note's title. */
+    /** The names that complete a `[[link]]` to another note while the user types, such as the title of every note. */
     links?: CodeLinks
     /**
-     * Follows a `[[link]]` clicked with Mod held (⌘ on a Mac, Ctrl elsewhere), such as by opening the
-     * note it names; while the key is held, the links show they can be followed.
+     * Called when the user clicks a `[[link]]` with Mod down (⌘ on a Mac, Ctrl on other systems). The app
+     * then opens the note, for example. While the key is down, the links show that a click follows them.
      */
     onFollowLink?: (link: WikiLink) => void
-    /** What a word is, shown when the pointer rests on it; nothing to show nothing. */
+    /** Describes a word when the pointer rests on it. Return nothing to show nothing. */
     hover?: (word: string) => ReactNode
     /** Runs the document, on Mod-Enter (Cmd on a Mac, Ctrl elsewhere). */
     onRun?: CodeKeyHandler
-    /** More key bindings, by CodeMirror's key names: `{ 'Mod-s': save }`. */
+    /** More key bindings, by the key names of CodeMirror: `{ 'Mod-s': save }`. */
     keys?: Readonly<Record<string, CodeKeyHandler>>
-    /** A find and replace bar, opened with Mod-f. */
+    /** Adds a find and replace bar, which Mod-f opens. */
     search?: boolean
-    /** Opens the find bar at once with this query. */
+    /** Opens the find bar at the start with this query. */
     defaultSearch?: string
-    /** A fold gutter, for the languages that know their blocks. Off past a megabyte. */
+    /** Adds a fold gutter, for the languages that know their blocks. It is off in a document of more than a million characters. */
     folding?: boolean
-    /** Brackets colored by depth, so a pair reads at a glance. Off past a megabyte. */
+    /** Colors the brackets by depth, so that a pair is easy to see. It is off in a document of more than a million characters. */
     bracketColors?: boolean
-    /** Faint rules at each indent step. Off past a megabyte. */
+    /** Draws faint lines at each indent step. It is off in a document of more than a million characters. */
     indentGuides?: boolean
-    /** `md` at body size, `sm` at the size of help text, for a dense pane, `lg` a step over the body, for long writing. */
+    /**
+     * The text size. `md` is the body size. `sm` is the size of help text, for a dense pane. `lg` is one step
+     * above the body size, for long texts.
+     */
     size?: 'sm' | 'md' | 'lg'
     /**
-     * `field` is boxed like an input; `pane` fills the pane it is in, edge to edge, under the pane's
-     * own header; `line` is one line at an input's height, as a query bar: Enter runs `onRun` rather
-     * than breaking the line, a pasted line break becomes a space, and there are no line numbers.
+     * The shape of the editor.
+     *
+     * - `field` has a box like an input.
+     * - `pane` fills its pane from edge to edge, below the pane's own header.
+     * - `line` is one line at the height of an input, such as a query bar. Enter calls `onRun` and does not
+     *   break the line. A line break in pasted text becomes a space, and there are no line numbers.
      */
     variant?: 'field' | 'pane' | 'line'
-    /** A JSON Schema (2020-12) a JSON or YAML document is checked against and completed from. */
+    /** A JSON Schema (2020-12) that checks a JSON or YAML document and gives its completions. */
     schema?: JsonSchema
-    /** Leaves a value unchecked by the schema, and anything inside it, such as one holding a reference filled in later. */
+    /** Whether the schema check skips a value and all that is inside it, such as a value that holds a reference for a later step. */
     deferred?: (value: unknown) => boolean
     /**
-     * The YAML version a YAML document's plain values are read by, for the schema check, its hover
-     * and completion and `onDocument`: `1.1` reads them as a YAML 1.1 server does, yes, no, on and
-     * off as booleans and `010` as octal.
+     * The YAML version for the plain values of a YAML document. The schema check, its hover, its completion
+     * and `onDocument` use it. `1.1` reads the values as a YAML 1.1 server does: yes, no, on and off are
+     * booleans, and `010` is octal.
      */
     yamlVersion?: '1.1' | '1.2'
     /**
-     * Finds the schema a document names for itself, when `schema` is not given: a top-level `$schema`
-     * key, or a `# yaml-language-server: $schema=<address>` line in YAML. The editor fetches nothing;
-     * a document in the JSON Schema 2020-12 dialect is checked against it without this. It is called
-     * at the start and then once typing in the address pauses. The address is whatever the document
-     * says, so it is untrusted: a resolver that fetches should fetch only from places it knows.
+     * Finds the schema that a document names itself, when there is no `schema`. The name is a top-level
+     * `$schema` key, or a `# yaml-language-server: $schema=<address>` line in YAML. The editor calls this at
+     * the start, and then after each pause in typing in the address. The editor itself fetches nothing. For a
+     * document in the JSON Schema 2020-12 dialect, the check works without this function.
+     *
+     * Do not trust the address, because it is any text from the document. If the function fetches a schema,
+     * let it fetch only from known places.
      */
     resolveSchema?: CodeSchemaResolver
-    /** Selects a range and scrolls it into view, such as where a check failed; a new object moves there again. */
+    /** Selects a range and scrolls it into view, such as the place where a check failed. A new object moves there again. */
     reveal?: CodeRange | null
     /**
-     * Called with every problem the editor shows (what the schema finds and the marks with a
-     * message) each time they change, an empty list once there are none, for a problems list beside it.
-     * With a schema it waits for the schema checker to load; one that cannot load is one error at the
-     * start, saying the document cannot be checked, and is tried again as the document is edited.
+     * Called with every problem in the editor each time they change, for a problems list beside it. The
+     * problems are the results of the schema check and the marks with a message. The list is empty when there
+     * are none.
+     *
+     * With a schema, the first call waits until the schema checker loads. If the checker cannot load, there
+     * is one error at the start, which says that the document cannot be checked. The editor tries again when
+     * the document changes.
      */
     onProblems?: (problems: readonly CodeProblem[]) => void
     /**
-     * Hears a JSON or YAML document read into a value, shortly after each edit and once at the start,
-     * for a view drawn from it such as a graph; not called while the text does not read. A YAML
-     * stream of several documents gives the first as `value` and every one in `documents`.
+     * Called with the value of a JSON or YAML document, one time at the start and a short time after each
+     * edit. Use it for a view of the document, such as a graph. There is no call while the text is not valid.
+     * For a YAML stream of several documents, `value` is the first one, and `documents` has all of them.
      */
     onDocument?: (value: unknown, documents?: readonly unknown[]) => void
-    /** The words the schema check says and the editor's own (`leave`), in English unless given. */
+    /** The words of the schema check and of the editor itself (`leave`). The default is English. */
     words?: Partial<CodeSchemaWords> & Partial<CodeEditorWords>
-    /** CodeMirror's own words (the find bar, the fold marks), by their English text, to translate them. */
+    /** Translations of CodeMirror's own words (the find bar, the fold marks), by their English text. */
     phrases?: Readonly<Record<string, string>>
     placeholder?: string
-    /** What the editor holds, for a screen reader. */
+    /** The name of the editor's content, for a screen reader. */
     label: string
-    /** The id of the editable text, for a form's label to point at and its submit to focus. */
+    /** The id of the editable text. The label of a form can point to it, and the submit of a form can focus it. */
     id?: string
-    /** Called as the editor loses the focus, as a field marks itself left. */
+    /** Called when the editor loses the focus, for example to mark a field as visited. */
     onBlur?: () => void
     className?: string
     invalid?: boolean
 }
 
 /**
- * A code editor on CodeMirror: JSON, YAML, jq or plain text by name, a language an installed plugin
- * gives by its name (`lib/plugins`), or any language given as a CodeMirror `LanguageSupport` or a
- * stream parser (`defineLanguage` builds one). Highlighted in the
- * theme's colors, with line numbers, bracket matching, undo, and Tab indenting (Escape then Tab
- * leaves the editor). `marks` wash whole lines or underline ranges (in JSON or YAML, the value at a
- * `path`), a message on hover. `completions`
- * offers words while typing, `hover` says what a word is, `onRun` runs on Mod-Enter and `keys` binds
- * any other key. `search` opens a find and replace bar on Mod-f, `folding` adds a fold gutter,
- * `bracketColors` and `indentGuides` help read deep structure (the three off past a megabyte), and
- * `schema` checks JSON or YAML against a JSON Schema (2020-12) and completes its property names and
- * values. `onProblems` hears what the checks find, for a problems list beside the editor whose rows
- * go to each through `reveal`, which takes a JSON or YAML value's `path` as well as a line, and
- * `onDocument` the document read into a value, for a view drawn from it. `wrap` folds long lines at the editor's edge, for prose such as a prompt.
- * `variant="line"` is a one-line editor at an input's height, such as a query bar, which Enter runs. The value is
- * controlled: a new `value` replaces the document without calling `onValueChange`, and an edit made in
- * the editor is reported through `onValueChange`.
+ * A code editor on CodeMirror, for JSON, YAML, jq, plain text and other languages. The language is JSON,
+ * YAML, jq or plain text by name, or the language of an installed plugin by its name (`lib/plugins`). It can
+ * also be any CodeMirror `LanguageSupport` or a stream parser (`defineLanguage` makes one). The editor has
+ * highlighting in the theme's colors, line numbers, bracket matching and undo. Tab indents, and Escape then
+ * Tab leaves the editor.
  *
- * `doc` edits a document shared with other editors in place of `value`, as a pane and the window
- * it opens into (`WindowedPane`) edit one document: `useSharedDocument` makes one, `useSharedText`
- * reads its text.
+ * - `marks` puts a ground on full lines or an underline on ranges, or on the value at a `path` in JSON or
+ *   YAML. A message shows on hover.
+ * - `completions` offers words while the user types, and `hover` describes a word.
+ * - `onRun` runs on Mod-Enter, and `keys` binds any other key.
+ * - `search` adds a find and replace bar on Mod-f.
+ * - `folding` adds a fold gutter, and `bracketColors` and `indentGuides` help the user read a deep structure.
+ *   These three are off in a document of more than a million characters.
+ * - `schema` checks JSON or YAML against a JSON Schema (2020-12), and completes its property names and
+ *   values.
+ * - `onProblems` gets the results of the checks, for a problems list beside the editor. The rows of the list
+ *   go to each problem through `reveal`, which takes a line, or the `path` of a value in JSON or YAML.
+ * - `onDocument` gets the value of the document, for a view of it.
+ * - `wrap` wraps long lines at the edge of the editor, for prose such as a prompt.
+ * - `variant="line"` is an editor of one line at the height of an input, such as a query bar. Enter runs it.
  *
- * `markdown` highlights notes and documents: headings, strong and emphasized words, code, quotes,
- * lists, links and addresses, `[[links]]` between notes and `#tags`. `links` completes a
- * `[[link]]` as it is typed from the names given, such as every note's title, the closing brackets
- * put in with the name, and `onFollowLink` follows one clicked with Mod held.
+ * The value is controlled. A new `value` replaces the document and does not call `onValueChange`. An edit in
+ * the editor calls `onValueChange`.
+ *
+ * `doc` edits a document that other editors share, in place of `value`. For example, a pane and the window
+ * that it opens into (`WindowedPane`) edit one document. `useSharedDocument` makes such a document, and
+ * `useSharedText` reads its text.
+ *
+ * `markdown` highlights notes and documents: headings, strong and emphasized words, code, quotes, lists,
+ * links and addresses, `[[links]]` between notes and `#tags`. `links` completes a `[[link]]` from the given
+ * names while the user types, such as the title of every note, and adds the closing brackets. `onFollowLink`
+ * follows a link that the user clicks with Mod down.
  */
 export function CodeEditor({
     value: givenValue,

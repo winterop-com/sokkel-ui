@@ -11,7 +11,7 @@ import type { LonLat } from '../track'
 const MINUTE = 60_000
 const NM = 1852
 
-/** The cities flown between, at their airports. */
+/** The cities of the flights, at the positions of their airports. */
 export const FLIGHT_CITIES = {
     oslo: { name: 'Oslo', at: [11.1004, 60.1939] },
     bergen: { name: 'Bergen', at: [5.2181, 60.2934] },
@@ -32,39 +32,39 @@ export const FLIGHT_CITIES = {
 
 export type FlightCity = keyof typeof FLIGHT_CITIES
 
-/** What a simulated aircraft is doing: rolling out, climbing, cruising, descending, rolling in, or flying a circuit. */
+/** The phase of a simulated aircraft: it rolls out, climbs, cruises, descends, rolls in, or flies a circuit. */
 export type FlightPhase = 'taxi-out' | 'climb' | 'cruise' | 'descent' | 'taxi-in' | 'circuit'
 
 export interface FlightSimOptions {
-    /** What the flights are drawn from: which fly, their addresses and squawks. The same seed, the same sky. 0 by default. */
+    /** The seed for the flights, their addresses and their squawks. The same seed gives the same flights. The default is 0. */
     seed?: number
 }
 
-/** One simulated aircraft at a moment, as the timetable has it, before a feed rounds it. */
+/** One simulated aircraft at a time, from the timetable, before a feed rounds its values. */
 export interface SimFlight {
-    /** Its 24-bit address in hex, in the block no state is given. */
+    /** The 24-bit address in hex, from the block that no state has. */
     hex: string
-    /** Its callsign; a light aircraft flying a circuit gives none. */
+    /** The callsign. A light aircraft in a circuit has none. */
     callsign?: string
-    /** Its type designator, such as `B738`. */
+    /** The type designator, such as `B738`. */
     aircraftType: string
-    /** Its emitter category, such as `A3`. */
+    /** The emitter category, such as `A3`. */
     category: string
-    /** The cities it flies between; none for a circuit. */
+    /** The cities of the flight. A circuit has none. */
     from?: FlightCity
     to?: FlightCity
     phase: FlightPhase
-    /** When it left the stand, in milliseconds since the epoch; none for a circuit. */
+    /** The time when the aircraft left the stand, in milliseconds since the epoch. A circuit has none. */
     departed?: number
     lon: number
     lat: number
-    /** Feet, or `ground`. */
+    /** The altitude in feet, or `ground`. */
     altitude: number | 'ground'
-    /** Knots over the ground. */
+    /** The speed over the ground, in knots. */
     speed: number
-    /** Degrees true over the ground. */
+    /** The track over the ground, in degrees from true north. */
     track: number
-    /** Feet a minute, up or down. */
+    /** The vertical rate in feet per minute, up or down. */
     rate: number
 }
 
@@ -389,7 +389,7 @@ function flying(at: number, seed: number): Flying[] {
 
 const turned = (degrees: number) => ((degrees % 360) + 360) % 360
 
-/** The simulated aircraft at a moment, in milliseconds since the epoch: the timetable's flights, then the circuits. */
+/** The simulated aircraft at a time, in milliseconds since the epoch: the flights of the timetable, then the circuits. */
 export function flightsAt(at: number, options: FlightSimOptions = {}): SimFlight[] {
     const seed = options.seed ?? 0
     return [
@@ -430,9 +430,9 @@ export function flightsAt(at: number, options: FlightSimOptions = {}): SimFlight
 const round = (value: number, places: number) => Math.round(value * 10 ** places) / 10 ** places
 
 /**
- * The simulated sky at a moment, in milliseconds since the epoch, as readsb's v2 API answers
- * `/v2/point`: knots, feet and feet a minute, positions to six places, and how long ago each was
- * heard. `parseReadsb` reads it as it reads a live answer.
+ * The simulated aircraft at a time, in milliseconds since the epoch, in the form of an answer to `/v2/point`
+ * from the v2 API of readsb. The units are knots, feet and feet per minute. The positions have six decimals,
+ * and each aircraft has the time since its last message. `parseReadsb` reads it as it reads a live answer.
  */
 export function simulateFlights(at: number, options: FlightSimOptions = {}): ReadsbResponse {
     const seed = options.seed ?? 0
@@ -483,16 +483,16 @@ export function simulateFlights(at: number, options: FlightSimOptions = {}): Rea
 }
 
 export interface FlightTrailOptions extends FlightSimOptions {
-    /** How far back the trails reach, in minutes. */
+    /** The length of the trails, in minutes. */
     minutes: number
-    /** How far apart two points of a trail are, in milliseconds. 15 seconds by default. */
+    /** The time between two points of a trail, in milliseconds. The default is 15 seconds. */
     step?: number
 }
 
 /**
- * Where each simulated aircraft was over the minutes before a moment, by its address, oldest first
- * and without where it is now: the trail a watch that had followed the feed would hold, worked out
- * from the moments before, so a moment played back draws the trails it had live.
+ * The past positions of each simulated aircraft in the minutes before a time, by its address. They are oldest
+ * first, without the current position. This is the trail that an app has after it followed the feed. The
+ * function calculates it from the earlier times, so a replay draws the same trails as the live view.
  */
 export function flightTrails(at: number, options: FlightTrailOptions): Map<string, LonLat[]> {
     const step = Math.max(1, options.step ?? 15_000)
@@ -509,7 +509,7 @@ export function flightTrails(at: number, options: FlightTrailOptions): Map<strin
     return trails
 }
 
-/** Where a simulated flight goes, by its callsign, which no ADS-B message says: the timetable knows it. */
+/** The route of a simulated flight, by its callsign. No ADS-B message contains the route, but the timetable has it. */
 export function flightRoute(callsign: string | undefined): { from: string; to: string } | undefined {
     const match = /^TDV(\d{3})\d$/.exec(callsign ?? '')
     if (match === null) return undefined

@@ -19,16 +19,17 @@ export interface SidePanelTab {
     id: string
     label: string
     /**
-     * Drawn over the label in the shell's tab strip on a phone (`Shell`'s `panelStrip`), and in
-     * place of it in the header when the labels do not fit beside the header's toggle.
+     * The icon of the tab. It shows above the label in the shell's tab strip on a phone
+     * (`panelStrip` of `Shell`). In the header, it replaces the label when the labels do not fit
+     * beside the header's toggle.
      */
     icon?: LucideIcon
-    /** Draws a close button on the tab, which closes it through the panel's `onRemove`. */
+    /** Adds a close button to the tab, which closes it through `onRemove` of the panel. */
     closable?: boolean
     content: ReactNode
 }
 
-/** The words a side panel says. */
+/** The words of a side panel. */
 export interface SidePanelWords {
     resize: string
 }
@@ -37,69 +38,72 @@ export interface SidePanelProps {
     tabs: SidePanelTab[]
     active?: string
     onActiveChange?: (id: string) => void
-    /** The tab shown at the start when `active` is not given. */
+    /** The tab that shows at the start, when there is no `active`. */
     defaultActive?: string
-    /** A CSS width the panel starts at and returns to, when `defaultSize` is not given. */
+    /** The width of the panel as a CSS width, at the start and after a reset, when there is no `defaultSize`. */
     width?: string
-    /** The width in pixels, held from outside with `onSizeChange`. */
+    /** The width in pixels, when the app controls it with `onSizeChange`. */
     size?: number
     onSizeChange?: (size: number) => void
-    /** Whether the left edge drags to resize the panel. */
+    /** Whether a person can drag the left edge to resize the panel. */
     resizable?: boolean
     minSize?: number
     maxSize?: number
-    /** The width in pixels the panel starts at and a double click on the edge returns to: 352 unless `width` is given. */
+    /** The width in pixels at the start. A double click on the edge returns to it. The default is 352, unless there is a `width`. */
     defaultSize?: number
     /**
-     * How a panel with one tab heads it: `title`, a heading naming the panel, or `tab`, a tablist of
-     * one, for a panel whose tabs come and go, so its header does not change shape with them.
+     * The head of a panel with one tab. `title` is a heading that names the panel. `tab` is a
+     * tablist with one tab, for a panel whose tabs change, so that its header keeps its form.
      */
     soleTab?: 'title' | 'tab'
     /**
-     * The side of the window the panel stands on: `right` (the default), its edge and its resize
-     * edge at its start; `left`, at its end, with no room kept for the shell's panel toggle.
+     * The side of the window for the panel. `right`, the default, has the edge and the resize edge
+     * at the start of the panel. `left` has them at its end, and keeps no space for the panel toggle
+     * of the shell.
      */
     side?: 'left' | 'right'
-    /** Draws the add button at the header's end, which calls it; the header is then always tabs. */
+    /** Adds a button at the end of the header that calls this. The header then always shows tabs. */
     onAdd?: () => void
     /** Closes a closable tab, from its close button, a middle click, or Delete or Backspace on it. */
     onRemove?: (id: string) => void
-    /** Dropdown menu items for the whole panel, behind the more button at the header's end; the header is then always tabs. */
+    /** Dropdown menu items for the full panel, behind the more button at the end of the header. The header then always shows tabs. */
     menu?: ReactNode
     className?: string
     words?: Partial<SidePanelWords>
 }
 
 /**
- * The panel beside a page, at its right (`side="right"`, the default) or its left: a header bar the
- * height of the shell's top bar, with the panel's tabs (or its title when it has one tab), then the
- * content scrolling under it. The shell's toggle in a right panel's header corner shows and hides
- * it; the panel has no close of its own.
+ * The panel beside a page, at its right (`side="right"`, the default) or its left. It has a header
+ * bar as tall as the top bar of the shell. The header has the tabs of the panel, or its title when
+ * it has one tab, and the content scrolls under it. The toggle of the shell in the header corner of
+ * a right panel shows and hides it. The panel has no close button of its own.
  *
- * The tabs are a pane's tab strip (`PaneTabs`) and the content their tabpanel, labelled by the
- * shown tab; the arrows, Home and End move between the tabs and Enter or Space shows one, as `Tabs`
- * does. `onAdd` draws an add button and `menu` a more button with the panel's menu at the header's
- * end, and a `closable` tab closes through `onRemove`. One tab is a heading naming the panel, or a
- * tablist of one with `soleTab="tab"` or with an add or a menu. In a `Shell` with `panelStrip`, on a
- * phone the tabs move to the strip at the foot of the screen, the header names the shown tab, and
- * the content is the tabpanel of the strip's tab.
+ * The tabs are the tab strip of a pane (`PaneTabs`), and the content is their tabpanel, with the
+ * shown tab as its label. The arrow keys, Home and End move between the tabs, and Enter or Space
+ * shows one, as in `Tabs`. At the end of the header, `onAdd` adds an add button and `menu` adds a
+ * more button with the panel's menu. A `closable` tab closes through `onRemove`. One tab is a
+ * heading that names the panel, or a tablist with one tab with `soleTab="tab"`, an add button or a
+ * menu.
  *
- * The header lines up with the shell's top bar, so the panel reads as a column of the shell, not
- * as a card dropped beside the page.
+ * In a `Shell` with `panelStrip`, on a phone the tabs move to the strip at the foot of the screen.
+ * The header then names the shown tab, and the content is the tabpanel of the tab in the strip.
  *
- * When the tabs' labels do not fit the header, tabs that each have an `icon` stand as their icons,
- * each named by its label and showing it in a tooltip; tabs without icons keep their labels and
- * scroll sideways. Either way a tab never runs under the shell's toggle, for which the header keeps
- * room only in the shell's `panel`.
+ * The header aligns with the top bar of the shell. Thus the panel looks like a column of the shell
+ * and not like a card beside the page.
  *
- * Left to itself the panel holds which tab is shown, starting at `defaultActive` or the first tab;
- * `active` with `onActiveChange` holds it from outside.
+ * If the labels of the tabs do not fit the header, tabs that all have an `icon` show only their
+ * icons. Each one has its label as its name and in a tooltip. Tabs without icons keep their labels
+ * and scroll sideways. A tab never goes under the toggle of the shell. The header keeps space for
+ * that toggle only in `panel` of the shell.
  *
- * Its inner edge (the left edge of a right panel, the right edge of a left one) drags to resize it,
- * and a double click on the edge puts it back. Left to itself it holds its own width, starting at
- * `defaultSize`, or at `width` when that is given alone; `size` with `onSizeChange` holds it from
- * outside, and `resizable={false}` keeps it fixed. In the shell's sheet on a narrow window the edge
- * is not drawn.
+ * By default, the panel keeps the shown tab itself, and starts at `defaultActive` or the first tab.
+ * The app can control it with `active` and `onActiveChange`.
+ *
+ * The inner edge is the left edge of a right panel, and the right edge of a left one. A drag on it
+ * resizes the panel, and a double click on it resets the width. By default, the panel keeps its own
+ * width, and starts at `defaultSize`, or at `width` when only that is given. The app can control it
+ * with `size` and `onSizeChange`, and `resizable={false}` makes it fixed. The edge does not show in
+ * the sheet of the shell on a narrow window.
  */
 export function SidePanel({
     tabs,
@@ -234,12 +238,15 @@ export function SidePanel({
 
 export interface PanelSectionProps {
     title: string
-    /** Small buttons at the end of the heading's line that act on the whole section, such as Clear. */
+    /** Small buttons at the end of the heading's line for the full section, such as Clear. */
     actions?: ReactNode
     children: ReactNode
 }
 
-/** A titled block inside a side panel: a quiet uppercase heading, its own `actions` at the line's end, over its content. */
+/**
+ * A block with a title inside a side panel. It has a muted heading in upper case, its own `actions`
+ * at the end of the line, and its content below.
+ */
 export function PanelSection({ title, actions, children }: PanelSectionProps) {
     const heading = <GroupLabel as="h3">{title}</GroupLabel>
     return (

@@ -1,9 +1,9 @@
 import type { PictureRegion } from './video-picture'
 
 /**
- * The area a picture of `natural` size takes when contained in `room` (as `object-fit: contain`
- * draws it): centered, as large as fits, with bars on two sides. Without a natural size yet it is
- * the whole room.
+ * The area of a picture of `natural` size that is contained in `room`, as `object-fit: contain`
+ * draws it. It is centered and as large as possible, with bars on two sides. Without a natural
+ * size, it is the full room.
  */
 export function containedRect(
     room: { width: number; height: number },
@@ -18,9 +18,10 @@ export function containedRect(
 }
 
 /**
- * The CSS transform that fills `room` with `region` of a picture drawn at `picture` in it: scaled up
- * (never down) about the top left corner and moved so the region's middle is the room's middle,
- * held so the picture leaves bare no edge it covered, and centered on an axis it does not fill.
+ * The CSS transform that fills `room` with `region` of a picture that is drawn at `picture` in the
+ * room. It scales the picture up, never down, from the top left corner, and moves the middle of the
+ * region to the middle of the room. The picture still covers each edge that it covered before. On
+ * an axis that it does not fill, it is centered.
  */
 export function viewTransform(
     room: { width: number; height: number },

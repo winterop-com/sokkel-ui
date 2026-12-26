@@ -13,7 +13,7 @@ export const TRANSCRIPT_PART: WordsPart<TranscriptWords> = { id: 'transcript', w
 /** A transcript's phrases as ICU messages in English, for the catalog. */
 export const TRANSCRIPT_MESSAGES: WordMessages<TranscriptWords> = { seek: 'Play from {time}: {text}' }
 
-/** The line being said at `position`: the last one started by then, or -1 before the first. */
+/** The index of the current line at `position`: the last line that has started, or -1 before the first. */
 export function transcriptLineAt(lines: readonly TranscriptLine[], position: number): number {
     let found = -1
     for (let index = 0; index < lines.length; index += 1) {

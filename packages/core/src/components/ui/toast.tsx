@@ -105,11 +105,11 @@ function ToastAction({ className, render = <Button variant="outline" size="sm" /
     return <ToastPrimitive.Action data-slot="toast-action" render={render} className={cn('shrink-0', className)} {...props} />
 }
 
-/** The words a toast says. */
+/** The words of a toast. */
 export interface ToastWords {
-    /** The close button's name, unless `aria-label` gives one. */
+    /** The name of the close button, when there is no `aria-label`. */
     close: string
-    /** The name of the region the toasts stand in, which a screen reader says on reaching it (F6). */
+    /** The name of the region with the toasts, which a screen reader reads when the user goes to it (F6). */
     region: string
 }
 
@@ -189,9 +189,9 @@ function ToastList() {
 export type ToasterProps = ToastPrimitive.Provider.Props
 
 /**
- * The library's one toast: put `Toaster` around an app's root once and call `toast.add` from anywhere.
- * A toast says what an action just did and passes; a state that holds is a `Banner`, and a failure a
- * person must act on a `Problem`.
+ * The library's toasts. Put `Toaster` one time around the root of an app, and call `toast.add` from
+ * anywhere. A toast shows the result of an action and then goes away. For a state that continues, use
+ * a `Banner`. For a failure that a person must correct, use a `Problem`.
  */
 function Toaster({ children, toastManager = toast, ...props }: ToasterProps) {
     return (

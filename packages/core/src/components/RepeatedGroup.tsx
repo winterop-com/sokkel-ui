@@ -15,79 +15,81 @@ import { REPEATED_GROUP_PART } from './RepeatedGroup.shared'
 
 export { REPEATED_GROUP_MESSAGES, REPEATED_GROUP_PART, REPEATED_GROUP_WORDS } from './RepeatedGroup.shared'
 
-/** The words a repeated group says. */
+/** The words of a repeated group. */
 export interface RepeatedGroupWords extends IssueWords {
     add: string
     remove: string
     moveUp: string
     moveDown: string
-    /** A row's name, given its place counted from 1. */
+    /** The name of a row, from its place. The first place is 1. */
     item: (place: number) => string
-    /** A row's control named with its action and the row's name: "Move up: Item 2", "Remove: Item 2". */
+    /** The name of a control of a row, with its action and the row's name: "Move up: Item 2", "Remove: Item 2". */
     itemAction: (action: string, item: string) => string
-    /** Why the first row's Move up is shut. */
+    /** Why Move up is disabled on the first row. */
     first: string
-    /** Why the last row's Move down is shut. */
+    /** Why Move down is disabled on the last row. */
     last: string
-    /** Said after the name of a required group: to a screen reader beside the star, or drawn as the `word` mark. */
+    /** The text after the name of a required group. It is for a screen reader beside the star, or shows as the `word` mark. */
     required: string
 }
 
 export interface RepeatedGroupProps {
-    /** The group's name, over its rows. */
+    /** The name of the group, above its rows. */
     label: ReactNode
-    /** What the group asks for, under its name. */
+    /** What the group asks for, below its name. */
     description?: ReactNode
-    /** The id of the group's name, which takes the focus, for a form's issue count to go to it. */
+    /** The id of the group's name, which can take the focus, so that a form's count of issues can go to it. */
     id?: string
-    /** Marked by a star after the name, as a required field is. */
+    /** Puts a star after the name, as for a required field. */
     required?: boolean
-    /** How `required` is marked: a star after the name, or the word after it and outside it, as `Field` takes. */
+    /** How `required` is marked: a star after the name, or the word after the name and outside it, as in `Field`. */
     requiredMark?: RequiredMark
-    /** Why the group as a whole is refused (too few rows, one twice), as one critical issue. */
+    /** Why the full group is refused (too few rows, the same row two times), as one critical issue. */
     error?: string | null
     issues?: readonly Issue[]
-    /** Whether the mark's message is open, for a form's count to open it. */
+    /** Whether the mark's message is open, so that a form's count of issues can open it. */
     issueOpen?: boolean
     onIssueOpenChange?: (open: boolean) => void
-    /** The rows' keys, in order, such as `useRepeated`'s `rows`. */
+    /** The keys of the rows, in order, such as `rows` from `useRepeated`. */
     rows: readonly { key: string }[]
-    /** A row's fields. */
+    /** The fields of a row. */
     children: (key: string, index: number) => ReactNode
-    /** Adds a row; no Add button without it. */
+    /** Adds a row. Without it, there is no Add button. */
     onAdd?: () => void
-    /** Takes a row out; no Remove buttons without it. */
+    /** Removes a row. Without it, there are no Remove buttons. */
     onRemove?: (key: string) => void
     /**
-     * Moves the row at `from` to `to`, both places among `rows`: Move up and Move down on each row,
-     * and inside a `RepeatedDrag` a grip that drags it and moves it with the arrow keys. No Move
-     * buttons without it.
+     * Moves the row at `from` to `to`, which are both places in `rows`. Each row gets Move up and
+     * Move down. Inside a `RepeatedDrag`, it also gets a grip that drags the row and moves it with
+     * the arrow keys. Without this prop, there are no Move buttons.
      */
     onMove?: (from: number, to: number) => void
-    /** The fewest rows the group keeps: Remove goes once it has this many. */
+    /** The minimum number of rows. At this number, the Remove buttons do not show. */
     min?: number
-    /** The most rows it takes: Add goes once it has this many. */
+    /** The maximum number of rows. At this number, the Add button does not show. */
     max?: number
-    /** Nothing can be added, removed or moved. */
+    /** The user cannot add, remove or move rows. */
     readOnly?: boolean
     words?: Partial<RepeatedGroupWords>
     className?: string
 }
 
 /**
- * A group of fields asked again for each of several things in a hand-composed form, such as a
- * run's steps or a household's people: the group's name with Add, then each row in a box with its
- * number, Move up, Move down and Remove, and its fields. Hold the rows with `useRepeated`, so each
- * keeps its key and its fields' state as rows move. `SchemaForm` draws its lists of records with it.
+ * A group of fields that repeats for several things in a form that the app composes, such as the
+ * steps of a run. It shows the name of the group with Add. Each row is in a box with its number,
+ * Move up, Move down, Remove and its fields. Keep the rows with `useRepeated`, so that each row
+ * keeps its key and the state of its fields when the rows move. `SchemaForm` uses this group for its
+ * lists of records.
  *
- * Like a `Field`, a `required` group has a star after its name, and what is wrong with the group as
- * a whole (`error`, `issues`) is the issue mark beside its name, opening the message, while each
- * row's own fields say their own.
+ * As with a `Field`, a `required` group has a star after its name. A problem with the full group
+ * (`error`, `issues`) shows as the issue mark beside its name, and the mark opens the message. The
+ * fields of each row show their own problems.
  *
- * Inside a `RepeatedDrag`, each row of a group with `onMove` has a grip before its box: dragged,
- * the row lifts and the others move aside to show where it lands (a finger holds it a moment
- * first); focused, the up and down arrows move it a place, the focus following it, and Space or
- * Enter picks it up. A group outside one never loads the drag engine.
+ * Inside a `RepeatedDrag`, each row of a group with `onMove` has a grip before its box. During a
+ * drag, the row lifts and the other rows move to show where it will go. A finger must first hold the
+ * grip for a moment. When the grip has the focus, the up and down arrow keys move the row by one
+ * place and the focus moves with it. Space or Enter picks the row up. A group outside a
+ * `RepeatedDrag` never loads the drag engine.
  */
 export function RepeatedGroup({
     label,

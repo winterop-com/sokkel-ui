@@ -20,13 +20,13 @@ export {
     BOARD_ITEM_PANEL_WORDS,
 } from './BoardItemPanel.shared'
 
-/** One step of a work item's checklist and whether it is done. */
+/** One step of a work item's checklist, and whether it is complete. */
 export interface ChecklistStep {
     text: string
     done: boolean
 }
 
-/** The words a checklist says; `title` heads it with the steps done and the steps in all. */
+/** The words of a checklist. `title` is the heading, with the number of complete steps and of all steps. */
 export interface BoardChecklistWords {
     title: (done: number, total: number) => string
     progress: string
@@ -34,15 +34,16 @@ export interface BoardChecklistWords {
 
 export interface BoardChecklistProps {
     steps: readonly ChecklistStep[]
-    /** A step ticked or unticked, by its place in `steps`; without it the steps are read only. */
+    /** Called when the user sets or clears a step, with its place in `steps`. Without it the steps are read only. */
     onStepChange?: (index: number, done: boolean) => void
     words?: Partial<BoardChecklistWords>
 }
 
 /**
- * A work item's checklist as a section of its panel: the heading with the steps done of the steps
- * in all, a bar filled as far, and each step as a box that ticks it, a done step's words struck
- * through and quiet. The checklist is held from outside: a tick calls `onStepChange`.
+ * The checklist of a work item, as a section of its panel. The heading gives the number of complete
+ * steps and of all steps, and a bar shows the same share. Each step has a checkbox. The words of a
+ * complete step are quiet, with a line through them. The app controls the checklist: a change to a
+ * checkbox calls `onStepChange`.
  */
 export function BoardChecklist({ steps, onStepChange, words: given }: BoardChecklistProps) {
     const words = useWords(BOARD_CHECKLIST_PART, given)
@@ -67,7 +68,7 @@ export function BoardChecklist({ steps, onStepChange, words: given }: BoardCheck
     )
 }
 
-/** The words a work item's panel says: its sections' headings. */
+/** The words of a work item's panel: the headings of its sections. */
 export interface BoardItemPanelWords {
     description: string
     fields: string
@@ -76,29 +77,30 @@ export interface BoardItemPanelWords {
 }
 
 export interface BoardItemPanelProps {
-    /** The item's code over its title, such as HRB-142. */
+    /** The code of the item above its title, such as HRB-142. */
     code?: ReactNode
     title: ReactNode
-    /** The column it stands in, as a chip with the column's icon. */
+    /** The column of the item, as a chip with the column's icon. */
     state?: { label: ReactNode; icon?: ReactNode }
-    /** Its labels on the chips' line, such as `BoardLabel`s. */
+    /** The labels of the item on the line of the chips, such as `BoardLabel`s. */
     labels?: ReactNode
     /** What the item is about, as prose. */
     description?: ReactNode
-    /** Its fields as terms beside values: project, assignee, due date, reporter. */
+    /** The fields of the item as terms beside values: project, assignee, due date, reporter. */
     fields?: readonly Description[]
-    /** Its checklist; a section is drawn only when it has steps. */
+    /** The checklist of the item. The section shows only when there are steps. */
     checklist?: readonly ChecklistStep[]
     onChecklistChange?: (index: number, done: boolean) => void
-    /** What happened to it, oldest first. */
+    /** The history of the item, with the oldest event first. */
     activity?: readonly TimelineEvent[]
     words?: Partial<BoardItemPanelWords>
 }
 
 /**
- * One work item of a board as a side panel's tab holds it: a head with its code over its title and
- * a line of its column's chip and its labels, then its description, its fields, its checklist
- * (`BoardChecklist`) and its activity, each a section of its own, drawn only when given.
+ * One work item of a board, for the tab of a side panel. The head shows the code above the title,
+ * and a line with the column's chip and the labels. Then come the description, the fields, the
+ * checklist (`BoardChecklist`) and the activity. Each is a separate section, and shows only if the
+ * app gives it.
  */
 export function BoardItemPanel({
     code,

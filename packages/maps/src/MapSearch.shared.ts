@@ -10,7 +10,7 @@ export const MAP_SEARCH_WORDS: MapSearchWords = {
 /** Where a catalog holds a place search's words. */
 export const MAP_SEARCH_PART: WordsPart<MapSearchWords> = { id: 'mapSearch', words: MAP_SEARCH_WORDS }
 
-/** Places a search found, as the one group of results a search lists, under its heading. */
+/** The places from a search as one group of results, below its heading. */
 export function placeGroups(places: readonly MapPlace[], title: string): SearchGroup[] {
     return [{ kind: 'places', title, results: places }]
 }

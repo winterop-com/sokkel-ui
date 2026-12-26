@@ -6,50 +6,53 @@ import { cn } from '../lib/cn'
 import { usePercent } from '../lib/percent'
 import { useLocale } from '../lib/words'
 
-/** One bar of a bar list: what it is called and its value, a share from 0 to 1 or up to the list's `max`. */
+/** One bar of a bar list: its name and its value. The value is a share from 0 to 1, or a number up to the list's `max`. */
 export interface BarListItem {
-    /** What names the bar to `active`; the label when left out. */
+    /** The id that `active` uses for the bar. The default is the label. */
     id?: string
     label: string
     /** The value: a share from 0 to 1, or a value in any unit up to the list's `max`. */
     value: number
-    /** The bar the answer is: drawn in the accent, the others quiet. */
+    /** The bar of the answer. It has the accent color, and the other bars are quiet. */
     chosen?: boolean
-    /** Words said after the value, such as the counts behind the share ("1,740 of 2,866 strings"). */
+    /** Text after the value, such as the counts behind the share ("1,740 of 2,866 strings"). */
     note?: ReactNode
 }
 
 export interface BarListProps {
     items: readonly BarListItem[]
     /**
-     * The value a full bar stands for, for values in any unit (a sum, a count, a duration) rather than
-     * shares: each bar is its value's part of it, held to 0 and a full bar. 1 by default.
+     * The value of a full bar. Set it for values in any unit (a sum, a count, a duration) that are not
+     * shares. Each bar is its value as a part of `max`, limited to between 0 and a full bar. The default is
+     * 1.
      */
     max?: number
-    /** How a value is written; a whole percent in the locale by default, and with a `max` the number in the locale. */
+    /** Writes a value. The default is a whole percent in the locale, or with a `max` the number in the locale. */
     format?: (value: number) => string
-    /** What the list is called, for a screen reader. */
+    /** The name of the list, for a screen reader. */
     label?: string
-    /** The id of the bar to draw as active. */
+    /** The id of the active bar. */
     active?: string
-    /** The bar under the pointer, or `undefined` when the pointer leaves it. */
+    /** Called with the bar under the pointer, or with `undefined` when the pointer leaves it. */
     onActiveChange?: (id: string | undefined) => void
     className?: string
 }
 
 /**
- * Labeled bars, each a share from 0 to 1, such as how likely each class is, with the chosen one in
- * the accent and the rest quiet. Each value is written beside its bar, as a percent unless `format`
- * says otherwise. Given `max`, the values are in any unit, a full bar standing for `max`, so a short
- * run of sums or counts reads as bars without the charts package; `format` then writes each in its
- * unit (`formatMoney` for a sum). The labels, bars and values line up in three columns; a label too long for its
- * room is cut short, as the bars keep at least two fifths of the width.
+ * Bars with labels, each for a share from 0 to 1, such as the probability of each class. The chosen bar has
+ * the accent color, and the others are quiet. The value is beside its bar, as a percent unless `format`
+ * changes it.
  *
- * An item's `note` is said after its value, in a fourth column the notes line up in, such as the
- * counts a share was taken from. A note too long for its room is cut short, as a label is.
+ * With `max`, the values can be in any unit, and a full bar is `max`. Thus a short list of sums or counts can
+ * show as bars without the charts package. `format` then writes each value in its unit (`formatMoney` for a
+ * sum).
  *
- * `active` and `onActiveChange` tie the list to something beside it, such as the boxes over an
- * image: the bar under the pointer is reported, and the active one is drawn on a wash.
+ * The labels, bars and values align in three columns. The bars keep at least two fifths of the width, so an
+ * ellipsis cuts a label that is too long. The `note` of an item follows its value in a fourth column, such as
+ * the counts behind a share. An ellipsis also cuts a note that is too long.
+ *
+ * `active` and `onActiveChange` connect the list to something beside it, such as the boxes over an image. The
+ * list reports the bar under the pointer, and draws the active bar on a light ground.
  */
 export function BarList({ items, max, format: givenFormat, label, active, onActiveChange, className }: BarListProps) {
     const locale = useLocale()

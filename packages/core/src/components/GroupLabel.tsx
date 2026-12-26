@@ -10,8 +10,9 @@ export interface GroupLabelProps {
 }
 
 /**
- * The small heading over a group of entries: a rail's group, a panel's section, a palette's kind,
- * a table's run of rows. One look for all of them, so a theme or a change reaches every group.
+ * The small heading over a group of entries: a rail's group, a panel's section, a palette's kind or
+ * a table's set of rows. All of them look the same, so that a theme or a change applies to every
+ * group.
  */
 export function GroupLabel({ as: Tag = 'p', id, children, className }: GroupLabelProps) {
     return (

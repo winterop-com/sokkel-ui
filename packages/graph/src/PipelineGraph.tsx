@@ -13,8 +13,8 @@ import { stepLinks } from './PipelineGraph.shared'
 export { stepLinks } from './PipelineGraph.shared'
 
 /**
- * One step of a pipeline: its code, an optional name and kind, and the codes of the steps it needs,
- * with any other words its box says.
+ * One step of a pipeline: its code, an optional name and kind, and the codes of the steps that it needs. It
+ * can also have other words for its box.
  */
 export interface PipelineStep extends Pick<
     GraphNodeData,
@@ -34,38 +34,38 @@ export interface PipelineStep extends Pick<
     name?: string
     kind?: string
     needs: string[]
-    /** A glyph ahead of the title, such as its block's. */
+    /** An icon before the title, such as that of its block. */
     icon?: ComponentType<{ className?: string }>
-    /** What is wrong with the step, marked on its box. */
+    /** The problems of the step, as a mark on its box. */
     issues?: readonly Issue[]
 }
 
 export type PipelineGraphProps = Omit<GraphViewProps, 'selected'> & {
     steps: PipelineStep[]
-    /** The chosen step, or with `onSelectedChange` every chosen step, by code. */
+    /** The code of the chosen step. With `onSelectedChange`, the codes of all chosen steps. */
     selected?: string | readonly string[] | null
-    /** Called with every chosen step when the choice changes; given this, several can be chosen at once. */
+    /** Called with all chosen steps when the choice changes. With this handler, the user can choose more than one step. */
     onSelectedChange?: (codes: string[]) => void
-    /** Makes the graph an editor; each gesture is reported and the steps change only when the app changes them. */
+    /** Makes the graph an editor. The graph reports each gesture, and the steps change only when the app changes them. */
     editing?: GraphEditing
-    /** Where steps were moved to, by code, over where the layout put them. */
+    /** The positions of the steps that the user moved, by code. They replace the positions from the layout. */
     positions?: Readonly<Record<string, { x: number; y: number }>>
-    /** False hides the zoom buttons, for a toolbar that carries them. */
+    /** With false, hides the zoom buttons, for a toolbar that has them. */
     controls?: boolean
-    /** The app's own buttons after the zoom buttons, in their cluster, such as one that adds a step. */
+    /** The app's own buttons after the zoom buttons, in the same group, such as one that adds a step. */
     extraControls?: ReactNode
-    /** A bar over the canvas's top-left corner, such as a `GraphToolbar`. */
+    /** A bar on top of the canvas at its top-left corner, such as a `GraphToolbar`. */
     toolbar?: ReactNode
-    /** What the canvas offers while it has no steps, such as a button that adds the first. */
+    /** The content of the canvas while it has no steps, such as a button that adds the first step. */
     emptyAction?: ReactNode
-    /** What the canvas holds over the drawing, such as a `GraphOverlay`. */
+    /** The content on top of the drawing, such as a `GraphOverlay`. */
     children?: ReactNode
 }
 
 /**
- * A pipeline's steps as a graph, each step after the steps it needs. It selects only, unless given
- * `editing`. Given `onSelectedChange`, `selected` is a list and several steps are chosen at once;
- * `onSelect` still hears the one pressed.
+ * The steps of a pipeline as a graph, with each step after the steps that it needs. By default, the user can
+ * only choose steps. `editing` makes the graph an editor. With `onSelectedChange`, `selected` is a list and
+ * the user can choose more than one step. `onSelect` still gets the step that the user pressed.
  */
 export function PipelineGraph({
     steps,

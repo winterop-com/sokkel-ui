@@ -17,7 +17,10 @@ export const CHART_FRAME_WORDS: ChartFrameWords = {
     ...PANEL_STATE_WORDS,
 }
 
-/** Where a catalog holds a chart frame's words; its window's and its panel state's are those parts' own. */
+/**
+ * Where a catalog holds a chart frame's words. The words of its window and of its panel state are
+ * in the catalog entries of those parts.
+ */
 export const CHART_FRAME_PART: WordsPart<ChartFrameWords> = {
     id: 'chartFrame',
     words: CHART_FRAME_WORDS,

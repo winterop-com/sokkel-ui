@@ -14,15 +14,16 @@ import { CAMERA_WALL_PART } from './CameraWall.shared'
 export { CAMERA_WALL_MESSAGES, CAMERA_WALL_PART, CAMERA_WALL_WORDS } from './CameraWall.shared'
 
 /**
- * How a camera's feed stands: live, live and kept, gone, on its way, or asleep: a camera on a
- * battery resting until someone asks to see it, its last picture shown meanwhile.
+ * The state of a camera's feed: live, live with a recording, offline, connecting, or asleep. An
+ * asleep camera has a battery and rests until someone asks to see it. Its last picture shows in the
+ * meantime.
  */
 export type CameraState = 'live' | 'recording' | 'offline' | 'connecting' | 'asleep'
 
-/** A short fact about a camera's health, drawn as a chip at its tile's foot, such as its battery or signal. */
+/** A short fact about the health of a camera, such as its battery or signal. It is a chip at the bottom of the tile. */
 export interface CameraFact {
     id: string
-    /** What it is, said to a screen reader before the value and shown on hover: Battery, Signal. */
+    /** The name of the fact: Battery, Signal. A screen reader says it before the value, and it shows on hover. */
     label: string
     /** The value as the app writes it: 84%, −62 dBm, 1.2 s behind. */
     value: ReactNode
@@ -33,20 +34,23 @@ export interface CameraFact {
 /** One camera on a wall. */
 export interface Camera {
     id: string
-    /** What the camera is called, written on its tile. */
+    /** The name of the camera, which shows on its tile. */
     name: string
     state: CameraState
-    /** A plain video file or stream the tile plays muted; give `picture` instead for media an engine feeds. */
+    /** A plain video file or stream, which the tile plays muted. For media from an engine, give `picture` instead. */
     src?: string
-    /** A still shown until the video has a frame, and in its place without one. */
+    /** A still image that shows until the video has a frame, or when there is no video. */
     poster?: string
-    /** What the app draws as the feed instead of `src`, such as a `VideoPlayer` with a `DetectionOverlay` in its picture. */
+    /** The feed that the app draws in place of `src`, such as a `VideoPlayer` with a `DetectionOverlay` in its picture. */
     picture?: ReactNode
-    /** How many things the finder sees in it now; a chip on the tile when more than none. */
+    /** The number of things that the finder sees now. The tile shows a chip when there is at least one. */
     detections?: number
-    /** Something on it calls for a look: the tile is ringed in the critical color. */
+    /** Something on the camera needs attention. The tile has a ring in the critical color. */
     alert?: boolean
-    /** Facts about its health, as chips at the tile's foot after its name; they give way, clipped, before the name does. */
+    /**
+     * Facts about the health of the camera, as chips at the bottom of the tile after its name. In a
+     * narrow tile, the facts are clipped before the name.
+     */
     facts?: readonly CameraFact[]
 }
 
@@ -56,25 +60,25 @@ export interface CameraWallWords {
     offline: string
     connecting: string
     asleep: string
-    /** The button on an asleep camera that wakes it, by the camera's name. */
+    /** The button that wakes an asleep camera, from the name of the camera. */
     wake: (name: string) => string
-    /** The chip of what the finder sees now, by how many. */
+    /** The chip with the number of things that the finder sees now. */
     detections: (count: number) => string
-    /** A tile's name as a button that takes it large, by the camera's name. */
+    /** The name of a tile as a button that enlarges it, from the name of the camera. */
     enlarge: (name: string) => string
 }
 
 export interface CameraWallProps {
     cameras: readonly Camera[]
-    /** The camera taken large: first on the wall, two columns wide and two rows tall where the wall has the room. */
+    /** The enlarged camera. It is first on the wall, and two columns wide and two rows tall where the wall has the space. */
     focused?: string
-    /** Makes each tile a button: a press takes it large, and a press on the large one puts it back (`undefined`). */
+    /** Makes each tile a button. A press enlarges the tile, and a press on the enlarged one restores it (`undefined`). */
     onFocusChange?: (id: string | undefined) => void
-    /** Whether the tiles' own videos play; off, each stands on its first frame or its poster. */
+    /** Whether the tiles' own videos play. When this is off, each shows its first frame or its poster. */
     playing?: boolean
-    /** Wakes an asleep camera: its tile shows a button for it over its last picture. */
+    /** Wakes an asleep camera. The tile then has a button for it on top of the last picture. */
     onWake?: (id: string) => void
-    /** The narrowest a tile gets before the wall takes a column away. */
+    /** The minimum width of a tile. Below it, the wall removes a column. */
     min?: 'xs' | 'sm' | 'md' | 'lg'
     words?: Partial<CameraWallWords>
     className?: string
@@ -90,17 +94,19 @@ const DOT: Record<CameraState, string> = {
 }
 
 /**
- * Cameras side by side, as a watch room shows them: each feed in a tile of the video's shape on the
- * dark of a picture, its name at its foot, its state at its top (live, recording with a red dot,
- * offline with no picture, connecting with a spinner), how many things the finder sees in it now,
- * and a critical ring on one that calls for a look. The wall takes as many columns as fit, never a
- * tile narrower than `min`; the focused camera comes first, two columns wide and two rows tall where
- * there is the room, so one feed can be watched closely with the rest still in view.
+ * Several cameras side by side, as in a control room. Each feed is in a tile with the shape of the
+ * video, on a dark ground. The name is at the bottom of the tile. The state is at the top: live,
+ * recording with a red dot, offline with no picture, or connecting with a spinner. The tile also
+ * shows how many things the finder sees now, and has a critical ring when the camera needs
+ * attention.
  *
- * A tile plays `src` muted on its own, or draws the app's `picture`, such as a `VideoPlayer` with a
- * `DetectionOverlay` for the focused one. With `onFocusChange` each tile is a button, or, when it
- * draws the app's `picture` (which takes its own presses), carries a button at its top that takes it
- * large.
+ * The wall has as many columns as fit, and no tile is narrower than `min`. The focused camera is
+ * first, two columns wide and two rows tall where there is space. Thus the user can look closely at
+ * one feed and still see the others.
+ *
+ * A tile plays `src` muted, or draws the app's `picture`, such as a `VideoPlayer` with a
+ * `DetectionOverlay` for the focused camera. With `onFocusChange`, each tile is a button. A tile
+ * with the app's `picture`, which handles its own presses, has a button at its top that enlarges it.
  */
 export function CameraWall({
     cameras,

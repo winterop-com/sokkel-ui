@@ -8,38 +8,42 @@ import { CONSEQUENCE_LIST_PART } from './ConsequenceList.shared'
 
 export { CONSEQUENCE_LIST_PART, CONSEQUENCE_LIST_WORDS } from './ConsequenceList.shared'
 
-/** One kind of thing an action takes with it: 12 runs, 3 schedules. */
+/** One kind of thing that an action also removes or changes: 12 runs, 3 schedules. */
 export interface Consequence {
     label: ReactNode
-    /** How many go; drawn at the row's right end. */
+    /** The number of things, at the right end of the row. */
     count?: number
-    /** One line on what that means, under the label. */
+    /** One line below the label that tells what this means. */
     detail?: ReactNode
     icon?: ReactNode
 }
 
 export interface ConsequenceListWords {
-    /** The heading over things that are lost, with `tone` `critical`. */
+    /** The heading above things that are lost, with `tone` `critical`. */
     heading: string
-    /** The heading over what an action changes, moves or keeps, or the facts of it (room freed, files removed), with `tone` `neutral`. */
+    /**
+     * The heading above what an action changes, moves or keeps, with `tone` `neutral`. It is also
+     * for the facts of an action (free space, removed files).
+     */
     changed: string
 }
 
-/** Other props, `data-*`, `aria-*` and `className` among them, go to the root. */
+/** Other props, such as `data-*`, `aria-*` and `className`, go to the root. */
 export interface ConsequenceListProps extends Omit<ComponentProps<'div'>, 'children'> {
     items: readonly Consequence[]
-    /** `critical` when they are lost, `neutral` when they are only moved or kept, or are facts. */
+    /** `critical` when the things are lost. `neutral` when they only move or stay, or when they are facts. */
     tone?: 'critical' | 'neutral'
-    /** The heading for this list alone, such as "Moves to grace"; the words' heading for the `tone` when absent. */
+    /** The heading for this list alone, such as "Moves to grace". Without it, the heading is the one for the `tone` in the words. */
     heading?: ReactNode
     words?: Partial<ConsequenceListWords>
 }
 
 /**
- * What goes with the thing an action removes or changes, a row per kind with its count, under a
- * heading that says what happens to them. A `critical` list is headed Also deleted and a
- * `neutral` one What this changes, which also reads right over facts, unless the list has its own
- * `heading`, which labels the list. It sits in a confirm's body, before the verb.
+ * The things that an action removes or changes together with its object. There is a row for each
+ * kind with its count, below a heading that tells what happens to them. The heading of a `critical`
+ * list is Also deleted. That of a `neutral` list is What this changes, which also fits a list of
+ * facts. `heading` replaces it, and labels the list. Put the list in the body of a confirm dialog,
+ * before the button for the action.
  */
 export function ConsequenceList({ items, tone = 'critical', heading, className, words: given, ...props }: ConsequenceListProps) {
     const words = useWords(CONSEQUENCE_LIST_PART, given)

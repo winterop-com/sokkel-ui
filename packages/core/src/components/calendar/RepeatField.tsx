@@ -22,9 +22,9 @@ export interface RepeatFieldWords {
     never: string
     daily: string
     weekdays: string
-    /** The choice that repeats on the first day's weekday. */
+    /** The choice that repeats on the weekday of the first day. */
     weekly: (date: Date) => string
-    /** The choice that repeats on the first day's date, given as its number. */
+    /** The choice that repeats on the date of the first day, from its number. */
     monthly: (day: number) => string
     /** The choice that repeats on the first day. */
     yearly: (date: Date) => string
@@ -35,11 +35,11 @@ export interface RepeatFieldWords {
     weeks: (count: number) => string
     months: (count: number) => string
     years: (count: number) => string
-    /** What the weekdays of a custom weekly rule are called. */
+    /** The name of the weekdays of a custom weekly rule. */
     on: string
-    /** A weekday's short name on its toggle, 0 for Sunday. */
+    /** The short name of a weekday on its toggle, with 0 for Sunday. */
     weekday: (day: number) => string
-    /** A weekday's full name, for its toggle's label. */
+    /** The full name of a weekday, for the label of its toggle. */
     weekdayName: (day: number) => string
     ends: string
     endsNever: string
@@ -48,18 +48,21 @@ export interface RepeatFieldWords {
     until: string
     count: string
     /**
-     * The rule in a line under the field, without its end: how often (`weekdays` for Monday to
-     * Friday every week), every how many, its weekdays already listed (`weekdayName`s joined in the
-     * locale), and its first day, as a date and as its number in the month.
+     * The rule in a line under the field, without its end. The arguments are:
+     *
+     * - how often (`weekdays` for Monday to Friday every week)
+     * - the interval
+     * - the weekdays as a list (`weekdayName`s joined in the locale)
+     * - the first day, as a date and as its number in the month
      */
     describe: (frequency: RepeatFrequency | 'weekdays', every: number, days: string, date: Date, day: number) => string
-    /** An end after a number of times, by how many: once, 10 times. */
+    /** An end after a number of times: once, 10 times. */
     endsCount: (count: number) => string
-    /** An end on a last day, by the day as `lastDay` writes it: until 3 March 2027. */
+    /** An end on a last day, from the day as `lastDay` writes it: until 3 March 2027. */
     endsUntil: (day: string) => string
-    /** A last day written out, for `endsUntil`. */
+    /** Writes a last day in full, for `endsUntil`. */
     lastDay: (date: Date) => string
-    /** The rule's line with its end after it. */
+    /** The line of the rule with its end after it. */
     withEnd: (line: string, end: string) => string
 }
 
@@ -90,15 +93,15 @@ const dayKey = isoDate
 const UNITS: readonly RepeatFrequency[] = ['daily', 'weekly', 'monthly', 'yearly']
 
 export interface RepeatFieldProps {
-    /** The choice's id; the other fields take it with a suffix. */
+    /** The id of the choice. The other fields use it with a suffix. */
     id: string
     /** The rule, or null for an event that does not repeat. */
     value: RepeatRule | null
     onValueChange: (rule: RepeatRule | null) => void
-    /** The event's first start, which the choices are named from: its weekday, its date. */
+    /** The first start of the event. Its weekday and its date give the names of the choices. */
     first: Date
     weekStartsOn?: 0 | 1
-    /** The day the last day's calendar marks as today, as `YYYY-MM-DD`. */
+    /** The day that the calendar of the last day marks as today, as `YYYY-MM-DD`. */
     today?: string
     disabled?: boolean
     className?: string
@@ -106,11 +109,13 @@ export interface RepeatFieldProps {
 }
 
 /**
- * How an event repeats, as a form asks it: a choice named from its first day (every day, every
- * weekday, every week on its weekday, every month on its date, every year on its day), or a custom
- * rule of every so many days, weeks, months or years, a weekly one on the weekdays toggled; then
- * when it ends (never, on a last day, or after a number of times), and the rule said in a line under
- * it. The value is a `RepeatRule`, which `repeatDates` turns into the times it falls on.
+ * A form field for how an event repeats. The names of the choices come from the first day. The event
+ * repeats every day, every weekday, every week on its weekday, every month on its date, or every
+ * year on its day. A custom rule repeats after a number of days, weeks, months or years, and a
+ * weekly one has a toggle for each weekday.
+ *
+ * The field then asks for the end: never, on a last day, or after a number of times. A line under
+ * the field says the rule in words. The value is a `RepeatRule`, and `repeatDates` gives its times.
  */
 export function RepeatField({
     id,

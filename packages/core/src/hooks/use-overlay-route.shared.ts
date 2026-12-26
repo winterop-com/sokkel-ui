@@ -1,15 +1,15 @@
 import type { OverlayTracker } from './use-overlay-route'
 
-/** Whether two routes name the same parts. */
+/** Whether two routes have the same parts. */
 export function same(a: readonly string[], b: readonly string[]): boolean {
     return a.length === b.length && a.every((part, index) => part === b[index])
 }
 
 /**
- * Follows an overlay's route across renders, from the route the app opened on. Reading the same
- * route twice changes nothing, so a render React repeats reads as one. A move to another route
- * inside the overlay counts as an entry pushed, and a move to the route before it as Back, so
- * closing goes back past every entry the overlay pushed.
+ * Follows the route of an overlay across renders, from the first route of the app. A second read of
+ * the same route changes nothing, so a repeated render of React counts as one. A move to another
+ * route inside the overlay counts as a new entry in the history. A move to the route before it
+ * counts as Back. Thus a close goes back past every entry that the overlay added.
  */
 export function overlayTracker(overlay: string, first: readonly string[], fallback: readonly string[] = []): OverlayTracker {
     let wasOpen = first[0] === overlay

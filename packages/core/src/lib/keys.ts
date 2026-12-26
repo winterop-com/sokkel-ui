@@ -1,9 +1,9 @@
-/** Whether a platform names its command key ⌘ rather than Ctrl. */
+/** Whether the command key of a platform is ⌘ and not Ctrl. */
 export function applePlatform(userAgent: string): boolean {
     return /Mac|iPhone|iPad|iPod/.test(userAgent)
 }
 
-/** Whether this device is an Apple one, where ⌘ takes the place of Ctrl; false where nothing can tell. */
+/** Whether this device is from Apple, where ⌘ replaces Ctrl. It is false where this is not known. */
 export function isApple(): boolean {
     if (typeof navigator === 'undefined') return false
     const data = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
@@ -11,16 +11,17 @@ export function isApple(): boolean {
 }
 
 /**
- * A key and the modifiers held with it. `key` is what the key types, as `KeyboardEvent.key` says it
- * (`k`, `?`, `/`, `ø`), or a named key (`Enter`, `Escape`, `ArrowLeft`, `Space`), so a chord works on
- * any keyboard layout. `mod` is the command key: ⌘ on a Mac, Ctrl elsewhere.
+ * A key and the modifiers that the user holds with it. `key` is the character that the key types, as
+ * in `KeyboardEvent.key` (`k`, `?`, `/`, `ø`), or a named key (`Enter`, `Escape`, `ArrowLeft`,
+ * `Space`). Thus a chord works on any keyboard layout. `mod` is the command key: ⌘ on a Mac, Ctrl on
+ * other systems.
  */
 export interface KeyChord {
     key: string
     mod?: boolean
     /**
-     * With `mod`, Ctrl held in ⌘'s place answers on a Mac too, as the palette's Ctrl K does for a
-     * hand used to other platforms; elsewhere `mod` is Ctrl already. Written as ⌘ all the same.
+     * With `mod`, Ctrl also works in place of ⌘ on a Mac. An example is Ctrl K for the palette, for a
+     * user who knows other platforms. On other systems, `mod` is already Ctrl. The label is still ⌘.
      */
     alsoCtrl?: boolean
     shift?: boolean
@@ -43,7 +44,7 @@ const NAMED: Readonly<Record<string, string | readonly [apple: string, other: st
     PageDown: 'PgDn',
 }
 
-/** A key's name as `KeyboardEvent.key` gives it, from the ways a binding may write it. */
+/** The name of a key as in `KeyboardEvent.key`, from the other names that a binding can use. */
 export function keyName(key: string): string {
     if (key === 'Space' || key === 'Spacebar') return ' '
     if (key === 'Esc') return 'Escape'
@@ -51,9 +52,10 @@ export function keyName(key: string): string {
 }
 
 /**
- * The keys of a chord as this device writes them, one label per key in the order they are held:
- * `['⌥', '⇧', '⌘', 'K']` on a Mac, `['Ctrl', 'Alt', 'Shift', 'K']` elsewhere. A letter is written
- * in capitals, a character such as `?` as itself, a named key by its short name or arrow.
+ * The keys of a chord as this device writes them. There is one label for each key, in the order in
+ * which the user holds them: `['⌥', '⇧', '⌘', 'K']` on a Mac, `['Ctrl', 'Alt', 'Shift', 'K']` on
+ * other systems. A letter is a capital, a character such as `?` is itself, and a named key has its
+ * short name or arrow.
  */
 export function keyLabels(chord: KeyChord, apple: boolean = isApple()): string[] {
     const key = keyName(chord.key)
@@ -66,17 +68,20 @@ export function keyLabels(chord: KeyChord, apple: boolean = isApple()): string[]
     return [...held.filter((label): label is string => typeof label === 'string'), last]
 }
 
-/** The labels of a binding's keys: those of its first press, and of its second when it is a sequence. */
+/**
+ * The labels for the keys of a binding: those of its first press, and those of its second press when
+ * it is a sequence.
+ */
 export interface KeyLabels {
     keys: string[]
-    /** The keys of a sequence's second press, pressed after `keys` let go. */
+    /** The keys of the second press in a sequence, after the user releases `keys`. */
     next?: string[]
 }
 
 /**
- * The keys of a binding as this device writes them, a sequence (`next`, as `KeyBinding` takes it)
- * with its second press apart, as the shortcuts dialog and a palette row draw them:
- * `{ ...bindingKeys(binding) }` on a `PaletteCommand` shows the keys that run it.
+ * The keys of a binding as this device writes them. The second press of a sequence (`next`, as in
+ * `KeyBinding`) is separate, as in the shortcuts dialog and in a row of the palette. To show the keys
+ * of a `PaletteCommand` that a binding runs, use `{ ...bindingKeys(binding) }` on it.
  */
 export function bindingKeys(binding: KeyChord & { next?: string | KeyChord }, apple: boolean = isApple()): KeyLabels {
     const labels: KeyLabels = { keys: keyLabels(binding, apple) }
@@ -85,8 +90,8 @@ export function bindingKeys(binding: KeyChord & { next?: string | KeyChord }, ap
 }
 
 /**
- * How a shortcut with the command key is written on this device: `⌘K` on a Mac, `Ctrl K` elsewhere,
- * matching what `usePaletteShortcut` listens for.
+ * The text for a shortcut with the command key on this device: `⌘K` on a Mac, `Ctrl K` on other
+ * systems. It matches the keys of `usePaletteShortcut`.
  */
 export function shortcutLabel(key: string, apple: boolean = isApple()): string {
     return keyLabels({ key, mod: true }, apple).join(apple ? '' : ' ')
@@ -109,7 +114,7 @@ const TEXT_INPUTS = new Set([
     'week',
 ])
 
-/** The little of an element the key helpers read, so they can be asked outside a page. */
+/** The parts of an element that the key functions read, so that they also work outside a page. */
 export interface KeyTarget {
     tagName?: string
     isContentEditable?: boolean
@@ -117,7 +122,7 @@ export interface KeyTarget {
     parentElement?: KeyTarget | null
 }
 
-/** Whether an element is one text is typed into: a text input, a text area, a select or an editable region. */
+/** Whether a user can type or choose a value in an element: a text input, a text area, a select or an editable region. */
 export function textEntry(element: KeyTarget): boolean {
     const tag = (element.tagName ?? '').toUpperCase()
     if (tag === 'TEXTAREA' || tag === 'SELECT') return true
@@ -129,13 +134,16 @@ export function textEntry(element: KeyTarget): boolean {
     return role === 'textbox' || role === 'searchbox' || role === 'combobox'
 }
 
-/** Whether a key press lands in a field being typed in, where a single-key shortcut must not fire. */
+/** Whether a key press goes into a field where the user types. A shortcut with a single key must not run there. */
 export function typing(target: EventTarget | null): boolean {
     const element = target as KeyTarget | null
     return element !== null && typeof element === 'object' && textEntry(element)
 }
 
-/** The little of a key event `composing` reads: a DOM event's own fields, or React's with its `nativeEvent`. */
+/**
+ * The parts of a key event that `composing` reads: the fields of a DOM event, or those of a React
+ * event with its `nativeEvent`.
+ */
 export interface ComposingPress {
     isComposing?: boolean
     keyCode?: number
@@ -143,8 +151,8 @@ export interface ComposingPress {
 }
 
 /**
- * Whether the page is typed on a touch screen (a coarse pointer and no hover), where Enter in a
- * composer breaks the line and only the send button sends; false on the server.
+ * Whether the user types on a touch screen (a coarse pointer and no hover). There, Enter in a
+ * composer breaks the line, and only the send button sends. On the server it is false.
  */
 export function touchTyping(): boolean {
     try {
@@ -155,9 +163,9 @@ export function touchTyping(): boolean {
 }
 
 /**
- * Whether a key press belongs to an input method still composing a character, so Enter picks the
- * character rather than sending or saving. Safari fires the Enter that commits a composition after
- * `compositionend`, with `isComposing` false but `keyCode` 229, so both are read.
+ * Whether a key press belongs to an input method that still composes a character. Enter then picks
+ * the character, and does not send or save. In Safari, the Enter that completes a composition comes
+ * after `compositionend`, with `isComposing` false but `keyCode` 229. Thus the function reads both.
  */
 export function composing(event: ComposingPress): boolean {
     const native = event.nativeEvent

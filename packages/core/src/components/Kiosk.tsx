@@ -3,7 +3,10 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { pressPlace } from '../lib/shortcuts'
 
-/** How the kiosk sizes its type: as the page does, or to the screen, for a wall read across a room. */
+/**
+ * How the kiosk sizes its type. `page` uses the size of a page. `room` uses the size of the screen,
+ * for a wall that people read from across a room.
+ */
 export type KioskScale = 'page' | 'room'
 
 /** The aside's width beside the stage: 16rem, 20rem or 24rem. */
@@ -21,25 +24,26 @@ export interface KioskProps {
     mark?: ReactNode
     /** What the wall shows. */
     title: ReactNode
-    /** The time, drawn large in tabular numerals at the head's end. */
+    /** The time, in large tabular numerals at the end of the head. */
     clock?: ReactNode
-    /** Quiet buttons at the head's end, before the clock: leave the wall, go full screen. */
+    /** Quiet buttons at the end of the head, before the clock, such as one to leave the wall or to go to full screen. */
     actions?: ReactNode
-    /** A row of counters under the head, each a `Stat`: as many in a row as fit, wrapping in a narrow room. */
+    /** A row of counters under the head, each a `Stat`. The row has as many as fit, and it wraps in a narrow room. */
     figures?: ReactNode
-    /** The stage: it takes all the room left, and what is put on it, such as a map, fills it. */
+    /** The stage, which takes all the available room. Its content, such as a map, fills it. */
     children: ReactNode
-    /** Beside the stage in a wide room, scrolling by itself; under it in a narrow one. */
+    /** Content beside the stage in a wide room, which scrolls by itself. In a narrow room, it is under the stage. */
     aside?: ReactNode
     /** The aside's width beside the stage: 16rem (`sm`), 20rem (`md`, the default) or 24rem (`lg`). */
     asideWidth?: KioskAsideWidth
-    /** A strip along the bottom, such as an alert ticker, in sight while the rest of the frame scrolls. */
+    /** A strip along the bottom, such as an alert ticker. It stays in sight while the rest of the frame scrolls. */
     foot?: ReactNode
     /**
-     * `room` sizes the page's root type, and every size and space in rem with it, to the screen while
-     * the kiosk is shown: 20px at 1920 by 1080 and 40px at 3840 by 2160, the smaller of the width's and
-     * the height's share, never under the browser's own size, so one layout fills a full HD screen
-     * and a 4K one alike. `page`, the default, leaves the type as the page has it.
+     * `room` sets the page's root type size from the screen while the kiosk shows, and thus all
+     * sizes and spaces in rem. The size is 20px at 1920 by 1080 and 40px at 3840 by 2160. It uses
+     * the smaller of the width's and the height's share, and is never below the browser's own size.
+     * Thus one layout fills a full HD screen and a 4K screen in the same way. `page`, the default,
+     * does not change the page's type size.
      */
     scale?: KioskScale
     /** Names the region for a screen reader. */
@@ -74,14 +78,20 @@ function scrollOnKeys(event: KeyboardEvent<HTMLElement>) {
 }
 
 /**
- * The frame of a wall or kiosk view, for a screen on a wall with nobody at a keyboard: no rail and
- * no top bar, only a head (the mark, the title, quiet actions and a large clock), a row of counters,
- * the stage with an aside beside it, and a strip along the bottom. It fills the height it is given
- * on the app's background and the stage takes all the room the rest leaves. In a room narrower than
- * 48rem everything stacks, the stage keeps 18rem of height and the frame scrolls down, never
- * sideways; in a room too short for it all the frame scrolls too. The strip stays in sight at the
- * frame's foot while the rest scrolls under it. Nobody points at a wall, so PageUp, PageDown, Home
- * and End scroll it, or the aside while focus is in it, where the focused stop does not take the key.
+ * The frame of a wall or kiosk view, for a screen on a wall with nobody at a keyboard. It has no
+ * rail and no top bar. It has a head with the mark, the title, quiet actions and a large clock.
+ * Below are a row of counters, the stage with an aside beside it, and a strip along the bottom. The
+ * frame fills its given height with the app's background, and the stage takes all the room that is
+ * left.
+ *
+ * In a room narrower than 48rem, all the parts are in one column. The stage keeps a height of
+ * 18rem, and the frame scrolls down, never sideways. The frame also scrolls in a room that is too
+ * short for all its parts. The strip stays in sight at the frame's foot while the rest scrolls
+ * under it.
+ *
+ * Nobody uses a pointer at a wall, so PageUp, PageDown, Home and End scroll the frame. While the
+ * focus is in the aside, they scroll the aside. They do nothing here when the element with the
+ * focus uses the key itself.
  */
 export function Kiosk({
     mark,

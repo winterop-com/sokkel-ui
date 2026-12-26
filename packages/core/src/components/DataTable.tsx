@@ -176,141 +176,158 @@ export { useTableCell, type TableCell } from './table-cell'
 
 export type { CellAt, CellFocus, EditedValue, EditOption, EditorKind, EditValue, TableEditing }
 
-/** How one kind of editor reads and saves a column's cells. */
+/** How one kind of editor reads and saves the cells of a column. */
 type CellEditing<T, K extends EditorKind, V = EditedValue<K>> = {
-    /** Which control edits a cell: a line of text, several lines, a number, a date (`YYYY-MM-DD`), a time of day (`HH:mm`), or one of `options`. */
+    /**
+     * The control that edits a cell: one line of text, several lines, a number, a date (`YYYY-MM-DD`), a time
+     * of day (`HH:mm`), or one of `options`.
+     */
     editor: K
-    /** The value a cell's editor starts from. */
+    /** The value at the start of the edit. */
     value: (row: T) => V
     /**
-     * Saves one cell's new value. A promise holds the cell pending, the new value shown with a
-     * spinner, until it settles; a rejection marks the cell with its message and keeps what was
-     * typed, so opening the cell again goes on from it.
+     * Saves the new value of one cell. With a promise, the cell shows the new value and a spinner until the
+     * promise settles. A rejection marks the cell with its message and keeps the typed value. Thus the user
+     * continues from that value when the cell opens again.
      */
     save: (row: T, value: V) => void | Promise<void>
-    /** Checks a value before it is saved: a message refuses it and keeps the editor open. */
+    /** Checks a value before the save. A message refuses the value and keeps the editor open. */
     validate?: (value: V, row: T) => string | null | undefined
-    /** Whether a row's cell may be edited; every row's by default. */
+    /** Whether the user can edit the cell of a row. The default is every row. */
     enabled?: (row: T) => boolean
-    /** How a value being saved, or refused, is drawn in its cell; its text, figures or option's label by default. */
+    /** Draws a value in its cell during its save or after a refusal. The default is its text, its figures or the label of its option. */
     display?: (value: V, row: T) => ReactNode
 }
 
-/** How a column's cells are edited: the editor, the value it starts from, how a value is checked, and the save. */
+/** How the user edits the cells of a column: the editor, its start value, the check of a value, and the save. */
 export type DataCellEdit<T> =
     | (CellEditing<T, 'text'> & { options?: undefined })
     | (CellEditing<T, 'multiline'> & { options?: undefined })
     | (CellEditing<T, 'number'> & { options?: undefined })
     | (CellEditing<T, 'date'> & {
           options?: undefined
-          /** The day the date editor's calendar starts its weeks on, the app's: 1 for Monday (the default), 0 for Sunday. */
+          /** The first day of the week in the calendar of the date editor: 1 for Monday (the default), 0 for Sunday. */
           weekStartsOn?: 0 | 1
       })
     | (CellEditing<T, 'time'> & { options?: undefined })
     | (CellEditing<T, 'select'> & {
-          /** The choices, the same for every row or a row's own. */
+          /** The choices, the same for every row or different for each row. */
           options: readonly EditOption[] | ((row: T) => readonly EditOption[])
       })
 
-/** A color a cell is filled with; see `DataColumn.fill`. */
+/** A fill color for a cell. See `DataColumn.fill`. */
 export interface CellFill {
     color: string
     solid?: boolean
 }
 
-/** One column: its name, how wide it is, how a row draws its cell, and how it sorts. */
+/** One column: its name, its width, how a row draws its cell, and how it sorts. */
 export interface DataColumn<T> {
     id: string
-    /** The column's name, in its head and in the column menu. */
+    /** The name of the column, for its head and the column menu. */
     header: string
     /**
-     * What the column's head draws in place of `header`, such as a name with a mark or a second line
-     * under it; `header` still names the column in the menu, a stacked card and its resize handle.
-     * A head of several lines makes the head row as tall as it needs.
+     * Content for the head in place of `header`, such as a name with a mark or with a second line below it.
+     * `header` still names the column in the menu, in a stacked card and for its resize handle. The head row
+     * is as tall as the tallest head.
      */
     head?: ReactNode
     /**
-     * The band the column sits in, such as one option of a cut whose other options are the columns
-     * under it. Neighboring columns with the same band are drawn under one head above theirs, a rule
-     * marking where each band starts; a stacked card names the column by its band and its header.
+     * The band of the column. For example, a band is one option of a split, and the columns below it are the
+     * other options. Neighbor columns with the same band have one shared head above their own, and a rule
+     * marks the start of each band. A stacked card names the column by its band and its header.
      */
     band?: string
     /**
-     * A CSS grid track (`8rem`, `minmax(12rem,1fr)`), or `content`: as wide as the widest of its
-     * head and the cells drawn, up to `maxWidth` but never narrower than the head's longest word, the
-     * other columns sharing what is left. A head wider than its column wraps at its words onto a
-     * second line, and is cut only past that, its whole name on hover. Its cells
-     * are measured at their own width, again once fonts load or a cell is cut short, and the width
-     * counts toward when the table stacks. A dragged width wins over either.
+     * A CSS grid track (`8rem`, `minmax(12rem,1fr)`), or `content`.
+     *
+     * A `content` column is as wide as the widest of its head and its cells on the screen, up to `maxWidth`.
+     * It is never narrower than the longest word in its head, and the other columns share the space that is
+     * left. The table measures the cells at their own width, and again after fonts load or when a cell is
+     * cut. The measured width counts in the decision to stack the table.
+     *
+     * A head that is wider than its column wraps between words onto a second line. After two lines it is cut,
+     * and shows its full name on hover. A dragged width replaces both kinds of width.
      */
     width: string
-    /** The widest a `content` column grows, as a CSS length; 20rem by default. */
+    /** The maximum width of a `content` column, as a CSS length. The default is 20rem. */
     maxWidth?: string
     /**
-     * The narrowest a `content` column is drawn, as a CSS length, counted toward the table's least
-     * width before its cells are measured too: room for a heading whose own width says too little.
+     * The minimum width of a `content` column, as a CSS length. It also counts in the minimum width of the
+     * table before the table measures the cells. Use it when the width of the heading is too small for the
+     * content.
      */
     minWidth?: string
     cell: (row: T) => ReactNode
     align?: 'start' | 'center' | 'end'
     /**
-     * A color under a row's cell in this column, in the table's cells: a CSS color such as a token's
-     * variable, mixed into the table's ground, or at full strength with the ink for fills when `solid`.
+     * A color behind the cell of a row in this column, in the cells of the table. It is a CSS color, such as
+     * the variable of a token, mixed into the ground of the table. With `solid`, it has its full strength,
+     * with the ink for fills.
      */
     fill?: (row: T) => CellFill | undefined
-    /** The value the column sorts by; a column without one does not sort. */
+    /** The value for the sort of the column. A column without it does not sort. */
     sortValue?: (row: T) => string | number
-    /** Whether the column menu may hide it. The first column never hides. */
+    /** Whether the column menu can hide the column. The first column is always visible. */
     hideable?: boolean
-    /** Whether its head's right edge resizes it, when the table's columns resize. */
+    /** Whether the user can resize the column by the right edge of its head, when the columns of the table resize. */
     resizable?: boolean
-    /** The narrowest a drag takes it, in pixels. */
+    /** The minimum width of the column after a drag, in pixels. */
     minSize?: number
-    /** What the column says for a group of rows, in the group's head: a sum, a range, a count. */
+    /** The content of the column for a group of rows, in the head of the group: a sum, a range or a count. */
     aggregate?: (rows: readonly T[]) => ReactNode
     /**
-     * How the column shows once the table stacks its rows as cards on a narrow box: `line` (the
-     * default) a line of its own, its name before its value, `primary` the value in body text under
-     * the title over up to `stackLines` lines, `secondary` among the muted facts that share the
-     * card's last line, `lead` before the title, such as a box that marks a row done, a mark of its
-     * kind or a cover, `end` at the end of the title's line, such as a state or an amount, and
-     * `none` not at all. A press on a control in a lead or an end value is the control's, and one
-     * beside it opens the row as a press anywhere else on it does. The first column that is neither
-     * `lead` nor `end` is the title, so the row's name belongs in it, not in a lead.
+     * How the column shows when the table stacks its rows as cards in a narrow box.
+     *
+     * - `line` (the default): a separate line, with the name before the value.
+     * - `primary`: the value in body text below the title, on up to `stackLines` lines.
+     * - `secondary`: one of the muted facts that share the last line of the card.
+     * - `lead`: before the title, such as a checkbox that marks a row as complete, a mark of its kind or a
+     *   cover.
+     * - `end`: at the end of the title's line, such as a state or an amount.
+     * - `none`: does not show.
+     *
+     * A press on a control in a lead or an end value goes to the control. A press beside it opens the row, as
+     * a press at any other point does. The first column that is not `lead` or `end` is the title. Thus put
+     * the name of the row in that column, and not in a lead.
      */
     stack?: 'lead' | 'end' | 'line' | 'primary' | 'secondary' | 'none'
     /**
-     * The most lines a `primary` value takes in a stacked card; 2 by default. Over more than one, a
-     * card is as tall as its values take, never leaving the lines a short value does not fill blank.
+     * The maximum number of lines for a `primary` value in a stacked card. The default is 2. With more than
+     * one, a card is only as tall as its values need, so a short value leaves no empty lines.
      */
     stackLines?: number
     /**
-     * How the title column draws as a stacked card's title: `line` (the default) keeps it to one line,
-     * cut short; `free` draws the cell as it is, as tall as it needs, so a name can stand over its code
-     * and the code is never cut. The cell reads `stacked` from `useTableCell` to choose its shape.
+     * How the title column shows as the title of a stacked card. `line` (the default) keeps it on one line
+     * and cuts it at the end. `free` draws the cell as it is, as tall as necessary, so a name can be above
+     * its code and the code is never cut. The cell reads `stacked` from `useTableCell` to choose its form.
      */
     stackTitle?: 'line' | 'free'
     /**
-     * How a stacked card names the column. A line starts with its name unless this is `false`, when
-     * the value takes the whole line. A `secondary` fact is unnamed unless this is `true` or a word,
-     * when the name follows the value as a unit does ("3 runs · $240.75 total"). A word is said in
-     * the name's place, such as a lowercase unit. A function says the whole fact, value and name,
-     * from the value the cell draws and the row, so it can follow the value: "1 run", "3 runs",
-     * "No runs" (a plural from `formatMessage` in `lib/message-format`). A line it says takes the
-     * whole line, unnamed, left blank as an empty value's is; a fact it says nothing for (`null`,
-     * `undefined`, `false` or `''`) is left out of the facts. A column being edited keeps its name
-     * and its field.
+     * How a stacked card names the column.
+     *
+     * - A line starts with its name. With `false`, there is no name and the value takes the full line.
+     * - A `secondary` fact has no name. With `true` or a word, the name follows the value as a unit does ("3
+     *   runs · $240.75 total").
+     * - A word replaces the name, such as a unit in lower case.
+     * - A function writes the full text, value and name, from the value in the cell and the row. Thus the
+     *   text can depend on the value: "1 run", "3 runs", "No runs" (a plural from `formatMessage` in
+     *   `lib/message-format`).
+     *
+     * A line from a function takes the full line without a name, and is empty when the function returns
+     * nothing, as for an empty value. A fact for which the function returns nothing (`null`, `undefined`,
+     * `false` or `''`) does not show. A column in edit keeps its name and its field.
      */
     stackLabel?: boolean | string | ((value: ReactNode, row: T) => ReactNode)
     /**
-     * Makes the column's cells editable, in a table given `editing`: the editor, the value it starts
-     * from and the save, which runs for each cell on its own. In a stacked card the column's line is a
-     * field to edit in.
+     * Makes the cells of the column editable, in a table with `editing`. It gives the editor, its start value
+     * and the save, which runs separately for each cell. In a stacked card, the line of the column is a field
+     * for the edit.
      */
     edit?: DataCellEdit<T>
 }
 
-/** One thing a row's menu offers, or a line between groups of them. */
+/** One item in the menu of a row, or a line between groups of items. */
 export type DataAction =
     | {
           id: string
@@ -319,24 +336,28 @@ export type DataAction =
           destructive?: boolean
           disabled?: boolean
           /**
-           * Why the action cannot be taken now; given, it is shut and says why: under its entry in the
-           * menu, and in the tooltip of its button on the row.
+           * Why the user cannot do the action now. With a reason, the action is disabled. The reason shows
+           * below its entry in the menu, and in the tooltip of its button on the row.
            */
           reason?: ReactNode
           /**
-           * Also drawn as a button on the row, as the table's `inlineActions` shows them: `true` an icon
-           * alone, which needs an icon, and `label` the label beside its icon, if any.
+           * Also shows the action as a button on the row, in the way of the table's `inlineActions`. `true`
+           * shows only the icon, so the action needs one. `label` shows the label, beside the icon if there
+           * is one.
            */
           inline?: boolean | 'label'
           onSelect: () => void
       }
     | { id: string; separator: true }
 
-/** A row for `DataTable` to bring into view by its key, opening it when `open`. */
+/** A row that `DataTable` must bring into view, by its key. With `open`, the table also opens it. */
 export interface DataReveal {
     key: string
     open?: boolean
-    /** `false` scrolls to the row and makes it active without moving the focus, for a row picked elsewhere, such as on a map. */
+    /**
+     * With `false`, the table scrolls to the row and makes it active, but does not move the focus. Use it for
+     * a row that the user picks elsewhere, such as on a map.
+     */
     focus?: boolean
 }
 
@@ -346,9 +367,9 @@ export interface DataSort {
 }
 
 /**
- * The words a data table says, in English unless an app passes its own. What a refused cell's mark
- * says before its message, and the heading and Try again of a failed read, are the mark's and
- * `PageState`'s own English unless given.
+ * The words of a data table, in English unless an app gives its own. The text before the message of a refused
+ * cell is by default the English of the mark. The heading and Try again of a failed read are by default the
+ * English of `PageState`.
  */
 export interface DataTableWords
     extends Partial<IssueWords>, Partial<Pick<PageStateWords, 'refused' | 'missing' | 'unreachable' | 'retry'>> {
@@ -361,9 +382,9 @@ export interface DataTableWords
     ascending: string
     descending: string
     rows: (count: number) => string
-    /** The bar's count while more rows may still load. */
+    /** The count in the bar while there can be more rows to load. */
     loaded: (count: number) => string
-    /** The pager's account of the rows shown: `1–50 of 10,000`. */
+    /** The text of the pager for the rows on the page: `1–50 of 10,000`. */
     range: (from: number, to: number, total: number) => string
     page: (page: number, pages: number) => string
     perPage: string
@@ -373,40 +394,43 @@ export interface DataTableWords
     lastPage: string
     selected: (count: number) => string
     clear: string
-    /** The selection bar's accessible name. */
+    /** The accessible name of the selection bar. */
     selection: string
     selectAll: string
-    /** The bar's offer, once a page is selected, to select every row on every page. */
+    /** The button in the bar that selects every row on every page. It shows after the user selects a page. */
     selectEvery: (count: number) => string
     allSelected: (count: number) => string
     selectRow: string
     expand: string
     collapse: string
-    /** The button that loads more rows, with `loadMore="button"`: how many the next load brings, when the app says. */
+    /**
+     * The button that loads more rows, with `loadMore="button"`. The argument is the number of rows in the
+     * next load, when the app gives it.
+     */
     loadMore: (count: number | undefined) => string
-    /** A branch's control while its children load. */
+    /** The control of a branch while its children load. */
     loadingChildren: string
-    /** A column's resize handle. */
+    /** The resize handle of a column. */
     resize: (column: string) => string
-    /** The column menu's buttons that move a column earlier or later in the table. */
+    /** The buttons in the column menu that move a column earlier or later in the table. */
     moveUp: (column: string) => string
     moveDown: (column: string) => string
     empty: string
-    /** A group head's box, which selects every row in the group. */
+    /** The checkbox in the head of a group, which selects every row in the group. */
     selectGroup: string
-    /** A group head's fold button, by whether the group is folded now. */
+    /** The fold button in the head of a group. The argument tells whether the group is folded now. */
     foldGroup: (folded: boolean) => string
-    /** A group head's count of its rows: `12`, or `12 runs`. */
+    /** The number of rows in the head of a group: `12`, or `12 runs`. */
     groupCount: (count: number) => string
-    /** A cell's spinner while its save runs. */
+    /** The spinner of a cell during its save. */
     saving: string
-    /** What a refused save says when the app's error carries no message. */
+    /** The text for a refused save when the error of the app has no message. */
     saveFailed: string
-    /** What a number cell says of text that is not a number. */
+    /** The text of a number cell when the typed text is not a number. */
     notNumber: string
-    /** A row's grip, with `onReorder`: what it moves. */
+    /** The grip of a row, with `onReorder`: what it moves. */
     moveRow: (row: string) => string
-    /** Said to a screen reader once a row is moved from the keyboard, its new place counted from 1. */
+    /** The announcement after a row moves from the keyboard, for a screen reader. The new place counts from 1. */
     rowMoved: (row: string, place: number, count: number) => string
 }
 
@@ -424,7 +448,7 @@ function dataTablePart(locale: string): WordsPart<DataTableWords> {
     return part
 }
 
-/** A row as drawn: where it sits in the tree, and whether it has children and shows them. */
+/** A row on the screen: its place in the tree, and whether it has children and shows them. */
 export interface FlatRow<T> {
     row: T
     key: string
@@ -432,24 +456,24 @@ export interface FlatRow<T> {
     parent: string | undefined
     branch: boolean
     open: boolean
-    /** Open, with children that are not known yet. */
+    /** The row is open, but its children are not known yet. */
     waiting: boolean
 }
 
-/** The top-level rows that share a group key, in the order they came. */
+/** The top-level rows with the same group key, in their given order. */
 export interface RowGroup<T> {
     key: string
     rows: readonly T[]
 }
 
-/** A group's head as drawn: its rows, whether it is folded, and its rows as drawn when it is not. */
+/** The head of a group on the screen: its rows, whether it is folded, and the rows to draw when it is not. */
 export interface GroupHead<T> extends RowGroup<T> {
     head: true
     folded: boolean
     entries: FlatRow<T>[]
 }
 
-/** The line under an open branch whose children did not load, which offers to try again. */
+/** The line below an open branch whose children did not load. It lets the user try again. */
 export interface RefusedLine<T> {
     refused: true
     key: string
@@ -457,13 +481,13 @@ export interface RefusedLine<T> {
     entry: FlatRow<T>
 }
 
-/** A line of a table: a group's head, a row, or the line under a branch whose children did not load. */
+/** A line of a table: the head of a group, a row, or the line below a branch whose children did not load. */
 export type TableLine<T> = GroupHead<T> | FlatRow<T> | RefusedLine<T>
 
 /** The room a row's grip takes at the start of its first cell, with `onReorder`. */
 const GRIP = '1.375rem'
 
-/** The part of a document's fonts a table listens to: a promise when all have loaded, and an event for each load. */
+/** The part of a document's fonts that a table uses: a promise for when all fonts are loaded, and an event for each load. */
 export interface FontLoads {
     ready: Promise<unknown>
     addEventListener: (type: 'loadingdone', listener: () => void) => void
@@ -506,15 +530,15 @@ const useDeferred = layer(loadDeferred)
 
 export interface TableCellFillProps {
     children?: ReactNode
-    /** Whether its text wraps rather than being cut short on one line. */
+    /** Whether the text wraps. Without it, the text is on one line and is cut at the end. */
     wrap?: boolean
 }
 
 /**
- * Part of a cell that takes its column's width without adding to it, such as a description under a
- * code in a `content` column: the column is as wide as its other content, its `minWidth` or its
- * group's widest, and this part fills that width and is cut short within it. A column's measure
- * leaves out anything marked `data-measure="skip"`, as this part is.
+ * A part of a cell that takes the width of its column but does not make the column wider. An example is a
+ * description below a code in a `content` column. The width of the column comes from its other content, its
+ * `minWidth` or the widest column in its group. This part fills that width, and is cut at its end. The
+ * measurement of a column ignores every element with `data-measure="skip"`, as this part has.
  */
 export function TableCellFill({ children, wrap = false }: TableCellFillProps) {
     return (
@@ -536,9 +560,9 @@ export interface DataTableGroupProps {
 }
 
 /**
- * Tables of one shape whose `content` columns line up: each such column is as wide as the widest
- * it is measured in any of the group's tables, such as the same listing in separate sections.
- * Columns are matched by their `id`.
+ * Aligns the `content` columns of several tables with the same columns, such as one listing in separate
+ * sections. Each such column is as wide as its widest measured width in all the tables of the group. The `id`
+ * of a column identifies it in each table.
  */
 export function DataTableGroup({ children }: DataTableGroupProps) {
     const [tables, setTables] = useState<Readonly<Record<string, Readonly<Record<string, number>>>>>({})
@@ -561,26 +585,26 @@ export function DataTableGroup({ children }: DataTableGroupProps) {
     return <WidthGroupContext value={group}>{children}</WidthGroupContext>
 }
 
-/** What a key does in the head row: the head chosen next, the chosen head's order turned, the rows again, or nothing. */
+/** The effect of a key in the head row: the next current head, a new order for the current head, a return to the rows, or nothing. */
 export type HeadStep = { head: string } | { sort: string } | 'rows' | 'stay'
 
-/** What decides whether a table asks for more rows. */
+/** The values that decide whether a table asks for more rows. */
 export interface MoreAsked {
-    /** More rows exist than are given. */
+    /** There are more rows than those given. */
     hasMore: boolean
-    /** Rows are on their way, or the last read failed. */
+    /** Rows load now, or the last read failed. */
     busy: boolean
-    /** The reader asks for more by the Load more button. */
+    /** The user asks for more with the Load more button. */
     byButton: boolean
-    /** The end of what has loaded is near the view. */
+    /** The end of the loaded rows is near the view. */
     nearEnd: boolean
-    /** How far down the place the table was left at lies, while it is still on its way there. */
+    /** The scroll position of the table's earlier place, while the table still returns to it. */
     seeking?: number
-    /** The farthest down the rows loaded can scroll. */
+    /** The maximum scroll position of the loaded rows. */
     reach: number
 }
 
-/** What the rows' scroller shows: how far down it is scrolled, how tall and wide its view is, and how tall all it scrolls is. */
+/** The view of the scroller of the rows: its scroll position, the height and width of its view, and the full height of its content. */
 export interface ScrollView {
     top: number
     height: number
@@ -588,32 +612,35 @@ export interface ScrollView {
     full: number
 }
 
-/** What a table knows of its rows that decides, with a view, whether it asks for more. */
+/** What a table knows of its rows. Together with a view, it decides whether the table asks for more. */
 export interface MoreRows {
     hasMore: boolean
-    /** Rows are on their way, or the last read failed. */
+    /** Rows load now, or the last read failed. */
     busy: boolean
-    /** The reader asks for more by the Load more button. */
+    /** The user asks for more with the Load more button. */
     byButton: boolean
-    /** How far down the rows reach where each is one line tall; undefined where they are drawn whole and their end is measured. */
+    /** The end of the rows, when each row is one line tall. It is undefined when the table draws all rows and measures their end. */
     end?: number
-    /** How near the end, in pixels, counts as near. */
+    /** The distance from the end, in pixels, that counts as near. */
     margin: number
-    /** How far down the place the table was left at lies, while it is on its way there. */
+    /** The scroll position of the table's earlier place, while the table returns to it. */
     seeking?: number
 }
 
-/** How a table draws its lines from its view: how tall each is, how many past the view, and how many there are. */
+/**
+ * The values that decide which lines a table draws for its view: the height of a line, the number of lines
+ * past the view, and the number of all lines.
+ */
 export interface LineWindow {
     lineHeight: number
-    /** Lines drawn above and below the ones in view. */
+    /** The number of lines to draw above and below those in view. */
     over: number
-    /** Every line is drawn, at its own height. */
+    /** The table draws every line, at its own height. */
     whole: boolean
     lines: number
 }
 
-/** What a table shows at a time: its page, how many rows a page holds, and its view. */
+/** What a table shows at one time: its page, its page size and its view. */
 export interface PageShown {
     page: number
     pageSize: number
@@ -630,7 +657,7 @@ function forget<V>(held: ReadonlyMap<string, V>, keys: readonly string[]): Reado
     return next
 }
 
-/** Children a branch loaded with `loadChildren`, kept with the version of the row they were loaded at. */
+/** The children that a branch loaded with `loadChildren`, together with the version of the row at that time. */
 export interface LoadedChildren<T> {
     children: readonly T[]
     version: string | number | undefined
@@ -682,7 +709,7 @@ const END_TRACK = ' actions'
 /** A column's name in its head: wrapped between words onto a second line, and cut only past that or within a word too wide. */
 const HEAD_NAME = 'line-clamp-2 min-w-0 text-ellipsis'
 
-/** How a row reads: `muted` dims it, such as an account switched off; the status tones tint it. */
+/** The look of a row. `muted` makes it dim, such as for a disabled account. The status tones tint it. */
 export type DataRowTone = 'muted' | 'critical' | 'warning'
 
 /** A toned row's ground: the status tones mixed into the card, opaque so a pinned cell keeps it as rows scroll under. */
@@ -695,297 +722,329 @@ export interface DataTableProps<T> {
     columns: DataColumn<T>[]
     rows: readonly T[]
     rowKey: (row: T) => string
-    /** A row's children; a row with any is drawn with a control to open it. */
+    /** The children of a row. A row with children has a control to open it. */
     childRows?: (row: T) => readonly T[] | undefined
-    /** Whether a row has children not loaded yet; such a row opens, and `loadChildren` brings them. */
+    /** Whether a row has children that are not loaded yet. The user can open such a row, and `loadChildren` gets the children. */
     hasChildren?: (row: T) => boolean
     /**
-     * A branch's children, fetched when it first opens while `childRows` does not give them. The
-     * table keeps them; a load that fails closes the branch again.
+     * Loads the children of a branch when it first opens and `childRows` does not give them. The table keeps
+     * the children. If the load fails, the branch closes again.
      */
     loadChildren?: (row: T) => Promise<readonly T[]>
     /**
-     * Which version of a row's children the table holds, such as a count or the time they last
-     * changed: once it is another, the children `loadChildren` brought are dropped and an open
-     * branch loads them again, so a move, a rename or a delete among them is drawn.
+     * The version of a row's children, such as a count or the time of their last change. When it changes, the
+     * table drops the children from `loadChildren`, and an open branch loads them again. Thus the table shows
+     * a move, a new name or a delete among them.
      */
     childrenVersion?: (row: T) => string | number | undefined
     /**
-     * A row's own detail, drawn under it across the table's width once it is opened, such as the
-     * fields of a record that are not more rows; `undefined` or `null` for a row without one. A row
-     * with a detail opens and closes as a branch does, and its open state is held in `expanded`.
+     * The detail of a row, which shows below it across the width of the table when the row is open. Use it
+     * for example for the fields of a record that are not more rows. Return `undefined` or `null` for a row
+     * without a detail. A row with a detail opens and closes as a branch does, and `expanded` holds its
+     * state.
      */
     detail?: (row: T) => ReactNode
     /**
-     * Whether a row has a `detail`, so it draws the control that opens it; given, `detail` is called
-     * only for the rows opened, so it may be costly. Without it every row's `detail` is asked.
+     * Whether a row has a `detail`, and thus a control that opens it. With this function, the table calls
+     * `detail` only for open rows, so `detail` can be slow. Without it, the table calls `detail` for every
+     * row.
      */
     hasDetail?: (row: T) => boolean
     /**
-     * The name of a row's control that opens or closes it, its accessible name and its tooltip, such
-     * as `Show the tokens of ada`; `words.expand` and `words.collapse` by default.
+     * The accessible name and the tooltip of the control that opens or closes a row, such as
+     * `Show the tokens of ada`. The default is `words.expand` and `words.collapse`.
      */
     expandLabel?: (row: T, open: boolean) => string
     /**
-     * How a row reads: `muted` dims its content, such as an account switched off or a token revoked;
-     * `critical` and `warning` tint its ground in the status's tone. Selection and the pointer's tint
-     * draw over either.
+     * The look of a row. `muted` makes its content dim, such as for a disabled account or a revoked token.
+     * `critical` and `warning` tint its ground in the tone of the status. The selection and the hover tint
+     * show on top of both.
      */
     rowTone?: (row: T) => DataRowTone | undefined
     expanded?: ReadonlySet<string>
     defaultExpanded?: ReadonlySet<string>
     onExpandedChange?: (expanded: ReadonlySet<string>) => void
     /**
-     * Brings a row into view, such as one arriving from a search result: the branches above it
-     * open, its group unfolds, its page shows, and it is scrolled to and made the active row with
-     * the focus on the table (`focus: false` leaves the focus where it is). `open` opens the row itself too, its detail or its children. As
-     * `CodeEditor`'s `reveal`, each new object reveals once, so hold it (in state, or a constant)
-     * rather than writing it inline; a key no row has waits for the rows to bring it.
+     * Brings a row into view, such as one from a search result. The branches above it open, its group unfolds
+     * and its page shows. The table scrolls to it, makes it the active row and takes the focus. With
+     * `focus: false`, the focus does not move. With `open`, the row itself also opens, with its detail or its
+     * children.
+     *
+     * As with `reveal` in `CodeEditor`, each new object reveals one time. Thus keep the object in state or in
+     * a constant, and do not write it inline. A key that no row has waits until a row with it arrives.
      */
     reveal?: DataReveal | null
     sort?: DataSort | null
     defaultSort?: DataSort | null
     onSortChange?: (sort: DataSort | null) => void
-    /** The app sorts the rows itself, such as on a server; the table only shows and reports the sort. */
+    /** The app sorts the rows itself, such as on a server. The table only shows and reports the sort. */
     manualSort?: boolean
-    /** Each row gets a box to select it, and the head a box for all of them. */
+    /** Gives each row a checkbox to select it, and the head a checkbox for all the rows. */
     selectable?: boolean
     selected?: ReadonlySet<string>
     defaultSelected?: ReadonlySet<string>
     onSelectedChange?: (selection: ReadonlySet<string>) => void
-    /** What the bar offers to do with the selected rows; `clear` empties the selection. */
+    /** The actions in the bar for the selected rows. `clear` empties the selection. */
     bulkActions?: (selection: ReadonlySet<string>, clear: () => void) => ReactNode
     hiddenColumns?: ReadonlySet<string>
     defaultHiddenColumns?: ReadonlySet<string>
     onHiddenColumnsChange?: (hidden: ReadonlySet<string>) => void
     /**
-     * The columns' ids in the order drawn, set from the column menu: a column not named follows in
-     * its given order, and the first column stays first.
+     * The ids of the columns in the order on the screen, which the column menu sets. A column that is not in
+     * the list follows in its given order, and the first column stays first.
      */
     columnOrder?: readonly string[]
     defaultColumnOrder?: readonly string[]
     onColumnOrderChange?: (order: readonly string[]) => void
-    /** Pressing a row or Enter on it, such as to show it in a side panel. */
+    /** Called on a press on a row, or on Enter, for example to show the row in a side panel. */
     onOpen?: (row: T) => void
-    /** The row shown elsewhere, drawn as chosen. */
+    /** Whether a row shows elsewhere. The table draws it as chosen. */
     opened?: (row: T) => boolean
     /**
-     * A chevron at the end of every row, saying that a press (`onOpen`) leaves the list for the
-     * row's own page rather than showing it beside the list.
+     * Adds a chevron at the end of every row. It says that a press (`onOpen`) goes from the list to the row's
+     * own page, and does not show the row beside the list.
      */
     chevron?: boolean
     /**
-     * What a row's menu offers: from the button at its end, on a right-click anywhere on it, and from
-     * Shift+F10 or the menu key on the active row.
+     * The items in the menu of a row. The menu opens from the button at the end of the row, or on a
+     * right-click at any point on it. For the active row, Shift+F10 or the menu key also opens it.
      */
     rowActions?: (row: T) => DataAction[]
     /**
-     * When the menu button at a row's end shows: always, only while the pointer is over the row, or
-     * never (a right-click, Shift+F10 or the menu key only).
+     * When the menu button at the end of a row shows: always, only while the pointer is over the row, or
+     * never. With never, the menu opens only on a right-click, Shift+F10 or the menu key.
      */
     actionButton?: 'always' | 'hover' | 'none'
     /**
-     * When the actions drawn on a row (`inline`) show: only while the pointer is over the row (or
-     * the focus is in it), or always, for a table whose rows each exist for an action. Always, a
-     * stacked row draws them too, before its menu, so the action stays one press away on a phone.
+     * When the actions on a row (`inline`) show. With `hover`, they show only while the pointer is over the
+     * row or the focus is in it. With `always`, they are for a table whose rows each exist for an action. A
+     * stacked row then also shows them, before its menu, so the action needs only one press on a phone.
      */
     inlineActions?: 'hover' | 'always'
-    /** The menu button's icon. */
+    /** The icon of the menu button. */
     actionIcon?: ReactNode
     /**
-     * The search field, first in the bar and sized by it: a fixed width beside the count, and the
-     * whole width of a narrow table.
+     * The search field, which is first in the bar. The bar sets its size: a fixed width beside the count, and
+     * the full width of a narrow table.
      */
     search?: ReactNode
     /**
-     * The table's own search: the text a row is found by, such as its name and code. The bar then
-     * holds a search field of the table's own, and the rows given are cut to those whose text holds
-     * every word typed, in any case; a tree's children are not searched. An app that keeps the query
-     * itself passes a `search` instead.
+     * The table's own search: the text that finds a row, such as its name and code. The bar then has a search
+     * field of the table. The table shows only the rows whose text contains every typed word, in any case.
+     * The search does not include the children of a tree. An app that holds the query itself gives `search`
+     * instead.
      */
     searchBy?: (row: T) => string
-    /** The own search's field, with `searchBy`: its placeholder ("Search" by default), its label, its words and its `/` key. */
+    /**
+     * The props of the table's own search field, with `searchBy`: its placeholder ("Search" by default), its
+     * label, its words and its `/` key.
+     */
     searchField?: Omit<SearchFieldProps, 'value' | 'onValueChange'>
     /**
-     * What the bar holds when nothing is selected, such as filters. With a `search` they take a line
-     * of their own under it and wrap from the left edge; without one they sit before the count, and
-     * take a line of their own under it on a narrow table.
+     * The content of the bar when nothing is selected, such as filters. With a `search`, it is on a separate
+     * line below the search and wraps from the left edge. Without one, it is before the count, and on a
+     * separate line below the count in a narrow table.
      */
     toolbar?: ReactNode
-    /** The count the bar shows, when the rows given are not all there are. */
+    /** The count in the bar, when the given rows are not all the rows. */
     total?: number
     /**
-     * Rows a page at a time, with a pager at the foot. `client`: the table sorts every row and shows
-     * one page of them. `server`: the rows given are the page, `total` counts them all, and the app
-     * sorts (with `manualSort`) and fetches the page it hears.
+     * Shows the rows in pages, with a pager at the foot. With `client`, the table sorts all the rows and
+     * shows one page of them. With `server`, the given rows are the page and `total` counts all the rows. The
+     * app then sorts (with `manualSort`) and loads each page that the table asks for.
      */
     paging?: 'client' | 'server'
-    /** The page shown, counted from 0. */
+    /** The current page, counted from 0. */
     page?: number
     defaultPage?: number
     onPageChange?: (page: number) => void
     pageSize?: number
     defaultPageSize?: number
     onPageSizeChange?: (size: number) => void
-    /** The sizes the pager offers. */
+    /** The page sizes in the pager. */
     pageSizes?: number[]
-    /** More rows exist than are given; nearing the end asks for them with `onLoadMore`, or the button does with `loadMore="button"`. */
+    /**
+     * There are more rows than those given. The table asks for them with `onLoadMore` near the end, or from
+     * the button with `loadMore="button"`.
+     */
     hasMore?: boolean
     /**
-     * How more rows are asked for while `hasMore`: `end`, the default, as the end of what has loaded
-     * comes near; `button`, from a Load more button after the last row, for a list whose reader decides.
+     * How the table asks for more rows while `hasMore`. `end`, the default, asks near the end of the loaded
+     * rows. `button` shows a Load more button after the last row, for a list where the user decides.
      */
     loadMore?: 'end' | 'button'
-    /** How many rows the next load brings, said on the Load more button. */
+    /** The number of rows in the next load, for the Load more button. */
     loadMoreCount?: number
     /**
-     * Rows are on their way: placeholder rows show at the end, or fill the table under its heads when
-     * it has none yet. The table's one loading look: the heads, the bar and the frame keep their
-     * places, so nothing moves as the rows come; a listing is never wrapped in `PageState` to load.
+     * The rows load now. Placeholder rows show at the end, or fill the table below its heads when there are
+     * no rows yet. This is the only loading look of the table. The heads, the bar and the frame stay in
+     * place, so nothing moves when the rows arrive. Never put a listing in a `PageState` for its loading.
      */
     loading?: boolean
     /**
-     * Why the rows could not be read: what the server said, or a sentence in its place. Given, and
-     * while not `loading`, the failure stands in place of the rows under the heads, headed by what
-     * the server answered (`status`) as `PageState` heads it, with Try again for `onRetry`; the bar
-     * and the frame keep their places. Its heading's words are `words.refused`, `missing`,
-     * `unreachable` and `retry`.
+     * Why the rows could not load: the message of the server, or a sentence in its place. While there is an
+     * error and no `loading`, the failure shows in place of the rows, below the heads. Its heading comes from
+     * the answer of the server (`status`), as in `PageState`, and `onRetry` adds Try again. The bar and the
+     * frame stay in place. The words of the heading are `words.refused`, `missing`, `unreachable` and
+     * `retry`.
      */
     error?: ReactNode
-    /** What the server answered the failed read: an HTTP status, or `unreachable` for no answer. */
+    /** The answer of the server to the failed read: an HTTP status, or `unreachable` for no answer. */
     status?: ReadOutcome | null
-    /** Each failure the refusal named, listed under its diagnostic, such as a problem document's errors. */
+    /** Each failure that the refusal names, in a list below its diagnostic, such as the errors of a problem document. */
     problems?: readonly ReactNode[]
-    /** Reads the rows again, from Try again under a failure. */
+    /** Reads the rows again, from Try again below a failure. */
     onRetry?: () => void
     onLoadMore?: () => void
     /**
-     * Keeps where the rows were scrolled under this key for the session, as `useScrollMemory` does,
-     * and puts them back there when a table with the same key returns: rows drawn only in view are
-     * drawn at that place, and while it lies past the rows loaded so far (`hasMore`) the table asks
-     * for more through `onLoadMore`, by the button's way too, until they reach it, the reader
-     * scrolls, or ten seconds pass. For a table that scrolls itself; a table drawn whole in a
-     * scrolling page leaves its place to the page's own memory.
+     * Keeps the scroll position of the rows under this key for the session, as `useScrollMemory` does. A
+     * table with the same key restores it. A table that draws only the rows in view draws them at that place.
+     *
+     * While the place is past the loaded rows (`hasMore`), the table asks for more through `onLoadMore`, also
+     * with the button. It stops when the rows reach the place, when the user scrolls, or after ten seconds.
+     * Use this for a table that scrolls itself. For a table that is drawn in full in a page that scrolls, the
+     * page keeps the position.
      */
     scrollKey?: string
-    /** The element the rows scroll in, for an app's own scroll memory or jump. */
+    /** The element in which the rows scroll, for the app's own scroll memory or jump. */
     scrollerRef?: Ref<HTMLDivElement>
     /**
-     * With server pages, the app selects every row on every page itself, as the table holds only the
-     * page shown; given this, the bar offers it once the page shown is selected.
+     * With server pages, the app itself selects every row on every page, because the table has only the
+     * current page. With this function, the bar offers this after the user selects the current page.
      */
     onSelectAllPages?: () => void
     /**
-     * With server pages, that the app holds every row on every page as selected after
-     * `onSelectAllPages`: the bar says all are selected and offers it no more. The app lets go of it
-     * once the selection changes, such as by Clear.
+     * With server pages, tells that the app has selected every row on every page after `onSelectAllPages`.
+     * The bar then says that all are selected, and no longer offers it. The app must set it to false when the
+     * selection changes, such as by Clear.
      */
     allPagesSelected?: boolean
     /**
-     * A row drawn as a card, for the grid view; given one, the bar offers table and grid. Cards keep
-     * the table's selection, menus, sort, pages and loading; a tree's rows show as they are open.
+     * Draws a row as a card, for the grid view. With it, the bar offers table and grid. Cards keep the
+     * selection, the menus, the sort, the pages and the loading of the table. For a tree, the cards are the
+     * rows that are open in it.
      */
     card?: (row: T) => ReactNode
     view?: 'table' | 'grid'
     defaultView?: 'table' | 'grid'
     onViewChange?: (view: 'table' | 'grid') => void
-    /** The narrowest a card goes; cards share out any width left on their line. */
+    /** The minimum width of a card. The cards share the width that is left on their line. */
     cardWidth?: string
-    /** Every card's height, one for all so the grid draws only what is in view. */
+    /** The height of every card. It is the same for all, so that the grid draws only the cards in view. */
     cardHeight?: string
     /**
-     * Below this width of its own box, in pixels or as a CSS length such as `64rem`, and once the box
-     * is narrower than `minWidth` too, the table shows each row as a card: the first column its title
-     * and every other a labeled line. A table whose columns fit stays a table, so a small panel on a
-     * wide screen keeps its rows. It is the box's width, never the window's, so the table holds up in
-     * any container. `false` keeps the table, which then scrolls sideways. 576 for a table; 480, a
-     * phone's width, for a list, which stacks once its columns no longer fit too, so a list in a
+     * The width, in pixels or as a CSS length such as `64rem`, below which the table shows each row as a
+     * card. The box must also be narrower than `minWidth`. In a card, the first column is the title, and each
+     * other column is a line with its name. A table whose columns fit stays a table, so a small panel on a
+     * wide screen keeps its rows.
+     *
+     * The width is that of the table's own box, and never of the window, so the table works in any container.
+     * With `false`, the table stays a table and scrolls sideways. The default is 576 for a table. For a list
+     * it is 480, the width of a phone. A list also stacks when its columns no longer fit. Thus a list in a
      * narrow panel on a wide screen keeps its rows while they fit.
      */
     stackBelow?: number | string | false
     /**
-     * The narrowest the columns go before the table scrolls sideways, and never narrower than the
-     * columns' own least widths, a `content` column's measured width among them. `auto`: just the
-     * columns' least widths, and the table stacks below `stackBelow` or once its columns no longer
-     * fit, never scrolling sideways, for a listing. `48rem` for a table, `auto` for a list.
+     * The minimum width of the columns before the table scrolls sideways. It is never less than the minimum
+     * widths of the columns, and these include the measured width of a `content` column.
+     *
+     * With `auto`, it is only the minimum widths of the columns. The table then stacks below `stackBelow` or
+     * when its columns no longer fit, and never scrolls sideways, which is right for a listing. The default
+     * is `48rem` for a table and `auto` for a list.
      */
     minWidth?: string
     /**
-     * How stacked rows draw their columns. `labeled`: each column on a line of its own after its
-     * name, an editable one as a field to edit in. `compact`: the title as the main line, any `lead`
-     * columns before it, and every other column in one quiet line of details under it, an editable
-     * value opening its editor on a press, in its line's place while open. For a list of short
-     * things on a phone, such as tasks.
+     * How stacked rows show their columns.
+     *
+     * - `labeled`: each column is on a separate line after its name, and an editable one is a field.
+     * - `compact`: the title is the main line, with any `lead` columns before it. All the other columns are
+     *   in one quiet line of details below it. An editable value opens its editor on a press, in the place of
+     *   its line. Use it for a list of short items on a phone, such as tasks.
      */
     stackLayout?: 'labeled' | 'compact'
-    /** How an editable table marks its active cell while it has the focus: `underline` (the default), a line in the focus color under it, `ring`, `soft`, or `row`, which washes the cell's row. */
+    /**
+     * How an editable table marks its active cell while it has the focus. `underline` (the default) is a line
+     * in the focus color below the cell. The others are `ring`, `soft` and `row`, which gives the row of the
+     * cell a light ground.
+     */
     cellFocus?: CellFocus
-    /** `auto` lets a row grow to fit its tallest cell; every row is then drawn, not only those in view. */
+    /** With `auto`, a row grows to fit its tallest cell. The table then draws every row, and not only those in view. */
     rowHeight?: 'fixed' | 'auto'
-    /** Whether the column heads' edges resize the columns. */
+    /** Whether the user can resize the columns by the edges of their heads. */
     resizable?: boolean
-    /** Whether the columns menu moves columns up and down; `false` leaves only showing and hiding them. */
+    /** Whether the columns menu can move columns up and down. With `false`, it can only show and hide them. */
     reorderable?: boolean
     /**
-     * Lets the reader put the rows in order: a grip at the start of each row, or of each card while
-     * the rows are stacked, drags it (a finger holds it a moment first), a line showing where it
-     * lands, and Alt (Option) with the up and down arrows moves the active row a place. Hears where
-     * the row at `from` goes, both places among `rows` as given. Rows reorder while they are drawn
-     * as given: not sorted, grouped or a tree; the drag engine loads only for a table that reorders.
+     * Lets the user put the rows in order. A grip at the start of each row, or of each card while the rows
+     * are stacked, drags the row. A finger must hold it for a moment first, and a line shows where the row
+     * lands. Alt (Option) with the up and down arrows moves the active row by a place.
+     *
+     * Called with the old place `from` and the new place, both among `rows` as given. The user can move rows
+     * only while they are in their given order: not sorted, not grouped and not a tree. The drag engine loads
+     * only for a table with this function.
      */
     onReorder?: (from: number, to: number) => void
-    /** What a row is called by its grip and to a screen reader as it moves; its key without it. */
+    /** The name of a row for its grip, and for a screen reader during a move. The default is the key of the row. */
     rowLabel?: (row: T) => string
-    /** What the table is, for a screen reader, such as Jobs: the accessible name of the grid. */
+    /** The name of the table for a screen reader, such as Jobs. It is the accessible name of the grid. */
     label?: string
     /**
-     * What a target outside the table, such as a tree's folders, takes its rows as; only the table
-     * takes them without it. Given, the rows drag out to such targets by their grips whether or not
-     * they reorder here: sorted, filtered or with no `onReorder` at all, a line showing where they
-     * land only while they reorder. A grouped table or a tree lends none.
+     * The drag kind of the rows, for targets outside the table, such as the folders of a tree. Without it,
+     * only the table itself accepts them.
+     *
+     * With it, the user can drag the rows by their grips to such targets. This also works when the rows do
+     * not reorder here: sorted, filtered or with no `onReorder`. A line shows where they land only while they
+     * can reorder. The rows of a grouped table or a tree do not drag out.
      */
     dragKind?: string
-    /** Widths in pixels by column id; a column without one keeps its own `width`. */
+    /** The widths in pixels, by column id. A column without one keeps its own `width`. */
     columnWidths?: Readonly<Record<string, number>>
     defaultColumnWidths?: Readonly<Record<string, number>>
     onColumnWidthsChange?: (widths: Readonly<Record<string, number>>) => void
-    /** `list`: a short listing's look, with no bar above the head while nothing is selected, unless it has a search (`search` or `searchBy`) or a `toolbar`. */
+    /**
+     * `list` is the look of a short listing. There is no bar above the head while nothing is selected, unless
+     * there is a search (`search` or `searchBy`) or a `toolbar`.
+     */
     variant?: 'table' | 'list'
     /**
-     * Whether the bar above the head shows while nothing is selected: by default a table has one, and a
-     * list only with a `search` or a `toolbar`; an empty table without them, whose bar would hold the
-     * columns button alone, has none. `false` for a table that only shows its rows, such as a
-     * scorecard; `true` keeps it on an empty table too.
+     * Whether the bar above the head shows while nothing is selected. By default, a table has one, and a list
+     * has one only with a `search` or a `toolbar`. An empty table without these has none, because its bar
+     * would hold only the columns button. Use `false` for a table that only shows its rows, such as a
+     * scorecard. With `true`, an empty table also has the bar.
      */
     bar?: boolean
-    /** A line at the foot, such as how many rows are loaded. */
+    /** A line at the foot, such as the number of loaded rows. */
     foot?: ReactNode
     /**
-     * What the table shows with no rows: a sentence, drawn as the table's own line, or a node such
-     * as an `Empty` with an icon and an action. Given, it stands alone, without the column heads,
-     * unless the bar holds a `search` or a `toolbar` whose filters may have emptied the table.
-     * `words.empty` by default, under the column heads.
+     * The content of a table with no rows. A sentence shows as the table's own line. A node can be an `Empty`
+     * with an icon and an action, for example. The content shows without the column heads. The heads stay if
+     * the bar has a `search` or a `toolbar`, because its filters can be the reason that the table is empty.
+     * The default is `words.empty`, below the column heads.
      */
     empty?: ReactNode
     /** Tints the row under the pointer. */
     hover?: boolean
-    /** Draws the column names over the rows; off for a listing whose rows say what they are, which then sorts from a menu in its bar. */
+    /**
+     * Shows the column names above the rows. Turn it off for a listing whose rows need no names. The listing
+     * then sorts from a menu in its bar.
+     */
     columnHeads?: boolean
-    /** Gathers the top-level rows under group heads, by a field of the row or a key made from it. */
+    /** Groups the top-level rows below group heads, by a field of the row or a key made from it. */
     groupBy?: (keyof T & string) | ((row: T) => string)
-    /** A group head's label; the group's key by default. */
+    /** The label in the head of a group. The default is the key of the group. */
     groupLabel?: (key: string, rows: readonly T[]) => ReactNode
-    /** The group keys drawn first, in this order; the rest follow in the order their first row came. */
+    /** The group keys that come first, in this order. The others follow in the order of their first row. */
     groupOrder?: readonly string[]
     /** The keys of the folded groups. */
     foldedGroups?: ReadonlySet<string>
     defaultFoldedGroups?: ReadonlySet<string>
     onFoldedGroupsChange?: (folded: ReadonlySet<string>) => void
-    /** Draws the table's own border and corners; off for a table set into a frame of its own. */
+    /** Draws the table's own border and corners. Turn it off for a table in another frame. */
     framed?: boolean
     /**
-     * Edits the cells of columns with `edit`: `tableEditing` from `@winterop-com/sokkel-ui/table-editing`.
-     * Without it no cell edits, and the table carries none of the editors.
+     * Lets the user edit the cells of columns with `edit`. Give `tableEditing` from
+     * `@winterop-com/sokkel-ui/table-editing`. Without it no cell is editable, and the table does not include
+     * the code of the editors.
      */
     editing?: TableEditing
     words?: Partial<DataTableWords>
@@ -993,102 +1052,121 @@ export interface DataTableProps<T> {
 }
 
 /**
- * A table for rows of any number: sorting, selection with a bulk bar, a column menu, child rows,
- * column widths, and the keyboard. Only the rows in view are drawn, so fifty thousand scroll as
+ * A table for any number of rows, with sort, selection, tree, edit and keyboard support. It also has a bulk
+ * bar, a column menu and column widths. It draws only the rows in view, so fifty thousand rows scroll as
  * smoothly as fifty.
  *
- * Rows are one line at the density's row height; `rowHeight="auto"` lets a row grow to its
- * tallest cell, and then every row is drawn, so it suits listings of a few hundred rows. The head
- * stays put while the rows scroll, and the first column stays put while they scroll sideways.
- * Each column head's right edge resizes its column, as a panel's edge does: drag it, move it with
- * the arrows, or double-click it or press Enter to put it back. A column sized as a fraction
- * becomes pixels once dragged. `resizable={false}`, or `resizable: false` on a column, turns it
- * off; phones and stacked cards have no handles. The columns menu shows, hides and moves the
- * columns after the first; `reorderable={false}` leaves it showing and hiding only. A column with a `sortValue` sorts from
- * its head: up, down, then as the rows came. With `selectable`, each row gets a box; Shift picks
- * a range and Ctrl or Command a single row from anywhere on the row, and once anything is
- * selected the bar above says how many and holds `bulkActions`. With `childRows`, a row with
- * children opens and closes, children sort among themselves, and choosing a row chooses its
- * whole branch. With `hasChildren` and `loadChildren`, a branch's children load when it first
- * opens, a spinner in its control until they come. Arrow keys move through the rows, Space
- * selects, Enter opens, and Right and Left open and close a branch. The table is one tab stop: Up
- * from the first row enters the head row, where Left and Right choose a sortable head, Enter or
- * Space turns its order (up, down, then as given) and Down goes back to the rows. Shift+F10 or
- * the menu key opens the menu of the active row, and Escape or a choice gives the focus back to
- * the table. The focus stays on the table while the keys move the active row. The grid names that
- * row to a screen reader, and `label` tells it what the table is.
+ * **Rows and heads.** Rows are one line, at the row height of the density. With `rowHeight="auto"`, a row
+ * grows to its tallest cell. The table then draws every row, so use this for listings of a few hundred rows.
+ * The head stays in place while the rows scroll, and the first column stays in place while they scroll
+ * sideways.
  *
- * With `detail`, a row opens into a free-form detail of its own, drawn under it across the width
- * of the table, such as a record's fields with their documentation: not more rows of the same shape,
- * which `childRows` gives. It opens from the same control as a branch, Right and Left open and
- * close it, and its open state is the same `expanded`. Without `onOpen`, a press or Enter on such a
- * row opens and closes it too. Stacked rows show it under their card; the grid view's cards do not.
- * A table with details draws every row, as their heights are not known before they are.
+ * **Columns.** The right edge of each column head resizes its column, as the edge of a panel does. The user
+ * drags it or moves it with the arrows. A double click or Enter restores the width. A column with a fraction
+ * as its size gets a size in pixels after a drag. `resizable={false}`, or `resizable: false` on a column,
+ * turns this off. Phones and stacked cards have no handles.
  *
- * Without `selectable`, a plain click, Enter or Space picks a row with `onOpen`, and the row
- * `opened` names is drawn and marked selected, for a list beside its detail. `variant="list"` is
- * the look of a short listing: no bar above the head (until rows are selected, or with a `search`
- * or a `toolbar`), the column names
- * as the box's head, the columns set apart by a gap rather than padded, and, once the box is
- * narrow, a plain divided list of rows each as tall as its lines; a `foot` line says what the bar
- * would have.
+ * The columns menu in the bar shows, hides and moves the columns after the first. The first column stays
+ * first, as the title of each row. With `reorderable={false}`, the menu only shows and hides columns. A
+ * column with a `sortValue` sorts from its head: up, down, then the given order.
  *
- * Columns with a `band` are drawn under band heads above their own, neighbors with the same band
- * sharing one, and a rule marks where each band starts and ends, such as the options of a cut set
- * under the options of a smaller one. Stacked, a column is named by its band and its header.
+ * Columns with a `band` have band heads above their own. Neighbors with the same band share one, and a rule
+ * marks where each band starts and ends. An example is the options of a split below the options of a smaller
+ * one. In a stacked card, the name of a column is its band and its header.
  *
- * With `groupBy`, the rows gather under group heads, each with its label, its count and what each
- * column's `aggregate` says for its rows; pressing a head folds the group. Rows sort within their
- * group, and a head's box selects the whole group. Groups apply to a table drawn whole or scrolled,
- * not paged; in the grid view each group's cards sit under their head.
+ * **Selection.** With `selectable`, each row has a checkbox. Shift with a press selects a range, and Ctrl or
+ * Command with a press at any point on a row selects that row. When there is a selection, the bar above shows
+ * the count and `bulkActions`.
  *
- * The column menu in the bar hides columns and moves them earlier or later; the first column stays
- * first, as each row's title.
+ * Without `selectable`, a plain click, Enter or Space picks a row with `onOpen`. The table marks the row from
+ * `opened` as selected, for a list beside its detail.
  *
- * Given `editing` (`tableEditing` from `@winterop-com/sokkel-ui/table-editing`), a column with
- * `edit` has editable cells, each saved on its own through the column's `save`. The arrows then
- * move between cells as well as rows, the active cell ringed while the table has the focus; Enter,
- * F2, a double click or a press on the active cell opens its editor, and a typed character opens
- * it on that character. In the editor Enter saves and moves down, Tab saves and moves to the next
- * editable cell (Shift back), and Escape drops the edit. While a save runs the cell shows the new
- * value with a spinner; a refusal marks the cell and keeps what was typed, and a value that is not
- * one, or that `validate` refuses, keeps the editor open. Leaving the editor saves. Cells keep
- * their edits across scrolling, sorting and pages, as each is held by its row's key. Stacked as
- * cards, an editable column's line is a field that opens on a press. A table that edits nothing
- * carries none of it.
+ * **Tree.** With `childRows`, a row with children opens and closes. Children sort among themselves, and the
+ * selection of a row selects its full branch. With `hasChildren` and `loadChildren`, the children of a branch
+ * load when it first opens, with a spinner in its control until they arrive.
  *
- * `reveal` brings a row into view by its key, such as one chosen from a search: the branches above
- * it open, its group unfolds and its page shows, then it is scrolled to, virtualized or not, and
- * made the active row with the focus on the table; with `open` its own detail or children open too.
+ * **Keyboard.** The arrow keys move through the rows, Space selects, and Enter opens. Right and Left open and
+ * close a branch. The table is one tab stop. Up from the first row goes to the head row. There, Left and
+ * Right go to a sortable head, and Enter or Space changes its order (up, down, then as given). Down goes back
+ * to the rows.
  *
- * Sort, selection, open branches, folded groups, hidden columns, the columns' order and their
- * widths are each held by the table unless the app passes the value and hears the change; a saved
- * view (`SavedViews`) holds them from outside.
+ * Shift+F10 or the menu key opens the menu of the active row. Escape or a choice gives the focus back to the
+ * table. The focus stays on the table while the keys move the active row. The grid names that row to a screen
+ * reader, and `label` gives the name of the table.
  *
- * The bar above the head holds `search` and the `toolbar`'s tools, then the count, the sort and the
- * view switch; an empty table whose bar would hold only the columns button draws none. `searchBy` gives the table a search of its own, its field in the bar and the rows cut
- * to what is typed, for a list (or a table) whose app keeps no query. With a search, the search and the count share the first line and the tools take a
- * line of their own under it, wrapping from the left edge. Once the rows stack as cards, each column's
- * `stack` says how it shows: a line (named, or not with `stackLabel: false`), a primary value over
- * several lines under the title, a secondary fact on the card's last line, or a lead before the
- * title, such as a box that marks a row done. `stackLayout="compact"` draws a stacked row as its
- * leads and its title over one quiet line of every other column, for a list of short things on a
- * phone; an editable value there opens its editor on a press, in its line's place. A stacked list's
- * rows keep their selection box and their menu.
+ * **Detail.** With `detail`, a row opens a free-form detail below it, across the width of the table. An
+ * example is the fields of a record with their documentation. For more rows of the same shape, use
+ * `childRows`. The detail opens from the same control as a branch. Right and Left open and close it, and
+ * `expanded` holds its state too.
  *
- * With no rows the table says `empty`: a sentence, or a node such as an `Empty` with an icon and
- * an action. While `loading` it draws placeholder rows under its heads, its one loading look, in the
- * shape of its stacked cards or listed rows once the rows stack, and a read that failed (`error`,
- * with `status` and `onRetry`) is said in place of its rows, as `PageState` says it, the heads and
- * the bar kept.
+ * Without `onOpen`, a press or Enter on such a row also opens and closes it. Stacked rows show the detail
+ * below their card, but the cards of the grid view do not. A table with details draws every row, because it
+ * does not know their heights before that.
  *
- * A table that scrolls itself keeps its place with `scrollKey`, as `useScrollMemory` keeps a page's:
- * back to a long listing is back where it was left, the rows in view drawn there and, while the place
- * lies past the rows loaded so far, more asked for until they reach it, by either way of loading
- * more. `scrollerRef` hands the app the element the rows scroll in.
+ * **List.** `variant="list"` is the look of a short listing. There is no bar above the head until rows are
+ * selected, except with a `search` or a `toolbar`. The column names are the head of the box, with a gap
+ * between the columns in place of padding. In a narrow box, it is a plain list with dividers, and each row is
+ * as tall as its lines. A `foot` line can show what the bar would have.
  *
- * The table draws its own box, a border with rounded corners; `framed={false}` drops both, for a
- * table set into a panel or a card that already frames it.
+ * **Groups.** With `groupBy`, the rows are below group heads. Each head has its label, its count and the
+ * `aggregate` of each column for its rows. A press on a head folds the group. Rows sort within their group,
+ * and the checkbox in a head selects the full group. Groups work in a table that is drawn in full or scrolls,
+ * but not in one with pages. In the grid view, the cards of each group are below its head.
+ *
+ * **Edit.** With `editing` (`tableEditing` from `@winterop-com/sokkel-ui/table-editing`), a column with
+ * `edit` has editable cells. Each cell saves separately through the `save` of its column.
+ *
+ * - The arrows then move between cells and rows, and the active cell has a ring while the table has the
+ *   focus.
+ * - Enter, F2, a double click or a press on the active cell opens its editor. A typed character opens it with
+ *   that character.
+ * - In the editor, Enter saves and moves down. Tab saves and moves to the next editable cell, or with Shift
+ *   to the one before. Escape discards the edit. A move out of the editor saves.
+ * - During a save, the cell shows the new value with a spinner. A refusal marks the cell and keeps the typed
+ *   value. The editor stays open for a value that is not valid, or that `validate` refuses.
+ * - The key of the row holds each edit, so a scroll, a sort or a change of page does not lose it.
+ * - In a stacked card, the line of an editable column is a field that opens on a press.
+ *
+ * A table without `editing` does not include this code.
+ *
+ * **Reveal.** `reveal` brings a row into view by its key, such as a choice from a search. The branches above
+ * it open, its group unfolds and its page shows. The table then scrolls to it, virtualized or not, makes it
+ * the active row and takes the focus. With `open`, the row's own detail or children also open.
+ *
+ * **State.** The table controls the sort, the selection, the open branches, the folded groups, the hidden
+ * columns, and the order and widths of the columns. For each of these, the app can pass the value and handle
+ * the change instead. A saved view (`SavedViews`) controls them from outside.
+ *
+ * **Bar.** The bar above the head has the `search` and the tools from `toolbar`, then the count, the sort and
+ * the view switch. An empty table whose bar would have only the columns button draws no bar. `searchBy` gives
+ * the table its own search, with its field in the bar, for an app that keeps no query. With a search, the
+ * search and the count share the first line. The tools are on a separate line below it, and wrap from the
+ * left edge.
+ *
+ * **Stacked cards.** When the rows stack as cards, the `stack` of each column sets how it shows:
+ *
+ * - a line, with its name, or without it with `stackLabel: false`
+ * - a primary value on several lines below the title
+ * - a secondary fact on the last line of the card
+ * - a lead before the title, such as a checkbox that marks a row as complete
+ *
+ * `stackLayout="compact"` shows a stacked row as its leads and its title above one quiet line of all the
+ * other columns. Use it for a list of short items on a phone. An editable value there opens its editor on a
+ * press, in the place of its line. The rows of a stacked list keep their checkbox and their menu.
+ *
+ * **Empty, loading and failed.** With no rows, the table shows `empty`. This is a sentence, or a node such as
+ * an `Empty` with an icon and an action. While `loading`, it draws placeholder rows below its heads, which is
+ * its only loading look. When the rows are stacked, the placeholders have the form of its cards or list rows.
+ * A failed read (`error`, with `status` and `onRetry`) shows in place of the rows, as in `PageState`, and the
+ * heads and the bar stay.
+ *
+ * **Scroll position.** A table that scrolls itself keeps its place with `scrollKey`, as `useScrollMemory`
+ * does for a page. When the user returns to a long listing, it draws the rows at the earlier place. While
+ * that place is past the loaded rows, the table asks for more until they reach it, with both ways to load
+ * more. `scrollerRef` gives the app the element in which the rows scroll.
+ *
+ * **Frame.** The table draws its own box, a border with round corners. `framed={false}` removes both, for a
+ * table in a panel or a card that already has a frame.
  */
 export function DataTable<T>({
     columns,

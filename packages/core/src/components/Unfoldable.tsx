@@ -7,35 +7,39 @@ import { cn } from '../lib/cn'
 
 export interface UnfoldableProps {
     heading: ReactNode
-    /** Facts at the row's right end, such as a count, outside the button's name. */
+    /** Facts at the right end of the row, such as a count. They are not part of the button's name. */
     aside?: ReactNode
-    /** A line under the heading while it is shut, such as what the folded part holds in short. */
+    /** A line under the heading while it is closed, such as a short summary of the folded part. */
     summary?: ReactNode
-    /** Whether it is open, held by the app; held inside when not given. */
+    /** Whether it is open, when the app controls it. Without it, the component keeps the state itself. */
     open?: boolean
     defaultOpen?: boolean
-    /** Called with the open state the reader asked for. */
+    /** Called with the open state that the reader selects. */
     onOpenChange?: (open: boolean) => void
     forced?: boolean
-    /** Lets a long summary wrap onto more lines instead of being cut to one. */
+    /** Lets a long summary wrap onto more lines. By default, it is cut to one line. */
     wrapSummary?: boolean
     className?: string
-    /** What opens under the heading. Without it the row is static: no chevron and no button, its heading lined up with the rest. */
+    /**
+     * The content that opens under the heading. Without it, the row is static: it has no chevron
+     * and no button, and its heading aligns with the others.
+     */
     children?: ReactNode
 }
 
 /**
- * A heading that opens what is under it. The whole heading row is the control: the chevron turns,
- * the row carries `aria-expanded`, and it washes under the pointer the way a menu row does.
+ * A heading that opens the content under it. The full heading row is the control. The chevron
+ * turns, the row has `aria-expanded`, and it has a light tint under the pointer, as a row in a
+ * menu.
  *
- * `open` with `onOpenChange` holds it from outside; `defaultOpen` starts it open otherwise.
- * `summary` is a line under the heading while it is shut. A row with nothing to unfold (no
- * children) is static: no chevron and no button, its heading where an unfoldable row's stands, so
- * a list of mixed rows lines up.
+ * The app can control it with `open` and `onOpenChange`. Otherwise `defaultOpen` can start it open.
+ * `summary` is a line under the heading while it is closed. A row without children is static: it
+ * has no chevron and no button. Its heading is in the same place as that of other rows, so that a
+ * list with both types aligns.
  *
- * `forced` holds it open whatever the reader chose, as a filter does while it is being typed; the
- * row is static meanwhile, having nothing to do, and the reader's own choice returns when it is let
- * go. On a phone an unfolding row is a finger tall. `wrapSummary` lets a long summary wrap.
+ * `forced` keeps it open for any choice of the reader, as a filter does while the user types in it.
+ * The row is static during this time, and then returns to the reader's own choice. On a phone, a
+ * row that unfolds is tall enough for a finger. `wrapSummary` lets a long summary wrap.
  */
 export function Unfoldable({
     heading,

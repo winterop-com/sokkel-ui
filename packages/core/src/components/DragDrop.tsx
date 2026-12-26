@@ -70,41 +70,42 @@ export {
 } from './DragDrop.shared'
 
 /**
- * What a thing being dragged, or a place it is dropped on, carries: what kind it is, its name for a
- * screen reader, and the app's own value. A target takes things of its own `kind` unless `accepts`
- * says otherwise, so a list's rows land only in that list until the app lets them land elsewhere.
+ * The data of a dragged thing, or of a place where a person can drop it. It has the kind, the name
+ * for a screen reader, and the app's own value. A target takes things of its own `kind` unless
+ * `accepts` gives a different rule. Thus the rows of a list can be dropped only in that list until
+ * the app permits other places.
  */
 export interface DragData {
-    /** What sort of thing it is; a target takes only its own kind unless it `accepts` more. */
+    /** The kind of the thing. A target takes only its own kind unless it `accepts` more. */
     kind: string
-    /** What a screen reader calls it. */
+    /** The name that a screen reader reads. */
     label: string
     /** The app's own value: the row, the item, the node. */
     value?: unknown
-    /** Whether a target takes the thing being dragged; without it, a target takes its own kind. */
+    /** Whether a target takes the dragged thing. Without it, a target takes its own kind. */
     accepts?: (drag: DragData) => boolean
-    /** What follows the pointer while it is dragged; its label in a chip without it. */
+    /** What follows the pointer during the drag. Without it, a chip with the label follows the pointer. */
     preview?: () => ReactNode
     /**
-     * Whether what follows the pointer is a small card held at the pointer, rather than a copy the
-     * thing's own size held where it was grabbed: for a wide thing carried to another part of the
-     * page, such as a row onto a place in the rail, so the target stays in sight.
+     * Whether a small card at the pointer follows it. Without it, a copy of the thing's own size
+     * follows, held where the person grabbed it. Use it for a wide thing that goes to another part
+     * of the page, such as a row to a place in the rail. The target then stays in sight.
      */
     compact?: boolean
 }
 
-/** The words a drag says to a screen reader, each with an English default. */
+/** The words that a drag gives to a screen reader, each with an English default. */
 export interface DragDropWords {
-    /** Said once a thing that can be picked up is focused. */
+    /** Read when a thing that a person can pick up gets the focus. */
     instructions: string
     pickedUp: (item: string) => string
     over: (item: string, target: string) => string
-    /** Said while a thing moves along its own list, its place counted from 1. */
+    /** Read while a thing moves along its own list. Its place counts from 1. */
     place: (item: string, place: number, count: number) => string
     dropped: (item: string, target: string) => string
-    /** Said as a thing is let go at a place in its own list. */
+    /** Read when a person drops a thing at a place in its own list. */
     placed: (item: string, place: number, count: number) => string
-    /** Said when it is let go where nothing takes it. */
+    /** Read when a person drops the thing where nothing takes it. */
     putBack: (item: string) => string
     cancelled: (item: string) => string
 }
@@ -193,14 +194,14 @@ interface DragScope {
 
 const ScopeContext = createContext<DragScope | null>(null)
 
-/** Whether a drag is under way in the nearest `DragDrop`, read when asked rather than drawn by. */
+/** Whether a drag is in progress in the nearest `DragDrop`. Read it when you need it: a change does not draw the caller again. */
 export function useDragging(): { current: boolean } {
     return useContext(ScopeContext)?.dragging ?? NOT_DRAGGING
 }
 
 const NOT_DRAGGING = { current: false }
 
-/** Whether a `DragDrop` is drawn around the caller, so what it draws can drag. */
+/** Whether the caller is in a `DragDrop`, so that the things it draws can drag. */
 export function useInDragDrop(): boolean {
     return useContext(ScopeContext) !== null
 }
@@ -221,21 +222,24 @@ export interface DragDropHandlers {
 
 export interface DragDropProps extends DragDropHandlers {
     children: ReactNode
-    /** What a drag says to a screen reader; inside another `DragDrop`, that one's words are said instead. */
+    /** The words that a drag gives to a screen reader. Inside another `DragDrop`, the words of the outer one apply. */
     words?: Partial<DragDropWords>
 }
 
 /**
- * Where things are dragged and dropped. Every part that drags draws one around itself, and one an
- * app draws around several parts makes them one: a row of a list can then be dropped onto a folder
- * of a tree beside it, each part hearing the drags through `useDragDrop`. Inside another
- * `DragDrop` it adds its handlers to that one, and the outer one's `words` are said.
+ * The area in which a person drags and drops things. Each part that drags draws one around itself.
+ * If an app draws one around several parts, they become one area. For example, a person can then
+ * drop a row of a list onto a folder of a tree beside it. Each part follows the drags through
+ * `useDragDrop`. Inside another `DragDrop`, it adds its handlers to the outer one, and the `words`
+ * of the outer one apply.
  *
- * A mouse drags once it moves a few pixels; a finger holds still a moment first, so a swipe still
- * scrolls; a keyboard picks up with Space or Enter on a grip, moves with the arrows and drops with
- * Space or Enter. Escape puts the thing back. The page and any box under the pointer scroll at
- * their edges. A copy of the thing follows the pointer in a lifted card, and every step is said to
- * a screen reader in `words`. The release that ends a drag is never also a press on what is under it.
+ * A mouse starts a drag when it moves a few pixels. A finger must first hold still for a moment, so
+ * that a swipe still scrolls. With the keyboard, Space or Enter on a grip picks the thing up, the
+ * arrow keys move it, and Space or Enter drops it. Escape puts the thing back.
+ *
+ * The page and each box under the pointer scroll at their edges. A copy of the thing follows the
+ * pointer in a raised card, and a screen reader gets each step in `words`. The release that ends a
+ * drag is never also a press on the thing under it.
  */
 export function DragDrop({ children, words, ...handlers }: DragDropProps) {
     const scope = useContext(ScopeContext)
@@ -254,7 +258,7 @@ export function DragDrop({ children, words, ...handlers }: DragDropProps) {
     )
 }
 
-/** Hears every drag in the nearest `DragDrop`. */
+/** Calls the handlers for each drag in the nearest `DragDrop`. */
 export function useDragDrop(handlers: DragDropHandlers): void {
     useDndMonitor(handlers)
 }
@@ -403,7 +407,7 @@ function DragChip({ label }: { label: string }) {
     return <div className="truncate rounded-surface border border-border-strong px-3 py-1.5 text-sm">{label}</div>
 }
 
-/** The press, touch and key handlers and the attributes a grip spreads to start a drag. */
+/** The press, touch and key handlers and the attributes that a grip spreads to start a drag. */
 export type DragHandleProps = HTMLAttributes<HTMLElement> & { ref?: (element: HTMLElement | null) => void }
 
 export interface DragItemOptions {
@@ -413,8 +417,9 @@ export interface DragItemOptions {
 }
 
 /**
- * A thing that drags: `ref` on what moves, `handle` spread on what is pressed to start it (the
- * thing itself, or a grip in it), and whether it is being dragged now. Inside a `DragDrop`.
+ * A thing that a person can drag, inside a `DragDrop`. Put `ref` on the element that moves. Spread
+ * `handle` on the element that a person presses to start the drag: the thing itself, or a grip in
+ * it. The result also gives whether the thing is dragged now.
  */
 export function useDragItem({ id, data, disabled = false }: DragItemOptions) {
     const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging } = useDraggable({ id, data, disabled })
@@ -429,8 +434,8 @@ export interface DropTargetOptions {
 }
 
 /**
- * A place things are dropped on: `ref` on its element, whether a thing that it takes is over it now,
- * and that thing's data. Inside a `DragDrop`.
+ * A place where a person can drop things, inside a `DragDrop`. Put `ref` on its element. The result
+ * also gives whether a thing that it takes is over it now, and the data of that thing.
  */
 export function useDropTarget({ id, data, disabled = false }: DropTargetOptions) {
     const { setNodeRef, isOver, active } = useDroppable({ id, data, disabled })

@@ -25,11 +25,11 @@ export { TRACK_ROSTER_PART, TRACK_ROSTER_WORDS, trackFilterFields } from './Trac
 export type { TrackAffiliation, TrackKind } from '../lib/tracks'
 export type { TrackState } from './TrackCard'
 
-/** One track as the roster lists it: what its card shows. */
+/** One track in the list of the roster: the content of its card. */
 export interface TrackRosterItem {
     id: string
     name: string
-    /** Its id in the code face after the name; left out, the roster shows `id` when it differs from the name. */
+    /** The id of the track in the code face after the name. By default, the roster shows `id` when it is different from the name. */
     code?: string
     kind: TrackKind
     affiliation: TrackAffiliation
@@ -41,19 +41,19 @@ export interface TrackRosterItem {
 }
 
 export interface TrackRosterWords {
-    /** The search field's placeholder. */
+    /** The placeholder of the search field. */
     search: string
-    /** The filter field and sort choice of the affiliation. */
+    /** The filter field and sort choice for the affiliation. */
     affiliation: string
-    /** The filter field and sort choice of the kind. */
+    /** The filter field and sort choice for the kind. */
     kind: string
-    /** The filter field of the states. */
+    /** The filter field for the states. */
     state: string
-    /** The sort choice of the name. */
+    /** The sort choice for the name. */
     name: string
-    /** The sort choice of the freshness, the freshest first. */
+    /** The sort choice for the freshness, with the most recent first. */
     freshest: string
-    /** Said with no tracks, or none the search and filters keep. */
+    /** The text when there are no tracks, or when the search and filters match none. */
     empty: string
 }
 
@@ -65,45 +65,48 @@ function timeOf(time: FreshnessTime | null | undefined): number {
 
 export interface TrackRosterProps {
     tracks: readonly TrackRosterItem[]
-    /** The id of the track picked, drawn as chosen and brought into view when it changes from outside, as a press on the map does. */
+    /** The id of the selected track. It shows as selected, and scrolls into view when the app changes it, as after a press on the map. */
     selected?: string | null
-    /** Called with the track pressed in the list. */
+    /** Called with the track that the user presses in the list. */
     onSelect?: (id: string) => void
-    /** Makes each card's affiliation a menu, calling this with the track and the affiliation chosen. */
+    /** Makes the affiliation of each card a menu. Called with the track and the selected affiliation. */
     onAffiliationChange?: (id: string, affiliation: TrackAffiliation) => void
-    /** The moment every card's freshness counts from; without it, the shared clock. */
+    /** The time from which the freshness of every card counts. The default is the shared clock. */
     now?: FreshnessTime
-    /** Where the cards' freshness turns stale and lost. */
+    /** The limits at which the freshness of the cards becomes stale and lost. */
     freshness?: Partial<FreshnessThresholds>
-    /** The filters, held by the app; the roster holds them itself from `defaultFilters` without. */
+    /** The filters, when the app controls them. Otherwise the roster keeps them itself, from `defaultFilters`. */
     filters?: readonly Filter[]
     defaultFilters?: readonly Filter[]
     onFiltersChange?: (filters: Filter[]) => void
-    /** The order, held by the app: by `name`, `affiliation`, `kind` or `updated`. Name, A to Z, by default. */
+    /** The order, when the app controls it: by `name`, `affiliation`, `kind` or `updated`. The default is by name, A to Z. */
     sort?: DataSort | null
     defaultSort?: DataSort | null
     onSortChange?: (sort: DataSort | null) => void
-    /** The affiliations folded, held by the app. */
+    /** The folded affiliations, when the app controls them. */
     foldedGroups?: ReadonlySet<string>
     defaultFoldedGroups?: ReadonlySet<string>
     onFoldedGroupsChange?: (folded: ReadonlySet<string>) => void
-    /** Draws the list without its own frame, for a panel or a section that draws one. */
+    /** With false, the list has no frame, for a panel or a section that draws one. */
     framed?: boolean
     words?: Partial<TrackRosterWords & TrackNameWords & TrackCardWords & FreshnessWords>
-    /** The table's own words, such as its count. */
+    /** The words of the table, such as its count. */
     tableWords?: Partial<DataTableWords>
-    /** The filter bar's words. */
+    /** The words of the filter bar. */
     filterWords?: FilterBarProps['words']
     className?: string
 }
 
 /**
- * The tracks a console watches, as one list: a `DataTable` list of `TrackCard` rows gathered under
- * their affiliations' heads, friend first, each head with its count and folding its group. Its bar
- * holds a search over the names and ids, a `FilterBar` on the affiliation, the kind and the states,
- * and a sort menu (name, affiliation, kind, or the freshest first), the list having no column heads.
- * The track picked (`selected`) is drawn as chosen and a press picks another (`onSelect`), so a map
- * beside it shares the one selection; one picked from outside unfolds its group and comes into view.
+ * The tracks of a console in one list. It is a `DataTable` list with `TrackCard` rows in groups by
+ * affiliation, friend first. The head of each group shows its count and folds the group. The bar has
+ * a search over the names and ids, and a `FilterBar` for the affiliation, the kind and the states.
+ * It also has a sort menu (name, affiliation, kind, or the most recent first), because the list has
+ * no column heads.
+ *
+ * The track in `selected` shows as selected, and a press selects a different one (`onSelect`). Thus
+ * a map beside the list can share the selection. When the app selects a track, its group unfolds and
+ * the track scrolls into view.
  */
 export function TrackRoster({
     tracks,

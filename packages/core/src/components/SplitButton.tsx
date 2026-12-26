@@ -20,18 +20,19 @@ import { SPLIT_BUTTON_PART } from './SplitButton.shared'
 
 export { SPLIT_BUTTON_PART, SPLIT_BUTTON_WORDS } from './SplitButton.shared'
 
-/** One other way to do the action, in the split button's menu. */
+/** One other way to do the action, in the menu of the split button. */
 export interface SplitButtonItem {
     label: ReactNode
-    /** A line under the label saying how this way differs. */
+    /** A line under the label that tells how this way is different. */
     description?: ReactNode
     icon?: ReactNode
     onSelect: () => void
     disabled?: boolean
     destructive?: boolean
     /**
-     * Whether this way is the one chosen. Given on any item, the menu's items are one set of
-     * choices, read out as such, with a check by the chosen one: a cadence, a mode.
+     * Whether this is the selected way. If any item has it, the items of the menu are one set of
+     * choices, also for a screen reader. The selected one has a check beside it. Examples are a
+     * cadence or a mode.
      */
     checked?: boolean
 }
@@ -39,7 +40,7 @@ export interface SplitButtonItem {
 export interface SplitButtonWords {
     /** The name of the button that opens the menu. */
     more: string
-    /** What the chevron's tooltip says on hover and focus: how its menu's choices differ. */
+    /** The tooltip of the chevron on hover and focus: how the choices in its menu are different. */
     moreHint?: string
 }
 
@@ -52,11 +53,11 @@ const SEPARATOR: Partial<Record<string, string>> = {
 }
 
 export interface SplitButtonProps {
-    /** The main action's label, with an icon before it if wanted. */
+    /** The label of the main action, with an optional icon before it. */
     children: ReactNode
-    /** The main half's accessible name, where its face is shorter: "New" on the face, "New pipeline" here. */
+    /** The accessible name of the main half, when its visible label is shorter: "New" as the label, and "New pipeline" here. */
     label?: string
-    /** The main half's title, shown on hover by the browser. */
+    /** The title of the main half, which the browser shows on hover. */
     title?: string
     onClick?: () => void
     items: readonly SplitButtonItem[]
@@ -64,7 +65,7 @@ export interface SplitButtonProps {
     size?: 'xs' | 'sm' | 'md' | 'lg'
     disabled?: boolean
     reason?: ReactNode
-    /** The menu open, held by the app; leave it out and the control holds it. */
+    /** Whether the menu is open, when the app controls it. Without it, the button keeps the state itself. */
     open?: boolean
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
@@ -73,12 +74,14 @@ export interface SplitButtonProps {
 }
 
 /**
- * The main action and a menu of other ways to do it, joined as one control: Run now beside Run
- * with options and Run from a step. Pressing the main half does the action; the chevron opens the
- * menu under the whole control. Variants and sizes are Button's; `reason` disables both halves and
- * says why on hover and focus, and `disabled` without a reason disables them quietly. `label` and
- * `title` name the main half apart from its face, for a face that leans on the page around it.
- * Items that say `checked` are one set of choices, the chosen one checked.
+ * The main action and a menu of other ways to do it, as one control. An example is Run now beside
+ * Run with options and Run from a step. A press on the main half does the action, and the chevron
+ * opens the menu under the full control. The variants and sizes are those of Button. `reason`
+ * disables both halves and shows why on hover and focus, and `disabled` without a reason only
+ * disables them.
+ *
+ * `label` and `title` name the main half when its visible label is short and depends on the page
+ * around it. Items with `checked` are one set of choices, with a check beside the selected one.
  */
 export function SplitButton({
     children,

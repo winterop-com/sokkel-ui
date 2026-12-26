@@ -27,8 +27,9 @@ export function sharedLink(doc: SharedDocument): SharedDocumentLink {
 }
 
 /**
- * A document several `CodeEditor`s edit as one (`doc`). The text and the history live here, in a
- * CodeMirror state no view draws; each view keeps its own selection and scroll.
+ * Makes a document that several `CodeEditor`s edit together (`doc`). The text and the history are
+ * here, in a CodeMirror state that no view draws. Each view keeps its own selection and scroll
+ * position.
  */
 export function createSharedDocument(text = ''): SharedDocument {
     let state = EditorState.create({ doc: text, extensions: [history(), EditorState.allowMultipleSelections.of(true)] })

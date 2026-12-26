@@ -24,14 +24,17 @@ import { SortableGroup, SortableItem, useSortableHandle } from './Sortable'
 export type RailDropsProps = DragDropProps
 
 /**
- * One drag scope over a shell whose rail takes drops: a `DragDrop` the page's parts and the rail
- * share, inside which a rail entry with a `drop` becomes a place things dragged from the page land
- * on, such as a song onto a playlist. The entry's row is ringed while a thing it `accepts` is over
- * it, and `onDrop` hears the thing let go there; from the keyboard the arrows carry a thing to the
- * row and Space or Enter drops it. Inside one, the entries of a rail group with `onReorder` drag
- * into another order by their rows, and move a place with Alt and the up and down arrows. Its handlers hear every drag in the scope, as a `DragDrop`'s do.
- * A rail outside one draws its entries without taking drops or dragging, and never loads the drag
- * engine.
+ * One drag area for a shell whose rail takes drops. It is a `DragDrop` that the parts of the page
+ * and the rail share. Inside it, a person can drop things from the page on a rail entry with a
+ * `drop`, such as a song on a playlist.
+ *
+ * The entry's row has a ring while a thing that it `accepts` is over it. A drop there calls
+ * `onDrop`. From the keyboard, the arrow keys move a thing to the row, and Space or Enter drops it.
+ *
+ * Inside a `RailDrops`, a person can also drag the rows of a rail group with `onReorder` into
+ * another order. Alt with the up and down arrow keys moves an entry by one place. The handlers get
+ * every drag in the area, as those of a `DragDrop` do. A rail outside a `RailDrops` shows its
+ * entries without drops or drags, and never loads the drag engine.
  */
 export function RailDrops({ children, ...props }: RailDropsProps) {
     const outer = useContext(DragPartsContext)

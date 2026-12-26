@@ -25,74 +25,81 @@ export { DATE_TIME_FIELD_MESSAGES, DATE_TIME_FIELD_PART, DATE_TIME_FIELD_WORDS, 
 
 export type { EntryFieldProps } from './entry'
 
-/** The words a date and time field says; each bound and example is written as the field writes them. */
+/** The words of a date and time field. Each limit and example is in the form that the field writes. */
 export interface DateTimeFieldWords extends FieldWords {
-    /** Said when what is typed is not a date and a time. */
+    /** The text when the typed text is not a date and a time. */
     unreadable: string
-    /** How a date and time is written, from one written that way. */
+    /** An example of how to write a date and time, from one in that form. */
     example: (sample: string) => string
-    /** Said of a moment before `min`. */
+    /** The text for a moment before `min`. */
     under: (min: string) => string
-    /** Said of a moment after `max`. */
+    /** The text for a moment after `max`. */
     over: (max: string) => string
-    /** The action that puts in the bound a moment passed. */
+    /** The action that sets the moment to the limit that it passed. */
     use: (bound: string) => string
     /** The button that opens the calendar and the times. */
     pick: string
     /** The list of times beside the calendar. */
     times: string
-    /** The button that empties the field. */
+    /** The button that clears the field. */
     clear: string
-    /** The 12-hour clock's words for before and after noon. */
+    /** The words of the 12-hour clock for before and after noon. */
     periods: readonly [string, string]
 }
 
 export interface DateTimeFieldProps extends EntryFieldProps<string> {
-    /** How the date is written and read: `YYYY-MM-DD` by default, or such as `DD.MM.YYYY`. */
+    /** The format of the date, for reading and writing. The default is `YYYY-MM-DD`. Another example is `DD.MM.YYYY`. */
     format?: DateFormat
-    /** Written on a 24-hour clock (`14:30`) or a 12-hour one (`2:30 PM`); the value is the same. */
+    /** The clock of the field: 24-hour (`14:30`) or 12-hour (`2:30 PM`). The value is the same. */
     clock?: 12 | 24
-    /** Whether the time takes seconds: `YYYY-MM-DDTHH:mm:ss`. */
+    /** Whether the time includes seconds: `YYYY-MM-DDTHH:mm:ss`. */
     seconds?: boolean
-    /** The minutes between the times the list offers. */
+    /** The number of minutes between the times in the list. */
     step?: number
     /**
-     * The zone the moment is read in, written after it: `UTC`, `Europe/Oslo`. Words only unless
-     * `valueAs="instant"`, when it is the IANA zone the wall clock is converted in.
+     * The zone of the moment, as text after it: `UTC`, `Europe/Oslo`. It is only text, unless
+     * `valueAs="instant"`. Then it is the IANA zone for the change to and from the wall clock.
      */
     zone?: string
-    /** Written after the moment in place of `zone`, such as `Oslo time`. */
+    /** The text after the moment in place of `zone`, such as `Oslo time`. */
     zoneLabel?: string
     /**
-     * What the value is: `wall`, a time on the wall clock with no zone (`2026-11-09T02:00`); or
-     * `instant`, an ISO 8601 instant (`2026-11-09T01:00:00Z`), read from and written to the wall
-     * clock in `zone`, across its changes of offset: a time the clock skips moves on by the gap, and
-     * one it shows twice is the first. The value, `min` and `max` are then instants.
+     * The type of the value. `wall` is a time on the wall clock with no zone (`2026-11-09T02:00`). `instant`
+     * is an ISO 8601 instant (`2026-11-09T01:00:00Z`), which the field shows on the wall clock in `zone`. The
+     * value, `min` and `max` are then instants.
+     *
+     * With `instant`, the field handles the changes of offset. A time that the clock skips moves forward by
+     * the gap, and a time that occurs twice is the first one.
      */
     valueAs?: 'wall' | 'instant'
-    /** The day the calendar marks as today, as `YYYY-MM-DD`; the clock's day when omitted. A time picked first lands on it. */
+    /**
+     * The day that the calendar marks as today, as `YYYY-MM-DD`. The default is the day of the clock. If the
+     * user picks a time before a day, the value gets this day.
+     */
     today?: string
-    /** The weekday the calendar's weeks start on: 1 for Monday, 0 for Sunday. */
+    /** The first day of the week in the calendar: 1 for Monday, 0 for Sunday. */
     weekStartsOn?: 0 | 1
-    /** Whether the picker is open, held from outside with `onOpenChange`. */
+    /** Whether the picker is open, when the app controls it with `onOpenChange`. */
     open?: boolean
-    /** Whether the picker starts open when `open` is not given. */
+    /** Whether the picker is open at the start, when there is no `open`. */
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     words?: Partial<DateTimeFieldWords>
 }
 
 /**
- * A date and a time typed as one, with a calendar and a list of times beside it to pick from. The
- * value is a moment on the wall clock with no zone, `YYYY-MM-DDTHH:mm` (with `:ss` when `seconds`),
- * as an HTML `datetime-local` input holds it: the zone it is read in is the app's to know and to
- * name with `zone`; `valueAs="instant"` makes it an instant instead, converted in `zone`. The date is written in `format` and the time on the field's clock, a space
- * between them; text that is not both makes the value null and is said. A moment outside `min`
- * and `max` is kept and said, with an action that puts in the bound, and the picker offers none.
+ * A field for a date and a time together, with a calendar and a list of times beside it. The value is a
+ * moment on the wall clock with no zone, `YYYY-MM-DDTHH:mm` (with `:ss` when `seconds`), as in an HTML
+ * `datetime-local` input. The app knows the zone, and names it with `zone`. With `valueAs="instant"`, the
+ * value is an instant in place of this, and the field changes it to and from the wall clock in `zone`.
  *
- * Picking a day keeps the time (midnight when there is none, moved within the bounds) and leaves
- * the picker open for the time; picking a time closes it. The calendar loads the first time the
- * field is pointed at or focused.
+ * The date is in `format` and the time is on the clock of the field, with a space between them. Text that is
+ * not both makes the value null, and the field says so. The field keeps a moment outside `min` and `max` and
+ * says so, with an action that sets it to the limit. The picker offers no such moment.
+ *
+ * When the user picks a day, the time stays, and the picker stays open for the time. If there is no time, it
+ * is midnight, moved to within the limits. When the user picks a time, the picker closes. The calendar loads
+ * the first time that the pointer or the focus gets to the field.
  */
 export function DateTimeField({
     format = ISO_DATE,

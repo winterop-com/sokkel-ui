@@ -7,7 +7,7 @@ import { resolve, type JsonSchema } from './read'
 import { NUMBER_PATTERN } from '../../lib/numbers'
 import type { WordMessages, WordsPart } from '../../lib/words'
 
-/** Where a value sits in a document: the keys and indexes from the root down. */
+/** The place of a value in a document: the keys and indexes from the root down. */
 export type Path = readonly (string | number)[]
 
 /** A path as one string, a JSON Pointer: `/schedule/0/at`. The root is the empty string. */
@@ -16,9 +16,9 @@ export function pointer(path: Path): string {
 }
 
 /**
- * A JSON Pointer read back into a path. A part of digits is an index where the document holds a
- * list at that place, and a key where it holds an object, so a map keyed `"8080"` stays a map; past
- * the end of the document, digits read as an index.
+ * Changes a JSON Pointer back into a path. A part with only digits is an index where the document
+ * has a list at that place. It is a key where the document has an object, so a map with the key
+ * `"8080"` stays a map. After the end of the document, digits are an index.
  */
 export function readPointer(at: string, document: unknown): Path {
     if (at === '') return []
@@ -35,7 +35,7 @@ export function readPointer(at: string, document: unknown): Path {
         })
 }
 
-/** What is wrong with a value, by rule; the form says it in words. */
+/** What is wrong with a value, by rule. The form shows it in words. */
 export type SchemaIssueKind =
     | { kind: 'required' }
     | { kind: 'type'; expected: string }
@@ -59,15 +59,15 @@ export type SchemaIssueKind =
     /** A rule without words of its own, said as the validator says it. */
     | { kind: 'other'; keyword: string; message: string }
 
-/** One thing a schema says about a value: where, how bad, which rule, and a value that satisfies it when one is plain. */
+/** One issue that a schema finds with a value. It has the place, the tone, the rule, and a valid value when one is clear. */
 export type SchemaIssue = SchemaIssueKind & {
     path: Path
-    /** `warning` is allowed but worth a look; only `critical` stops a submit. */
+    /** A `warning` is allowed, but the user must look at it. Only `critical` stops a submit. */
     tone: 'critical' | 'warning'
     fix?: unknown
 }
 
-/** Whether a value counts as given: not undefined, not null, and not an empty string. */
+/** Whether a value is given: not undefined, not null, and not an empty string. */
 export function given(value: unknown): boolean {
     return value !== undefined && value !== null && value !== ''
 }
@@ -81,8 +81,8 @@ export function types(schema: JsonSchema): { main: string[]; nullable: boolean }
 }
 
 /**
- * The schema a field is drawn from: `anyOf: [X, {type: null}]`, the shape a nullable field is
- * often written in, reads as X.
+ * The schema that a field uses. `anyOf: [X, {type: null}]`, a usual form of a nullable field, reads
+ * as X.
  */
 export function fieldSchema(schema: JsonSchema, root: JsonSchema): JsonSchema {
     const resolved = resolve(schema, root)
@@ -97,9 +97,9 @@ export function fieldSchema(schema: JsonSchema, root: JsonSchema): JsonSchema {
 const SCALARS = ['integer', 'number', 'boolean', 'string']
 
 /**
- * The scalar types a field takes when it takes more than one and nothing else, as `anyOf` of
- * `{type: string}` and `{type: integer}` with no `type` of its own, or `type: [string, integer]`;
- * undefined for any other field. `null` is left out.
+ * The scalar types of a field that takes more than one scalar type and nothing else, otherwise
+ * undefined. The schema is `anyOf` of `{type: string}` and `{type: integer}` with no `type` of its
+ * own, or `type: [string, integer]`. The result leaves out `null`.
  */
 export function scalarUnion(schema: JsonSchema, root: JsonSchema): string[] | undefined {
     const variants = schema.anyOf ?? schema.oneOf
@@ -115,8 +115,9 @@ export function scalarUnion(schema: JsonSchema, root: JsonSchema): string[] | un
 }
 
 /**
- * Text typed for a field that takes several scalar types, read as the narrowest it parses as: an
- * integer, then a number, then true or false, else the text itself; undefined for nothing typed.
+ * Reads the typed text of a field that takes several scalar types, as the narrowest type that it
+ * parses as. The order is an integer, a number, true or false, and then the text itself. The result
+ * is undefined for no text.
  */
 export function readScalar(text: string, allowed: readonly string[]): unknown {
     const trimmed = text.trim()
@@ -127,7 +128,7 @@ export function readScalar(text: string, allowed: readonly string[]): unknown {
     return text
 }
 
-/** The value at a path, or undefined where the path runs out. */
+/** The value at a path, or undefined where the path does not continue. */
 export function valueAt(value: unknown, path: Path): unknown {
     let current = value
     for (const part of path) {
@@ -137,7 +138,10 @@ export function valueAt(value: unknown, path: Path): unknown {
     return current
 }
 
-/** A key held by place, moved as a list's items are taken out or moved: the new index for an old one, or null for gone. */
+/**
+ * A key by place, changed after the items of a list are removed or moved. `map` gives the new index
+ * for an old one, or null for a removed item.
+ */
 export function shiftKey(key: string, list: string, map: (index: number) => number | null): string | null {
     if (!key.startsWith(`${list}/`)) return key
     const rest = key.slice(list.length + 1)
@@ -161,13 +165,13 @@ export function shiftRecord<T>(record: Record<string, T>, list: string, map: (in
     return out
 }
 
-/** Whether a value is left unchecked, such as one holding a reference that is filled in later. */
+/** Whether a value gets no check, such as a value with a reference that is filled in later. */
 export type DeferredValue = (value: unknown) => boolean
 
 /**
- * The issues a check found, without those about a value `deferred` leaves unchecked or anything
- * inside one: a field holding `${steps.fetch.rows}` where a number goes is not an error, as it is
- * filled in later.
+ * The issues of a check, without those about a value that `deferred` excludes or about anything
+ * inside it. Thus a field with `${steps.fetch.rows}` in place of a number is not an error, because
+ * it is filled in later.
  */
 export function withoutDeferred<I extends { path: Path }>(
     issues: readonly I[],
@@ -182,18 +186,18 @@ export function withoutDeferred<I extends { path: Path }>(
     })
 }
 
-/** The words a schema form says each issue in (`sayIssue`); a `detail` word says what to do where the issue alone does not. */
+/** The words of a schema form for each issue (`sayIssue`). A `detail` word tells what to do where the issue alone does not. */
 export interface SchemaIssueWords {
-    /** A required value left out: one chosen from a list, or one typed. */
+    /** A required value is missing: one to select from a list, or one to type. */
     choose: string
     enter: string
     wholeNumber: string
     number: string
-    /** A value of another JSON type, given the type it must be. */
+    /** A value with the wrong JSON type. It gets the correct type. */
     type: (type: string) => string
-    /** A value not among the schema's values, which `oneOfDetail` lists. */
+    /** A value that is not one of the schema's values. `oneOfDetail` lists them. */
     oneOf: string
-    /** A value that must be one value, given it as the schema writes it. */
+    /** A value that must be one given value. It gets that value as the schema writes it. */
     must: (value: string) => string
     atLeast: (limit: number) => string
     moreThan: (limit: number) => string
@@ -203,10 +207,10 @@ export interface SchemaIssueWords {
     maxLength: (count: number) => string
     minItems: (count: number) => string
     maxItems: (count: number) => string
-    /** A string not in its pattern's form, and the pattern, where the schema gives no description. */
+    /** A string that does not match its pattern, with the pattern, where the schema gives no description. */
     pattern: string
     patternDetail: (pattern: string) => string
-    /** A value not in a format the form has no words of its own for, given the format's name. */
+    /** A value that does not match a format for which the form has no words. It gets the name of the format. */
     format: (format: string) => string
     email: string
     emailDetail: string
@@ -227,9 +231,9 @@ export interface SchemaIssueWords {
     unique: string
     deprecated: string
     deprecatedDetail: string
-    /** A field the schema does not allow, given its name. */
+    /** A field that the schema does not allow. It gets the name of the field. */
     additional: (property: string) => string
-    /** The schema cannot be compiled; the reason follows as its detail. */
+    /** The schema cannot be compiled. The detail gives the reason. */
     unchecked: string
 }
 

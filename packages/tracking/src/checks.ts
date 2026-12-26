@@ -11,124 +11,133 @@
  */
 import type { WordsPart } from '@winterop-com/sokkel-ui/lib/words'
 
-/** A value JSON holds that is not an object or a list. */
+/** A JSON value that is not an object or a list. */
 export type JsonScalar = string | number | boolean | null
 
-/** HTTP statuses from one to another, both included. */
+/** A range of HTTP statuses. It includes both ends. */
 export interface StatusRange {
     from: number
     to: number
 }
 
-/** What a value in the JSON body must be. */
+/** The necessary value at a path in the JSON body. */
 export interface JsonExpectation {
-    /** The path to the value: keys apart by dots, a place in a list in brackets (`databaseInfo.name`, `features[0].id`). */
+    /**
+     * The path to the value, with dots between the keys, and brackets for a position in a list
+     * (`databaseInfo.name`, `features[0].id`).
+     */
     path: string
-    /** What the value must equal. With neither this nor `matches`, the value must only be there. */
+    /** The value must equal this. Without this and `matches`, the value must only be present. */
     equals?: JsonScalar
-    /** A regular expression the value, written as text, must match. */
+    /** A regular expression. The value, written as text, must match it. */
     matches?: string
 }
 
-/** What an answer must be for its check to pass. */
+/** The conditions for an answer to pass its check. */
 export interface CheckExpectation {
-    /** The statuses that pass: one, a range, or several of either; 200 to 299 unless given. */
+    /** The statuses that pass: one, a range, or a list of these. The default is 200 to 299. */
     status?: number | StatusRange | readonly (number | StatusRange)[]
-    /** Text the body must hold. */
+    /** Text that must be in the body. */
     body?: string
-    /** Values the JSON body must hold, every one of them. */
+    /** Values that must be in the JSON body. All of them are necessary. */
     json?: readonly JsonExpectation[]
 }
 
-/** How an answer's latency is judged. */
+/** The limits for the latency of an answer. */
 export interface LatencyRule {
-    /** An answer slower than this many milliseconds leaves the server degraded. */
+    /** The server is degraded when its answer takes longer than this many milliseconds. */
     degraded?: number
-    /** An answer slower than this many milliseconds counts as none: the server is down. An app stops waiting here. */
+    /**
+     * An answer that takes longer than this many milliseconds counts as no answer, and the server is down. An
+     * app stops the request at this time.
+     */
     down?: number
 }
 
-/** One request to a server and what its answer must be. */
+/** One request to a server, and the necessary answer. */
 export interface Check {
-    /** Unique among a server's checks. */
+    /** The id of the check. It is unique among the checks of a server. */
     id: string
-    /** What a list writes for it. */
+    /** The text for the check in a list. */
     label: string
-    /** The path to request under the server's base URL; empty for the base URL itself. */
+    /** The path of the request, below the server's base URL. An empty path is the base URL itself. */
     path: string
-    /** `GET` unless given. */
+    /** The HTTP method. The default is `GET`. */
     method?: 'GET' | 'HEAD'
-    /** Headers the request carries. */
+    /** The headers of the request. */
     headers?: Readonly<Record<string, string>>
-    /** Whether the request is sent with the credentials the app holds for the server. */
+    /** Whether the request includes the credentials that the app has for the server. */
     credentials?: boolean
     expect?: CheckExpectation
     latency?: LatencyRule
-    /** Values read from the JSON body to show beside the result, each by the path to it: `{ version: 'version' }`. */
+    /**
+     * Values to read from the JSON body and show beside the result. Each entry gives the path to its value:
+     * `{ version: 'version' }`.
+     */
     capture?: Readonly<Record<string, string>>
 }
 
-/** What came back from a check's request, as the app hands it over. */
+/** The answer to the request of a check, as the app gives it. */
 export interface CheckResponse {
-    /** When the request was made, in milliseconds since the epoch. */
+    /** The time of the request, in milliseconds since the epoch. */
     at: number
-    /** The HTTP status; left out when no answer came. */
+    /** The HTTP status. Leave it out when there was no answer. */
     status?: number
     /** The body as text. */
     body?: string
-    /** The body as JSON, where the app has read it already; read from `body` otherwise. */
+    /** The body as JSON, if the app has already read it. Without it, the check reads the JSON from `body`. */
     json?: unknown
-    /** How long the answer took, in milliseconds. */
+    /** The time until the answer, in milliseconds. */
     latency?: number
-    /** Why no answer came: a refused connection, a name that did not resolve, a timeout. */
+    /** The reason that there was no answer: a refused connection, a name that did not resolve, a timeout. */
     error?: string
 }
 
-/** How a server stands; `unknown` before enough is known. */
+/** The status of a server. It is `unknown` until there is sufficient data. */
 export type CheckStatus = 'up' | 'degraded' | 'down' | 'unknown'
 
-/** Every status, from the best. */
+/** All statuses, with the best first. */
 export const CHECK_STATUSES: readonly CheckStatus[] = ['up', 'degraded', 'down', 'unknown']
 
-/** Which part of a check an answer failed. */
+/** The part of a check that an answer failed. */
 export type CheckFailureReason = 'unreachable' | 'status' | 'body' | 'json' | 'latency'
 
-/** Why a check did not pass. */
+/** The reason that a check did not pass. */
 export interface CheckFailure {
     reason: CheckFailureReason
-    /** What the check expected, as text. */
+    /** The value that the check expected, as text. */
     expected?: string
-    /** What came in its place, as text. */
+    /** The value in the answer, as text. */
     actual?: string
-    /** The path of the JSON value, for a value that was wrong. */
+    /** The path of the JSON value, when a JSON value was wrong. */
     path?: string
 }
 
-/** One observation of a server: how it stood at a time, and how long its answer took. */
+/** One observation of a server: its status at a time, and the latency of its answer. */
 export interface Observation {
     status: Exclude<CheckStatus, 'unknown'>
-    /** In milliseconds since the epoch. */
+    /** The time, in milliseconds since the epoch. */
     at: number
-    /** In milliseconds. */
+    /** The latency, in milliseconds. */
     latency?: number
 }
 
-/** What a check found in one answer. */
+/** The result of a check for one answer. */
 export interface CheckResult extends Observation {
-    /** The check's id. */
+    /** The id of the check. */
     check: string
-    /** The HTTP status that came. */
+    /** The HTTP status of the answer. */
     httpStatus?: number
-    /** Why it is not up; left out when it is. */
+    /** The reason that the server is not up. It is absent when the server is up. */
     failure?: CheckFailure
-    /** The values the check captured from the body, by name. */
+    /** The values that the check captured from the body, by name. */
     values?: Record<string, JsonScalar>
 }
 
 export interface CheckWords {
     statuses: Record<CheckStatus, string>
     reasons: Record<CheckFailureReason, string>
-    /** The generic HTTP check's label. */
+    /** The label of the generic HTTP check. */
     answers: string
 }
 
@@ -150,13 +159,13 @@ const finite = (value: unknown): value is number => typeof value === 'number' &&
 const scalar = (value: unknown): value is JsonScalar =>
     value === null || typeof value === 'string' || typeof value === 'boolean' || finite(value)
 
-/** The statuses a check passes on when it names none. */
+/** The statuses with which a check passes when it gives none. */
 export const OK_STATUSES: StatusRange = { from: 200, to: 299 }
 
 const ranges = (status: CheckExpectation['status']): (number | StatusRange)[] =>
     status === undefined ? [OK_STATUSES] : typeof status === 'number' || 'from' in status ? [status] : [...status]
 
-/** Whether an HTTP status is one a check passes on. */
+/** Whether a check passes with an HTTP status. */
 export function statusPasses(status: number, expected?: CheckExpectation['status']): boolean {
     return ranges(expected).some((range) => (typeof range === 'number' ? status === range : status >= range.from && status <= range.to))
 }
@@ -168,9 +177,9 @@ const statusText = (expected: CheckExpectation['status']): string =>
         .join(', ')
 
 /**
- * The value at a path in a JSON value: keys apart by dots, a place in a list in brackets or as a key
- * (`databaseInfo.name`, `features[0].id`, `features.0.id`), a leading `$` allowed. Undefined when the
- * path leads nowhere.
+ * The value at a path in a JSON value, or undefined when there is no value at the path. The path has dots
+ * between the keys. A position in a list is in brackets or is a key (`databaseInfo.name`, `features[0].id`,
+ * `features.0.id`). The path can start with `$`.
  */
 export function readPath(value: unknown, path: string): unknown {
     let at: unknown = value
@@ -223,9 +232,14 @@ function jsonFailure(expectations: readonly JsonExpectation[], json: unknown): C
 }
 
 /**
- * What a check finds in the answer to its request. No answer, a status the check does not pass on,
- * a body without its text or a JSON value that is wrong leaves the server down, as does an answer
- * slower than the check's `latency.down`; one slower than `latency.degraded` leaves it degraded.
+ * The result of a check for the answer to its request. The server is down in these cases:
+ *
+ * - there is no answer
+ * - the check does not pass with the status
+ * - the body does not contain the necessary text, or a JSON value is wrong
+ * - the answer takes longer than the `latency.down` of the check
+ *
+ * An answer that takes longer than `latency.degraded` gives a degraded server.
  */
 export function evaluateCheck(check: Check, response: CheckResponse): CheckResult {
     const result: CheckResult = { check: check.id, status: 'up', at: response.at }
@@ -264,7 +278,10 @@ export function evaluateCheck(check: Check, response: CheckResponse): CheckResul
     return result
 }
 
-/** The URL a check requests: its path under the server's base URL, whatever slashes either ends or starts with. */
+/**
+ * The URL of a check's request: its path below the base URL of the server. The slashes at the end of the base
+ * URL and the start of the path do not matter.
+ */
 export function checkUrl(base: string, check: Pick<Check, 'path'> | string): string {
     const path = typeof check === 'string' ? check : check.path
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) return path
@@ -276,7 +293,7 @@ export function checkUrl(base: string, check: Pick<Check, 'path'> | string): str
 /** How bad each status is; what is not known yet stands between up and degraded. */
 const BADNESS: Readonly<Record<CheckStatus, number>> = { up: 0, unknown: 1, degraded: 2, down: 3 }
 
-/** The worst of several statuses, as a server with several checks stands; `unknown` for none. */
+/** The worst of the given statuses, for a server with more than one check. It is `unknown` when there are none. */
 export function worstStatus(statuses: readonly CheckStatus[]): CheckStatus {
     return (
         statuses.reduce<CheckStatus | undefined>(
@@ -287,8 +304,9 @@ export function worstStatus(statuses: readonly CheckStatus[]): CheckStatus {
 }
 
 /**
- * Several observations made together as one: the worst status, the latest time and the slowest
- * answer. One round of a server's checks is one observation for its monitor. Undefined for none.
+ * Combines observations that were made together into one, with the worst status, the latest time and the
+ * highest latency. One round of a server's checks is one observation for its monitor. The result is undefined
+ * when there are none.
  */
 export function combineResults(results: readonly Observation[]): Observation | undefined {
     if (results.length === 0) return undefined
@@ -301,14 +319,14 @@ export function combineResults(results: readonly Observation[]): Observation | u
     return combined
 }
 
-/** How long the generic check waits before an answer is slow, and before it is none. */
+/** The latency limits of the generic check, for a slow answer and for no answer. */
 export const DEFAULT_LATENCY: Readonly<Required<LatencyRule>> = { degraded: 1000, down: 10_000 }
 
 export interface HttpCheckOptions extends Partial<Omit<Check, 'expect'>>, CheckExpectation {}
 
 /**
- * A check of any server that answers over HTTP: its base URL, or the path given, answering with a
- * status from 200 to 399 unless told otherwise, slow past a second and down past ten.
+ * A check for any server that answers through HTTP. It requests the base URL, or the given path. By default,
+ * it passes with a status from 200 to 399. The server is slow after one second, and down after ten seconds.
  */
 export function httpCheck(options: HttpCheckOptions = {}): Check {
     const { status, body, json, ...rest } = options
@@ -319,95 +337,95 @@ export function httpCheck(options: HttpCheckOptions = {}): Check {
 }
 
 export interface CheckKindOptions {
-    /** Whether the app holds credentials for the server, so the checks that need them can run. */
+    /** Whether the app has credentials for the server, so that the checks that need them can run. */
     credentials?: boolean
 }
 
-/** A kind of server: what a list of kinds offers, and the checks a server of the kind takes. */
+/** A kind of server: its entry in a list of kinds, and the checks for a server of that kind. */
 export interface CheckKind {
     id: string
     label: string
     checks: (options?: CheckKindOptions) => Check[]
 }
 
-/** Any server that answers over HTTP. */
+/** Any server that answers through HTTP. */
 export const HTTP_KIND: CheckKind = { id: 'http', label: 'HTTP', checks: () => [httpCheck()] }
 
-/** A server to watch, as an app keeps one and a quick-add list offers one. */
+/** A server to monitor. An app stores it, and a quick-add list offers it. */
 export interface CheckTarget {
     id: string
     label: string
-    /** The id of its kind. */
+    /** The id of the kind of server. */
     kind: string
-    /** Its base URL. */
+    /** The base URL of the server. */
     url: string
 }
 
-/** A change of status, to raise an alert on. */
+/** A change of status, for an alert. */
 export interface StatusChange {
     from: CheckStatus
     to: CheckStatus
-    /** When the observation that settled it was made, in milliseconds since the epoch. */
+    /** The time of the observation that caused the change, in milliseconds since the epoch. */
     at: number
 }
 
-/** What a monitor holds: plain data an app can keep and start a monitor from again. */
+/** The state of a monitor, as plain data. An app can store it, and start a monitor from it again. */
 export interface StatusState {
     status: CheckStatus
-    /** When the status was taken, in milliseconds since the epoch. */
+    /** The time when the status started, in milliseconds since the epoch. */
     since?: number
-    /** The observations kept, oldest first. */
+    /** The stored observations, oldest first. */
     observations: Observation[]
 }
 
-/** How long answers took over a window, in milliseconds. */
+/** The latency of the answers in a window, in milliseconds. */
 export interface LatencySummary {
     mean: number
     median: number
-    /** The latency 95 answers in a hundred were as fast as. */
+    /** The latency that 95 of 100 answers do not exceed. */
     p95: number
     min: number
     max: number
 }
 
-/** How a server has stood over a window. */
+/** The status of a server in a window. */
 export interface StatusSummary {
     status: CheckStatus
-    /** When the status was taken, in milliseconds since the epoch. */
+    /** The time when the status started, in milliseconds since the epoch. */
     since?: number
-    /** The latest observation, as it was made. */
+    /** The latest observation, as the monitor got it. */
     last?: Observation
-    /** How many observations the window holds. */
+    /** The number of observations in the window. */
     count: number
-    /** The share of the window's observations that were not down, from 0 to 1; left out for an empty window. */
+    /** The share of the observations in the window that were not down, from 0 to 1. It is absent for an empty window. */
     uptime?: number
-    /** Over the window's observations that carry a latency; left out when none does. */
+    /** The latency of the observations in the window that have one. It is absent when none has one. */
     latency?: LatencySummary
 }
 
 export interface StatusMonitorOptions {
-    /** How many observations in a row must be worse than the status before it worsens; 3 by default. */
+    /** The number of observations in sequence that must be worse than the status before it gets worse. The default is 3. */
     failures?: number
-    /** How many observations in a row must be better than the status before it improves; 1 by default. */
+    /** The number of observations in sequence that must be better than the status before it gets better. The default is 1. */
     recoveries?: number
-    /** The window the uptime and the latency are worked out over, in milliseconds; an hour by default. */
+    /** The length of the window for the uptime and the latency, in milliseconds. The default is one hour. */
     window?: number
-    /** A state kept from before, to go on from. */
+    /** A stored state from which the monitor continues. */
     initial?: StatusState
 }
 
 export interface StatusMonitor {
     /**
-     * Takes one observation, in the order they were made, and gives the change when it settles a new
-     * status; undefined while the status holds.
+     * Adds one observation. Add them in the order in which they were made. The result is the change, when the
+     * observation causes a new status. It is undefined while the status stays the same.
      */
     push(observation: Observation): StatusChange | undefined
     status(): CheckStatus
-    /** How the server has stood over the window that ends at `now`, the latest observation's time by default. */
+    /** The status of the server in the window that ends at `now`. The default is the time of the latest observation. */
     summary(now?: number): StatusSummary
-    /** What the monitor holds, as plain data. */
+    /** The state of the monitor, as plain data. */
     state(): StatusState
-    /** Forgets every observation; the status is `unknown` again. */
+    /** Removes all observations. The status is `unknown` again. */
     clear(): void
 }
 
@@ -428,10 +446,12 @@ const middle = (sorted: readonly number[]): number => {
 const rank = (sorted: readonly number[], share: number): number => sorted[Math.max(0, Math.ceil(share * sorted.length) - 1)]
 
 /**
- * A monitor of one server, or of one of its checks: it takes each observation and holds a status
- * steady across them. The status turns `down` after `failures` observations in a row that were down,
- * `degraded` after as many that were not up, and improves after `recoveries` in a row that were
- * better, so one slow or lost answer raises no alert and one good answer ends one.
+ * Makes a monitor for one server, or for one of its checks. It gets each observation, and keeps the status
+ * stable between them. Thus one slow or lost answer causes no alert, and one good answer ends an alert.
+ *
+ * - The status becomes `down` after `failures` observations in sequence that were down.
+ * - It becomes `degraded` after the same number that were not up.
+ * - It gets better after `recoveries` observations in sequence that were better.
  */
 export function createStatusMonitor(options: StatusMonitorOptions = {}): StatusMonitor {
     const failures = Math.max(1, Math.floor(options.failures ?? 3))
