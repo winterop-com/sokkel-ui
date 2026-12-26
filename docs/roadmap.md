@@ -744,7 +744,7 @@ ships, move it to `plan.md`.
 
 ## Example apps
 
-- **The examples.** There are twenty-seven apps in `examples/<name>/{web,electron,tauri}`. Each is a
+- **The examples.** There are twenty-eight apps in `examples/<name>/{web,electron,tauri}`. Each is a
   Tidevann product built only on the public exports of the packages, with a fake backend kept for each
   app (`tidevann-shared`). `examples/README.md` says what each holds. Each passed a scripted
   click-through of every page and control. These commands build and run them:
@@ -752,7 +752,7 @@ ships, move it to `plan.md`.
     - `make <name>-web|-dev|-electron|-tauri` runs one, and builds only what changed since the last run.
     - `make apps` bundles every Tauri shell into `dist/apps/`.
     - Pages publishes the web apps at `/sokkel-ui/examples/` beside Storybook.
-- **CI starts each shell once (2026-11-24).** The examples workflow starts all 54 shells (27 Electron, 27
+- **CI starts each shell once (2026-11-24).** The examples workflow starts all 56 shells (28 Electron, 28
   Tauri) on Linux under Xvfb with no network. It keeps a still of each window (`scripts/shell-stills.ts`,
   the `shell-stills` artifact). A shell that exits, shows no window or draws nothing fails the run. The
   pointer waits outside the window, so no hover popup shows as a black box in a still. A Tauri still
@@ -803,9 +803,9 @@ ships, move it to `plan.md`.
       that of the audience. The same deck is in both windows, and the keys work in each. The view stays
       in the page when the browser blocks the window.
 
-    Since 2026-12-18, sokkel-egui opens the presenter view in a second viewport (its PR 131,
-    `Deck::presenter_window`). The view stays in the deck where egui opens no second window, as on the
-    web. As planned, sokkel-tui keeps the presenter view in the deck, because it has one screen.
+    From 2026-12-18, sokkel-egui (now archived) opened the presenter view in a second viewport (its PR
+    131, `Deck::presenter_window`). The view stayed in the deck where egui opened no second window, as on
+    the web. As planned, sokkel-tui keeps the presenter view in the deck, because it has one screen.
 
 - **The rail as an app's own list of things.** In a chat or notes app, the sidebar is the rail with the
   app's things in it. A few places are at the top. Then come groups such as pinned items and projects.
@@ -824,8 +824,9 @@ ships, move it to `plan.md`.
     `ribbon` of the rail too. The one drift left is the edges of the rail that fade where more waits
     (`scrollFade`).
 
-- **The renderers, side by side.** sokkel-design names three renderers: sokkel-ui (React), sokkel-egui
-  (egui) and sokkel-tui (ratatui, started 2026-11-17). The spec of each part says how much of it each
+- **The renderers, side by side.** sokkel-design names these renderers: sokkel-ui (React),
+  sokkel-gpui (GPUI) and sokkel-tui (ratatui, started 2026-11-17). sokkel-egui (egui) is archived since
+  2026-12-26, and sokkel-gpui is the native renderer. The spec of each part says how much of it each
   renderer has drawn, in a field that a script reads. The field is `renderers.<name>.state`: missing,
   partial or built, with the commit at which it was checked. Thus a renderer can check its own coverage.
 - **The reviews of 2026-11-09.** These were a visual review of the published catalog and a review of the
@@ -890,10 +891,10 @@ ships, move it to `plan.md`.
     same change fixed this.
 
 - **Size budgets guide, they are not a wall.** `size/budget.json` holds the start, lazy and CSS sizes of
-  each test app, a little over what they measure. As of 0.41.6 the dashboard starts at 212.0 kB of 214.8,
-  forms at 204.0 of 204.1, and the map at 174.4 of 174.6. Every CSS budget is 0.2 kB over its size. In
-  the release, `release.yaml` runs `bun run size`, so a budget that a change fills stops the release
-  (0.41.5 stopped there once).
+  each test app, a little over what they measure. The start budgets are now 213.2 kB for the dashboard,
+  205.4 for forms and 172.1 for the map (2026-12-26). Every CSS budget is 0.2 kB over its size. In the
+  release, `release.yaml` runs `bun run size`, so a budget that a change fills stops the release (0.41.5
+  stopped there once).
 
     A change makes what it adds itself smaller. If a change is worth its size, its PR raises the budget
     that it needs, with the reason. The new budget is the measured size plus 0.2 kB. The PR does not

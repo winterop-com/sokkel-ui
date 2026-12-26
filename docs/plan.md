@@ -22,6 +22,8 @@ are the core, the engine add-ons, the app-parts add-ons (media and presentation)
   coordinates, go to, follow, compass).
 - `@winterop-com/sokkel-ui-graph` (`packages/graph`): the graph canvas, views and editor, on React Flow.
   elk does their layout, and d3-force keeps a network live.
+- `@winterop-com/sokkel-ui-scene` (`packages/scene`): 3D scenes on three.js. It holds the scene canvas,
+  its handles and the bars over it.
 - `@winterop-com/sokkel-ui-terminal` (`packages/terminal`): `TerminalView` and `Terminal`, on xterm.js.
 - `@winterop-com/sokkel-ui-media` (`packages/media`): the music and video app parts.
     - They are `MediaBar` with its layouts and fullscreen view, and these: `TrackList`,
@@ -221,7 +223,7 @@ check fails when a page grows past its budget in `size/budget.json` or bundles a
 use. Thus a forms page never holds ECharts, maplibre, React Flow, xterm.js, hls.js, CodeMirror, Mermaid
 or KaTeX.
 
-A budget is the size of the app plus about 3 percent. If a change makes the start of an app larger, first
+A budget is the measured size of the app plus 0.2 kB. If a change makes the start of an app larger, first
 make it smaller: load what the change adds on first use. If a change makes it larger on purpose, raise
 its budget in the same PR.
 
@@ -255,9 +257,9 @@ date. It uploads only the files that changed, `design-system.json` last.
 
 ## The design contract
 
-sokkel-design (`winterop-com/sokkel-design`) is the contract that sokkel-ui and the native renderer both
-implement. It has a spec for each part and pattern, written once. A spec gives the options, the sizes for
-each density, the states with the paint of each, the keys and the English words.
+sokkel-design (`winterop-com/sokkel-design`) is the contract that every renderer implements: sokkel-ui,
+sokkel-gpui and sokkel-tui. It has a spec for each part and pattern, written once. A spec gives the
+options, the sizes for each density, the states with the paint of each, the keys and the English words.
 
 `design/` holds a copy of its `index.json` and the JSON under `schema/`, `parts/` and `patterns/`. The
 copy is at the commit that `design/pin.json` names, and is never edited here. `bun run design --check`
@@ -1069,10 +1071,10 @@ day never moves across a time zone, and the app names the zone in which a time i
 outside `min` and `max` is kept, and the field says so, with an action that puts in the bound.
 `onIssueChange` tells a form what a field finds wrong, so the form can count it.
 
-The display format is a prop until the `locale` provider comes: `format`, `clock`, and the `format` and
-`parse` of a number, with `localeNumber` for the marks of a locale. The date fields pick from the
-calendar, loaded on first use. `SchemaForm` draws numbers with `NumberField`. It keeps the browser's own
-date input, because the calendar would put the forms page past its budget.
+The display format is a prop, because these fields do not read the locale of `LocaleProvider`: `format`,
+`clock`, and the `format` and `parse` of a number, with `localeNumber` for the marks of a locale. The
+date fields pick from the calendar, loaded on first use. `SchemaForm` draws numbers with `NumberField`.
+It keeps the browser's own date input, because the calendar would put the forms page past its budget.
 
 Money is held as whole minor units of its currency (cents, øre, yen), never as a float of whole units.
 One module, `lib/money`, writes it:
@@ -1571,8 +1573,9 @@ busy confirm is a busy button. The name of the corner close is a word with the o
 - Below `md` (768), on a phone or a foldable, the dialog is a full-screen sheet. The footer is at its
   foot, clear of the home indicator, and its sections are a list to go into.
 
-Settings are only ever this dialog, opened over the page that the person is on. The library has no
-settings page to embed. `useOverlayRoute(route, 'settings')` gives it a route of its own (`#/settings`),
+In the main window of an app, settings are this dialog, opened over the page that the person is on. For
+settings in a window of their own, `SettingsPage` shows the same sections with no box and no backdrop.
+`useOverlayRoute(route, 'settings')` gives the dialog a route of its own (`#/settings`),
 and the page stays the one from which it was opened. The hook takes the app's route as its parts. It says
 if the dialog is open and which page to draw under it. This is the last page before it, or `fallback` for
 a link that opened the app on the dialog.
