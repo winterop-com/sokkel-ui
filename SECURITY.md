@@ -1,6 +1,6 @@
 # Security
 
-Report a vulnerability privately through GitHub: on this repository's Security tab, choose
-"Report a vulnerability". Please do not open a public issue for it.
+Report a vulnerability privately through GitHub. On this repository's Security tab, choose
+"Report a vulnerability". Do not open a public issue for it.
 
-Fixes go into the latest release only; there are no maintained older versions before 1.0.
+Only the latest release gets fixes. Before 1.0, no older version is maintained.
