@@ -202,11 +202,13 @@ export function formatCoordinates(
 export function parseCoordinates(text: string): LngLat | null {
     const parts = text
         .trim()
-        .split(/\s*[,;]\s*|\s+(?=[-+]?\d)/)
+        // One space for each run of spaces, so that no pattern below has to try the lengths of a run.
+        .replace(/\s+/g, ' ')
+        .split(/ ?[,;] ?| (?=[-+]?\d)/)
         .filter((part) => part !== '')
     if (parts.length !== 2) return null
     const read = (part: string, positive: string, negative: string): number | null => {
-        const match = /^([-+]?\d+(?:\.\d+)?)\s*°?\s*([A-Za-z])?$/.exec(part)
+        const match = /^([-+]?\d+(?:\.\d+)?) ?°? ?([A-Za-z])?$/.exec(part)
         if (match === null) return null
         const value = Number(match[1])
         const letter = match[2]?.toUpperCase()

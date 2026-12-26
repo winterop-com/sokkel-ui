@@ -177,7 +177,8 @@ export function normalizeAddress(address: string): string {
     let plain = address.trim()
     const bracketed = /^\[([^\]]+)\](?::\d+)?$/.exec(plain)
     if (bracketed !== null) plain = bracketed[1]
-    plain = plain.replace(/%.*$/, '').toLowerCase()
+    const zone = plain.indexOf('%')
+    plain = (zone < 0 ? plain : plain.slice(0, zone)).toLowerCase()
     const mapped = /^(?:::|(?:0{1,4}:){5})ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(plain)
     if (mapped !== null && ipv4(mapped[1]) !== undefined) return mapped[1]
     return plain
