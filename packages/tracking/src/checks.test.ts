@@ -378,3 +378,13 @@ describe('the status monitor', () => {
         expect(resumed.state()).toEqual({ status: 'unknown', observations: [] })
     })
 })
+
+describe('a long base URL', () => {
+    it('is joined quickly', () => {
+        const slashes = '/'.repeat(100_000)
+        const start = performance.now()
+        expect(checkUrl(`https://example.org${slashes}`, 'health')).toBe('https://example.org/health')
+        expect(checkUrl(`https://example.org${slashes}a`, '')).toBe(`https://example.org${slashes}a`)
+        expect(performance.now() - start).toBeLessThan(1000)
+    })
+})

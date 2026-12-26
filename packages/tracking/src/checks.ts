@@ -268,7 +268,9 @@ export function evaluateCheck(check: Check, response: CheckResponse): CheckResul
 export function checkUrl(base: string, check: Pick<Check, 'path'> | string): string {
     const path = typeof check === 'string' ? check : check.path
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(path)) return path
-    const root = base.replace(/\/+$/, '')
+    let end = base.length
+    while (base[end - 1] === '/') end -= 1
+    const root = base.slice(0, end)
     if (path === '') return root
     return path.startsWith('?') || path.startsWith('#') ? `${root}${path}` : `${root}/${path.replace(/^\/+/, '')}`
 }

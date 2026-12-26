@@ -208,3 +208,13 @@ describe('an arc', () => {
         expect(turn.map((at) => Math.round(bearing(HARBOR, at)))).toEqual([80, 90, 100])
     })
 })
+
+test('reads a long text with many spaces quickly', () => {
+    const spaces = ' '.repeat(100_000)
+    const start = performance.now()
+    expect(parseCoordinates(`60.39${spaces},${spaces}5.32`)).toEqual([5.32, 60.39])
+    expect(parseCoordinates(`60.39 ,${spaces}5.32${spaces}°${spaces}E`)).toEqual([5.32, 60.39])
+    expect(parseCoordinates(`a${spaces}b`)).toBeNull()
+    expect(parseCoordinates(`60.39, 0${spaces}!`)).toBeNull()
+    expect(performance.now() - start).toBeLessThan(1000)
+})
