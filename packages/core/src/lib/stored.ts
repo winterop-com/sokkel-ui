@@ -113,6 +113,11 @@ export interface Store<V> {
     update: (change: (current: V) => V) => void
     /** Hears every change; returns the way to stop. */
     subscribe: (listener: () => void) => () => void
+    /**
+     * The value that a server draws, and that the browser draws first over a server's page: the
+     * initial value of a kept store. A store without it gives `get` there.
+     */
+    getServer?: () => V
 }
 
 /**
@@ -154,6 +159,8 @@ export function createStore<V>(initial: V, { key, ...options }: StoredOptions<V>
             catchUp()
             return current
         },
+        // A server has no storage, so its page shows the initial value.
+        getServer: full === undefined ? undefined : () => initial,
         set,
         update: (change) => {
             catchUp()

@@ -127,6 +127,29 @@ describe('a level that did not load', () => {
     })
 })
 
+describe('a function of the app that throws at once', () => {
+    // Not async functions: each throws in the call, before it gives a promise.
+    it('leaves the tree drawn, with the line of a level that did not load', async () => {
+        const loadChildren = vi.fn((): Promise<TreeNode[]> => {
+            throw new Error('No token')
+        })
+        const at = await mount(<Tree nodes={sites} defaultExpanded={['asia']} loadChildren={loadChildren} label="Sites" />)
+        expect(loadChildren).toHaveBeenCalledTimes(1)
+        expect(rowOf(at, 'europe')).not.toBeNull()
+        expect(at.textContent).toContain('This level did not load.')
+    })
+
+    it('leaves the tree drawn, with the line of a search that did not answer', async () => {
+        const search = vi.fn((): Promise<never[]> => {
+            throw new Error('No token')
+        })
+        const at = await mount(<Tree nodes={sites} search={search} query="ber" label="Sites" />)
+        expect(search).toHaveBeenCalledTimes(1)
+        expect(at.querySelector('[role="tree"]')).not.toBeNull()
+        expect(at.textContent).toContain('The search did not answer.')
+    })
+})
+
 describe('a branch with nothing in it', () => {
     it('opens by its arrow to a row that says it is empty, in the words given', async () => {
         const nodes: TreeNode[] = [{ id: 'juniper', label: 'Juniper', children: [] }]

@@ -311,7 +311,7 @@ export function Podcasts({ frame }: { frame: Frame }) {
     else if (page === 'inbox') content = <Inbox />
     else if (page === 'queue') content = <Queue />
     else if (page === 'discover') {
-        const initial = third === undefined ? '' : decodeURIComponent(third)
+        const initial = third ?? ''
         content = <Discover key={initial} category={second ?? 'all'} initial={initial} />
     } else if (page === 'shows') content = <Shows />
     else if (page === 'show') content = show === undefined ? <Gone what="show" /> : <ShowPage key={show.id} id={show.id} />

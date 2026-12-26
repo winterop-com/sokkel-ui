@@ -70,10 +70,10 @@ export function Site({ frame }: { frame: Frame }) {
     const { rows: lists } = useRows(playlists)
     const { rows: liked } = useRows(ratings)
     const { rows: kept } = useRows(downloads)
-    const [query, setQuery] = useState(first === 'search' ? decodeURIComponent(second ?? '') : '')
+    const [query, setQuery] = useState(first === 'search' ? (second ?? '') : '')
 
     useEffect(() => {
-        if (first === 'search') setQuery(decodeURIComponent(second ?? ''))
+        if (first === 'search') setQuery(second ?? '')
     }, [first, second])
 
     const later = lists.find((one) => one.id === WATCH_LATER)
@@ -273,7 +273,7 @@ export function Site({ frame }: { frame: Frame }) {
     else if (first === 'playlists') content = <Playlists />
     else if (first === 'playlist' && second !== undefined) content = <Playlist key={second} id={second} />
     else if (first === 'downloads') content = <Downloads />
-    else if (first === 'search') content = <Search query={decodeURIComponent(second ?? '')} />
+    else if (first === 'search') content = <Search query={second ?? ''} />
     else content = <NotFound />
 
     return (

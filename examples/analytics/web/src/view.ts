@@ -4,6 +4,7 @@
  */
 
 import type { RangePreset, TimeRangeValue } from '@winterop-com/sokkel-ui/dashboard/TimeRange'
+import { readHash } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useEffect, useState } from 'react'
 
 import { DAY, PLANS, REGIONS, dateOfDay, dayFrom, dayOf, dayOfDate, isoDay, shortDay, startOf, type Plan, type Region } from './model'
@@ -44,16 +45,13 @@ function readRange(text: string | null, fallback: string): Range {
 
 /** The view the hash names, with the person's defaults where it names none. */
 export function readView(hash: string, defaults: { range: string; compare: boolean }): View {
-    const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?')
+    const [, query = ''] = hash.replace(/^#\/?/, '').split('?')
     const params = new URLSearchParams(query)
     const plan = params.get('plan')
     const region = params.get('region')
     const compare = params.get('compare')
     return {
-        path: path
-            .split('/')
-            .filter((part) => part !== '')
-            .map(decodeURIComponent),
+        path: readHash(hash).path,
         range: readRange(params.get('range'), defaults.range),
         compare: compare === null ? defaults.compare : compare === '1',
         plan: (PLANS as readonly string[]).includes(plan ?? '') ? (plan as Plan) : 'all',

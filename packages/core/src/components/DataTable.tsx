@@ -1313,17 +1313,20 @@ export function DataTable<T>({
             if (!entry.waiting || fetching.current.has(entry.key) || refusedNow(entry)) continue
             fetching.current.add(entry.key)
             const version = childrenVersion?.(entry.row)
-            loadChildren(entry.row).then(
-                (children) => {
-                    fetching.current.delete(entry.key)
-                    setLoaded((before) => new Map(before).set(entry.key, { children, version }))
-                    setRefusals((before) => forget(before, [entry.key]))
-                },
-                () => {
-                    fetching.current.delete(entry.key)
-                    setRefusals((before) => new Map(before).set(entry.key, version))
-                },
-            )
+            // A load that throws at once is refused like one that rejects later.
+            Promise.resolve()
+                .then(() => loadChildren(entry.row))
+                .then(
+                    (children) => {
+                        fetching.current.delete(entry.key)
+                        setLoaded((before) => new Map(before).set(entry.key, { children, version }))
+                        setRefusals((before) => forget(before, [entry.key]))
+                    },
+                    () => {
+                        fetching.current.delete(entry.key)
+                        setRefusals((before) => new Map(before).set(entry.key, version))
+                    },
+                )
         }
     }, [all, loadChildren, childrenVersion, refusedNow])
     // A refused branch, once closed, forgets the refusal and asks again when opened.

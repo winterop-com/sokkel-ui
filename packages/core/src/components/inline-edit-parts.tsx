@@ -3,8 +3,11 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type SyntheticEvent } from 'react'
 
 import { cn } from '../lib/cn'
-import { editKey, parseNumber, type EditMove, type EditOption, type EditorKind, type EditWords } from '../lib/edit'
+import { readDate, readTime } from '../lib/dates'
+import { editKey, editNumber, type EditMove, type EditOption, type EditorKind, type EditWords } from '../lib/edit'
+import { useLocale } from '../lib/words'
 import { DateField } from './DateField'
+import { EditorDraft, type EditorDraftLink } from './editor-draft'
 import { ISSUE_EDGE, IssueMark } from './IssueMark'
 import { NumberField } from './NumberField'
 import { TimeField } from './TimeField'
@@ -109,6 +112,7 @@ export function InlineEditor({
     className,
 }: InlineEditorProps) {
     const id = useId()
+    const locale = useLocale()
     const box = useRef<HTMLSpanElement>(null)
     const control = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLButtonElement>(null)
     const chosen = useRef(false)
@@ -218,23 +222,32 @@ export function InlineEditor({
                 fieldIssue.current = issue?.text ?? null
             },
         }
-        field =
-            kind === 'number' ? (
-                <NumberField
-                    {...shared}
-                    defaultValue={parseNumber(draft) ?? null}
-                    onValueChange={(value) => onDraftChange(value === null ? '' : String(value))}
-                />
-            ) : kind === 'date' ? (
-                <DateField
-                    {...shared}
-                    weekStartsOn={weekStartsOn}
-                    defaultValue={draft === '' ? null : draft}
-                    onValueChange={(value) => onDraftChange(value ?? '')}
-                />
-            ) : (
-                <TimeField {...shared} defaultValue={draft === '' ? null : draft} onValueChange={(value) => onDraftChange(value ?? '')} />
-            )
+        const number = editNumber(locale)
+        // A time with seconds is a value that an app can hold. The field writes it without them.
+        const reads =
+            kind === 'date' ? readDate(draft) !== null : /^\d{2}:\d{2}(:\d{2})?$/.test(draft) && readTime(draft, { seconds: true }) !== null
+        // The value that the draft stands for: none for an empty draft, and none for text that is not a value.
+        const value = kind === 'number' ? number.parse(draft) : reads ? draft : null
+        const link: EditorDraftLink = {
+            text: value === null && draft.trim() !== '' ? draft : undefined,
+            // The draft holds what the field holds: its value, or the text as typed while that is no value.
+            onChange: (text, read) => {
+                const next = read === null ? (text.trim() === '' ? '' : text) : typeof read === 'number' ? number.format(read) : read
+                // A text that stands for the same draft, such as 1.50 for 1.5, changes nothing and clears no refusal.
+                if (next !== draft) onDraftChange(next)
+            },
+        }
+        field = (
+            <EditorDraft.Provider value={link}>
+                {kind === 'number' ? (
+                    <NumberField {...shared} format={number.format} parse={number.parse} defaultValue={value as number | null} />
+                ) : kind === 'date' ? (
+                    <DateField {...shared} weekStartsOn={weekStartsOn} defaultValue={value as string | null} />
+                ) : (
+                    <TimeField {...shared} defaultValue={value as string | null} />
+                )}
+            </EditorDraft.Provider>
+        )
     } else if (kind === 'multiline') {
         field = (
             <Textarea

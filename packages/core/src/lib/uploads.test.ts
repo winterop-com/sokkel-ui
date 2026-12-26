@@ -135,6 +135,39 @@ describe('the upload store', () => {
         expect(store.get().uploads.map((one) => [one.id, one.state])).toEqual([[b.id, 'done']])
     })
 
+    it('fails only the file whose uploader throws at once, and starts the files after it', async () => {
+        const started: string[] = []
+        const upload = (one: File): Promise<string> => {
+            started.push(one.name)
+            if (one.name === 'a.csv') throw new Error('No token')
+            return Promise.resolve(`stored/${one.name}`)
+        }
+        const store = new UploadStore({ upload })
+        expect(() => store.add([file('a.csv', ''), file('b.csv', ''), file('c.csv', '')])).not.toThrow()
+        // The uploader runs in `add`, as before.
+        expect(started).toEqual(['a.csv', 'b.csv', 'c.csv'])
+        await settle()
+        expect(store.get().uploads.map((one) => [one.file.name, one.state])).toEqual([
+            ['a.csv', 'failed'],
+            ['b.csv', 'done'],
+            ['c.csv', 'done'],
+        ])
+        expect(store.get().uploads[0].error).toEqual(new Error('No token'))
+    })
+
+    it('fails the file again when its uploader throws at once on retry', async () => {
+        const upload = (): Promise<string> => {
+            throw new Error('No token')
+        }
+        const store = new UploadStore({ upload })
+        store.add([file('a.csv', '')])
+        await settle()
+        const id = store.get().uploads[0].id
+        expect(() => store.retry(id)).not.toThrow()
+        await settle()
+        expect(store.get().uploads[0].state).toBe('failed')
+    })
+
     it('sends a failed file again on retry, and removes a done one', async () => {
         const { calls, upload } = manual()
         const store = new UploadStore({ upload })

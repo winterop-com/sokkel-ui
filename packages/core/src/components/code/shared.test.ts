@@ -1,8 +1,18 @@
 import { EditorSelection, EditorState, type TransactionSpec } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { controlDocument, createSharedDocument, differingSpan, sharedLink, type SharedDocument } from './shared'
+import {
+    controlDocument,
+    createSharedDocument,
+    differingSpan,
+    sharedLink,
+    useSharedDocument,
+    useSharedText,
+    type SharedDocument,
+} from './shared'
 
 /** A stand-in for an editor view: its own state, joined to the document as `CodeEditor` joins one. */
 function viewOf(doc: SharedDocument) {
@@ -154,5 +164,14 @@ describe('an edit put in from outside the editors', () => {
         doc.replace('retries: 123\n', { join: true })
         expect(doc.undo()).toBe(true)
         expect(doc.text).toBe('retries: 10\n')
+    })
+})
+
+describe('the text of a shared document', () => {
+    it('is drawn on a server', () => {
+        function Probe() {
+            return createElement('pre', null, useSharedText(useSharedDocument('job: sync-inventory')))
+        }
+        expect(renderToString(createElement(Probe))).toBe('<pre>job: sync-inventory</pre>')
     })
 })

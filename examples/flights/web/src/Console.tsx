@@ -63,7 +63,7 @@ export function Console({ frame }: { frame: Frame }) {
     const [first, second] = overlay.route
     const place: Place = PLACES.includes(first as Place) ? (first as Place) : 'map'
     const missing = first !== undefined && first !== '' && !PLACES.includes(first as Place)
-    const selected = place === 'map' && second !== undefined ? decodeURIComponent(second) : null
+    const selected = place === 'map' && second !== undefined ? second : null
     const select = (id: string | null) => navigate(id === null ? '/map' : `/map/${encodeURIComponent(id)}`)
 
     const flights = state.flights

@@ -113,7 +113,12 @@ export function InlineEdit<K extends EditorKind = 'text'>(props: InlineEditProps
         editCycle,
         defaultEditing === false || disabled
             ? AT_REST
-            : { editing: true, draft: still?.draft ?? draftOf(value), saving: still?.saving === true, error: still?.error ?? null },
+            : {
+                  editing: true,
+                  draft: still?.draft ?? draftOf(value, kind, locale),
+                  saving: still?.saving === true,
+                  error: still?.error ?? null,
+              },
     )
     // The draft the last refusal was about, so leaving it unchanged does not save it again.
     const refused = useRef<string | null>(state.error === null ? null : state.draft)
@@ -130,14 +135,14 @@ export function InlineEdit<K extends EditorKind = 'text'>(props: InlineEditProps
     }, [state.editing])
 
     const start = () => {
-        if (!disabled) dispatch({ type: 'start', draft: draftOf(value) })
+        if (!disabled) dispatch({ type: 'start', draft: draftOf(value, kind, locale) })
     }
 
     const commit = (draft: string, leaving: boolean) => {
         if (state.saving) return
-        if (draft === draftOf(value) && state.error === null) return dispatch({ type: 'cancel' })
+        if (draft === draftOf(value, kind, locale) && state.error === null) return dispatch({ type: 'cancel' })
         if (leaving && state.error !== null && draft === refused.current) return
-        const read = readDraft(draft, kind, words)
+        const read = readDraft(draft, kind, words, locale)
         const refusal = 'error' in read ? read.error : (validate?.(read.value) ?? null)
         if (refusal !== null && refusal !== '') {
             refused.current = draft

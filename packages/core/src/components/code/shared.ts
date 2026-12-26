@@ -56,7 +56,11 @@ export function useSharedDocument(text = ''): SharedDocument {
 
 /** The text of a shared document, drawn again as any of its editors changes it. */
 export function useSharedText(doc: SharedDocument): string {
-    return useSyncExternalStore(doc.subscribe, () => doc.text)
+    return useSyncExternalStore(
+        doc.subscribe,
+        () => doc.text,
+        () => doc.text,
+    )
 }
 
 /** A shared document held in step with a value kept outside it: the working of `useControlledDocument`. */

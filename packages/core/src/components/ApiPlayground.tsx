@@ -230,22 +230,25 @@ export function ApiPlayground({
         flight.current = controller
         setBusy(true)
         const asked = shown
-        send(asked, controller.signal).then(
-            (answer) => {
-                if (controller.signal.aborted) return
-                const result = { request: asked, answer }
-                setSent(result)
-                setBusy(false)
-                onSent?.(result)
-            },
-            (failure: unknown) => {
-                if (controller.signal.aborted) return
-                const result = { request: asked, answer: null, error: failure instanceof Error ? failure.message : String(failure) }
-                setSent(result)
-                setBusy(false)
-                onSent?.(result)
-            },
-        )
+        // A send that throws at once is shown as a failure, like one that rejects later.
+        Promise.resolve()
+            .then(() => send(asked, controller.signal))
+            .then(
+                (answer) => {
+                    if (controller.signal.aborted) return
+                    const result = { request: asked, answer }
+                    setSent(result)
+                    setBusy(false)
+                    onSent?.(result)
+                },
+                (failure: unknown) => {
+                    if (controller.signal.aborted) return
+                    const result = { request: asked, answer: null, error: failure instanceof Error ? failure.message : String(failure) }
+                    setSent(result)
+                    setBusy(false)
+                    onSent?.(result)
+                },
+            )
     }
 
     const fill = (from: ApiPreset | ApiRequest) => {

@@ -359,7 +359,7 @@ function Chat({ frame, data }: { frame: ReturnType<typeof useFrame>; data: ChatD
                         <Profile person={person} />
                     )
                 ) : place === 'search' ? (
-                    <Find key={second ?? ''} query={decodeURIComponent(second ?? '')} />
+                    <Find key={second ?? ''} query={second ?? ''} />
                 ) : (
                     <CallPage now={now} />
                 )}

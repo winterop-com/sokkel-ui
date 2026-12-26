@@ -704,14 +704,17 @@ export function Tree({
         if (!remote || ask === undefined) return
         let current = true
         setFound((before) => ({ query: needle, state: 'loading', trails: before?.trails ?? [] }))
-        ask(needle).then(
-            (answer) => {
-                if (current) setFound({ query: needle, state: 'done', trails: answer })
-            },
-            () => {
-                if (current) setFound((before) => ({ query: needle, state: 'failed', trails: before?.trails ?? [] }))
-            },
-        )
+        // A search that throws at once fails like one that rejects later.
+        Promise.resolve()
+            .then(() => ask(needle))
+            .then(
+                (answer) => {
+                    if (current) setFound({ query: needle, state: 'done', trails: answer })
+                },
+                () => {
+                    if (current) setFound((before) => ({ query: needle, state: 'failed', trails: before?.trails ?? [] }))
+                },
+            )
         return () => {
             current = false
         }
@@ -737,10 +740,13 @@ export function Tree({
             asked.current.add(node.id)
             const version = versioner.current?.(node)
             setLoads((now) => new Map(now).set(node.id, { state: 'loading' }))
-            load(node).then(
-                (children) => setLoads((now) => new Map(now).set(node.id, { state: 'done', children, version })),
-                () => setLoads((now) => new Map(now).set(node.id, { state: 'failed', version })),
-            )
+            // A load that throws at once fails like one that rejects later.
+            Promise.resolve()
+                .then(() => load(node))
+                .then(
+                    (children) => setLoads((now) => new Map(now).set(node.id, { state: 'done', children, version })),
+                    () => setLoads((now) => new Map(now).set(node.id, { state: 'failed', version })),
+                )
         }
     }, [rows])
     // Children loaded at a version the node has since moved on from are dropped, and load again.

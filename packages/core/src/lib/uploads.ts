@@ -214,7 +214,14 @@ export class UploadStore<R = unknown> {
         const onProgress = (share: number) => {
             if (!controller.signal.aborted) this.change(upload.id, { progress: Math.min(1, Math.max(0, share)) })
         }
-        this.options.upload(upload.file, { signal: controller.signal, onProgress }).then(
+        // An uploader that throws at once fails its file like one that rejects later, and the next files still start.
+        let sent: Promise<R>
+        try {
+            sent = Promise.resolve(this.options.upload(upload.file, { signal: controller.signal, onProgress }))
+        } catch (error) {
+            sent = Promise.reject(error)
+        }
+        sent.then(
             (result) => {
                 if (controller.signal.aborted) return
                 this.controllers.delete(upload.id)

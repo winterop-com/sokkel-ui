@@ -8,7 +8,6 @@ import {
     failureOf,
     nextColumn,
     nextEditableCell,
-    parseNumber,
     readDraft,
     shownValue,
     typesInto,
@@ -72,24 +71,52 @@ describe('drafts and values', () => {
         expect(draftOf(undefined)).toBe('')
     })
 
-    it('reads a number in figures, with thousands marks, and nothing as none', () => {
-        expect(parseNumber('42')).toBe(42)
-        expect(parseNumber(' 1,204 ')).toBe(1204)
-        expect(parseNumber('-0.5')).toBe(-0.5)
-        expect(parseNumber('.5')).toBe(0.5)
-        expect(parseNumber('1e3')).toBe(1000)
-        expect(parseNumber('')).toBeNull()
-        expect(parseNumber('  ')).toBeNull()
-        expect(parseNumber('twelve')).toBeUndefined()
-        expect(parseNumber('12px')).toBeUndefined()
-        expect(parseNumber('1.2.3')).toBeUndefined()
+    it('starts a number editor from the number as the locale writes it, with no digit groups', () => {
+        expect(draftOf(1250.5, 'number')).toBe('1250.5')
+        expect(draftOf(1250.5, 'number', 'nb-NO')).toBe('1250,5')
+        expect(draftOf(0.1 + 0.2, 'number')).toBe('0.30000000000000004')
+        expect(draftOf(null, 'number', 'nb-NO')).toBe('')
+        // Text in a number editor, and a number in a text editor, stay as they are.
+        expect(draftOf('12 kg', 'number', 'nb-NO')).toBe('12 kg')
+        expect(draftOf(1.5, 'text', 'nb-NO')).toBe('1.5')
+    })
+
+    it('reads a number as its editor writes it, and nothing as none', () => {
+        expect(readDraft('42', 'number')).toEqual({ value: 42 })
+        expect(readDraft(' 1,204 ', 'number')).toEqual({ value: 1204 })
+        expect(readDraft('-0.5', 'number')).toEqual({ value: -0.5 })
+        expect(readDraft('.5', 'number')).toEqual({ value: 0.5 })
+        expect(readDraft('1e3', 'number')).toEqual({ value: 1000 })
+        expect(readDraft('', 'number')).toEqual({ value: null })
+        expect(readDraft('  ', 'number')).toEqual({ value: null })
+        for (const text of ['twelve', '12px', '1.2.3']) expect(readDraft(text, 'number')).toEqual({ error: 'Enter a number' })
+    })
+
+    it('reads a number with the decimal mark of the locale, and what it read is what it starts from', () => {
+        expect(readDraft('2,5', 'number', undefined, 'nb-NO')).toEqual({ value: 2.5 })
+        expect(readDraft('1 250,5', 'number', undefined, 'nb-NO')).toEqual({ value: 1250.5 })
+        // A comma in the wrong place is not dropped: 1,5 is no number where the decimal mark is a point.
+        expect(readDraft('1,5', 'number', undefined, 'en-US')).toEqual({ error: 'Enter a number' })
+        for (const locale of ['en-US', 'nb-NO', 'de-DE', 'fil']) {
+            for (const value of [0, 7, -2.5, 1250.5, 0.1 + 0.2, 1e21, 1e-7]) {
+                expect(readDraft(draftOf(value, 'number', locale), 'number', undefined, locale)).toEqual({ value })
+            }
+        }
+    })
+
+    it('never takes a lone sign or decimal mark as no value or as a number', () => {
+        for (const locale of ['en-US', 'nb-NO']) {
+            for (const text of [',', '-', '+', '.', '−', ' , ']) {
+                expect(readDraft(text, 'number', undefined, locale)).toEqual({ error: 'Enter a number' })
+            }
+        }
     })
 
     it('refuses text that is not a number in a number editor, in the words given', () => {
         expect(readDraft('7', 'number')).toEqual({ value: 7 })
         expect(readDraft('', 'number')).toEqual({ value: null })
         expect(readDraft('seven', 'number')).toEqual({ error: 'Enter a number' })
-        expect(readDraft('seven', 'number', { notNumber: 'Skriv et tall' })).toEqual({ error: 'Skriv et tall' })
+        expect(readDraft('seven', 'number', { notNumber: 'Skriv et tall', failed: 'Ikke lagret' })).toEqual({ error: 'Skriv et tall' })
         expect(readDraft(' spaced ', 'text')).toEqual({ value: ' spaced ' })
     })
 
@@ -101,6 +128,12 @@ describe('drafts and values', () => {
     it("takes a time's draft as the time its field read, and nothing as none", () => {
         expect(readDraft('02:30', 'time')).toEqual({ value: '02:30' })
         expect(readDraft('', 'time')).toEqual({ value: null })
+    })
+
+    it('refuses text that is not a date or a time, and never takes it as no value', () => {
+        for (const text of ['tomorrow', '2026-02-30', '2026-13']) expect(readDraft(text, 'date')).toEqual({ error: 'Could not save' })
+        for (const text of ['noon', '25:00', '14:30:15']) expect(readDraft(text, 'time')).toEqual({ error: 'Could not save' })
+        expect(readDraft('noon', 'time', { notNumber: 'Skriv et tall', failed: 'Ikke lagret' })).toEqual({ error: 'Ikke lagret' })
     })
 
     it('draws a number in figures and a choice by its label', () => {
