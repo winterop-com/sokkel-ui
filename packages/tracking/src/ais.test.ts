@@ -344,3 +344,15 @@ describe('the decoder', () => {
         expect(decoder.tracks()).toEqual([])
     })
 })
+
+describe('the characters of a payload', () => {
+    it('are those of the standard: 0 to W and ` to w', () => {
+        for (let code = 33; code < 127; code += 1) {
+            const mark = String.fromCharCode(code)
+            if (mark === ',' || mark === '*') continue
+            const body = `AIVDM,1,1,,A,${mark},0`
+            const good = (code >= 48 && code <= 87) || (code >= 96 && code <= 119)
+            expect(parseAisSentence(`!${body}*${aisChecksum(body)}`) !== undefined, mark).toBe(good)
+        }
+    })
+})

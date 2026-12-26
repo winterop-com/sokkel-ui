@@ -108,7 +108,7 @@ export function parseAisSentence(line: string): AisSentence | undefined {
     const parsed = { fragments: Number(fragments), fragment: Number(fragment), fill: Number(fill) }
     if (!Number.isInteger(parsed.fragments) || !Number.isInteger(parsed.fragment) || !Number.isInteger(parsed.fill)) return undefined
     if (parsed.fragment < 1 || parsed.fragment > parsed.fragments || parsed.fill < 0 || parsed.fill > 5) return undefined
-    if (!/^[0-W`-w]*$/.test(payload)) return undefined
+    if (!/^[0-9:;<=>?@A-W`a-w]*$/.test(payload)) return undefined
     return { talker, sequence, channel, payload, ...parsed }
 }
 

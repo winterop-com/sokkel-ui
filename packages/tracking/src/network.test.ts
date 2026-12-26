@@ -338,3 +338,11 @@ describe('flow tracks', () => {
         expect(JSON.parse(JSON.stringify(result))).toEqual(result)
     })
 })
+
+describe('a long address', () => {
+    it('loses its zone quickly', () => {
+        const start = performance.now()
+        expect(normalizeAddress(`fe80::1${'%'.repeat(100_000)}\nx`)).toBe('fe80::1')
+        expect(performance.now() - start).toBeLessThan(1000)
+    })
+})

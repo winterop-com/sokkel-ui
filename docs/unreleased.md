@@ -46,3 +46,5 @@ release and empties it.
   `TreeSelect` (`loadChildren`, `search`), `AsyncSelect` (`load`), the `mentions` search of a composer,
   `ApiPlayground` (`send`) and `useAutoReload` (`readBuild`). Before, it took the part down or left
   it busy.
+- `parseCoordinates` (maps), and `checkUrl` and `normalizeAddress` (tracking): a very long text with a long
+  run of spaces, slashes or percent signs no longer takes minutes. The results are the same.
