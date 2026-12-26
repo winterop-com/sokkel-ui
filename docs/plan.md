@@ -411,7 +411,7 @@ These themes use the tokens above:
 - **Terminal**: green on black in the code face, and a light console by day.
 - **Steel**: a steel-blue rail, bars and heads over the cool gray.
 
-These are the other themes:
+More themes are:
 
 - **Ember** is the quiet one: warm white and neutral grays. It uses its ember color only where the app
   acts (buttons, links, focus, the chosen place), so its hovers and heads stay gray.
@@ -527,7 +527,7 @@ it goes in `ShellHead`. This stays above the scroller of the shell, in the inset
 rule (`inset={false}` for a head that draws its own edges).
 
 The content is still the one scroller that `useScrollMemory` follows. The bar of that scroller is
-`--scrollbar-width` (10px) on a solid track. The track keeps its space if the content scrolls or not
+`--scrollbar-width` (10px) on a solid track. The track keeps its space whether or not the content scrolls
 (`scroller-thin`). The head keeps the same space, so both end at one right edge.
 
 `useMedia(query, initial)` and `useIsMobile()` (`MOBILE_QUERY`) answer as a part first draws in a
@@ -619,8 +619,8 @@ Keys go through one registry, which `Shell` keeps as it keeps the commands. A sc
 - **Quiet keys.** Keys do nothing while a person types in a field. In the same way, a slider keeps its
   arrows and a button its Space. Keys also do nothing while a dialog, a sheet, a menu, an overlay or the
   shell's palette is open. A binding can ask for these cases (`inFields`, `inDialogs`).
-- **`scope`.** Such a binding answers only inside an element marked `data-shortcut-scope`, before the
-  same key outside it.
+- **`scope`.** A binding with `scope` answers only inside an element marked `data-shortcut-scope`, before
+  the same key outside it.
 
 A binding with `next` is a sequence, G then D (`key: 'g', next: 'd'`), for a two-key way to a place:
 
@@ -1363,8 +1363,9 @@ are an option for short listings. A table does these things:
 - It selects with a bulk bar, or picks one row for a list beside its detail.
 - It hides columns, resizes them from the edges of their heads as panels resize, and pins its first
   column and its row menu.
-- It draws an action on the row itself as an icon or with its label. `inline` shows it on hover, and
-  `inlineActions` shows it always, on a stacked row also. A shut action says why it is shut (`reason`).
+- It draws an action on the row itself as an icon or with its label (`inline`). The action shows on
+  hover, or always with `inlineActions`, on a stacked row also. A shut action says why it is shut
+  (`reason`).
 - It opens child rows of any depth, loaded when a branch first opens if the app wants this.
 - The keyboard moves in it as one tab stop, and sorts from there too. Up from the first row enters the
   head row. There Left and Right choose a sortable head, Enter or Space turns its order, and Down goes
@@ -1430,9 +1431,9 @@ The content of a cell fills its track. A part of it in `TableCellFill` (or marke
 is left out of the measure of the column. Thus a description under a code does not add to the width. It
 takes the width of the column, its `minWidth` or the widest of its group.
 
-A cell reads its table through `useTableCell()`: the width of the box, if the rows are stacked, and
-`columnWidth`. `columnWidth` is the space that its own column gives it. This is the track inside its
-padding, or the value's part of a stacked line. When a cell reads it, one observer for the table measures
+A cell reads its table through `useTableCell()`. This gives the width of the box, whether the rows are
+stacked, and `columnWidth`. `columnWidth` is the space that its own column gives it. This is the track
+inside its padding, or the value's part of a stacked line. When a cell reads it, one observer for the table measures
 it from one drawn cell in each column. Thus the chips of the cell fold to that space.
 
 The name of a stacked line is as wide as the widest of the table, at most 12rem. A name that is still cut
@@ -1507,8 +1508,8 @@ as wide as the window less a margin. These props change its rows:
 - `mono` sets labels that are codes in the code face, chips also.
 - `disabled` and `readOnly` show the value with no list and no remove buttons.
 
-Escape in its search closes the list and goes no further, if anything matches or not. Thus a dialog
-around it stays open.
+Escape in its search closes the list and goes no further, whether or not anything matches. Thus a
+dialog around it stays open.
 
 A value is edited in place on one cycle. `InlineEdit` and the cells of `DataTable` share it (`lib/edit`,
 pure and tested):
@@ -1605,8 +1606,8 @@ On a phone each part lays itself out by the space that it has, so no example pat
   Write and Preview become one Preview button.
 - `EventPopover` keeps `--density-overlay-inset` from the edges of the window and spans the window
   between them.
-- `WeekGrid` shows only its title in a lane too narrow for the times, over as many lines as the block is
-  tall.
+- `WeekGrid` shows only the title of a block in a lane too narrow for the times, over as many lines as
+  the block is tall.
 - Gauges are two to a row of a `DashboardGrid`, on shorter bodies with figures at
   `--chart-stat-size-small`.
 - A `MermaidDiagram` is drawn whole, made smaller to fit its box. Its expand button shows it at size.
@@ -1895,8 +1896,8 @@ type. A definition with no type reads `any`, never its `$defs` key.
 
 These props connect the editor to the parts around it:
 
-- `reveal` selects a range and scrolls it into view. In JSON and YAML it also selects the value at a
-  `path` with its key.
+- `reveal` selects a range and scrolls it into view. In JSON and YAML it can instead select the value at
+  a `path` with its key.
 - `onProblems` gets every problem that the editor shows, by line and column, as they change. These are
   the findings of the schema and the marks with a message. A finding of the schema has the path of the
   value that it is about. This is for a problems list beside the editor, whose rows go to each problem
@@ -2198,9 +2199,11 @@ the track is drawn. The head moves with the track. The trail changes only when a
 less often than that with many trails. The reason is that maplibre draws a gradient line again pixel by
 pixel whenever its tile is rebuilt.
 
-The light is paint, never data. The halo of the selected track and the ripple of a new track are feature
-state. The pulse of a hostile track is two constant paint properties, each stepped at most thirty times a
-second. Thus none of them rebuilds a tile. The symbols scale gently with the zoom, and the glow and the
+The light is paint, never data. The halo of the selected track grows and shrinks, and the ripple of a new
+track spreads. Both are feature state. The pulse of a hostile track is two constant paint properties, each stepped at most thirty times a
+second. Thus none of them rebuilds a tile.
+
+The symbols scale gently with the zoom, and the glow and the
 pulse dim as the number of tracks grows. `effects` turns each off.
 
 With reduced motion (`useReducedMotion`) nothing animates, and a report is drawn at once where it says.
@@ -2344,7 +2347,7 @@ The scrim dims the page except that element, which has a primary outline. The pa
 the dim.
 
 The card says where the tour is, and moves back and on. Skip tour, the last step's Done or Escape ends
-it. A step with no target is in the middle. The app keeps if the tour has been seen.
+it. A step with no target is in the middle. The app remembers whether the tour has been seen.
 
 `NotificationInbox` is what the app has told the viewer, behind a bell that counts the unread (`Count`).
 A popover lists the notices in the order that the app gives, each with the mark of its tone, title, line
@@ -2465,10 +2468,10 @@ expressions that a demo server holds.
 Its `checks` module gives the health checks of a DHIS2 server as data, in the shape that the `checks` of
 the tracking add-on judges. They are written out again, because no add-on imports another. They check:
 
-- if the base URL answers;
+- whether the base URL answers;
 - which version runs. This is `/api/system/info` for a signed-in user, with the revision and the build
   time, and `/api/loginConfig` for anyone, on 2.41 and later;
-- if the app's credentials sign in (`/api/me`).
+- whether the app's credentials sign in (`/api/me`).
 
 Each API request is marked as that of a script. Thus a server that does not let it in answers 401 and not
 its sign-in page. `DHIS2_DEMO` names the public demo server for a list of servers to add, and holds no
@@ -2629,7 +2632,7 @@ The `stats(video)` of a source tells what its engine knows:
 - the rendition that plays and its bitrate (weighed from the loaded fragments when a lone media playlist
   declares none);
 - the buffer ahead;
-- if the stream is live.
+- whether the stream is live.
 
 The Storybook serves a stream cut from the clip (`src/stories/media/fixtures/stream`, about 90 kB) as a
 static folder. A fake hls.js in the tests drives the recoveries.
@@ -2638,8 +2641,8 @@ The player starts at `startAt`, for resuming. It takes this when the media has i
 app:
 
 - where it is, through `onTime`;
-- if it plays, through `onPlayingChange`. This is called once for each change, however it was asked. It
-  is never called as the player unmounts or while a try loads the media again. Thus an app can stop a
+- whether it plays, through `onPlayingChange`. This is called once for each change, however it was asked.
+  It is never called as the player unmounts or while a try loads the media again. Thus an app can stop a
   server that encodes ahead on a pause;
 - the end, through `onEnded`.
 
@@ -2843,8 +2846,8 @@ The options of MediaBar serve a long listen, a book or a podcast:
 - `live` is for a stream with no length, such as a radio station. A Live mark is where the position would
   be, and seeking, skipping and the speed are off.
 
-`useMediaSession` tells the operating system what plays (title, artist, album, artwork), if it plays, and
-where along its length at its speed. It answers the media keys and lock screen of the system through the
+`useMediaSession` tells the operating system what plays (title, artist, album, artwork), whether it plays,
+and where along its length at its speed. It answers the media keys and lock screen of the system through the
 app's handlers. Artwork is an address, pictures at several sizes, or a picture drawn on a canvas
 (`MediaSessionDrawing`). Such a picture is drawn when the system is told what plays, at the sizes for
 which systems ask (`MEDIA_ARTWORK_SIZES`, 96 to 512 pixels). The system gets it as JPEG data addresses.
