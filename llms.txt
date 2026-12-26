@@ -1,35 +1,213 @@
 # sokkel-ui
 
-> A shared React component library: one set of tokens and themes, Base UI primitives, and the patterns apps are built from (frame, layout, forms, tables, chat, files, media players, dashboards), with charts, maps, graphs, terminals, 3D scenes, the music and video app parts and the presentation parts in add-on packages. Apps install the packages and never copy from them, so one fix in the library reaches every app at its next version. Before building any UI part in an app, look it up in the component index.
+> sokkel-ui is a shared React component library. It has one set of tokens and themes, Base UI primitives, and the patterns that apps are built from. The patterns are frame, layout, forms, tables, chat, files, media players and dashboards. Add-on packages hold charts, maps, graphs, terminals, 3D scenes, the music and video app parts and the presentation parts. Apps install the packages and never copy from them. Thus one fix in the library reaches every app at its next version. Before you build a UI part in an app, look it up in the component index.
 
 ## Packages
 
-All eleven are published to GitHub Packages and released together at one version: the core, the engine add-ons, the app-parts add-ons (media and presentation), and the domain add-ons, each holding one domain's parts.
+The library is eleven packages on GitHub Packages, released together at one version. They are the core,
+the engine add-ons, the app-parts add-ons (media and presentation) and the domain add-ons. Each domain
+add-on holds the parts of one domain.
 
-- `@winterop-com/sokkel-ui` (core): the tokens and themes, the primitives and every pattern without an engine of its own. Every app installs it.
-- `@winterop-com/sokkel-ui-charts`: `Chart` and its kinds on ECharts, and the dashboard's chart panels.
-- `@winterop-com/sokkel-ui-maps`: `MapView` on maplibre, with its layers, legends, popups and basemaps.
-- `@winterop-com/sokkel-ui-graph`: the graphs and the graph editor on React Flow, laid out by elk.
-- `@winterop-com/sokkel-ui-terminal`: terminals on xterm.js: `TerminalView`, an interactive terminal whose connection the app owns, and `Terminal`, commands and their output.
-- `@winterop-com/sokkel-ui-scene`: 3D scenes on three.js: `SceneCanvas`, a viewport that draws the app's objects and keeps them in step by id, with picking, move, rotate and scale handles and an orbiting camera, and the bars over it, `ViewportOverlay`, `TransformTools`, `TransformSpace` and `AxisGizmo`. three.js loads the first time a canvas is drawn.
-- `@winterop-com/sokkel-ui-media`: the music and video app parts: `MediaBar` (the player along the foot of a screen) and its fullscreen view, `TrackList`, `MediaCard`, `Artwork` (a cover, or one drawn from a seed), `useMediaSession` (media keys and the lock screen), `VideoStatsOverlay` (how a video plays, from `useVideoStats`, over the picture through `VideoPlayer`'s `overlay`), `UpNext` (what plays next with a countdown, over the whole picture through `VideoPlayer`'s `cover`), `ChannelRow` and `MediaActions` (the channel with Follow, and like, share and save, under a video), `WatchLayout` (a watch page with what plays next beside it, and theater mode) and `hlsSource` (an HTTP live stream for `VideoPlayer`'s `source`, through hls.js, an optional peer the app installs). The players chat uses, `AudioPlayer` and `VideoPlayer`, and `SoundVisualizer` stay in the core.
-- `@winterop-com/sokkel-ui-presentation`: the presentation parts, with no engine and no domain: `Deck` (a slide set on a 16:9 stage scaled to its container, driven live with the keys, a presenter view with notes, or played timed from `cues` at a `position` with `captions` under it; `DeckPlayer` plays it to a narration in `AudioPlayer`), the slide layouts (`TitleSlide`, `StepsSlide`, `StatementSlide`, `ComparisonSlide`, `QuoteSlide`, `PictureSlide`, and `Slide`, a free slide taking children such as a chart), `Kicker`, `LowerThird` (a title at a picture's lower left, an accent bar, a kicker letter-spaced in capitals and a large headline, shown while `open` holds or while the playhead is between `from` and `to`) and `ChapterBadge` (where a long video stands among its chapters at the upper right, 3 / 10 with the title and a segment per chapter), each in `VideoPlayer`'s `overlay`. The chapter helpers they read are in the core's `lib/chapters`.
-- `@winterop-com/sokkel-ui-fhir`, a domain add-on: FHIRPath and CQL, the health-data standards' languages, for `CodeEditor`, as the plugin `fhir`. An app installs it once with `registerPlugins([fhir])` from `@winterop-com/sokkel-ui/lib/plugins`, after which `language="fhirpath"` and `language="cql"` work, and `languageForMediaType` reads `text/fhirpath`, `application/fhirpath`, `text/cql`, `text/cql-expression` and `application/cql` as them.
-- `@winterop-com/sokkel-ui-dhis2`, a domain add-on for the DHIS2 platform, UI only (it never calls a server): its expression languages for `CodeEditor`, as the plugin `dhis2`. Installed with `registerPlugins([dhis2])`, `language="dhis2-expression"` (indicators, validation rules, predictors; `text/x-dhis2-expression`) and `language="dhis2-rule"` (program rules, program indicators; `text/x-dhis2-rule`) work. The function and `V{}` variable names a server version knows are data: `dhis2Plugin({ functions, variables })` takes the names the app's server has, the latest (`DHIS2_FUNCTIONS`, `DHIS2_VARIABLES` from `/names`) by default, and an unknown name is read as a plain name. `/checks` gives the health checks of a DHIS2 server as data, for the tracking add-on's `evaluateCheck`: `dhis2Checks()` (the base URL answering, and the version from `/api/loginConfig`), `dhis2Checks({ credentials: true })` (`/api/system/info` with version, revision and build time, and `/api/me`), `DHIS2_KIND`, and `DHIS2_DEMO`, the public demo server for a list of servers to add, without credentials; the app performs the requests.
-- `@winterop-com/sokkel-ui-tracking`, a domain add-on for map tracking consoles, UI only (it never calls a server and ships no database): data, no components and no plugin. `Track` (`/track`) is one plain shape for everything a console follows; `parseFlights`, `parseReadsb` and `parseOpenSky` (`/adsb`) read readsb's and OpenSky's JSON into aircraft tracks in SI units; `createAisDecoder` (`/ais`) reads AIS NMEA lines into vessel tracks, keeping a registry by MMSI; `createFlowTracker` and `flowTracks` (`/network`) gather network connection records by remote host and process with byte rates, and turn the hosts the app's `locate(address)` places into tracks and links from home; `/geo` gives great-circle `distance`, `bearing` and `destination`, and `toUtm`, `fromUtm`, `toMgrs` and `parseMgrs`; `/affiliation` gives `TRACKING_WORDS`, `AFFILIATION_ORDER` and the color token names (`track-friend` and the rest); `parseOmm`, `parseOmmCsv`, `satelliteTracks`, `satellitePosition`, `groundTrack` and `footprint` (`/orbits`) read satellites from OMM elements in JSON or CSV and place them at any time with SGP4 (satellite.js), as tracks of kind `satellite`, ground tracks split at the antimeridian and footprint circles; `parseUsgsQuakes`, `parseGdacs` and `parseMetAlerts` (`/events`) read earthquakes, disasters and weather warnings into `Incident`s (a place, a time, a kind, a severity), with `incidentZones` for the warned areas and `incidentsAt` for what holds at a time; `evaluateCheck`, `createStatusMonitor`, `combineResults`, `httpCheck` and `HTTP_KIND` (`/checks`) judge the answers of server health checks written as plain objects (a path, the expected status, body text and JSON values, a latency rule) and hold a status (`up`, `degraded`, `down`) steady over a run of results, with uptime and latency over a window; `/simulate` gives simulated feeds for an example, a story or a test, each from a seed and a simulated moment and in the shape its real feed has (`simulateFlights` a readsb answer, `simulateAis` and `simulateCoast` a coast's AIS sentences and its picture, `createNetworkSimulation` a machine's connection records), earthquakes, disasters and weather warnings as their feeds answer (`simulateQuakes`, `simulateDisasters`, `simulateWarnings`), a satellite catalog and a station's position (`simulateOmmCsv`, `simulateStation`) and a server's answers to health checks (`simulateAnswer`), and `createSimClock`, a clock that plays at a multiple of real time, pauses and seeks; `createSourceEngine` (`/sources`) runs sources written as plugins (an interval, checks, a live `read` and a `simulate`): it reads what is due when the app calls `poll`, judges each answer with the source's checks, holds a status, raises an alert when it changes, shows the simulation while a live read is down, and hands its state to other windows with `snapshot` and `adopt`. The package's README lists which public sources a page can fetch and which need the app's own server.
+### The core and the engine add-ons
+
+- `@winterop-com/sokkel-ui` (core) has the tokens and themes, the primitives and every pattern without
+  an engine of its own. Every app installs it.
+- `@winterop-com/sokkel-ui-charts` has `Chart` and its kinds on ECharts, and the chart panels of the
+  dashboard.
+- `@winterop-com/sokkel-ui-maps` has `MapView` on maplibre, with its layers, legends, popups and
+  basemaps.
+- `@winterop-com/sokkel-ui-graph` has the graphs and the graph editor on React Flow, with a layout from
+  elk.
+- `@winterop-com/sokkel-ui-terminal` has terminals on xterm.js:
+    - `TerminalView` is an interactive terminal. The app owns its connection.
+    - `Terminal` shows commands and their output.
+- `@winterop-com/sokkel-ui-scene` has 3D scenes on three.js:
+    - `SceneCanvas` is a viewport that draws the objects of the app and keeps them in step by id. It has
+      picking, handles to move, rotate and scale, and an orbiting camera.
+    - The bars over it are `ViewportOverlay`, `TransformTools`, `TransformSpace` and `AxisGizmo`.
+    - three.js loads the first time that a canvas is drawn.
+
+### The app-parts add-ons
+
+`@winterop-com/sokkel-ui-media` has the music and video app parts:
+
+- `MediaBar` is the player along the foot of a screen. It has a fullscreen view.
+- `TrackList` and `MediaCard` are in it too.
+- `Artwork` is a cover, or one drawn from a seed.
+- `useMediaSession` connects the media keys and the lock screen.
+- `VideoStatsOverlay` shows how a video plays, from `useVideoStats`. It is over the picture, through the
+  `overlay` of `VideoPlayer`.
+- `UpNext` shows what plays next, with a countdown. It is over the whole picture, through the `cover` of
+  `VideoPlayer`.
+- `ChannelRow` and `MediaActions` are under a video. They show the channel with Follow, and like, share
+  and save.
+- `WatchLayout` is a watch page with what plays next beside it, and a theater mode.
+- `hlsSource` gives the `source` of `VideoPlayer` an HTTP live stream, through hls.js. hls.js is an
+  optional peer that the app installs.
+
+The players that chat uses, `AudioPlayer` and `VideoPlayer`, stay in the core. `SoundVisualizer` also
+stays in the core.
+
+`@winterop-com/sokkel-ui-presentation` has the presentation parts. It has no engine and no domain:
+
+- `Deck` is a slide set on a 16:9 stage, scaled to its container. A person drives it live with the keys,
+  and it has a presenter view with notes. It can also play timed from `cues` at a `position`, with
+  `captions` under it.
+- `DeckPlayer` plays a deck to a narration in `AudioPlayer`.
+- The slide layouts are `TitleSlide`, `StepsSlide`, `StatementSlide`, `ComparisonSlide`, `QuoteSlide`
+  and `PictureSlide`. `Slide` is a free slide that takes children, such as a chart.
+- `Kicker` is the small line over the headline of a slide.
+- `LowerThird` is a title at the lower left of a picture. It has an accent bar, a kicker in
+  letter-spaced capitals and a large headline. It shows while `open` is true, or while the playhead is
+  between `from` and `to`.
+- `ChapterBadge` shows where a long video is among its chapters, at the upper right. It shows 3 / 10
+  with the title, and a segment for each chapter.
+- `LowerThird` and `ChapterBadge` each go in the `overlay` of `VideoPlayer`. The chapter helpers that
+  they read are in `lib/chapters` of the core.
+
+### The domain add-ons
+
+`@winterop-com/sokkel-ui-fhir` has FHIRPath and CQL, the languages of the health-data standards, for
+`CodeEditor`. It is the plugin `fhir`:
+
+- Install it one time with `registerPlugins([fhir])` from `@winterop-com/sokkel-ui/lib/plugins`.
+- After that, `language="fhirpath"` and `language="cql"` work.
+- `languageForMediaType` reads `text/fhirpath` and `application/fhirpath` as FHIRPath. It reads
+  `text/cql`, `text/cql-expression` and `application/cql` as CQL.
+
+`@winterop-com/sokkel-ui-dhis2` is for the DHIS2 platform. It is UI only and never calls a server. It
+has the expression languages of DHIS2 for `CodeEditor`, as the plugin `dhis2`:
+
+- Install it with `registerPlugins([dhis2])`.
+- `language="dhis2-expression"` is for indicators, validation rules and predictors
+  (`text/x-dhis2-expression`).
+- `language="dhis2-rule"` is for program rules and program indicators (`text/x-dhis2-rule`).
+- The names of the functions and of the `V{}` variables that a server version knows are data.
+  `dhis2Plugin({ functions, variables })` takes the names that the server of the app has. By default, it
+  has the latest names (`DHIS2_FUNCTIONS` and `DHIS2_VARIABLES` from `/names`). The editor reads an
+  unknown name as a plain name.
+- `/checks` gives the health checks of a DHIS2 server as data, for `evaluateCheck` of the tracking
+  add-on. The app does the requests.
+    - `dhis2Checks()` asks if the base URL answers, and reads the version from `/api/loginConfig`.
+    - `dhis2Checks({ credentials: true })` reads the version, the revision and the build time from
+      `/api/system/info`. It also reads `/api/me`.
+    - `DHIS2_KIND` is DHIS2 as a kind of server.
+    - `DHIS2_DEMO` is the public demo server, without credentials, for a list of servers to add.
+
+`@winterop-com/sokkel-ui-tracking` is for map tracking consoles. It is UI only: it never calls a server
+and ships no database. It is data, with no components and no plugin. It has these modules:
+
+- `/track`: `Track` is one plain shape for everything that a console follows.
+- `/adsb`: `parseFlights`, `parseReadsb` and `parseOpenSky` read the JSON of readsb and OpenSky into
+  aircraft tracks in SI units.
+- `/ais`: `createAisDecoder` reads AIS NMEA lines into vessel tracks. It keeps a registry by MMSI.
+- `/network`: `createFlowTracker` and `flowTracks` gather network connection records by remote host and
+  process, with byte rates. The `locate(address)` of the app gives the place of a host. The hosts with a
+  place become tracks, and links from home.
+- `/geo` gives the great-circle `distance`, `bearing` and `destination`. It also gives `toUtm`,
+  `fromUtm`, `toMgrs` and `parseMgrs`.
+- `/affiliation` gives `TRACKING_WORDS`, `AFFILIATION_ORDER` and the names of the color tokens
+  (`track-friend` and the others).
+- `/orbits`: `parseOmm`, `parseOmmCsv`, `satelliteTracks`, `satellitePosition`, `groundTrack` and
+  `footprint`.
+    - They read satellites from OMM elements in JSON or CSV.
+    - They place the satellites at any time with SGP4 (satellite.js), as tracks of kind `satellite`.
+    - Ground tracks are split at the antimeridian, and footprints are circles.
+- `/events`: `parseUsgsQuakes`, `parseGdacs` and `parseMetAlerts` read earthquakes, disasters and
+  weather warnings into `Incident`s.
+    - An incident has a place, a time, a kind and a severity.
+    - `incidentZones` gives the warned areas, and `incidentsAt` gives the incidents that apply at a
+      time.
+- `/checks`: `evaluateCheck`, `createStatusMonitor`, `combineResults`, `httpCheck` and `HTTP_KIND`.
+    - They judge the answers of server health checks. A check is a plain object: a path, the expected
+      status, body text and JSON values, and a latency rule.
+    - They hold a status (`up`, `degraded`, `down`) steady over a run of results, with uptime and
+      latency over a window.
+- `/simulate` gives simulated feeds for an example, a story or a test. Each feed comes from a seed and a
+  simulated moment, and has the shape of its real feed:
+    - `simulateFlights` gives an answer of readsb.
+    - `simulateAis` and `simulateCoast` give the AIS sentences of a coast, and its picture.
+    - `createNetworkSimulation` gives the connection records of a machine.
+    - `simulateQuakes`, `simulateDisasters` and `simulateWarnings` give earthquakes, disasters and
+      weather warnings as their feeds answer.
+    - `simulateOmmCsv` and `simulateStation` give a satellite catalog and the position of a station.
+    - `simulateAnswer` gives the answers of a server to health checks.
+    - `createSimClock` is a clock that plays at a multiple of real time, pauses and seeks.
+- `/sources`: `createSourceEngine` runs sources written as plugins. A source has an interval, checks, a
+  live `read` and a `simulate`. The engine does these things:
+    - It reads what is due when the app calls `poll`.
+    - It judges each answer with the checks of the source, and holds a status.
+    - It raises an alert when the status changes.
+    - It shows the simulation while a live read is down.
+    - It gives its state to other windows with `snapshot` and `adopt`.
+
+The README of the tracking package lists the public sources that a page can fetch, and the sources that
+need a server of the app.
 
 ## Install and import
 
-The scope points at the registry in the app's `.npmrc` (`@winterop-com:registry=https://npm.pkg.github.com`, with a token that can read packages). Install the core, and an add-on only when the app draws charts, maps, graphs, terminals or 3D scenes, plays music or video, or presents, all at the same version:
+In the `.npmrc` of the app, point the scope at the registry:
+`@winterop-com:registry=https://npm.pkg.github.com`. The registry needs a token that can read packages.
+
+Install the core. Install an add-on only when the app needs it:
+
+- an engine add-on, when the app draws charts, maps, graphs, terminals or 3D scenes
+- the media add-on, when the app plays music or video
+- the presentation add-on, when the app presents
+- a domain add-on, when the app works in that domain.
+
+Use one version for all the packages:
 
 ```
-bun add @winterop-com/sokkel-ui @winterop-com/sokkel-ui-charts
+bun add @winterop-com/sokkel-ui@0.46.6 @winterop-com/sokkel-ui-charts@0.46.6
 bun add -d tailwindcss @tailwindcss/vite
 ```
 
-A library only some parts need is an optional peer dependency the app installs itself, and the app's build fails to resolve it until it does: `Markdown`, `AssistantReply`, `AnswerColumn` and `MessageComposer` need `react-markdown`, `remark-gfm`, `rehype-raw`, `rehype-sanitize`, `shiki`, `mermaid`, `katex`, `remark-math` and `rehype-katex`; `PlainMarkdown`, the same with no math or diagrams, needs them save `mermaid`, `katex`, `remark-math` and `rehype-katex`; `Code` and the parts that show code need `shiki`; `SchemaForm` and `schema/validate` need `ajv` and `ajv-formats`; `CodeEditor` needs CodeMirror (`@codemirror/*`, `@lezer/highlight`), `ajv` and `ajv-formats`; `ApiPlayground` needs both `shiki` and what `CodeEditor` needs; `DateField`, `DateTimeField`, `InlineEdit`, `table-editing`, `dashboard/TimeRange` and `primitives/calendar` need `react-day-picker`; the calendar views, `board/BoardCard` and `DueText` need `date-fns`; `primitives/carousel`, `primitives/input-otp`, `primitives/resizable`, `primitives/questionnaire` and `primitives/message-scroller` need `embla-carousel-react`, `input-otp`, `react-resizable-panels` and `@shadcn/react`; `hlsSource` needs `hls.js`. The README's table lists them. Each part loads its library on first use where it can (maplibre, ECharts and the chart kinds, ajv, the calendar, Shiki, KaTeX, Mermaid, rehype-raw and rehype-sanitize once a text sets `allowHtml`, and Base UI's menu once the page is drawn), so a page carries none of it until it draws the part; `loadMapEngine`, `loadSchemaChecks`, `loadMath` and `loadHtml` fetch one ahead.
+### Optional peer dependencies
 
-The app runs Tailwind CSS 4.1 or later itself. Each package's `styles.css` (the domain add-ons, `fhir`, `dhis2` and `tracking`, have none) is Tailwind source, not finished CSS, so it must be `@import`ed in the same stylesheet as the core's `styles.css`, after it; importing it from JavaScript produces nothing. A theme other than tidevann, the base theme, needs its file, `@winterop-com/sokkel-ui/themes/<name>.css`, imported too, and is set on `<html data-theme="<name>">` (`.dark` picks dark mode):
+A library that only some parts need is an optional peer dependency. The app installs it itself. Until it
+does, the build of the app cannot resolve the import. These parts need these libraries:
+
+- `Markdown`, `AssistantReply`, `AnswerColumn` and `MessageComposer`: `react-markdown`, `unified`,
+  `remark-parse`, `remark-gfm`, `rehype-raw`, `rehype-sanitize`, `shiki`, `mermaid`, `katex`,
+  `remark-math` and `rehype-katex`.
+- `PlainMarkdown`, which is the same with no math and no diagrams: the same libraries without `mermaid`,
+  `katex`, `remark-math` and `rehype-katex`.
+- `Code` and the parts that show code: `shiki`.
+- `SchemaForm` and `schema/validate`: `ajv` and `ajv-formats`.
+- `CodeEditor`: CodeMirror (`@codemirror/*` and `@lezer/highlight`), `ajv` and `ajv-formats`.
+- `ApiPlayground`: `shiki`, and the libraries that `CodeEditor` needs.
+- `DateField`, `DateTimeField`, `InlineEdit`, `table-editing`, `dashboard/TimeRange` and
+  `primitives/calendar`: `react-day-picker`.
+- The calendar views, `board/BoardCard` and `DueText`: `date-fns`.
+- `primitives/carousel`: `embla-carousel-react`.
+- `primitives/input-otp`: `input-otp`.
+- `primitives/resizable`: `react-resizable-panels`.
+- `primitives/questionnaire` and `primitives/message-scroller`: `@shadcn/react`.
+- `hlsSource`: `hls.js`.
+
+The table in the README lists them all.
+
+Where it can, a part loads its library on first use. Thus a page carries no such library until it draws
+the part:
+
+- maplibre, ECharts and the chart kinds, ajv, the calendar, Shiki, KaTeX and Mermaid load on first use.
+- `rehype-raw` and `rehype-sanitize` load when a text sets `allowHtml`.
+- The menu of Base UI loads after the page is drawn.
+- `loadMapEngine`, `loadSchemaChecks`, `loadMath` and `loadHtml` each fetch one library before its first
+  use.
+
+### Styles and themes
+
+The app runs Tailwind CSS 4.3.5 or later itself (the peer range is `^4.3.5`). The `styles.css` of each
+package is Tailwind source, not finished CSS. The domain add-ons (`fhir`, `dhis2` and `tracking`) have
+none.
+
+- Import the `styles.css` of an add-on with `@import`, after the `styles.css` of the core. Put both in
+  the same stylesheet. An import of it from JavaScript gives no CSS.
+- A theme other than tidevann, the base theme, needs its file too:
+  `@winterop-com/sokkel-ui/themes/<name>.css`.
+- Set the theme on `<html data-theme="<name>">`. `.dark` sets dark mode.
 
 ```css
 /* app.css, imported once from the entry */
@@ -38,20 +216,52 @@ The app runs Tailwind CSS 4.1 or later itself. Each package's `styles.css` (the 
 @import '@winterop-com/sokkel-ui/themes/paper.css';
 ```
 
-Every add-on's styles go the same way, after the core's: `@winterop-com/sokkel-ui-maps/styles.css`, `@winterop-com/sokkel-ui-graph/styles.css`, `@winterop-com/sokkel-ui-terminal/styles.css`, `@winterop-com/sokkel-ui-scene/styles.css`, `@winterop-com/sokkel-ui-media/styles.css` and `@winterop-com/sokkel-ui-presentation/styles.css`.
+Import the styles of every add-on in the same way, after those of the core:
 
-A Vite app that draws maps adds `mapsVite()` from `@winterop-com/sokkel-ui-maps/vite` to its plugins (`plugins: [react(), tailwindcss(), mapsVite()]`): the dev server's dependency prebundling cannot load the maps package's `?worker&url` import of maplibre's worker without it, and fails. The build needs nothing from it.
+- `@winterop-com/sokkel-ui-maps/styles.css`
+- `@winterop-com/sokkel-ui-graph/styles.css`
+- `@winterop-com/sokkel-ui-terminal/styles.css`
+- `@winterop-com/sokkel-ui-scene/styles.css`
+- `@winterop-com/sokkel-ui-media/styles.css`
+- `@winterop-com/sokkel-ui-presentation/styles.css`
 
-An app that offers every theme (a theme picker in its settings) imports them all at once instead, about 9 kB gzipped for all twelve, and `ThemePicker` then shows each one:
+If a Vite app draws maps, add `mapsVite()` from `@winterop-com/sokkel-ui-maps/vite` to its plugins:
+`plugins: [react(), tailwindcss(), mapsVite()]`. The maps package loads the worker of maplibre through a
+`?worker&url` import. Without the plugin, the dependency prebundling of the dev server cannot load this
+import, and the dev server fails. The build needs nothing from the plugin.
+
+If an app offers every theme, as with a theme picker in its settings, import them all at one time. They
+are about 18 kB gzipped for all sixteen. `ThemePicker` then shows each one:
 
 ```css
 @import '@winterop-com/sokkel-ui/styles.css';
 @import '@winterop-com/sokkel-ui/themes.css';
 ```
 
-The themes are tidevann (the base theme, in `styles.css`, worn with no `data-theme`), amber, paper, contrast, tokyo, vinyl, cassette, neon, ocean, indigo, terminal, steel, ember, phosphor, phosphor-bright and tray.
+The base theme is tidevann. It is in `styles.css` and needs no `data-theme`. The other themes are amber,
+paper, contrast, tokyo, vinyl, cassette, neon, ocean, indigo, terminal, steel, ember, phosphor,
+phosphor-bright, tray and darkroom.
 
-`styles.css` points Tailwind at every core module but the primitives no part draws, so the CSS carries classes of components the app never imports (45 kB gzipped for a forms page). An app that imports one of those primitives itself (every one `styles.css` names with `@source not`, such as `primitives/item`, `primitives/toggle-group` or `primitives/sidebar`; `primitives/toast` stays in) adds its list after `styles.css`: `@import '@winterop-com/sokkel-ui/sources/primitives/item.css';`. An app that wants only what it uses imports `styles-base.css` instead, then one line per module it imports, from any package: that module's list of sources, `sources/<module>.css` under the name the module is imported by. A list covers the module and every module it draws on, and an add-on's list brings the core lists it needs, so on this path it replaces the add-on's `styles.css` (the same forms page: 20 kB gzipped):
+### Only the classes that an app uses
+
+`styles.css` points Tailwind at every module of the core, except the primitives that no part draws. Thus
+the CSS has classes of components that the app never imports. It is about 49 kB gzipped for a forms
+page.
+
+`styles.css` names each primitive that no part draws with `@source not`, such as `primitives/item`,
+`primitives/toggle-group` or `primitives/sidebar`. `primitives/toast` stays in. If the app imports one
+of those primitives itself, add its list after `styles.css`: `@import
+'@winterop-com/sokkel-ui/sources/primitives/item.css';`.
+
+An app that wants only the classes that it uses does this:
+
+1. Import `styles-base.css` in place of `styles.css`.
+2. Add one line for each module that the app imports, from any package. The line imports the list of
+   sources of that module: `sources/<module>.css`, under the name by which the app imports the module.
+
+A list covers the module and every module that it draws on. The list of an add-on brings the lists of
+the core that it needs. Thus, in this procedure, it replaces the `styles.css` of the add-on. The same
+forms page is then about 25 kB gzipped:
 
 ```css
 /* app.css; the app imports Shell, TextField, primitives/button and the charts package's Chart */
@@ -63,9 +273,13 @@ The themes are tidevann (the base theme, in `styles.css`, worn with no `data-the
 @import '@winterop-com/sokkel-ui/themes/paper.css';
 ```
 
-A module the app starts importing needs its line too, or its classes are missing.
+When the app starts to import a module, add its line. Without the line, the classes of the module are
+missing. The Vite plugin of the core, `sokkelStyles()` from `@winterop-com/sokkel-ui/vite`, writes the
+same lines for the app (see the README).
 
-Components import by path, one module each:
+### Import paths
+
+Import each component by its path, one module for each path:
 
 ```ts
 import { DataTable } from '@winterop-com/sokkel-ui/DataTable'
@@ -73,105 +287,154 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Chart } from '@winterop-com/sokkel-ui-charts/Chart'
 ```
 
-Each package's `exports` map lists every path it offers and nothing else: a module it does not list is the library's own and cannot be imported. Every component exports the type of its props as `<Component>Props` from the same path (`import { DataTable, type DataTableProps } from '@winterop-com/sokkel-ui/DataTable'`).
+The `exports` map of each package lists every path that it offers and nothing else. A module that the
+map does not list is private to the library, and an app cannot import it. Every component exports the
+type of its props as `<Component>Props` from the same path: `import { DataTable, type DataTableProps }
+from '@winterop-com/sokkel-ui/DataTable'`.
 
 ## The frame every app has
 
-Every app stands in the same frame, so a person moving between apps finds everything in the same
-place. It has four parts, and an app has all four from its first screen:
+Every app has the same frame, so a person who moves between apps finds everything in the same place. The
+frame has four parts, and an app has all four from its first screen:
 
-- **`Shell` with a `Rail`** of the app's places down the left; `markHref` makes the rail's mark a
-  link home, and a collapsed rail expands from its mark or by pulling its edge. A place that is a
-  hierarchy to browse puts it in the rail itself with `body` (a `Tree` and its search, under an All
-  places row back to the places), keeping one left column. An editor's strip of presses that switch
-  a sidebar beside it (entries with `onSelect` and `active`: Pages, Search, Tags, beside Home) takes
-  `ribbon`, so the pressed one is the selection and no place is marked; leave it off for a rail of
-  places, where the place shown is the selection. That sidebar is a `SubNav` held with `open` and
-  `onOpenChange`, which its edge folds when dragged well past its narrowest, and its press reopens
-  at its last width. `TopBar` holds a
-  search field at its start (`search={<SearchField .../>}`, which `/` focuses) and the palette's
-  button at its end. A new `contentKey` on `Shell` mounts the page afresh, as after a reconnect.
-- **The command palette**, always there: `Shell`'s `palette` takes its groups and opens it on ⌘K
-  (Ctrl K off a Mac) and from `TopBar`'s button in the top right corner, which shows the key.
-  `placeCommands` makes its "Go to" group from the rail's groups (an entry's `keywords` found but
-  never drawn), and `appearanceCommands` its scheme, density and theme commands, from
-  `useAppearance` or from an app's own look (`{ scheme, onSchemeChange, theme, onThemeChange }`),
-  so an app's places and look come for free. `paletteFilter="terms"` wants every word typed to
-  match, a label starting with it first. A screen adds its own groups while it is mounted with
-  `useCommands(groups, deps)` from `hooks/use-commands`, placed by each group's `rank`; a command
-  with a `detail` or `artwork` is a two-line row. A second ⌘K closes it; `paletteOpen` with
-  `onPaletteOpenChange` holds it from outside, and `mayOpenPalette(over)`, asked first with the
-  layer on top, refuses it over the app's own full-screen views or lets it replace the app's own
-  search. `useShell()` from `Shell` gives a screen `openPalette` and `openShortcuts`.
-- **Keys, one registry**: a screen binds its keys with `useShortcuts(bindings, deps)` from
-  `hooks/use-shortcuts`, each `{ id, key, mod?, shift?, alt?, label?, group?, scope?, inFields?,
-  inDialogs?, run }`, the key named by the character it types (`event.key`), so it works on any
-  layout; quiet while typing in a field and while a dialog, a menu or the palette is open.
-  `Shell`'s `shortcuts` (the keys the app answers itself, or `[]`) makes it hold the shortcuts
-  dialog, opened on `?` and from the account menu, listing every bound key with a `label`;
-  `shortcutsOpen` with `onShortcutsOpenChange` holds it from outside, for a palette row. Never
-  add a `keydown` listener of the app's own for a shortcut. `useOverlay`, `useScrollMemory` and
-  `useReducedMotion` (all in `hooks/`) give the app's own overlays, lists and motion the same.
-- **An `AccountMenu`** in the rail's foot, always there, before the app has sign-in too: then it is
-  `local`, named for the local user or "Local", with a neutral avatar, settings and appearance, and
-  no sign-out (`onSignIn` offers Sign in there). The place is held, and the frame looks the same in
-  every app. `onAppearance` adds Appearance, which opens Settings at Appearance: the scheme is
-  chosen there and in the palette (`appearanceCommands`), never in the menu or the top bar, and
-  `extra` adds the app's own rows, each `{ id, label, icon, onSelect }`.
-- **A `StatusLine` as `Shell`'s `foot`**, the strip along the window's bottom edge: the connection
-  or the server's state, the active model or project, background work, the version. With it, the
-  `AccountMenu` sits in the bottom-left corner level with the strip, so the account and the status
-  read as one bar across the window. An app without a foot looks unfinished.
+- **`Shell` with a `Rail`** of the places of the app, down the left.
+    - `markHref` makes the mark of the rail a link home. A collapsed rail expands from its mark, or when
+      a person pulls its edge.
+    - If a place is a hierarchy to browse, put the hierarchy in the rail itself with `body`. That is a
+      `Tree` and its search, under an "All places" row that goes back to the places. Thus the app keeps
+      one left column.
+    - An editor can have a strip of presses that switch a sidebar beside it. Its entries have `onSelect`
+      and `active`: Pages, Search and Tags, beside Home. Give such a rail `ribbon`. The pressed entry is
+      then the selection, and no place is marked.
+    - Do not give `ribbon` to a rail of places. There, the shown place is the selection.
+    - That sidebar is a `SubNav`, held with `open` and `onOpenChange`. Its edge folds it when a person
+      drags the edge well past its narrowest width. A press on its entry opens it again at its last
+      width.
+    - `TopBar` holds a search field at its start (`search={<SearchField .../>}`), which `/` focuses. It
+      holds the button of the palette at its end.
+    - A new `contentKey` on `Shell` mounts the page again, as after a reconnect.
+- **The command palette**, which is always there.
+    - The `palette` of `Shell` takes its groups. The palette opens on ⌘K (Ctrl K off a Mac), and from
+      the button of `TopBar` in the top right corner, which shows the key. A second ⌘K closes it.
+    - `placeCommands` makes its "Go to" group from the groups of the rail. The search finds the
+      `keywords` of an entry, but they are never drawn.
+    - `appearanceCommands` makes its scheme, density and theme commands. It makes them from
+      `useAppearance`, or from a look that the app keeps itself (`{ scheme, onSchemeChange, theme,
+      onThemeChange }`). Thus an app gets commands for its places and its look with no extra work.
+    - `paletteFilter="terms"` needs every typed word to match. A label that starts with the typed text
+      comes first.
+    - A screen adds its own groups while it is mounted, with `useCommands(groups, deps)` from
+      `hooks/use-commands`. The `rank` of each group sets its place. A command with a `detail` or an
+      `artwork` is a row of two lines.
+    - `paletteOpen` with `onPaletteOpenChange` holds the palette from outside.
+    - `mayOpenPalette(over)` is asked first, with the layer on top. It can refuse the palette over the
+      full-screen views of the app. It can also let the palette replace the search of the app.
+    - `useShell()` from `Shell` gives a screen `openPalette` and `openShortcuts`.
+- **An `AccountMenu`** in the foot of the rail, which is always there, also before the app has sign-in.
+    - Without sign-in it is `local`. It then has the name of the local user or "Local", a neutral
+      avatar, settings and appearance, and no sign-out. `onSignIn` offers Sign in there.
+    - Thus its place is kept, and the frame looks the same in every app.
+    - `onAppearance` adds Appearance, which opens Settings at Appearance. A person chooses the scheme
+      there and in the palette (`appearanceCommands`), never in the menu or the top bar.
+    - `extra` adds the rows of the app, each `{ id, label, icon, onSelect }`.
+- **A `StatusLine` as the `foot` of `Shell`**, the strip along the bottom edge of the window.
+    - It shows the state of the connection or the server, the active model or project, background work
+      and the version.
+    - With it, the `AccountMenu` is in the bottom-left corner, level with the strip. Thus the account
+      and the status look like one bar across the window.
+    - An app without a foot looks unfinished.
 
-In a desktop shell (Electron or Tauri) with the native title bar hidden, give `Shell` (and `SignIn`
-or `AppBar`) `desktop`: the top strip becomes the window's drag region (`-webkit-app-region` for
-Electron), `trafficLights: true` on macOS leaves room for the window's buttons, and where the
-webview ignores `app-region` (Tauri on macOS) `onWindowDrag` and `onWindowZoom` call the app's own
-window API, such as `getCurrentWindow().startDragging()`. `isDesktopShell()` in `lib/desktop` says
-whether the page runs in one. The library never imports the shell.
+The keys of an app are in one registry:
 
-On a phone the rail opens as a drawer, always drawn expanded. Pass `Shell` the router's location as
-`route` (`route={location.pathname}`) so the drawer closes on any navigation, the palette's too;
-`drawerOpen` with `onDrawerOpenChange` holds it. A state of the whole app, such as a server not
-answering, goes in `Shell`'s `banner` as a `Banner`, between the top bar and the content. The shell
-pads the safe-area insets itself; a home-screen web app sets `viewport-fit=cover` in its viewport
-meta and adds no padding of its own.
+- A screen binds its keys with `useShortcuts(bindings, deps)` from `hooks/use-shortcuts`. Each binding
+  is `{ id, key, mod?, shift?, alt?, label?, group?, scope?, inFields?, inDialogs?, run }`.
+- The name of a key is the character that it types (`event.key`), so a binding works on any keyboard
+  layout.
+- A binding does nothing while a person types in a field, and while a dialog, a menu or the palette is
+  open.
+- Give `Shell` its `shortcuts`: the keys that the app answers itself, or `[]`. `Shell` then holds the
+  shortcuts dialog. The dialog opens on `?` and from the account menu, and lists every bound key that
+  has a `label`.
+- `shortcutsOpen` with `onShortcutsOpenChange` holds the dialog from outside, for a row of the palette.
+- Never add a `keydown` listener of the app for a shortcut.
+- `useOverlay`, `useScrollMemory` and `useReducedMotion` (all in `hooks/`) give the overlays, lists and
+  motion of the app the same behavior.
 
-The look is kept by `useAppearance`, called in the app's root: it reads the theme, scheme,
-density, corners, typeface and motion from `localStorage`, follows the system's scheme until one is
-chosen, and wears them on `<html>` (`data-theme`, `.dark`, `data-density`, `data-motion`, `--radius`
-and the typeface variables). `ThemePicker` takes its settings and setter, with the option lists
-`THEMES` (every theme in the tokens), `CORNERS` and `TYPEFACES` from `lib/appearance`. Every call
-follows the same kept look, so a settings page calls `useAppearance()` again with the same defaults.
+In a desktop shell (Electron or Tauri) with the native title bar hidden, give `Shell` its `desktop`.
+Give it to `SignIn` or `AppBar` too.
+
+- The top strip becomes the drag region of the window (`-webkit-app-region` for Electron).
+- On macOS, `trafficLights: true` leaves room for the buttons of the window.
+- Some webviews ignore `app-region` (Tauri on macOS). There, `onWindowDrag` and `onWindowZoom` call the
+  window API of the app, such as `getCurrentWindow().startDragging()`.
+- `isDesktopShell()` in `lib/desktop` tells you if the page runs in a desktop shell.
+- The library never imports the shell.
+
+On a phone, the rail opens as a drawer, and is always drawn expanded. Give `Shell` the location of the
+router as `route` (`route={location.pathname}`). The drawer then closes on each navigation, also on one
+from the palette. `drawerOpen` with `onDrawerOpenChange` holds the drawer from outside.
+
+A state of the whole app, such as a server that does not answer, goes in the `banner` of `Shell` as a
+`Banner`. It is between the top bar and the content.
+
+The shell pads the safe-area insets itself. A home-screen web app sets `viewport-fit=cover` in its
+viewport meta, and adds no padding of its own.
+
+`useAppearance` keeps the look. Call it in the root of the app:
+
+- It reads the theme, scheme, density, text size, corners, typeface and motion from `localStorage`.
+- It follows the scheme of the system until the person chooses one.
+- It sets them on `<html>` (`data-theme`, `.dark`, `data-density`, `data-text-size`, `data-motion`,
+  `--radius` and the typeface variables).
+
+`ThemePicker` takes the settings and the setter of `useAppearance`. It also takes the option lists
+`THEMES` (every theme in the tokens), `CORNERS` and `TYPEFACES` from `lib/appearance`.
+`useThemeSettings` takes the same props, and returns the choices as the rows of a settings section.
+Every call follows the same kept look, so a settings page calls `useAppearance()` again with the same
+defaults.
 
 ```tsx
 import { AccountMenu } from '@winterop-com/sokkel-ui/AccountMenu'
 import { useAppearance } from '@winterop-com/sokkel-ui/hooks/use-appearance'
+import { navigate, useHashRoute } from '@winterop-com/sokkel-ui/hooks/use-hash-route'
+import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { CORNERS, THEMES, TYPEFACES } from '@winterop-com/sokkel-ui/lib/appearance'
 import { appearanceCommands, placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
+import { SettingsDialog, type SettingsGroup } from '@winterop-com/sokkel-ui/SettingsDialog'
 import { Shell } from '@winterop-com/sokkel-ui/Shell'
 import { StatusItem, StatusLine } from '@winterop-com/sokkel-ui/StatusLine'
-import { ThemePicker } from '@winterop-com/sokkel-ui/ThemePicker'
+import { useThemeSettings } from '@winterop-com/sokkel-ui/ThemePicker'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
+import { Palette, Play, Settings } from 'lucide-react'
+import { useState } from 'react'
 
 const PLACES: RailGroup[] = [
-    { id: 'work', entries: [{ id: 'runs', label: 'Runs', icon: Play, href: '/runs' }] },
-    { id: 'system', title: 'System', entries: [{ id: 'settings', label: 'Settings', icon: Settings, href: '/settings' }] },
+    { id: 'work', entries: [{ id: 'runs', label: 'Runs', icon: Play, href: '#/runs' }] },
+    { id: 'system', title: 'System', entries: [{ id: 'settings', label: 'Settings', icon: Settings, href: '#/settings' }] },
 ]
 
 export function App() {
     const { settings, setSettings } = useAppearance()
-    const navigate = useNavigate()
+    // Settings are a dialog on `#/settings`, over the page from which the person opened them.
+    const overlay = useOverlayRoute(useHashRoute().path, 'settings')
     return (
         <Shell
-            palette={[...placeCommands(PLACES, navigate), ...appearanceCommands(settings, setSettings)]}
+            route={overlay.route.join('/')}
+            palette={[...placeCommands(PLACES, (href) => navigate(href.slice(1))), ...appearanceCommands(settings, setSettings)]}
             rail={
                 <Rail
                     mark={<Mark />}
                     name="Tidevann"
                     groups={PLACES}
-                    foot={<AccountMenu name="Local" local onSettings={() => navigate('/settings')} onAppearance={() => navigate('/settings')} />}
+                    foot={
+                        <AccountMenu
+                            name="Local"
+                            local
+                            onSettings={() => navigate('/settings')}
+                            onAppearance={() => navigate('/settings/appearance')}
+                        />
+                    }
                 />
             }
             top={<TopBar trail={[{ label: 'Runs' }]} />}
@@ -182,26 +445,60 @@ export function App() {
                 </StatusLine>
             }
         >
-            <Routes />
+            <Pages route={overlay.route} />
+            {overlay.open && <AppSettings onClose={overlay.close} />}
         </Shell>
     )
 }
 
-/** The settings page: the same kept look, in the picker. */
-function Appearance() {
+/** Settings, over the page. Its Appearance section has the same kept look, one row for each choice. */
+function AppSettings({ onClose }: { onClose: () => void }) {
     const { settings, setSettings } = useAppearance()
-    return <ThemePicker value={settings} onValueChange={setSettings} themes={THEMES} corners={CORNERS} typefaces={TYPEFACES} system />
+    const [search, setSearch] = useState('')
+    const rows = useThemeSettings({
+        value: settings,
+        onValueChange: setSettings,
+        themes: THEMES,
+        corners: CORNERS,
+        typefaces: TYPEFACES,
+        system: true,
+    })
+    const groups: SettingsGroup[] = [{ id: 'app', sections: [{ id: 'appearance', label: 'Appearance', icon: Palette, settings: rows }] }]
+    return (
+        <SettingsDialog
+            open
+            onOpenChange={(open) => !open && onClose()}
+            groups={groups}
+            active="appearance"
+            onActiveChange={() => {}}
+            search={search}
+            onSearchChange={setSearch}
+        />
+    )
 }
 ```
 
-An app with only a light and dark switch needs no more than `useScheme()`, which answers
-`{ scheme, resolved, setScheme }` (light, dark or system, kept and worn as `.dark`), or
-`SchemeToggle`, the light and dark switch wired to it. `useAppearance(defaults)` takes the look an app starts
-in until the person chooses, such as `{ theme: 'paper' }`; give `SchemeToggle` the same scheme as its
-`fallback`.
+The example keeps three rules of the frame:
 
-So the page never shows the wrong scheme while it loads, `appearanceScript()` writes the kept look
-on `<html>` before the page draws. A Vite app puts it at the top of `<head>`:
+- Settings are a `SettingsDialog` over the page, on `#/settings` through `useOverlayRoute`. They are
+  never a routed page.
+- Settings have a visible entry in the last group of the rail. `placeCommands` also lists it in the
+  palette.
+- A person chooses light and dark only in Settings and in the palette. Never put a scheme toggle in the
+  top bar or in the account menu.
+
+`useHashRoute` is the route of an app that has no router. An app with a client router gives
+`useOverlayRoute` the parts of its route, and its own `back` and `replace`. `Mark` and `Pages` are the
+mark of the app and its pages.
+
+An app with only a light and dark switch needs only `useScheme()`. It returns `{ scheme, resolved,
+setScheme }`: light, dark or system, kept and set as `.dark`. The app can also use `SchemeToggle`, the
+light and dark switch connected to it. Put the switch in the settings of the app, not in the top bar.
+`useAppearance(defaults)` takes the look in which an app starts until the person chooses, such as `{
+theme: 'paper' }`. Give `SchemeToggle` the same scheme as its `fallback`.
+
+`appearanceScript()` writes the kept look on `<html>` before the page draws. Thus the page never shows
+the wrong scheme while it loads. A Vite app puts the script at the top of `<head>`:
 
 ```ts
 // vite.config.ts
@@ -215,21 +512,27 @@ const appearance = {
 ```
 
 An app rendered on a server puts `<script dangerouslySetInnerHTML={{ __html: appearanceScript() }} />`
-first in its `<head>`. Given the same defaults as `useAppearance`, it starts in the same look.
+first in its `<head>`. Give it the same defaults as `useAppearance`, and it starts in the same look.
 
 ## Docs
 
 - [Component index](https://github.com/winterop-com/sokkel-ui/blob/main/docs/components.md): every exported component by package and area, with its import path, what it is and a story that shows it
-- [Registry](https://winterop-com.github.io/sokkel-ui/r/registry.json): the same parts and the hooks in the shadcn registry schema, one item each at `https://winterop-com.github.io/sokkel-ui/r/<name>.json` (`data-table`, `primitives-button`, `chart`, `use-copy`); an item names the packages at the current version as its `dependencies` and the path to import it by in `meta.import`, and carries no files, so nothing is copied
+- [Registry](https://winterop-com.github.io/sokkel-ui/r/registry.json): the same parts and the hooks in the shadcn registry schema. Each has one item at `https://winterop-com.github.io/sokkel-ui/r/<name>.json` (`data-table`, `primitives-button`, `chart`, `use-copy`). An item names the packages at the current version as its `dependencies`, and its import path in `meta.import`. It has no files, so nothing is copied.
 - [README](https://github.com/winterop-com/sokkel-ui/blob/main/README.md): what is in the library, install, styles, themes and optional peer dependencies
-- [Charts](https://github.com/winterop-com/sokkel-ui/blob/main/docs/charts.md): how charts are drawn from rows, the kinds and the fields they read
+- [Charts](https://github.com/winterop-com/sokkel-ui/blob/main/docs/charts.md): how the library draws charts from rows, the kinds, and the fields that each kind reads
 - [Plan](https://github.com/winterop-com/sokkel-ui/blob/main/docs/plan.md): what the library holds and why
 - [Storybook](https://winterop-com.github.io/sokkel-ui/): every component and composition, live
 
 ## Rules for an app
 
-- Install the packages and never copy from them: no vendored component, no copied source, no local fork of a part.
-- Check the component index before building any UI part. A part that exists is used as it is.
-- A part an app needs to differ becomes an option in the library, never a local edit or a wrapper that patches it in the app.
-- Complex parts belong in the library. Before building a complex custom component, ask whether it belongs in sokkel-ui instead. If it is a reusable part, not one screen's glue, it is added to the library as a component or an option on one, and the app uses that.
-- Report what is missing. A missing feature, a missing option or a bug found while building an app is reported directly to sokkel-ui as an issue at https://github.com/winterop-com/sokkel-ui/issues. The library serves only its own apps, so the owner can add it quickly. Never work around it locally in the app.
+- Install the packages and never copy from them. Have no vendored component, no copied source and no
+  local fork of a part.
+- Look in the component index before you build a UI part. If a part exists, use it as it is.
+- If an app needs a part to be different, add an option to the library. Never edit the part locally, and
+  never wrap it in the app to change it.
+- Complex parts belong in the library. Before you build a complex custom component, ask if it belongs in
+  sokkel-ui. If it is reusable, and not only the glue of one screen, add it to the library. Make it a
+  component, or an option on one. The app then uses that.
+- Report what is missing. If you find a missing feature, a missing option or a bug, open an issue at
+  https://github.com/winterop-com/sokkel-ui/issues. The library serves only its own apps, so the owner
+  can add it quickly. Never work around it in the app.

@@ -513,6 +513,22 @@ describe('the optional peers', () => {
     })
 })
 
+describe('the theme lists', () => {
+    // README.md and llms.txt each name the themes in one sentence. A theme that is new in the tokens must be in both.
+    const BASE = 'tidevann'
+    const tokens = JSON.parse(text(join(ROOT, 'packages/core/tokens/tokens.json'))) as { themes: Record<string, unknown> }
+    const others = Object.keys(tokens.themes).filter((name) => name !== BASE)
+
+    for (const doc of ['README.md', 'llms.txt']) {
+        it(`of ${doc} name every theme of tokens.json, in its order`, () => {
+            const sentence = /The other themes are ([^.]+)\./.exec(text(join(ROOT, doc)).replace(/\s+/g, ' '))
+            expect(sentence, `${doc} has no sentence "The other themes are ..."`).not.toBeNull()
+            const named = (sentence?.[1] ?? '').split(/,| and /).map((name) => name.trim())
+            expect(named).toEqual(others)
+        })
+    }
+})
+
 describe("'use client'", () => {
     /** The packages' modules, tests and stories left out. */
     const MODULES = Object.values(SOURCES)
