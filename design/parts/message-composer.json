@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "50f5be4",
-            "note": "The toolbar fitting its groups with More, the code block's languages, Write and Preview, also send, Send with its schedule, and an emoji picker at the caret; attach, files held as a row each, and Send with files alone; the mention list as parts/composer's (c16, 9), mention putting an @ in and opening it. The preview: the draft through sokkel-tui's markdown view at the message scale, the people the composer can mention drawn as mentions, in the text's place at least as tall as the text and 21 rows (384 px) at most, scrolling by its keys and the wheel, its links and copies stops after the text's place; nothing typed while previewing, the emoji picker and the composer's own mention shut with the formats; nothingToPreview for an empty draft. Not drawn, as the cells note says: the over state, and no mark or picture for a held file."
+            "note": "The toolbar fits its groups with More. It has the code block's languages, Write and Preview, also send, Send with its schedule, and an emoji picker at the caret. It has attach, the waiting files as a row each, and Send with only files. The mention list is as parts/composer's (c16, 9), and mention puts an @ in and opens it. The preview is the draft through sokkel-tui's markdown view at the message scale. The people that the composer can mention are drawn as mentions. It is in the text's place, at least as tall as the text and 21 rows (384 px) at most. Its keys and the wheel scroll it. Its links and copies are stops after the text's place. While previewing, nothing can be typed, and the emoji picker and the composer's own mention are disabled with the formats. An empty draft shows nothingToPreview. As the cells note says, the over state is not drawn, and a waiting file has no mark or picture."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Where a message to people is written, as at the foot of a team chat's channel: a box on the field's ground, rounded by radius-composer, with the formatting toolbar on top (its groups as its width has room for, the rest behind More, and Write and Preview at its end), the text that grows with what is typed, and a row under it with add, the text style toggle, emoji and mention at the start, then the app's actions, and a round Send at the end with an optional schedule menu. Enter sends and Shift+Enter breaks the line; on a touch screen Enter breaks the line and only Send sends. A toolbar button wraps the selection in markdown; the code block button puts it in a fence named for the language chosen. Preview draws the message as a sent one is.",
+    "summary": "Where a person writes a message to people, as at the foot of a team chat's channel: a box on the field's ground, rounded by radius-composer. The formatting toolbar is on top. It shows the groups that its width has room for, with the rest behind More, and Write and Preview at its end. Then there is the text, which grows with what is typed. The row under it has add, the text style toggle, emoji and mention at the start, then the app's actions. At its end is a round Send with an optional schedule menu. Enter sends and Shift+Enter breaks the line. On a touch screen, Enter breaks the line and only Send sends. A toolbar button wraps the selection in markdown. The code block button puts it in a fence named for the chosen language. Preview draws the message as a sent one is drawn.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/MessageComposer.tsx",
@@ -38,23 +38,23 @@
         ]
     },
     "anatomy": {
-        "box": "The composer: a 1px border-strong edge on the field's ground, rounded by radius-composer, its text the body role; while anything in it has focus its edge is ring.",
-        "toolbarRow": "With the formatting shown: the toolbar and Write and Preview in a row at the top, 6 in and 4 down, 8 apart.",
-        "toolbar": "A toolbar named words.formatting: the groups (bold, italic, underline, strikethrough; link, numbered and bulleted lists; code and code block), 2 apart and padded 2, a 16 rule between groups. Those its width has no room for go behind words.moreFormatting at its end, a menu of the same groups, the code block's languages in a submenu.",
-        "groupRule": "A rule 1 wide and 16 tall between two groups, 4 either side.",
-        "action": "A button of the toolbar or the row: a 28 round icon button, its icon 16 in muted-foreground, named and titled by its words. Pressed (the text style toggle while the toolbar shows, Preview while previewing) its icon is foreground; while its menu is open it is washed hover.",
+        "box": "The composer: a 1px border-strong edge on the field's ground, rounded by radius-composer, with its text in the body role. While anything in it has the focus, its edge is ring.",
+        "toolbarRow": "While the formatting shows: the toolbar and Write and Preview in a row at the top, 6 in and 4 down, 8 apart.",
+        "toolbar": "A toolbar named words.formatting. Its groups are bold, italic, underline, strikethrough; link, numbered and bulleted lists; code and code block. They are 2 apart and padded 2, with a 16 rule between groups. Those that do not fit are behind words.moreFormatting at its end. This is a menu of the same groups, with the code block's languages in a submenu.",
+        "groupRule": "A rule 1 wide and 16 tall between two groups, with 4 on each side.",
+        "action": "A button of the toolbar or the row: a 28 round icon button with a 16 icon in muted-foreground. Its words are its name and its title. When it is pressed (the text style toggle while the toolbar shows, Preview while previewing), its icon is foreground. While its menu is open, it is on hover.",
         "codeMenu": "The code block's menu (parts/dropdown-menu), over the button and 208 wide: words.codeLanguage, words.plainText, then each language with its fence name in the code face at the row's end.",
-        "mode": "With preview: Write and Preview as a segmented choice named words.mode at the toolbar's end, from previewFrom wide; narrower, one Preview action that stays pressed while previewing.",
-        "text": "The text, with no frame of its own, at least 40 tall, 12 across and 8 down on a 24 line, growing to textMaxHeight; words.placeholder in muted-foreground while empty. Hidden, keeping its height, while previewing.",
-        "preview": "While previewing: the message drawn by the library's markdown as a sent message is, in the text's place, at least as tall as the text was, scrolling past previewMaxHeight; words.nothingToPreview in muted-foreground for a draft with no text.",
-        "alsoSend": "With alsoSendTo: a checkbox and words.alsoSend with the channel's name and mark, 12 in, in muted-foreground at the help role, the name in foreground at 450.",
+        "mode": "With preview: Write and Preview as a segmented choice named words.mode at the toolbar's end, from previewFrom wide. Narrower, it is one Preview action that stays pressed while previewing.",
+        "text": "The text, with no frame of its own, at least 40 tall, 12 across and 8 down on a 24 line. It grows to textMaxHeight. While it is empty, it shows words.placeholder in muted-foreground. During a preview it is hidden and keeps its height.",
+        "preview": "While previewing: the message, drawn by the library's markdown as a sent message is drawn, in the text's place. It is at least as tall as the text was, and scrolls past previewMaxHeight. A draft with no text shows words.nothingToPreview in muted-foreground.",
+        "alsoSend": "With alsoSendTo: a checkbox and words.alsoSend with the channel's name and mark, 12 in. It is in muted-foreground at the help role, with the name in foreground at 450.",
         "row": "The row under the text, 8 in and 6 under, 2 apart: add, the text style toggle, emoji, mention, the app's actions, More, then Send at the end.",
-        "add": "words.attach, with onAttach or attach: a 28 round button on secondary with a plus 16 in muted-foreground, 2 before the next. With attach it opens the platform's file picker (several files, of the kinds attach.accept names).",
-        "attachments": "With attach, the files held to send, between the text (and the suggestions) and alsoSend: an attachment list (sokkel-ui's AttachmentList) at its xs size, 12 in and 8 above the next, each file a picture's thumbnail or a file's mark, its name, its type from its name's end and its size (PNG, 24 KB), and a remove button. Files picked, pasted with no text of their own, or dropped on the composer join them.",
-        "emoji": "words.emoji: an action that opens the emoji picker (parts/emoji-picker) over the composer, its pick going in at the caret; or, with onEmoji, the app's own.",
-        "mention": "words.mention: an action that puts an @ in at the caret and opens the suggestions (with mentions), or the app's own (onMention).",
-        "send": "words.send: a 28 round button with a send arrow 16; with something written, or files held, on primary in primary-foreground, empty in muted-foreground with no ground and shut. With a schedule it is the left of a pair, its start round.",
-        "chevron": "With schedule or onSendLater: words.sendLater, a chevron 14 beside Send, its end round, ruled from Send in primary-foreground at 25 percent; it opens the times (words.sendLater over them, each with its detail at the row's end) and words.customTime last, or calls onSendLater at once with no schedule.",
+        "add": "words.attach, with onAttach or attach: a 28 round button on secondary with a plus 16 in muted-foreground, 2 before the next. With attach, it opens the platform's file picker (more than one file, of the kinds that attach.accept names).",
+        "attachments": "With attach, the files that wait to be sent, between the text (and the suggestions) and alsoSend. An attachment list (sokkel-ui's AttachmentList) draws them at its xs size, 12 in and 8 above the next. Each file has a picture's thumbnail or a file's mark, its name, its type from its name's end and its size (PNG, 24 KB), and a remove button. Files that are picked, pasted with no text of their own, or dropped on the composer join them.",
+        "emoji": "words.emoji: an action that opens the emoji picker (parts/emoji-picker) over the composer. The picked emoji goes in at the caret. With onEmoji, the action is the app's own.",
+        "mention": "words.mention: an action that puts an @ in at the caret and opens the suggestions (with mentions). With onMention, the action is the app's own.",
+        "send": "words.send: a 28 round button with a send arrow 16. When there is text or a waiting file, it is on primary in primary-foreground. When empty, it is in muted-foreground with no ground, and disabled. With a schedule, it is the left of a pair, and only its start is round.",
+        "chevron": "With schedule or onSendLater: words.sendLater, a chevron 14 beside Send. Its end is round, and a rule in primary-foreground at 25 percent is between it and Send. It opens the times, with words.sendLater over them, each time's detail at the row's end, and words.customTime last. With no schedule, it calls onSendLater immediately.",
         "mentionList": "With mentions: the people suggested at the caret, as parts/composer's suggestion list draws them."
     },
     "standsOn": {"default": "field", "box": "background"},
@@ -62,41 +62,41 @@
         "value": {"type": "text", "does": "The text; onValueChange hears every change."},
         "onSend": {
             "type": "callback",
-            "does": "Hears Enter or Send while the text holds something or files are held, with the files held (none without attach); the files are let go, and a preview goes back to Write."
+            "does": "Called on Enter or Send while there is text or a waiting file. It gets the waiting files (none without attach). The composer then releases the files, and a preview goes back to Write."
         },
         "onAttach": {
             "type": "callback",
-            "does": "Offers add, which the app answers itself; attach picks files instead."
+            "does": "Shows add, and the app does the action itself. attach picks files instead."
         },
         "attach": {
             "type": "node",
-            "does": "Offers add, which opens the file picker and holds the files picked, pasted or dropped until they are sent: true, or { accept }.",
+            "does": "Shows add, which opens the file picker. The composer keeps the files that are picked, pasted or dropped until they are sent. It is true, or { accept }.",
             "sokkel-ui": "MessageComposerAttach"
         },
         "files": {
             "type": "rows",
-            "does": "The files held, when the app holds them, such as a draft kept per conversation; onFilesChange hears them change."
+            "does": "The waiting files, when the app keeps them, such as a draft kept for each conversation. onFilesChange is called when they change."
         },
         "emojiPicker": {
             "type": "node",
-            "does": "Offers the emoji button with the picker: true, or the picker's options."
+            "does": "Shows the emoji button with the picker: true, or the picker's options."
         },
-        "onEmoji": {"type": "callback", "does": "Offers the emoji button, which the app answers itself."},
+        "onEmoji": {"type": "callback", "does": "Shows the emoji button, and the app does the action itself."},
         "mentions": {
             "type": "node",
-            "does": "Suggests people at the caret as an @ is typed or the mention button is pressed."
+            "does": "Suggests people at the caret when the user types an @ or presses the mention button."
         },
-        "onMention": {"type": "callback", "does": "Offers the mention button, which the app answers itself."},
+        "onMention": {"type": "callback", "does": "Shows the mention button, and the app does the action itself."},
         "actions": {"type": "node", "does": "More buttons after mention, such as MessageComposerAction."},
         "onMore": {"type": "callback", "does": "Offers More after the actions."},
         "schedule": {
             "type": "rows",
-            "does": "The times the send menu offers: { id, label, detail? }; onSchedule hears the one chosen."
+            "does": "The times that the send menu offers: { id, label, detail? }. onSchedule is called with the one chosen."
         },
-        "onSendLater": {"type": "callback", "does": "Offers the chevron; with schedule, the menu's last entry."},
+        "onSendLater": {"type": "callback", "does": "Shows the chevron. With schedule, it is the menu's last entry."},
         "alsoSendTo": {
             "type": "node",
-            "does": "Where a thread reply can be sent as well; alsoSend and onAlsoSendChange hold the checkbox."
+            "does": "Where a thread reply can also be sent. alsoSend and onAlsoSendChange control the checkbox."
         },
         "defaultFormatting": {"type": "boolean", "default": true, "does": "Whether the toolbar starts shown."},
         "preview": {"type": "boolean", "default": true, "does": "Offers Write and Preview."},
@@ -104,22 +104,22 @@
         "mode": {
             "values": ["write", "preview"],
             "default": "write",
-            "does": "The mode shown, when the app holds it (mode, defaultMode, onModeChange).",
+            "does": "The mode shown, when the app keeps it (mode, defaultMode, onModeChange).",
             "sokkel-ui": "MessageComposerMode"
         },
         "format": {
             "values": ["bold", "italic", "underline", "strike", "link", "ordered", "bullets", "code", "codeBlock"],
-            "does": "The formats the toolbar offers, in order, each wrapping the selection in its markdown (** **, _ _, __ __, ~~ ~~, [ ](https://), 1. , - , ` `) or, for the code block, a fence.",
+            "does": "The formats that the toolbar offers, in order. Each wraps the selection in its markdown (** **, _ _, __ __, ~~ ~~, [ ](https://), 1. , - , ` `) or, for the code block, in a fence.",
             "sokkel-ui": "MessageFormat"
         },
         "codeLanguages": {
             "type": "rows",
-            "does": "The languages the code block menu lists after Plain text: { id, label }; the highlighter's and mermaid by default."
+            "does": "The languages that the code block menu lists after Plain text: { id, label }. By default, they are the highlighter's and mermaid."
         },
         "disabled": {
             "type": "boolean",
             "default": false,
-            "does": "Shuts the text and the controls; the box at 60 percent."
+            "does": "Disables the text and the controls. The box is at 60 percent."
         }
     },
     "sizes": {
@@ -135,66 +135,69 @@
         "send": {
             "height": 28,
             "width": 28,
-            "note": "With a schedule its width is its icon's and 8 at its start, 6 at its end."
+            "note": "With a schedule, its width is its icon's plus 8 at its start and 6 at its end."
         },
         "chevron": {"height": 28}
     },
     "layout": {
         "groupGap": {
             "value": 2,
-            "note": "Between the toolbar's groups, which it fits by measuring them against its width, More taking its own room."
+            "note": "Between the toolbar's groups. The toolbar measures the groups against its width to fit them, and More takes its own room."
         },
         "textMaxHeight": {"value": 240, "note": "The text grows to this, then scrolls."},
         "previewMaxHeight": {"value": 384, "note": "The preview scrolls past this."},
         "previewFrom": {
             "value": 448,
-            "note": "The composer's own width from which Write and Preview are a segmented choice; narrower, one Preview action."
+            "note": "From this width of the composer itself, Write and Preview are a segmented choice. Narrower, they are one Preview action."
         }
     },
     "states": {
-        "rest": {"means": "Empty, the toolbar shown: the placeholder, Send shut and faint."},
+        "rest": {"means": "Empty, with the toolbar shown: the placeholder. Send is disabled, in muted-foreground."},
         "within": {
-            "means": "Anything in the composer has focus, by any means: the box's edge ring.",
+            "means": "Anything in the composer has the focus, by any means: the box's edge is ring.",
             "on": "any",
             "reached": "focus inside the box"
         },
         "hover": {
-            "means": "The pointer over an action: washed hover, its icon foreground; over add, its icon foreground; over Send or the chevron with something written, primary at 90 percent.",
+            "means": "The pointer is over an action: it is on hover, with its icon in foreground. Over add, its icon is foreground. Over Send or the chevron, when there is text, it is primary-hover.",
             "reached": "the pointer"
         },
         "focus": {
-            "means": "Keyboard focus on an action, add, Send or the chevron: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside it, since the toolbar clips what overflows it and Send and its chevron stand edge to edge.",
+            "means": "Keyboard focus is on an action, add, Send or the chevron: the focus outline in ring, focus-ring-width wide, focus-ring-offset inside it. The outline is inside because the toolbar clips what overflows it, and Send and its chevron are edge to edge.",
             "on": "keyboard",
             "reached": "Tab"
         },
         "pressed": {
-            "means": "The text style toggle while the toolbar shows, Preview while previewing: the icon foreground.",
+            "means": "The text style toggle while the toolbar shows, Preview while previewing: the icon is foreground.",
             "reached": "the toolbar shown, or previewing"
         },
         "open": {
-            "means": "An action whose menu is open: washed hover, its icon foreground.",
+            "means": "An action whose menu is open: it is on hover, with its icon in foreground.",
             "reached": "the code block or More menu, or the emoji picker, open"
         },
         "disabled": {
-            "means": "An action that cannot act now (a format while previewing, every control while disabled): disabled-opacity, not pressed.",
+            "means": "An action that cannot act now (a format while previewing, every control while disabled): disabled-opacity, no presses.",
             "reached": "previewing, or disabled",
             "effect": {"piece": "action", "opacity": "disabled-opacity"}
         },
         "empty": {
-            "means": "Nothing written and no files held: Send and the chevron shut, faint, with no ground; Enter does nothing.",
+            "means": "There is no text and no file: Send and the chevron are disabled, in muted-foreground, with no ground. Enter does nothing.",
             "reached": "a text with nothing but spaces, and no files"
         },
         "over": {
-            "means": "Files dragged over the composer from the platform, with attach: its edge ring and its ground washed primary at 5 percent; a drop holds them.",
+            "means": "Files are dragged over the composer from the platform, with attach: its edge is ring, on primary at 5 percent. When the files are dropped, they wait to be sent.",
             "reached": "a drag of files over the box"
         },
-        "previewing": {"means": "The preview in the text's place; the formats shut.", "reached": "Preview"},
+        "previewing": {
+            "means": "The preview is in the text's place, and the formats are disabled.",
+            "reached": "Preview"
+        },
         "narrow": {
-            "means": "Narrower than previewFrom: one Preview action; groups the toolbar has no room for go behind More.",
+            "means": "Narrower than previewFrom: one Preview action. The groups that the toolbar has no room for are behind More.",
             "reached": "a narrow composer"
         },
         "touch": {
-            "means": "A touch screen with no hover: Enter breaks the line, only Send sends.",
+            "means": "A touch screen with no hover: Enter breaks the line, and only Send sends.",
             "reached": "a coarse pointer with no hover, read once"
         }
     },
@@ -229,7 +232,7 @@
             "rest": {
                 "ground": "primary",
                 "ink": "primary-foreground",
-                "note": "Round; with a schedule, its start only."
+                "note": "Round. With a schedule, only its start is round."
             },
             "hover": {"ground": "primary-hover"},
             "empty": {"ground": "none", "ink": "muted-foreground"},
@@ -242,7 +245,7 @@
                 "ground": "primary",
                 "ink": "primary-foreground",
                 "edge": "primary-foreground/25",
-                "note": "A rule at its start only; its end round."
+                "note": "A rule only at its start. Its end is round."
             },
             "hover": {"ground": "primary-hover"},
             "empty": {"ground": "none", "edge": "none", "ink": "muted-foreground"},
@@ -254,30 +257,30 @@
     "keyboard": [
         {
             "keys": ["Enter"],
-            "does": "Sends, when the text holds something; otherwise does nothing. Not while an input method composes.",
+            "does": "Sends when the text is not empty. If it is empty, Enter does nothing. It does not send while an input method composes.",
             "when": "the text has focus, no suggestion list is open, and the screen is not a touch screen"
         },
         {"keys": ["Shift+Enter"], "does": "Breaks the line.", "when": "the text has focus"},
         {"keys": ["Enter"], "does": "Breaks the line; only Send sends.", "when": "the text has focus on a touch screen"},
         {
             "keys": ["ArrowDown", "ArrowUp"],
-            "does": "Moves through the people suggested; it stops at the first and the last.",
+            "does": "Moves through the people suggested, and stops at the first and the last.",
             "when": "the suggestion list is open"
         },
         {
             "keys": ["Home", "End"],
-            "does": "Reaches the first and the last person suggested, as every list of choices does; the caret stays where it is.",
+            "does": "Goes to the first and the last person suggested, as in every list of choices. The caret does not move.",
             "when": "the suggestion list is open"
         },
         {
             "keys": ["Enter", "Tab"],
-            "does": "Puts the person chosen in as @handle; Enter does not send. While the app's search answers, it waits.",
+            "does": "Puts the chosen person in as @handle. Enter does not send. While the app's search has not answered, it waits.",
             "when": "the suggestion list is open"
         },
         {"keys": ["Escape"], "does": "Closes the suggestions, until the next @.", "when": "the suggestion list is open"},
         {
             "keys": ["Enter", "Space"],
-            "does": "Presses the action: wraps the selection, opens its menu or the emoji picker.",
+            "does": "Presses the action: it wraps the selection, or opens its menu or the emoji picker.",
             "when": "an action has focus"
         }
     ],
@@ -348,20 +351,20 @@
         "schedule": "Each time's label and detail.",
         "alsoSendTo": "The channel's name and mark.",
         "codeLanguages": "Each language's label and fence name.",
-        "preview": "The preview's markdown says the library's markdown words, passed through words.markdown."
+        "preview": "The preview's markdown uses the library's markdown words, given through words.markdown."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The toolbar fits its groups by measuring a hidden row of empty buttons of the same sizes against its width (fitCount), again as it resizes.",
+            "To fit its groups, the toolbar measures a hidden row of empty buttons of the same sizes against its width (fitCount). It measures again when it changes size.",
             "Write and Preview switch by a container query on the composer (@md, 448).",
             "Whether the screen is a touch screen is read once, from (pointer: coarse) and (hover: none).",
-            "The menus and the emoji picker's popover are Base UI's; a menu closed after a choice puts focus back in the text, otherwise on its button after a keyboard close.",
-            "The text's selection is kept across Preview and restored on Write; an emoji goes in where the selection was when the picker opened."
+            "The menus and the emoji picker's popover are Base UI's. When a menu closes after a choice, the text gets the focus. When the keyboard closes it without a choice, its button gets the focus.",
+            "The text's selection is kept during Preview and restored on Write. An emoji goes in where the selection was when the picker opened."
         ],
-        "sokkel-gpui": ["A formula and a diagram in the preview are drawn as their source."]
+        "sokkel-gpui": ["A diagram in the preview is drawn as its source."]
     },
     "cells": {
         "pieces": {"mentionList": {"note": "As parts/composer's cells draw it."}},
-        "note": "A terminal has no file picker: add asks the app for files, which may offer a path prompt or a file tree. Files dragged onto a terminal arrive as a paste of their paths (escaped, quoted, or file://); a paste of nothing but paths to files that exist is the drop, held as files. A terminal reports no drag over, so over is not drawn. A held file is a row: its name, its type and size in muted-foreground at text.help, and its remove; no mark or picture."
+        "note": "A terminal has no file picker. Thus add asks the app for files, and the app may offer a path prompt or a file tree. Files that are dragged onto a terminal arrive as a paste of their paths (escaped, quoted, or file://). If a paste is only paths to files that exist, it is the drop, and the files wait to be sent. A terminal does not report a drag over it, so over is not drawn. A waiting file is a row: its name, its type and size in muted-foreground at text.help, and its remove, without a mark or picture."
     }
 }

@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c15 reads it: one row, stale's dot hollow (sokkel-tui's own glyph), the live pulse drawn still (principle 21); the tooltip said in the status line."
+            "note": "It follows proposal c15: one row, stale's dot hollow (sokkel-tui's own glyph), and the live pulse drawn still (principle 21). The status line shows the tooltip."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "How fresh a reading is, as a console says it of a track or a sensor: Live while it is just in, then 3 s ago, 2 min ago, quieter once stale and in the warning tone once lost, the time of the reading in its tooltip. Every mark reads one shared clock.",
+    "summary": "How fresh a reading is, as a console shows it for a track or a sensor. It is Live when the reading has just come, then 3 s ago, 2 min ago. It is quieter when the reading is stale, and in the warning tone when the reading is lost. The time of the reading is in its tooltip. Every mark reads one shared clock.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Freshness.tsx",
@@ -30,17 +30,17 @@
         ]
     },
     "anatomy": {
-        "container": "One line, never wrapping, in tabular figures, text.help; a dot 6 square before the words, 6 apart, while live, stale or lost.",
-        "words": "Live under the live threshold; then the largest whole unit: seconds, minutes, hours, days, each with ago; No data with no reading.",
-        "dot": "Live: good, pulsing. Stale: hollow, edged in faint. Lost: warning. Recent: none.",
-        "tooltip": "Updated and the time of the reading, its date too once a day old, the date before the time and joined as the locale's short date and time join (Nov 17, 2026, 11:00:00 AM in English)."
+        "container": "One line that never wraps, in tabular figures, text.help. While the state is live, stale or lost, a dot 6 square is before the words, 6 apart.",
+        "words": "Live under the live threshold. Then the largest whole unit: seconds, minutes, hours, days, each with ago. No data if there is no reading.",
+        "dot": "Live: good, with a pulse. Stale: hollow, edged in faint. Lost: warning. Recent: none.",
+        "tooltip": "Updated and the time of the reading. When the reading is a day old or more, its date shows too. The date is before the time. The two are joined as the locale's short date and time join (Nov 17, 2026, 11:00:00 AM in English)."
     },
     "standsOn": {"default": "background"},
     "options": {
-        "at": {"type": "text", "does": "When the last reading came; none for no reading."},
+        "at": {"type": "text", "does": "When the last reading came; none if there is no reading."},
         "now": {
             "type": "text",
-            "does": "The moment to count from; without it, a clock shared by every mark. A renderer that draws every mark in one pass may have each read the clock as it is drawn and ask for the next pass at its own tick: one pass redraws them all, so they change on the same frame, as one clock has them (open questions, decision 15)."
+            "does": "The moment to count from. Without it, a clock that every mark shares. A renderer that draws every mark in one pass may let each mark read the clock when it is drawn, and ask for the next pass at its own tick. One pass draws them all again, so they change on the same frame, as with one clock (open questions, decision 15)."
         },
         "thresholds": {
             "type": "text",
@@ -51,18 +51,18 @@
     "layout": {
         "clockLive": {
             "value": 1000,
-            "note": "How often a mark under a minute old reads the shared clock, in ms; 5000 under an hour, 60000 after."
+            "note": "How often a mark under a minute old reads the shared clock, in ms. It is 5000 under an hour, and 60000 after that."
         }
     },
     "states": {
         "live": {"means": "Younger than the live threshold.", "reached": "age < live"},
-        "recent": {"means": "Heard from a while ago.", "reached": "live <= age < stale"},
+        "recent": {"means": "The reading came a while ago.", "reached": "live <= age < stale"},
         "stale": {"means": "Getting old: quieter.", "reached": "stale <= age < lost"},
         "lost": {
-            "means": "Too old to trust, or never heard from: the warning tone.",
+            "means": "Too old to trust, or no reading ever came: the warning tone.",
             "reached": "age >= lost, or no reading"
         },
-        "rest": {"means": "The mark drawn, before its age is known to be live, recent, stale or lost."}
+        "rest": {"means": "The mark is drawn, before its age is known to be live, recent, stale or lost."}
     },
     "pieces": {
         "words": {
@@ -100,8 +100,8 @@
     "appText": {"at": "The reading's time."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "One timer per period however many marks are drawn (useClock), stopped once none reads it.",
-            "A date and a time written together are written apart, each in the locale's words and order, and joined by the mark the locale's short date and time use (dateTimeWriter in lib/dates): Nov 17, 11:00:00 in English, 17. nov., 11:00:00 in Norwegian, the same in every browser, where Intl alone joins them as Nov 17 at 11:00:00 in Safari."
+            "One timer for each period, for any number of marks (useClock). It stops when no mark reads it.",
+            "When a date and a time are together, each is written on its own, in the locale's words and order. They are joined by the mark that the locale's short date and time use (dateTimeWriter in lib/dates). This gives Nov 17, 11:00:00 in English and 17. nov., 11:00:00 in Norwegian, the same in every browser. Intl alone joins them as Nov 17 at 11:00:00 in Safari."
         ],
         "sokkel-egui": [
             "Without now each mark reads the system clock as it is drawn and asks egui for a pass after its tick (freshness_tick); egui joins the asks into one repaint and draws every mark in it, so the marks change together, as one shared clock has them."

@@ -9,11 +9,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "e14b359",
-            "note": "The field frame wrapping its chips and input to more rows; the suggestions a box under it."
+            "note": "The field frame wraps its chips and input onto more rows. The suggestions are in a box under it."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Several short values typed into one field, each a chip: Enter or a comma adds one, Backspace in an empty input takes the last off, and suggestions are offered as the viewer types.",
+    "summary": "Several short values typed into one field, each a chip. Enter or a comma adds one, and Backspace in an empty input removes the last. The field offers suggestions while the viewer types.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/TagsField.tsx",
@@ -27,23 +27,30 @@
     },
     "anatomy": {
         "container": "A field (parts' Field: label, hint, description, help, issue mark) around the frame.",
-        "frame": "At least the control's height, wrapping, 4 apart, padded 6 across and 4 down, on field, edged in input, rounded by radius-control: the chips, then the input taking the rest of the line, never narrower than 96. Focused, edged and ringed 1 in ring; with an issue, edged in critical at 80 percent.",
+        "frame": "At least the control's height, wrapping, 4 apart, padded 6 across and 4 down. It is on field, with an edge in input, rounded by radius-control. It holds the chips, then the input, which takes the rest of the line and is never narrower than 96. When focused, it has an edge and a 1 ring in ring. With an issue, it has an edge in critical at 80 percent.",
         "chip": "Each tag as parts/chip with its remove button, named by remove.",
-        "input": "24 tall, padded 4 across, at text.sm, no frame of its own; the placeholder only while there are no tags.",
-        "suggestions": "While the text matches suggestions not in already: a list under the frame, 4 below it, of up to six, on the popup layer (layer-popover), wearing every popup's look (popover ground, radius-surface, a 1px border-strong edge, elevation-pop) and padded 4.",
-        "option": "A suggestion in the list, a row as every list of choices draws it: density.control tall and a finger tall below 768, padded 6 across and 2 down, at text.body, rounded by radius-md; marked by the arrows or the pointer, on accent in accent-foreground."
+        "input": "24 tall, padded 4 across, at text.sm, with no frame of its own. The placeholder shows only while there are no tags.",
+        "suggestions": "A list under the frame, while the text matches suggestions that are not in already. It is 4 below the frame, has up to six suggestions, and is on the popup layer (layer-popover). It has every popup's look (popover ground, radius-surface, a 1px border-strong edge, elevation-pop) and is padded 4.",
+        "option": "A suggestion in the list, a row as every list of choices draws it. It is density.control tall and a finger tall below 768, padded 6 across and 2 down, at text.body, rounded by radius-md. When the arrows or the pointer mark it, it is on accent in accent-foreground."
     },
     "standsOn": {"default": "background", "suggestions": "popover", "option": "popover"},
     "options": {
         "value": {"type": "rows", "does": "The tags."},
-        "onValueChange": {"type": "callback", "does": "Called with the tags after each one added or removed."},
-        "suggestions": {"type": "rows", "does": "Tags offered as the viewer types."},
+        "onValueChange": {"type": "callback", "does": "Called with the tags after each one is added or removed."},
+        "suggestions": {"type": "rows", "does": "The tags that the field offers while the viewer types."},
         "max": {"type": "number", "does": "The most tags it takes."},
-        "normalize": {"type": "callback", "does": "Turns what is typed into a tag; trimmed by default."},
-        "disabled": {"type": "boolean", "default": false, "does": "Turns it off: no input and no remove buttons."},
+        "normalize": {
+            "type": "callback",
+            "does": "Turns what is typed into a tag; by default, it removes the spaces at the ends."
+        },
+        "disabled": {
+            "type": "boolean",
+            "default": false,
+            "does": "Turns the field off: no input and no remove buttons."
+        },
         "reason": {
             "type": "text",
-            "does": "Why it cannot be used now, in the app's words: the field is shut as disabled, yet stays in the tab order as one group named by its label, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
+            "does": "Why it cannot be used now, in the app's words. The field is disabled, but stays in the tab order as one group named by its label. It shows the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), as parts/button's reason does.",
             "sokkel-ui": "reason, on Field and every field built on it"
         }
     },
@@ -62,15 +69,19 @@
     },
     "states": {
         "rest": {"means": "The tags and the input."},
-        "focus": {"means": "The input focused: the frame edged and ringed in ring.", "reached": "Tab", "on": "keyboard"},
+        "focus": {
+            "means": "The input has the focus: the frame has its edge and ring in ring.",
+            "reached": "Tab",
+            "on": "keyboard"
+        },
         "suggesting": {"means": "Suggestions open under the frame.", "reached": "typing text a suggestion holds"},
-        "hover": {"means": "The pointer over a suggestion marks it, as the arrows do: marked's paint."},
+        "hover": {"means": "The pointer is over a suggestion and marks it, as the arrows do: marked's paint."},
         "marked": {
-            "means": "A suggestion marked by the arrow keys or the pointer: on accent in accent-foreground, as every list of choices highlights, and taken by Enter.",
+            "means": "A suggestion that the arrow keys or the pointer mark. It is on accent in accent-foreground, as every list of choices highlights, and Enter takes it.",
             "reached": "ArrowDown, ArrowUp, Home or End while suggestions are open, or the pointer over it"
         },
         "refused": {
-            "means": "A tag in already or past max: not added, the issue said.",
+            "means": "A tag that is in already or past max: the field does not add it, and shows the issue.",
             "reached": "adding a duplicate, or a tag when full"
         },
         "disabled": {"means": "Turned off.", "reached": "disabled"}
@@ -104,17 +115,17 @@
         },
         {
             "keys": [","],
-            "does": "Adds what is typed. Not while an input method composes. Text pasted with commas adds each part before the last comma in one change, each checked against the ones before it.",
+            "does": "Adds what is typed. Not while an input method composes. Text pasted with commas adds each part before the last comma in one change. Each part is checked against the ones before it.",
             "when": "the input has focus"
         },
-        {"keys": ["Backspace"], "does": "Takes the last tag off.", "when": "the input is empty"},
+        {"keys": ["Backspace"], "does": "Removes the last tag.", "when": "the input is empty"},
         {
             "keys": ["ArrowDown", "ArrowUp"],
-            "does": "Marks the next or the previous suggestion, stopping at the first and the last, as every list of choices does; ArrowUp with none marked marks the last.",
+            "does": "Marks the next or the previous suggestion, and stops at the first and the last, as every list of choices does. With none marked, ArrowUp marks the last.",
             "when": "suggestions are open"
         },
         {"keys": ["Home", "End"], "does": "Marks the first or the last suggestion.", "when": "suggestions are open"},
-        {"keys": ["Escape"], "does": "Clears what is typed, closing the suggestions.", "when": "suggestions are open"}
+        {"keys": ["Escape"], "does": "Clears what is typed and closes the suggestions.", "when": "suggestions are open"}
     ],
     "words": {
         "remove": "Remove {tag}",
@@ -140,7 +151,7 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The suggestions are a list in the field's own box, not a portal, on layer-popover (z-popover), in the popup look of lib/popup; the input keeps focus and names the marked row (aria-activedescendant)."
+            "The suggestions are a list in the field's own box, not a portal, on layer-popover (z-popover), in the popup look of lib/popup. The input keeps the focus and names the marked row (aria-activedescendant)."
         ]
     },
     "drift": [],
@@ -153,18 +164,20 @@
             "frame": {
                 "rows": 1,
                 "padX": 1,
-                "note": "The field frame every field shares: one row while the chips and the input fit, wrapping to more rows when they do not, each row with the frame's edge at its ends as a text area's rows."
+                "note": "The field frame that every field shares. It is one row while the chips and the input fit, and wraps onto more rows when they do not. Each row has the frame's edge at its ends, as a text area's rows."
             },
             "chip": {
                 "padX": 1,
                 "gap": 1,
-                "note": "parts/chip: its label and the remove x a column after it, chips a column apart. The remove is a pointer target, not a stop: Backspace takes tags off from the keyboard, and the button's name is the status line's tip under the pointer."
+                "note": "parts/chip: its label and the remove x a column after it, with the chips a column apart. The remove button is for the pointer and is not a stop, because Backspace removes tags from the keyboard. Under the pointer, the status line shows the button's name."
             },
             "input": {
                 "rows": 1,
-                "width": "The rest of the last row, never narrower than 96 px (11 columns), else a row of its own; the placeholder only while there are no tags. The issue mark takes its columns from the input, so an issue never changes the rows."
+                "width": "The rest of the last row, never narrower than 96 px (11 columns), else a row of its own. The placeholder shows only while there are no tags. The issue mark takes its columns from the input, so an issue never changes the rows."
             },
-            "suggestions": {"width": "The control's width, a box under it; the marked option takes focus-mark in ring."}
+            "suggestions": {
+                "width": "The control's width, in a box under it. The marked option has focus-mark in ring."
+            }
         },
         "glyphs": ["x", "focus-mark"]
     }

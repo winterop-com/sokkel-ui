@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "586f905",
-            "note": "MoneyChoiceField: the field's label, hint, description and help over one Segmented choice at md with fill (and variant), each sum written with trim, then Other (words.other); with Other a MoneyField labeled words.amount 12 under the choices, held to min and max with the placeholder, the help moving under it, the focus put in it when Other is chosen (a press, Enter or Space); a value none of the sums offered opens Other with it; required and enabled. Sums as money's (proposal f7)."
+            "note": "MoneyChoiceField draws the field's label, hint, description and help over one Segmented choice at md with fill (and variant). Each sum is written with trim, then comes Other (words.other). With Other, a MoneyField labeled words.amount is 12 under the choices, held to min and max, with the placeholder. The help moves under it. It gets the focus when Other is chosen (a press, Enter or Space). If none of the offered sums is the value, Other opens with it. It takes required and enabled. The sums are as money's (proposal f7)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
-            "note": "As its cells note reads it (c66): the text field's frame, the choices as the segmented control at md with fill (c43), each sum written with trim, then Other; with Other the money field under the choices, a blank row apart at regular and none at compact, labeled words.amount; Enter or Space on Other moving the focus into it, Tab running on into it and Shift+Tab back to Other."
+            "note": "It is as its cells note reads it (c66). It draws the text field's frame, and the choices as the segmented control at md with fill (c43). Each sum is written with trim, then comes Other. With Other, the money field, labeled words.amount, is under the choices, a blank row apart at regular and none at compact. When Enter or Space is pressed on Other, that field gets the focus. Tab runs on into it, and Shift+Tab goes back to Other."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A sum of money chosen from a few or typed: the sums offered as one parts/segmented choice and Other last, which opens a parts/money-field under the choices with the focus in it. The value is in minor units either way; nothing is chosen until a press unless a value is given.",
+    "summary": "A field for a sum of money that is chosen from a few or typed. The sums offered are one parts/segmented choice, with Other last. Other opens a parts/money-field under the choices, and that field gets the focus. The value is in minor units in both cases. Nothing is chosen until a press, unless the app gives a value.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/MoneyChoiceField.tsx",
@@ -31,27 +31,33 @@
         ]
     },
     "anatomy": {
-        "field": "parts/text-field's frame around the choices: the label with its hint and required mark, the description, and the help under the choices while Other is not chosen.",
-        "choices": "parts/segmented at md, filling the field's width: each sum offered written as parts/money writes it with trim (50 kr, $100), then words.other.",
-        "other": "While Other is chosen: a parts/money-field 12 under the choices, labeled words.amount, holding the value, held to min and max, the help under it; the focus goes to it when Other is pressed."
+        "field": "parts/text-field's frame around the choices: the label with its hint and required mark, the description, and the help. The help is under the choices while Other is not chosen.",
+        "choices": "parts/segmented at md, which fills the field's width. Each sum is written as parts/money writes it with trim (50 kr, $100), then comes words.other.",
+        "other": "While Other is chosen: a parts/money-field 12 under the choices, labeled words.amount, with the help under it. It has the value, held to min and max. It gets the focus when Other is pressed."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover"]},
     "options": {
         "value": {
             "type": "number",
-            "does": "The sum chosen or typed, in whole minor units, or null for none; held from outside with onValueChange, or started at defaultValue. A value none of the sums offered opens Other with it.",
+            "does": "The sum chosen or typed, in whole minor units, or null for none. The app keeps it with onValueChange, or the field keeps it and starts from defaultValue. If none of the offered sums is the value, Other opens with it.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "amounts": {"type": "rows", "does": "The sums offered, in minor units, in order."},
         "currency": {"type": "text", "does": "The currency, an ISO 4217 code."},
-        "exponent": {"type": "number", "does": "The digits after the decimal mark: the currency's own when left out."},
+        "exponent": {
+            "type": "number",
+            "does": "The digits after the decimal mark. Without it, they are the currency's own."
+        },
         "display": {
             "values": ["symbol", "narrowSymbol", "code", "none"],
             "default": "symbol",
             "does": "How the currency is named, in the choices and the typed field."
         },
-        "locale": {"type": "text", "does": "The locale the sums are written in: the app's locale when left out."},
+        "locale": {
+            "type": "text",
+            "does": "The locale that the sums are written in. Without it, this is the app's locale."
+        },
         "min": {"type": "number", "does": "The least sum that may be typed, in minor units."},
         "max": {"type": "number", "does": "The most that may be typed."},
         "variant": {
@@ -66,9 +72,12 @@
     "layout": {"otherGap": 12},
     "states": {
         "none": {"means": "Nothing chosen: no option pressed.", "reached": "no value"},
-        "chosen": {"means": "A sum offered is the value: its option pressed.", "reached": "a value among amounts"},
+        "chosen": {
+            "means": "The value is one of the sums offered: its option is pressed.",
+            "reached": "a value among amounts"
+        },
         "other": {
-            "means": "Other pressed, or a value none of the sums offered: Other pressed and the typed field under the choices.",
+            "means": "Other is pressed, or none of the offered sums is the value: Other shows as pressed, and the typed field is under the choices.",
             "reached": "a press on Other, or such a value"
         }
     },
@@ -76,7 +85,7 @@
         {"keys": ["Tab"], "does": "Moves through the options, then into the typed field while Other is chosen."},
         {
             "keys": ["Enter", "Space"],
-            "does": "Chooses the focused option; Other moves the focus to the typed field.",
+            "does": "Chooses the focused option. Other moves the focus to the typed field.",
             "when": "an option has focus"
         }
     ],
@@ -87,17 +96,17 @@
     },
     "appText": {"label": "The field's label, hint, description and help."},
     "cells": {
-        "width": "The width its column gives it, as parts/text-field.",
+        "width": "The width that its column gives it, as parts/text-field.",
         "density": "The 12 px between the choices and the typed field (otherGap) is a blank row at regular and none at compact.",
         "pieces": {
             "field": {
-                "note": "parts/text-field's frame: the label row with its hint and required mark, the description, and the help under the choices while Other is not chosen."
+                "note": "parts/text-field's frame: the label row with its hint and required mark, the description, and the help. The help is under the choices while Other is not chosen."
             },
             "choices": {
-                "note": "parts/segmented's cells at md with fill: one row a line, wrapping onto even rows where the field is narrower than the options; each sum written as parts/money's cells write it with trim, then words.other."
+                "note": "parts/segmented's cells at md with fill. The choices are one row a line, and wrap onto even rows if the field is narrower than the options. Each sum is written as parts/money's cells write it with trim, then comes words.other."
             },
             "other": {
-                "note": "While Other is chosen: parts/money-field's cells under the choices, a blank row apart at regular and none at compact, labeled words.amount, the help under it. Enter or Space on Other moves the focus into its input, as the press does on the web; Tab runs through the options and on into it, Shift+Tab from it back to Other."
+                "note": "While Other is chosen: parts/money-field's cells under the choices, labeled words.amount, with the help under it. It is a blank row apart at regular and none at compact. When Enter or Space is pressed on Other, its input gets the focus, as with the press on the web. Tab runs through the options and on into it. Shift+Tab from it goes back to Other."
             }
         },
         "note": "From sokkel-tui's proposal, section c66."

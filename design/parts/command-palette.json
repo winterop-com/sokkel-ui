@@ -4,11 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {
-            "state": "partial",
-            "as_of": "97f92d8",
-            "note": "What this round adds is built in the same round."
-        },
+        "sokkel-ui": {"state": "built", "as_of": "1c0e458"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ef28444",
@@ -17,11 +13,11 @@
         "sokkel-tui": {
             "state": "partial",
             "as_of": "f137bfe",
-            "note": "Groups go by their best command under fuzzy and terms, ties by rank, the app's results last; a chooser's description, tones, ranks, kinds and verbs, See all, minQuery and debounce (c14). Every row is one row as its cells note says, so wrap is not drawn; a two-line row's artwork is its icon."
+            "note": "Groups go by their best command under fuzzy and terms, ties go by rank, and the app's results are last. It has a chooser's description, tones, ranks, kinds and verbs, See all, minQuery and debounce (c14). Every row is one row, as its cells note gives, so wrap is not drawn. A two-line row's artwork is its icon."
         },
         "sokkel-gpui": {"state": "built", "as_of": "2416157"}
     },
-    "summary": "One search over everything an app can do, over the page on Mod+K, which closes it again: a dialog box a third of the way down the window with the search at its top, the commands in groups under their titles (each row its icon, its label, a quiet hint or code after it, and at its end a summary, its kind or the keys that run it), the app's own search results under them, and an optional strip at its foot. Its active row wears the highlight every list of choices does. Choosing a row runs it and closes the palette. A command whose onSelect answers a promise holds the palette open and its row busy until it settles: fulfilled, the palette closes; rejected, it stays and says why under the rows. Once it has run busy-release (5 seconds) a Stop waiting row appears, and it or Escape lets the palette go, the command left to settle unheard. With inPage it is the page itself, as the whole of a launcher's window.",
+    "summary": "One search over everything that an app can do, over the page on Mod+K, which also closes it. It is a dialog box a third of the way down the window. The search is at its top, with the commands under it in groups, under their titles. The app's own search results are under the commands, and an optional strip is at the foot. Each row has its icon, its label, and a quiet hint or code after it. At its end, a row has a summary, its kind or the keys that run it. The active row has the same highlight as every list of choices. When a row is chosen, it runs and the palette closes. If the onSelect of a command answers a promise, the palette stays open and its row stays busy until the promise settles. If the promise is fulfilled, the palette closes. If it is rejected, the palette stays open and shows the reason under the rows. When the command has run for busy-release (5 seconds), a Stop waiting row appears. This row or Escape releases the palette, and the palette ignores how the command settles. With inPage, the palette is the page itself: the whole window of a launcher.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/CommandPalette.tsx",
@@ -31,6 +27,7 @@
             "packages/core/src/components/ui/input-group.tsx",
             "packages/core/src/components/Search.tsx",
             "packages/core/src/components/ProseText.tsx",
+            "packages/core/src/components/KeyCaps.tsx",
             "packages/core/src/components/ui/kbd.tsx",
             "packages/core/src/components/ui/spinner.tsx",
             "packages/core/src/lib/commands.ts",
@@ -49,30 +46,30 @@
         ]
     },
     "anatomy": {
-        "box": "parts/dialog's box, a third of the way down the window and centered across, edged in border-strong on elevation-dialog: 384 wide from 768 (width), padded by palette-inset, with no close of its own. The page under it is shaded by the dialog's backdrop.",
-        "description": "A line over the search saying what is being chosen (description), for a palette that stands as a chooser.",
-        "search": "The search at the top: a search icon at its start, then the query or words.placeholder, on the input's tint. Focus starts in it.",
+        "box": "parts/dialog's box, a third of the way down the window and centered across, with a border-strong edge on elevation-dialog. It is 384 wide from 768 (width) and padded by palette-inset, with no close of its own. The dialog's backdrop shades the page under it.",
+        "description": "For a chooser: a line over the search that says what is chosen (description).",
+        "search": "The search at the top, on the input's tint: a search icon at its start, then the query or words.placeholder. Focus starts here.",
         "searchIcon": "The search's icon, at half strength.",
-        "list": "The groups and the search's results, scrolling past 384 or 60 percent of the window, fading at its foot.",
-        "groupTitle": "A group's title over its rows, small and muted, its start level with the rows' icons.",
+        "list": "The groups and the search's results. It scrolls past 384 or 60 percent of the window, and fades at its foot.",
+        "groupTitle": "A group's title over its rows, small and muted, with its start level with the rows' icons.",
         "separator": "A rule between two groups, across the palette's whole width.",
-        "row": "One command: its icon, its label (in the code face with mono), a hint or code after it, and at its end a summary, its kind and its keys, or a spinner while it runs. Washed in the accent while it is the active row, its icon, label and quiet words in accent-foreground.",
+        "row": "One command: its icon, its label (in the code face with mono), and a hint or code after it. At its end is a summary, its kind and its keys, or a spinner while it runs. The active row is on the accent, with its icon, label and quiet words in accent-foreground.",
         "icon": "A command's icon at the row's start.",
-        "hint": "A quiet fact after the label, in words (hint); a disabled command's reason in its place; in a status ink with tone.",
+        "hint": "A quiet fact in words after the label (hint). A disabled command's reason is in its place. With tone, it is in a status ink.",
         "code": "An addressable code after the label, in the code face (code).",
-        "meta": "A quiet summary at the row's end in the code face with tabular figures (meta): a count, a size, when it last ran. In the muted ink on a one-line row and a two-line row alike, accent-foreground on the active row; in a status ink with metaTone, which stays its tone, so a summary saying something is missing reads critical. Below 640 it folds under the label.",
-        "kind": "What the row is (Page, Form), faint, before its keys, where its group's kind does not already say it.",
-        "keys": "The keys that run the command outside the palette, as key caps, a sequence's two presses with words.sequence between.",
-        "twoLineRow": "A command with a detail or artwork: two lines, drawn as a search result is, a picture or its icon on a tile at its start and its meta, hint or code at its end.",
-        "spinner": "While the command's promise is pending: a spinner at its row's end in the keys' place, named words.running.",
-        "stopWaiting": "Once a running command has run busy-release: words.stopWaiting, a row at the list's top, which closes the palette and lets the command go, aborting the signal it was handed.",
-        "refusal": "Why the last command was refused, under the list across the palette's whole width, its words inset as the rows' are: the rejection's words, else words.refused.",
-        "empty": "words.empty, centered, while no command matches and the app's search has not failed or shown its wait.",
-        "results": "The app's search results under the commands, grouped by kind as parts of the search draw them; Searching once a wait with nothing listed has run wait-shown, its failure with a Retry row, and a row to see all results at the list's foot.",
-        "foot": "An optional strip at the box's foot (foot): the app's mark and name at its start, and at its end the active row's verb beside Enter and words.palette beside the keys that open it.",
-        "close": "On a touch screen, which has no Escape: words.close, a small ghost button at the foot, in the keys' place or in a strip of its own.",
-        "trail": "What was chosen before this list, over it (trail): a chip a step in the key caps' paint, a chevron between two, and what it has come to under them, over a rule.",
-        "hints": "At the foot before the active row's verb: the app's own keys and what they do (foot.hints), then what Tab does on the active row beside Tab's cap (tab)."
+        "meta": "A quiet summary at the row's end, in the code face with tabular figures (meta): a count, a size, when it last ran. It is in the muted ink on a one-line row and on a two-line row, and in accent-foreground on the active row. With metaTone it is in a status ink, which stays, so a summary that says that something is missing shows as critical. Below 640 it is under the label.",
+        "kind": "What the row is (Page, Form), in faint, before its keys. It is there where the kind of the group does not already say it.",
+        "keys": "The keys that run the command outside the palette, as key caps, with words.sequence between the two presses of a sequence.",
+        "twoLineRow": "A command with a detail or artwork: two lines, drawn as a search result. At its start is a picture, or its icon on a tile. At its end is its meta, hint or code.",
+        "spinner": "While the command's promise is pending: a spinner at the end of its row, in the place of the keys, named words.running.",
+        "stopWaiting": "When a running command has run for busy-release: words.stopWaiting, a row at the top of the list. It closes the palette and releases the command, and aborts the signal that the command got.",
+        "refusal": "Under the list, across the palette's whole width: why the last command was refused. It shows the rejection's words, else words.refused. Its words have the same inset as the rows'.",
+        "empty": "words.empty, centered, while no command matches, unless the app's search has failed or shows its wait.",
+        "results": "The app's search results under the commands, grouped by kind, drawn as the search draws them. When a wait with nothing listed has run for wait-shown, it shows Searching. It shows a failure with a Retry row, and a row to see all results at the foot of the list.",
+        "foot": "An optional strip at the foot of the box (foot). The app's mark and name are at its start. At its end are the active row's verb beside Enter, and words.palette beside the keys that open the palette.",
+        "close": "On a touch screen, because there is no Escape: words.close, a small ghost button at the foot. It is in the place of the keys or in a strip of its own.",
+        "trail": "What was chosen before this list, over the list (trail). Each step is a chip in the key caps' paint, with a chevron between two chips. Under the chips is the result so far, over a rule.",
+        "hints": "At the foot, before the active row's verb: the app's own keys and what they do (foot.hints). After them is what Tab does on the active row, beside Tab's cap (tab)."
     },
     "standsOn": {"default": "popover", "box": "background"},
     "options": {
@@ -83,7 +80,7 @@
         },
         "groups": {
             "type": "rows",
-            "does": "The commands under their titles: [{ title, commands, rank?, verb?, kind? }], listed by rank, lower first, one group to a title.",
+            "does": "The commands under their titles: [{ title, commands, rank?, verb?, kind? }], listed by rank, the lower rank first, one group to a title.",
             "sokkel-ui": "PaletteGroup"
         },
         "commands": {
@@ -93,108 +90,108 @@
         },
         "onSelect": {
             "type": "callback",
-            "does": "Runs the command. Nothing back, or a value: the palette closes. A promise: the palette holds open, the row busy, until it settles, Escape, a press outside, its Close and Mod+K doing nothing meanwhile; once it has run busyRelease, Stop waiting, Escape and the Close let the palette go and the command's answer goes unheard. The command is handed a signal that is aborted when the palette lets it go before it settles (Stop waiting, a released Escape or Close, or the palette closing or going away), so it can stop its work, and the app says how the work ended elsewhere since the palette has closed; it is never aborted once the command has settled. Fulfilled, it closes; rejected, it stays open and says why under the rows. A command that throws is refused the same way.",
+            "does": "Runs the command. If it answers nothing, or a value, the palette closes. If it answers a promise, the palette stays open and the row is busy until the promise settles. During this time Escape, a press outside, its Close and Mod+K do nothing. When the command has run for busyRelease, Stop waiting, Escape and the Close release the palette, and the palette ignores the command's answer. The command gets a signal, so that it can stop its work. The palette aborts the signal when it releases the command before the command settles (by Stop waiting, by a released Escape or Close, or when the palette closes or goes away). The app then shows elsewhere how the work ended, because the palette has closed. The palette never aborts the signal after the command has settled. If the promise is fulfilled, the palette closes. If it is rejected, the palette stays open and shows the reason under the rows. A command that throws is refused in the same way.",
             "sokkel-ui": "PaletteCommand onSelect, PaletteRun signal, runCommand"
         },
         "meta": {"type": "text", "does": "A quiet summary at the row's end.", "sokkel-ui": "PaletteCommand meta"},
         "metaTone": {
             "values": ["critical", "warning", "good", "info"],
-            "does": "Sets meta in a status ink in place of the quiet one.",
+            "does": "Draws meta in a status ink in place of the quiet one.",
             "sokkel-ui": "PaletteCommand metaTone (PaletteTone)"
         },
         "tone": {
             "values": ["critical", "warning", "good", "info"],
-            "does": "Sets a two-line row's second line, or a one-line row's hint, in a status ink.",
+            "does": "Draws a two-line row's second line, or a one-line row's hint, in a status ink.",
             "sokkel-ui": "PaletteCommand tone (PaletteTone)"
         },
         "disabled": {
-            "does": "true, or why: the command is listed at half opacity, passed over by the arrows and never run, its reason in the hint's place.",
+            "does": "true, or the reason. The command is listed at half opacity, the arrows pass over it, and it never runs. Its reason is in the place of the hint.",
             "sokkel-ui": "PaletteCommand disabled"
         },
         "search": {
             "type": "node",
-            "does": "The app's own search, its results listed under the commands: { search, onOpen, onSeeAll?, minQuery?, debounce?, words? }. debounce is the pause in typing before a changed query is asked; at 0 each is asked at once.",
+            "does": "The app's own search, with its results listed under the commands: { search, onOpen, onSeeAll?, minQuery?, debounce?, words? }. debounce is the pause in typing before a changed query is asked. At 0, each query is asked at once.",
             "sokkel-ui": "PaletteSearch"
         },
-        "defaultQuery": {"type": "text", "default": "", "does": "What the search holds each time the palette opens."},
+        "defaultQuery": {"type": "text", "default": "", "does": "The query in the search each time the palette opens."},
         "filter": {
             "values": ["fuzzy", "terms", "given"],
             "default": "fuzzy",
-            "does": "How the commands are matched: fuzzy by the letters typed in their order; terms by every word typed, a label starting with it first; or the app's own score for each command. Whichever way, each group lists its best first and the groups go by their best command, ties in the order given. given neither matches nor sorts: the app has done both, by habit or by its own search.",
+            "does": "How the commands are matched. fuzzy matches the letters typed, in their order. terms matches every word typed, and a label that starts with the word is first. It can also be the app's own score for each command. In all three, each group lists its best command first. The groups are sorted by their best command, and ties keep the order given. given does not match or sort: the app has done both, by habit or by its own search.",
             "sokkel-ui": "PaletteFilter"
         },
         "foot": {"type": "node", "does": "The strip at the foot: { mark?, name?, keys? }.", "sokkel-ui": "PaletteFoot"},
         "width": {
             "values": ["sm", "md", "lg"],
             "default": "sm",
-            "does": "How wide from 768 up: sm 384, md 512 or lg 672, for a chooser whose rows say more.",
+            "does": "How wide the box is from 768 up: sm 384, md 512 or lg 672, for a chooser whose rows say more.",
             "sokkel-ui": "PaletteWidth"
         },
         "description": {
             "type": "text",
-            "does": "A line over the search saying what is being chosen; read as the dialog's description."
+            "does": "A line over the search that says what is chosen. A screen reader reads it as the dialog's description."
         },
         "wrap": {
             "type": "boolean",
             "default": false,
-            "does": "Lets each row's label, hint and code wrap rather than end in an ellipsis."
+            "does": "The label, hint and code of each row wrap, and are not cut with an ellipsis."
         },
         "busyRelease": {
             "type": "number",
             "default": 5000,
-            "does": "ms a running command holds the palette before Stop waiting appears and Escape lets it go: the busy-release token.",
+            "does": "How many ms a running command keeps the palette open before Stop waiting appears and Escape releases it: the busy-release token.",
             "sokkel-ui": "CommandPalette busyRelease, BUSY_RELEASE (lib/durations, from busy-release) by default"
         },
         "inPage": {
             "type": "boolean",
             "default": false,
-            "does": "Drawn in the page, filling the room it is given, with no box, shade or edge: a launcher's window. The search is the page's head on the palette's own ground (popover), which fills the page, a rule under it, and the search, the trail, the rows and the foot start on one line. Choosing a row closes nothing, since the command says itself what happens to the window; a command that answers later still holds its row busy. Escape empties the search, then goes a step back in the trail, then asks to close. Mod+K is the app's, as is every key the palette has no use for.",
+            "does": "The palette is drawn in the page and fills the room that it is given, with no box, shade or edge: the window of a launcher. The search is the page's head, with a rule under it, on the palette's own ground (popover), which fills the page. The search, the trail, the rows and the foot start on one line. Choosing a row closes nothing, because the command itself sets what happens to the window. The row of a command that answers later is still busy. Escape empties the search, then goes a step back in the trail, then asks to close. Mod+K goes to the app, and so does every key that the palette has no use for.",
             "sokkel-ui": "inPage; the root is a search landmark named words.title"
         },
         "tab": {
             "type": "callback",
-            "does": "A command's second action beside its Enter: { verb, run }, run by Tab, such as going on with what was found. The palette stays open, and the foot says the verb beside Tab. On a row without one Tab moves the focus.",
+            "does": "A command's second action beside its Enter: { verb, run }. Tab runs it, such as to continue with what was found. The palette stays open, and the foot shows the verb beside Tab. On a row without one, Tab moves the focus.",
             "sokkel-ui": "tab on a command: { verb, run }"
         },
         "onActive": {
             "type": "callback",
-            "does": "Hears the active command's id, at first and as it moves by key, pointer or query, none where nothing is active: to try a theme on, or show what a row holds. A result of the app's own search is told by the id that search gave it.",
+            "does": "Tells the app the active command's id, at first and when it moves by key, pointer or query. It gives none where nothing is active. Use it to try a theme, or to show what a row holds. A result of the app's own search has the id that the search gave it.",
             "sokkel-ui": "onActiveChange"
         },
         "onQuery": {
             "type": "callback",
-            "does": "Hears the words in the search as they change, whoever changed them, Escape included.",
+            "does": "Tells the app the words in the search when they change, whatever changed them, Escape included.",
             "sokkel-ui": "query, defaultQuery, onQueryChange"
         },
         "startAt": {
             "type": "text",
-            "does": "The command, by its id, that is active until the reader moves, in place of the first.",
+            "does": "The id of the command that is active until the reader moves, in place of the first command.",
             "sokkel-ui": "defaultActive"
         },
         "trail": {
             "type": "rows",
-            "does": "What was chosen before this list, first to last: [{ label, icon? }], with what it has come to under it (trailDetail).",
+            "does": "What was chosen before this list, first to last: [{ label, icon? }]. Under it is the result so far (trailDetail).",
             "sokkel-ui": "trail, trailDetail"
         },
         "onBack": {
             "type": "callback",
-            "does": "Backspace in an empty search, and with inPage Escape there while a trail stands: the app takes a step off.",
+            "does": "Called by Backspace in an empty search, and with inPage by Escape there while there is a trail. The app then removes a step.",
             "sokkel-ui": "onBack"
         },
         "onHeight": {
             "type": "callback",
-            "does": "With inPage: how tall it would stand with every row in sight, for a window that grows and shrinks with what it holds.",
+            "does": "With inPage: tells the app how tall the palette would be with every row in sight, so that its window can grow and shrink.",
             "sokkel-ui": "onHeight"
         },
         "folded": {
             "type": "boolean",
             "default": false,
-            "does": "With inPage: the search alone. An arrow, Enter or Tab asks the app for the rest and does nothing else.",
+            "does": "With inPage: draws the search alone. An arrow, Enter or Tab asks the app for the rest and does nothing else.",
             "sokkel-ui": "folded, onFoldedChange(false)"
         },
         "mark": {
             "type": "node",
-            "does": "The app's mark in the search icon's place, at full strength; a spinner there while the app is at work (working).",
+            "does": "The app's mark in the place of the search icon, at full strength. While the app is at work (working), a spinner is there.",
             "sokkel-ui": "mark, working"
         }
     },
@@ -214,7 +211,7 @@
             "radius": "radius-control",
             "text": "text.body",
             "phoneMinHeight": "spacing-finger",
-            "note": "4 in from the box's pad at its top and sides (layout); the icon 8 in, the text 6 after it."
+            "note": "4 in from the box's pad at its top and sides (layout). The icon is 8 in, and the text is 6 after it."
         },
         "group": {"padX": 4, "padY": 4, "note": "Around a group's title and rows."},
         "groupTitle": {
@@ -231,118 +228,124 @@
             "text": "text.body",
             "radius": "radius-lg",
             "phoneMinHeight": "spacing-finger",
-            "note": "34 tall where palette-row-inset-y is 6 (a 22 line), 38 in indigo; a finger tall below 768. The label, hint and code 8 apart (layout)."
+            "note": "34 tall where palette-row-inset-y is 6 (a 22 line), 38 in indigo, and a finger tall below 768. The label, hint and code are 8 apart (layout)."
         },
         "hint": {"text": "text.help"},
         "code": {"text": "text.help", "note": "In the code face."},
-        "meta": {"text": "text.help", "note": "In the code face, with tabular figures; 12 after the label (layout)."},
-        "keys": {"gap": 6, "note": "Key caps (parts/tooltip's keys), 20 tall; the kind 8 before them."},
+        "meta": {"text": "text.help", "note": "In the code face, with tabular figures, 12 after the label (layout)."},
+        "keys": {"gap": 6, "note": "Key caps (parts/tooltip's keys), 20 tall. The kind is 8 before them."},
         "spinner": {"icon": 16},
         "refusal": {
             "padY": 8,
             "gap": 6,
             "icon": 16,
             "text": "text.body",
-            "note": "Across the box's whole width; its words inset by palette-inset and palette-row-inset-x."
+            "note": "Across the box's whole width. Its words are inset by palette-inset and palette-row-inset-x."
         },
         "empty": {"padY": 24, "text": "text.body"},
         "foot": {"padX": 12, "padY": 6, "gap": 12, "text": "text.help"}
     },
     "layout": {
-        "listMaxHeight": {"value": 384, "note": "Or 60 percent of the window, the less; the list scrolls past it."},
+        "listMaxHeight": {
+            "value": 384,
+            "note": "Or 60 percent of the window, if that is less. The list scrolls past it."
+        },
         "listBottom": {"value": 6, "note": "Under the last group, over the box's pad."},
-        "searchInset": {"value": 4, "note": "The search's room from the box's pad at its top and sides; none under it."},
+        "searchInset": {
+            "value": 4,
+            "note": "The room between the search and the box's pad at its top and sides. There is none under it."
+        },
         "labelGap": {"value": 8, "note": "Between the label, the hint and the code."},
         "metaGap": {"value": 12, "note": "Between the label and the meta."},
         "kindGap": {"value": 8, "note": "Between the kind and the keys."},
-        "metaFoldBelow": {"value": 640, "note": "Below this window width a meta folds under its label."},
+        "metaFoldBelow": {"value": 640, "note": "Below this window width, a meta is under its label."},
         "widthFrom": {
             "value": "breakpoint-md",
-            "note": "The window width (768) from which the width option holds, as a dialog's does; below it the box is the window less 32."
+            "note": "The window width (768) from which the width option applies, as a dialog's does. Below it, the box is the window less 32."
         },
         "busyRelease": {
             "value": "busy-release",
-            "note": "How long a running command holds the palette (5000 ms) before Stop waiting appears and Escape and the Close let it go."
+            "note": "How long a running command keeps the palette open (5000 ms) before Stop waiting appears and Escape and the Close release it."
         },
         "searchingAfter": {
             "value": "wait-shown",
-            "note": "How long the app's search waits for an answer (300 ms) before Searching shows or the earlier results dim; a quicker answer draws neither."
+            "note": "How long the app's search waits for an answer (300 ms) before Searching shows or the earlier results dim. An answer that comes sooner draws neither."
         },
         "pageSearch": {
             "value": 60,
-            "note": "With inPage: the search, the page's head; its icon 20, 12 before the words, which are text.title."
+            "note": "With inPage: the search, the page's head. Its icon is 20, 12 before the words, which are text.title."
         },
         "pageInset": {
             "value": 8,
-            "note": "With inPage: around the rows, in palette-inset's place; the search, the trail and the foot are padded by it and palette-row-inset-x."
+            "note": "With inPage: the room around the rows, in the place of palette-inset. The search, the trail and the foot are padded by it and palette-row-inset-x."
         },
         "pageFoot": {"value": 40, "note": "With inPage: the foot."},
         "trailChip": {
             "value": 24,
-            "note": "A trail's chip, at most 220 wide, 8 across, 4 between a chip and a chevron; the trail 10 down, 8 between its chips and its detail, text.help."
+            "note": "A chip of the trail: at most 220 wide, 8 across, 4 between a chip and a chevron. The trail is 10 down, 8 between its chips and its detail, in text.help."
         }
     },
     "cells": {
         "padX": 1,
-        "width": "The dialog's box, 46 columns (384 px) at md and wider at lg as its width says, centered a third of the way down; below md (90 columns) the window less 4 columns, a row from the top.",
-        "density": "Nothing changes: the search, a group's title and every command are one row.",
+        "width": "The dialog's box, 46 columns (384 px) at md and wider at lg, as its width says. It is centered, a third of the way down. Below md (90 columns), it is the window less 4 columns, a row from the top.",
+        "density": "Nothing changes: the search, a group's title and every command are one row each.",
         "sizes": {"md": {"width": "46 columns"}, "lg": {"width": "By its width, round(px / 8.4) columns."}},
         "pieces": {
             "box": {"note": "The dialog's box: a box in border-strong, corners by radius-surface, on popover."},
             "search": {
                 "rows": 1,
                 "padX": 1,
-                "note": "One row on its tint, the search icon then the query; a rule row under it."
+                "note": "One row on its tint, the search icon then the query. A rule row is under it."
             },
-            "list": {"note": "At most 60 percent of the window's rows, then it scrolls."},
+            "list": {"note": "At most 60 percent of the window's rows. Past that, it scrolls."},
             "groupTitle": {"rows": 1, "padX": 1, "note": "A row in the head role."},
             "separator": {"rows": 1, "note": "A row of the rule glyph."},
             "row": {
                 "rows": 1,
                 "padX": 1,
-                "note": "Its icon, its label, its meta, then its keys as caps at the end (a sequence as G then R); the active row on accent in accent-foreground."
+                "note": "Its icon, its label, its meta, then its keys as caps at the end (a sequence as G then R). The active row is on accent in accent-foreground."
             },
             "twoLineRow": {"rows": 2, "note": "Its label, then its hint or meta on a row of its own."},
             "keys": {"width": "Each key in its own caps, 1 column apart."},
-            "spinner": {"width": "1 column, in the running row's icon place."},
+            "spinner": {"width": "1 column, in the place of the running row's icon."},
             "foot": {"rows": 2, "note": "A rule row, then its keys and hints."}
         },
         "glyphs": ["box", "rule", "search", "spinner", "chevron-right", "ellipsis"],
-        "note": "What lies under it follows index.json's colorDepth.underLayer (open-questions.md, T2, decided). From sokkel-tui's proposal, section c3."
+        "note": "The page under it follows index.json's colorDepth.underLayer (open-questions.md, T2, decided). From sokkel-tui's proposal, section c3."
     },
     "states": {
         "rest": {
-            "means": "Open: the search holds defaultQuery, every command is listed by group, and the first row is active."
+            "means": "Open: the search shows defaultQuery, every command is listed by group, and the first row is active."
         },
         "active": {
-            "means": "The row the arrows or the pointer are on: washed in the accent, as every list of choices is; Enter runs it. The first row drawn becomes active whenever the active one is gone.",
-            "reached": "the arrows, the pointer, or the rows changing",
+            "means": "The row that the arrows or the pointer are on: on the accent, as in every list of choices. Enter runs it. When the active row is gone, the first row drawn becomes active.",
+            "reached": "the arrows, the pointer, or a change of the rows",
             "sokkel-ui": "data-selected (ui/cmdk)"
         },
         "disabled": {
-            "means": "A command that cannot run now: listed, passed over by the arrows, never run, its reason in its hint's place.",
+            "means": "A command that cannot run now. It is listed, the arrows pass over it, and it never runs. Its reason is in the place of its hint.",
             "reached": "disabled",
             "effect": {"piece": "row", "opacity": "disabled-opacity"}
         },
         "empty": {
-            "means": "No command matches and the app's search has not failed or shown its wait: words.empty. A wait shorter than wait-shown leaves it standing, so a quick answer never swaps it for Searching.",
+            "means": "No command matches, and the app's search has not failed and does not show its wait: words.empty. During a wait shorter than wait-shown it stays, so a quick answer never replaces it with Searching.",
             "reached": "a query no command matches"
         },
         "searching": {
-            "means": "The app's search has waited wait-shown for its answer: with no results listed, words.searching under the commands; with an earlier query's results listed, they are dimmed and passed over. A shorter wait draws neither, the earlier results only out of reach, so a search that answers at once never flickers.",
+            "means": "The app's search has waited for its answer for wait-shown. If no results are listed, words.searching is under the commands. If an earlier query's results are listed, they are dimmed and the arrows pass over them. A shorter wait draws neither: the earlier results are only out of reach. Thus a search that answers at once never flickers.",
             "reached": "a search slower than wait-shown"
         },
         "busy": {
-            "means": "A command's onSelect answered a promise that has not settled: the palette holds open (Escape, a press outside, its Close and Mod+K do nothing), the row is busy with a spinner named words.running at its end, and another choice is ignored until it settles.",
+            "means": "A command's onSelect answered a promise that has not settled. The palette stays open: Escape, a press outside, its Close and Mod+K do nothing. The row is busy, with a spinner named words.running at its end. Another choice is ignored until the promise settles.",
             "reached": "a pending promise from onSelect",
             "sokkel-ui": "aria-busy on the row"
         },
         "released": {
-            "means": "A command has run busy-release without settling: words.stopWaiting stands at the list's top, and it, Escape and the Close let the palette go; a press outside and Mod+K still do nothing. Closing cancels nothing: the command settles on its own and its answer, a refusal included, is not said.",
+            "means": "A command has run for busy-release and has not settled. words.stopWaiting is at the top of the list. It, Escape and the Close release the palette. A press outside and Mod+K still do nothing. The palette itself stops nothing when it closes. The command settles on its own, and its answer is not shown, a refusal included.",
             "reached": "a pending promise past busy-release"
         },
         "refused": {
-            "means": "The promise was rejected, or onSelect threw: the palette stays open and the refusal stays shown under the rows, the rejection's own words or words.refused, until typing or choosing again clears it.",
+            "means": "The promise was rejected, or onSelect threw. The palette stays open and shows the refusal under the rows: the rejection's own words, or words.refused. Typing, or another choice, clears it.",
             "reached": "a rejected promise from onSelect"
         },
         "critical": {"means": "A meta or hint in the critical ink.", "reached": "metaTone or tone critical"},
@@ -350,15 +353,15 @@
         "good": {"means": "A meta or hint in the good ink.", "reached": "metaTone or tone good"},
         "info": {"means": "A meta or hint in the info ink.", "reached": "metaTone or tone info"},
         "twoLine": {
-            "means": "A row with a detail or artwork, drawn as a search result is: its meta, hint or code the quiet fact at its end.",
+            "means": "A row with a detail or artwork, drawn as a search result. Its meta, hint or code is the quiet fact at its end.",
             "reached": "detail or artwork"
         },
         "phone": {
-            "means": "Below 768 the search and every row are a finger tall; below 640 a meta folds under its label.",
+            "means": "Below 768, the search and every row are a finger tall. Below 640, a meta is under its label.",
             "reached": "a window below 768"
         },
         "touch": {
-            "means": "A touch screen, which has no Escape: Close stands at the foot, and the foot's keys give way to it.",
+            "means": "A touch screen, which has no Escape: Close is at the foot, in the place of the foot's keys.",
             "reached": "a coarse pointer"
         }
     },
@@ -385,7 +388,7 @@
         "icon": {"rest": {"ink": "muted-foreground"}, "active": {"ink": "accent-foreground"}},
         "hint": {
             "rest": {"ink": "muted-foreground", "text": "text.help"},
-            "active": {"ink": "accent-foreground", "note": "Unless a tone sets it, which stays."},
+            "active": {"ink": "accent-foreground", "note": "Unless a tone sets it: that ink stays."},
             "critical": {"ink": "critical-ink"},
             "warning": {"ink": "warning-ink"},
             "good": {"ink": "good-ink"},
@@ -394,14 +397,14 @@
         "code": {"rest": {"ink": "muted-foreground", "text": "text.help"}, "active": {"ink": "accent-foreground"}},
         "meta": {
             "rest": {"ink": "muted-foreground", "text": "text.help"},
-            "active": {"ink": "accent-foreground", "note": "Unless a tone sets it, which stays."},
+            "active": {"ink": "accent-foreground", "note": "Unless a tone sets it: that ink stays."},
             "critical": {"ink": "critical-ink"},
             "warning": {"ink": "warning-ink"},
             "good": {"ink": "good-ink"},
             "info": {"ink": "info-ink"},
             "twoLine": {
                 "ink": "muted-foreground",
-                "note": "The search result's quiet fact at the row's end, in the same ink as on one line."
+                "note": "The quiet fact of the search result at the row's end, in the same ink as on one line."
             }
         },
         "kind": {"rest": {"ink": "muted-foreground"}, "active": {"ink": "accent-foreground"}},
@@ -413,7 +416,7 @@
         "stopWaiting": {
             "rest": {"note": "Drawn only once released."},
             "released": {
-                "note": "A row as the command rows are, in the box's ink, its icon muted-foreground, on accent while it is the active row."
+                "note": "A row as the command rows are, in the box's ink, its icon in muted-foreground. It is on accent while it is the active row."
             }
         },
         "refusal": {
@@ -422,7 +425,7 @@
                 "ink": "critical-ink",
                 "rule": "border",
                 "text": "text.body",
-                "note": "A circled alert before the words, in the same ink; the rule along its top."
+                "note": "A circled alert before the words, in the same ink. The rule is along its top."
             }
         },
         "empty": {"rest": {"ink": "popover-foreground", "text": "text.body", "note": "The box's ink, centered."}},
@@ -431,39 +434,39 @@
     "keyboard": [
         {
             "keys": ["Mod+K"],
-            "does": "Opens the palette, from a field too; on a Mac Ctrl+K as well. A second press closes it, in a Shell or not, usePaletteShortcut included, unless a command is running."
+            "does": "Opens the palette, from a field too (Ctrl+K as well on a Mac). A second press closes it, unless a command is running. This applies in a Shell or not, usePaletteShortcut included."
         },
         {
             "keys": ["a character"],
-            "does": "Types into the search, narrowing the commands.",
+            "does": "Types into the search, which filters the commands.",
             "when": "the palette is open"
         },
         {
             "keys": ["ArrowDown", "ArrowUp"],
-            "does": "Moves the active row, past disabled rows; it stops at the first and the last, as every list of choices does.",
+            "does": "Moves the active row past disabled rows. It stops at the first and the last, as every list of choices does.",
             "when": "the palette is open"
         },
         {"keys": ["Home", "End"], "does": "Makes the first or the last row active.", "when": "the palette is open"},
         {
             "keys": ["Enter"],
-            "does": "Runs the active command: the palette closes, or stays open and busy while its promise is pending; on Stop waiting, closes the palette and lets the command go.",
+            "does": "Runs the active command. The palette closes, or stays open and busy while the command's promise is pending. On Stop waiting, it closes the palette and releases the command.",
             "when": "a row is active and no command is running, or Stop waiting is active"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the palette, focus back where it was; once a running command has run busy-release, closes it and lets the command go.",
-            "when": "the palette is open, and no command is running or it has run busy-release"
+            "does": "Closes the palette, and the focus goes back where it was. When a running command has run for busy-release, it closes the palette and releases the command.",
+            "when": "the palette is open, and no command is running or it has run for busy-release"
         },
         {
             "keys": ["Tab"],
-            "does": "Runs the active command's second action; the palette stays open.",
+            "does": "Runs the active command's second action. The palette stays open.",
             "when": "the active command has one (tab)"
         },
         {"keys": ["Ctrl+N", "Ctrl+P"], "does": "Moves the active row down and up.", "when": "inPage"},
         {"keys": ["Backspace"], "does": "Goes a step back (onBack).", "when": "the search is empty"},
         {
             "keys": ["Escape"],
-            "does": "Empties the search; with it empty goes a step back in the trail; with no trail asks to close. While a command runs it does nothing until busy-release, and then lets the command go.",
+            "does": "Empties the search. If the search is empty, it goes a step back in the trail. If there is no trail, it asks to close. While a command runs, it does nothing until busy-release, and then it releases the command.",
             "when": "inPage"
         }
     ],
@@ -505,25 +508,25 @@
     },
     "appText": {
         "commands": "Every group's title, verb and kind, and every command's label, hint, code, meta, detail, keywords, verb, kind and reason when disabled.",
-        "refusal": "A rejection's own words, said in words.refused's place.",
+        "refusal": "A rejection's own words, shown in the place of words.refused.",
         "description": "The line over the search for a chooser.",
         "foot": "The app's mark and name."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The library's own list (ui/cmdk, taken from cmdk 1.1.1 without its dialog and Radix helpers, with cmdk's keys, filtering, cmdk-* attributes and props) inside the library's dialog (ui/command): the box is Base UI's Dialog, a portal over the page it makes inert; its title and description are read to a screen reader only. Since sokkel-ui af7eaf5 the palette no longer depends on cmdk; what this spec says of its keys, matching and rows holds as before.",
-            "The list's own Ctrl+N (cmdk's), Ctrl+J, Ctrl+P and Ctrl+K are off (vimBindings false, the Command primitive's default), so Ctrl+K is the palette's key alone. The open palette binds Mod+K itself (useShortcuts, before the shell's own), closing through the same hold a running command keeps.",
-            "fuzzy scores with the list's own commandScore (cmdk's), over a row's label and id, its keywords and second line; every way of matching goes through filterCommands, which sorts the rows and the groups.",
-            "In a Shell the palette takes the app's groups and each screen's (useCommands), ranked, a screen's first at equal rank.",
-            "The active row is held as the list's value, so the foot can say its verb.",
-            "A command that settles after the palette closed, or opened again, is let go.",
-            "pointer-coarse decides the touch screen's Close; max-md the finger heights and, with md:max-w, the width; max-sm the meta's fold.",
-            "The list fades at its foot (scroll-fade-b), and keeps the see-all row in sight under the scrolling rows.",
-            "The wait is BUSY_RELEASE, generated from the busy-release token (lib/durations); useBusyRelease releases the palette once it has run, and only Escape (escape-key, close-watcher) and the Close (close-press) are heeded then. A command settling after the palette closed is let go (runCommand's current).",
-            "useSearch says slow once a query has waited WAIT_SHOWN (lib/durations, from wait-shown), timed as useBusyRelease times its wait, and searchWait (lib/search) turns it into the Searching line and the dimmed results; an earlier query's results are out of reach from the wait's first moment, a choice of one ignored.",
-            "The launcher: inPage draws the list with no dialog; the page is a search landmark. Its rows are a finger tall under a coarse pointer only, as a launcher's window is narrow with no phone about it; the text sizes and the meta's fold go by the window's width as everywhere.",
-            "onHeight is the height of its parts with the list as tall as its rows, told as it changes (a ResizeObserver). The active row is told from the list as it is drawn, so a row the app starts on (defaultActive) is told first.",
-            "The trail and the app's keys in the foot (hints) are drawn over the page as well; the hints and the palette's own key give way below 640."
+            "The library's own list inside the library's dialog (ui/command). The list is ui/cmdk, taken from cmdk 1.1.1 without its dialog and Radix helpers, with cmdk's keys, filtering, cmdk-* attributes and props. The box is Base UI's Dialog, a portal over the page, which it makes inert. Only a screen reader reads its title and description. Since sokkel-ui af7eaf5 the palette no longer depends on cmdk. What this spec says of its keys, matching and rows still applies.",
+            "The list's own Ctrl+N (cmdk's), Ctrl+J, Ctrl+P and Ctrl+K are off (vimBindings false, the Command primitive's default), so Ctrl+K is the palette's key alone. The open palette binds Mod+K itself (useShortcuts, before the shell's own). It closes through the same hold that a running command keeps.",
+            "fuzzy scores with the list's own commandScore (cmdk's), over a row's label and id, its keywords and its second line. Every way of matching goes through filterCommands, which sorts the rows and the groups.",
+            "In a Shell the palette takes the app's groups and each screen's (useCommands), ranked. At equal rank, a screen's groups are first.",
+            "The active row is the list's value, so the foot can show its verb.",
+            "If a command settles after the palette closed or opened again, the palette ignores it.",
+            "pointer-coarse decides the touch screen's Close. max-md decides the finger heights and, with md:max-w, the width. max-sm decides the fold of the meta.",
+            "The list fades at its foot (scroll-fade-b). It keeps the see-all row in sight under the rows that scroll.",
+            "The wait is BUSY_RELEASE, generated from the busy-release token (lib/durations). useBusyRelease releases the palette when the wait has run. Then only Escape (escape-key, close-watcher) and the Close (close-press) close it. If a command settles after the palette closed, the palette ignores it (runCommand's current).",
+            "useSearch gives slow when a query has waited WAIT_SHOWN (lib/durations, from wait-shown), timed as useBusyRelease times its wait. searchWait (lib/search) changes it into the Searching line and the dimmed results. An earlier query's results are out of reach from the first moment of the wait: a choice of one is ignored.",
+            "The launcher: inPage draws the list with no dialog, and the page is a search landmark. Its rows are a finger tall only under a coarse pointer, because a launcher's window is narrow also when it is not on a phone. The text sizes and the fold of the meta go by the window's width, as everywhere.",
+            "onHeight is the height of the palette's parts with the list as tall as its rows. It is called when the height changes (a ResizeObserver). The active row that the app gets is read from the list as it is drawn, so a row that the app starts on (defaultActive) comes first.",
+            "The trail and the app's keys in the foot (hints) are drawn over the page as well. Below 640, the hints and the palette's own key are not drawn."
         ],
         "sokkel-egui": [
             "CommandPalette::new(id, groups, &mut query, &mut highlight).words(..).show(ctx) returns PaletteOutcome { run, close }; the app runs the command it names by group and index.",
@@ -532,7 +535,7 @@
             "place_commands and appearance_commands build groups from the rail's places and the look."
         ],
         "sokkel-gpui": [
-            "The launcher: inPage is CommandPalette in_page; tab is PaletteCommand tab; onActive is CommandPalette on_active; onQuery is CommandPalette on_query, input; startAt is CommandPalette start_at; trail is CommandPalette trail and trail_detail, PaletteStep; onBack is CommandPalette on_back; onHeight is CommandPalette on_height; folded is CommandPalette folded; mark is CommandPalette mark, working; filter given is PaletteFilter::AsGiven, foot.hints PaletteFoot::hint. With input the app hands its own search field, whose words it reads and sets."
+            "The launcher: inPage is CommandPalette in_page; tab is PaletteCommand tab; onActive is CommandPalette on_active; onQuery is CommandPalette on_query, input; startAt is CommandPalette start_at; trail is CommandPalette trail and trail_detail, PaletteStep; onBack is CommandPalette on_back; onHeight is CommandPalette on_height; folded is CommandPalette folded; mark is CommandPalette mark, working; filter given is PaletteFilter::AsGiven, foot.hints PaletteFoot::hint. With input the app gives its own search field, and the palette reads and sets the words in it."
         ]
     },
     "drift": [
@@ -546,7 +549,7 @@
             "renderer": "sokkel-tui",
             "what": "the launcher",
             "spec": "options inPage, tab, onActive, onQuery, startAt, trail, onBack, onHeight, folded, mark and filter given; anatomy.trail and anatomy.hints; layout.pageSearch, pageInset, pageFoot and trailChip.",
-            "today": "As of f137bfe, none of them: the palette stands over the page alone, sorts what it lists, and Tab does nothing of a row's own."
+            "today": "As of f137bfe, none of them: the palette is only over the page, sorts what it lists, and Tab has no action of a row's own."
         }
     ]
 }

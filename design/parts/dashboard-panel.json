@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "9bb6d83",
-            "note": "DashboardPanel draws the frame, the head with title and subtitle, a PanelFigure beside the title (dropping under it when the two do not fit), actions, expand and the panel menu (PanelMenu, PanelWindow), an arranged grid's tools, a padded or flush body, the foot and the spans; loading (dimmed with a sliding bar after 300 ms), empty, failed with Retry and technical details, and the stale mark with since."
+            "note": "DashboardPanel draws the frame, a padded or flush body, the foot and the spans. The head has the title and subtitle, a PanelFigure beside the title, actions, expand, the panel menu (PanelMenu, PanelWindow) and the tools of an arranged grid. The PanelFigure moves under the title when the two do not fit. It draws these states: loading (dimmed, with a sliding bar after 300 ms), empty, failed with Retry and technical details, and the stale mark with since."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "As proposal c4 reads it, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). An arranged grid's tools as its cells note reads them (C35): after expand and the menu's button the grip (grip-vertical), configure where the app gives onConfigure (settings), the size tool (stretch-horizontal, ASCII =) and remove (x), each three columns, a Tab stop and named in the status line on focus, muted-foreground at rest, the tool's hover paint under the pointer and remove on button's destructive-hover paint there; the grip moving the panel a place on the arrows and on , and ., dashboardArrange.moved said until the next key, Enter and Space doing nothing on it, a press and drag carrying the panel live over the others; the size menu a dropdown of the widths the grid offers, the panel's own chosen, lined up at the tool's end; a narrow head giving the stale mark, the actions and the tools a second row, the panel's own tools left out first; none of them in the expanded dialog. The figure after the title and subtitle a column apart (value, unit in muted-foreground, change with its arrow in good-ink, critical-ink or muted-foreground, compared cut), on a row of its own under the title where they do not fit, before the tools' row in a wrapped head (proposal c41)."
+            "note": "It follows proposal c4, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). The tools of an arranged grid follow the cells note (C35). They are after expand and the menu's button: the grip (grip-vertical), configure if the app gives onConfigure (settings), the size tool (stretch-horizontal, ASCII =) and remove (x). Each is three columns, a Tab stop, and named in the status line on focus. Each is muted-foreground at rest and has the tool's hover paint under the pointer. Remove has button's destructive-hover paint there. On the grip, the arrows and , and . move the panel a place. The status line shows dashboardArrange.moved until the next key. Enter and Space do nothing on the grip. A press and a drag carry the panel live over the others. The size menu is a dropdown of the widths that the grid offers, with the panel's own chosen, lined up with the tool's end. In a narrow head, the stale mark, the actions and the tools take a second row, and the panel's own tools are left out first. The expanded dialog has none of these tools. The figure is a column after the title and subtitle: value, unit in muted-foreground, change with its arrow in good-ink, critical-ink or muted-foreground, and compared, which is cut. If they do not fit, the figure takes a row of its own under the title, before the tools' row in a wrapped head (proposal c41)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The frame every dashboard panel shares: a box on the card ground with a head holding the title, a quiet subtitle such as the range it covers, a stale mark, the app's actions and the panel's own tools (expand, the panel menu, an arranged grid's grip and size), then the content, padded or flush, and an optional foot. It spans part of a twelve-column grid by its own width. Loading dims the content under a bar; empty says so in the content's place; failed puts what failed and Retry there; stale keeps the content and marks the head. Loading, empty, failed and stale never stand in for each other. A chart panel and a time series panel stand in it; a stat tile (parts/stat-panel) draws a smaller head of its own on the same states.",
+    "summary": "The frame that every dashboard panel shares. It is a box on the card ground. Its head holds the title, a quiet subtitle, a stale mark, the app's actions and the panel's own tools. The subtitle can be the range that the panel covers. The tools are expand, the panel menu, and the grip and size of an arranged grid. The content is under the head, padded or flush, and an optional foot is last. The panel spans part of a twelve-column grid, measured by the grid's own width. Loading dims the content under a bar. Empty shows its words in the content's place. Failed shows what failed and Retry there. Stale keeps the content and marks the head. Loading, empty, failed and stale look different, and none is shown in place of another. A chart panel and a time series panel are drawn in this frame. A stat tile (parts/stat-panel) draws a smaller head of its own on the same states.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/dashboard/DashboardGrid.tsx",
@@ -34,32 +34,32 @@
         ]
     },
     "anatomy": {
-        "panel": "The box: card ground, a 1px border-strong edge, radius-surface corners, clipping its content. It takes its span's columns of the grid (DashboardGrid) and stretches to the height of its row.",
-        "head": "The head row: at least 40 tall, 12 across and 6 down, a 1px border rule under it, its pieces 8 apart. With an arranged grid's tools it may wrap, the tools and actions taking a line of their own in a narrow panel.",
-        "title": "The panel's title, cut short at the end, in text.sm at weight 450, then the subtitle 8 after it on its baseline.",
+        "panel": "The box: card ground, a 1px border-strong edge, radius-surface corners. It clips its content. It takes the columns of its span in the grid (DashboardGrid) and stretches to the height of its row.",
+        "head": "The head row: at least 40 tall, 12 across and 6 down, a 1px border rule under it, its pieces 8 apart. With an arranged grid's tools it can wrap. In a narrow panel, the tools and actions then take a line of their own.",
+        "title": "The panel's title, cut short at the end, in text.sm at weight 450. The subtitle is 8 after it, on its baseline.",
         "subtitle": "What the panel covers, such as its range, in text.xs and muted-foreground, cut short.",
-        "figure": "With figure: a headline figure after the title and subtitle, 8 after them on the title's line, its pieces 6 apart. The head wraps to drop it under the title when the two do not fit one line.",
+        "figure": "With figure: a headline figure after the title and subtitle, 8 after them on the title's line, its pieces 6 apart. If the two do not fit on one line, the head wraps and the figure goes under the title.",
         "figureValue": "The figure's value in text.sm at weight 500, tabular figures, in the ink of the card.",
         "figureUnit": "Its unit, 2 after the value, in text.xs and muted-foreground.",
-        "figureChange": "The change in text.xs at weight 450 with tabular figures, an arrow (14) before it: up and right, down and right, or across as direction says (without it, down and right for a change that starts with - or the minus sign U+2212, else up and right); in good-ink when good, critical-ink when not good, muted-foreground when good is omitted.",
-        "figureCompared": "What the change is against (compared), in text.xs and muted-foreground, cut short.",
-        "stale": "With stale and not failed: a clock (12) and since when (stale's own words, else words.stale), in text.xs and warning-ink, cut short, its whole text on hover.",
+        "figureChange": "The change, in text.xs at weight 450 with tabular figures, with an arrow (14) before it. The arrow points up and right, down and right, or across, as direction says. Without direction, it points down and right for a change that starts with - or the minus sign U+2212, else up and right. It is in good-ink when good, critical-ink when not good, and muted-foreground when good is omitted.",
+        "figureCompared": "What the change is compared with (compared), in text.xs and muted-foreground, cut short.",
+        "stale": "With stale and not failed: a clock (12) and since when (stale's own words, else words.stale), in text.xs and warning-ink, cut short. It shows all of its text on hover.",
         "actions": "The app's own controls in the head, after the stale mark.",
-        "tools": "At the head's end, 8 apart: expand, the menu's button and an arranged grid's tools (the grip, the size and remove that PanelToolsProvider hands down).",
-        "tool": "A square button density.control-sm on a side, radius-md, its icon in muted-foreground: expand a 14 maximize icon named words.expand, the menu a 16 ellipsis named words.menu; both titled with their name.",
-        "grip": "An arranged grid's grip, a tool (grip-vertical, dashboardArrange.move): a press and a drag carry the panel; with focus the arrows move it a place, and Enter or Space pick it up.",
-        "sizeMenu": "An arranged grid's size tool (stretch-horizontal, dashboardArrange.size) opens a dropdown menu of the spans offered as radio items, the panel's own chosen, lined up at the tool's end.",
-        "menu": "The panel's dropdown menu (parts/dropdown-menu) of the app's items, opened from its tool, lined up at the tool's end, 176 wide.",
-        "body": "The content: 16 in on every side unless flush or empty, filling the room under the head; with expandable, held in a WindowedPane that opens the same content in a full-screen dialog.",
-        "loadingBar": "While loading, after a 300 ms wait: a thin bar across the top of the body, the content at half strength under it, taking no presses.",
+        "tools": "At the head's end, 8 apart: expand, the menu's button and an arranged grid's tools (the grip, the size and remove, which PanelToolsProvider gives).",
+        "tool": "A square button, density.control-sm on a side, radius-md, its icon in muted-foreground. Expand is a 14 maximize icon named words.expand, and the menu is a 16 ellipsis named words.menu. The title of each is its name.",
+        "grip": "The grip of an arranged grid, a tool (grip-vertical, dashboardArrange.move). A press and a drag carry the panel. When the grip has the focus, the arrows move the panel a place, and Enter or Space picks it up.",
+        "sizeMenu": "The size tool of an arranged grid (stretch-horizontal, dashboardArrange.size) opens a dropdown menu. The menu has the offered spans as radio items, with the panel's own chosen, and is lined up with the tool's end.",
+        "menu": "The panel's dropdown menu (parts/dropdown-menu) of the app's items. It opens from its tool, lined up with the tool's end, and is 176 wide.",
+        "body": "The content: 16 in on every side unless flush or empty. It fills the room under the head. With expandable, it is in a WindowedPane, which opens the same content in a full-screen dialog.",
+        "loadingBar": "While loading, after 300 ms: a thin bar across the top of the body. The content under it is at half strength and takes no presses.",
         "empty": "With empty: words.empty in the content's place, text.sm and muted-foreground, centered, 16 across and 32 down.",
-        "failure": "With error: what failed (error's own words, else words.failed) with an alert mark, the raw message folded under its technical heading, and Retry (an outline button at sm with a turning arrow) with onRetry. The same failure as a page state's of secondary data (parts/page-state), unframed, in the content's place.",
-        "foot": "With footer: a row under the body, 12 across and 6 down, a 1px border rule over it, in text.xs and muted-foreground."
+        "failure": "With error: what failed (error's own words, else words.failed) with an alert mark, and the raw message folded under its technical heading. With onRetry, there is also Retry (an outline button at sm with a turning arrow). It is the secondary failure of parts/page-state, without a frame, in the content's place.",
+        "foot": "With footer: a row under the body, 12 across and 6 down, with a 1px border rule over it, in text.xs and muted-foreground."
     },
     "standsOn": {"default": "card", "panel": "background", "menu": "popover"},
     "options": {
         "title": {"type": "node", "does": "The panel's title."},
-        "subtitle": {"type": "node", "does": "What it covers, quiet beside the title, such as its range."},
+        "subtitle": {"type": "node", "does": "What the panel covers, such as its range. It is quiet, beside the title."},
         "figure": {
             "type": "node",
             "does": "A headline figure in the head beside the title: value, unit, change, direction (up, down, flat), good and compared, such as 81 runs, +40% vs. yesterday at this time.",
@@ -68,39 +68,39 @@
         "span": {
             "values": ["sixth", "quarter", "third", "half", "two-thirds", "full"],
             "default": "third",
-            "does": "How much of a wide grid it takes, by the grid's own width: wide, as named (2, 3, 4, 6, 8 or 12 of 12 columns); tablet-wide, a sixth takes a third and a quarter half, the rest the row; phone-wide, every span the row but a sixth and a quarter, which take half.",
+            "does": "How much of a wide grid the panel takes, by the grid's own width. In a wide grid, a span takes its named share (2, 3, 4, 6, 8 or 12 of 12 columns). In a tablet-wide grid, a sixth takes a third, a quarter takes half, and the others take the row. In a phone-wide grid, a sixth and a quarter take half, and every other span takes the row.",
             "sokkel-ui": "DashboardPanelProps span, SPAN"
         },
         "actions": {"type": "node", "does": "The app's controls in the head."},
-        "menu": {"type": "node", "does": "The panel menu's items, behind its button at the head's end."},
+        "menu": {"type": "node", "does": "The items of the panel menu, which opens from its button at the head's end."},
         "expandable": {
             "type": "boolean",
             "default": false,
-            "does": "Offers expand, which opens the content in a full-screen dialog; with expanded and onExpandedChange the app holds it, as when its own menu opens it."
+            "does": "Shows expand, which opens the content in a full-screen dialog. With expanded and onExpandedChange, the app keeps the open state, for example when its own menu opens the dialog."
         },
         "fullscreen": {
             "type": "boolean",
             "default": false,
-            "does": "Expanding also takes the screen. The web's: where the window is the app's (a native window), whether an expanded panel takes the screen is the app's (sokkel-egui's proposal f77)."
+            "does": "Expand also takes the screen. This is for the web. Where the window belongs to the app (a native window), the app decides whether an expanded panel takes the screen (sokkel-egui's proposal f77)."
         },
         "loading": {
             "type": "boolean",
             "default": false,
-            "does": "The content dims under a bar while its query is under way."
+            "does": "The query runs, and the content is dimmed under a bar."
         },
         "empty": {"type": "boolean", "default": false, "does": "Says words.empty in the content's place."},
         "error": {
             "type": "text",
-            "does": "true, or what failed: the failure with Retry in the content's place; technical folds the raw message under it; onRetry offers Retry."
+            "does": "true, or what failed. The failure with Retry is in the content's place. technical is the raw message, folded under the failure. onRetry shows Retry."
         },
         "stale": {
             "type": "text",
-            "does": "true, or since when (Updated 12 min ago): keeps the content and marks the head."
+            "does": "true, or since when (Updated 12 min ago). It keeps the content and marks the head."
         },
         "flush": {
             "type": "boolean",
             "default": false,
-            "does": "Content that fills the panel to its edges, such as a list, takes no padding."
+            "does": "Removes the padding, for content that fills the panel to its edges, such as a list."
         },
         "footer": {"type": "node", "does": "A row under the content."},
         "words": {"type": "node", "does": "The panel's words, by key."}
@@ -112,7 +112,7 @@
             "padX": 12,
             "padY": 6,
             "gap": 8,
-            "note": "At least 40 tall; the title and the subtitle 8 apart on their baseline."
+            "note": "At least 40 tall. The title and the subtitle are 8 apart on their baseline."
         },
         "subtitle": {"text": "text.xs"},
         "tools": {"gap": 8},
@@ -129,34 +129,37 @@
     },
     "layout": {
         "menuWidth": {"value": 176, "note": "The panel menu's popup."},
-        "loadingDelay": {"value": 300, "note": "ms a query runs before the content dims and the bar shows."},
-        "denseGap": {"value": 6, "note": "Between panels in a dense grid; a plain grid's gap is density.section-gap."}
+        "loadingDelay": {"value": 300, "note": "How many ms a query runs before the content dims and the bar shows."},
+        "denseGap": {
+            "value": 6,
+            "note": "Between panels in a dense grid. The gap of a plain grid is density.section-gap."
+        }
     },
     "cells": {
         "padX": {"regular": 2, "compact": 1},
         "padY": {"regular": 1, "compact": 0},
-        "width": "Its span of the dashboard grid (parts/dashboard-grid's cells): twelve columns of the grid's own width, panels one column apart and rows one blank row apart (none at compact), the spans read as parts/dashboard-grid gives them.",
-        "density": "The body's blank row at the top and bottom and the grid's blank row between rows of panels are there at regular and gone at compact; the body's side padding drops from 2 to 1.",
+        "width": "Its span of the dashboard grid (parts/dashboard-grid's cells): twelve columns of the grid's own width. The panels are one column apart, and the rows are one blank row apart (none at compact). parts/dashboard-grid gives the spans.",
+        "density": "The body's blank row at the top and bottom, and the grid's blank row between rows of panels, are there at regular and not at compact. The body's side padding is 2 at regular and 1 at compact.",
         "pieces": {
-            "panel": {"note": "A box in border-strong, its corners by radius-surface, on card."},
+            "panel": {"note": "A box in border-strong on card. radius-surface gives its corners."},
             "head": {
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "One row whatever its px height: the title, the subtitle one column after it, the stale mark, the app's actions, then the tools at its end; a rule row of tees in border under it. With an arranged grid's tools it wraps as the web's does: where the head's room less its padding is under 15 columns (the title group's 128 px) and a column, the stale mark, the actions and the tools, the title and the subtitle keep the first row and the rest take a second, the stale mark at its start and the tools at its end, the rule under both. A panel too narrow for every tool even then leaves tools out from the start, the panel's own (expand, then the menu's button) before the arranged grid's, so moving, sizing and removing stay reachable (open questions, C35). A figure (figure) follows the title and the subtitle a column apart: the value in the label role in the card's ink, the unit a column after it in muted-foreground, the change with its arrow (arrow-up, arrow-down, arrow-right when flat) a column after that in good-ink, critical-ink or muted-foreground, then what it is against in muted-foreground, cut with the ellipsis. Where the title, the subtitle and the whole figure do not fit before the actions and the tools, the figure takes a row of its own under the title, from the head's start, the stale mark after it, the tools staying on the title's row; with an arranged grid's tools in a narrow head the rows are the title's, the figure's, then the tools', the rule under all. From sokkel-tui's proposal, section c41."
+                "note": "One row for any px height: the title, the subtitle one column after it, the stale mark, the app's actions, then the tools at its end. Under it is a rule row of tees in border. With an arranged grid's tools, it wraps as the web's does. The title group needs 15 columns (128 px) and a column after it. If the head, less its padding, does not have this room beside the stale mark, the actions and the tools, these take a second row. The title and the subtitle keep the first row. The stale mark is at the start of the second row, the tools are at its end, and the rule is under both rows. If a panel is still too narrow for every tool, tools are left out from the start: the panel's own (expand, then the menu's button) before the arranged grid's. Thus the reader can still move, size and remove the panel (open questions, C35). A figure (figure) is a column after the title and the subtitle: the value in the label role in the card's ink, and the unit a column after it in muted-foreground. The change is a column after that, with its arrow (arrow-up, arrow-down, arrow-right when flat), in good-ink, critical-ink or muted-foreground. Then comes what it is compared with, in muted-foreground, cut with the ellipsis. The title, the subtitle and the whole figure must fit before the actions and the tools. If they do not, the figure takes a row of its own under the title. That row starts at the head's start and has the stale mark after the figure, and the tools stay on the title's row. With an arranged grid's tools in a narrow head, the rows are the title's, the figure's, then the tools', and the rule is under all of them. From sokkel-tui's proposal, section c41."
             },
             "tool": {
-                "width": "3 columns each: the icon with a column either side; one column between tools.",
-                "note": "Expand is the maximize icon, the menu's button the ellipsis; with keyboard focus the bars beside its ends (principle 21). An arranged grid's tools follow them in sokkel-ui's order, each a tool: the grip (grip-vertical, dashboardArrange.move), with onConfigure the configure tool (settings, dashboardArrange.configure), the size tool (stretch-horizontal, dashboardArrange.size) and remove (x, dashboardArrange.remove), each named in the status line on focus. All at rest in muted-foreground; remove takes button's destructive-hover paint under the pointer (critical-ink on the critical wash's flat form) and the tool's own at rest. None is drawn in the expanded dialog (open questions, C35)."
+                "width": "3 columns each: the icon with a column on each side. There is one column between tools.",
+                "note": "Expand is the maximize icon, and the menu's button is the ellipsis. With keyboard focus, the bars are beside its ends (principle 21). The tools of an arranged grid are after them in sokkel-ui's order: the grip (grip-vertical, dashboardArrange.move), with onConfigure the configure tool (settings, dashboardArrange.configure), the size tool (stretch-horizontal, dashboardArrange.size) and remove (x, dashboardArrange.remove). The status line names each one on focus. All are in muted-foreground at rest. Remove has button's destructive-hover paint under the pointer (critical-ink on the critical wash's flat form), and the tool's own paint at rest. The expanded dialog has none of these tools (open questions, C35)."
             },
             "grip": {
-                "note": "An arranged grid's grip, a tool and a Tab stop. With it focused the arrows move the panel a place as on the web (Left and Up earlier, Right and Down later), and , and . do the same (index.json's cell rules), focus staying on the grip; Enter and Space do nothing, since with no drag preview every keyboard move is already a place, and there is no larger step, as on the web. The status line says dashboardArrange.moved (Hosts moved to 2 of 7) until the next key. A press holds it on the tool's hover paint (foreground on the hover ground) and a drag carries the panel live: passing over another panel it takes that panel's place, the others moving aside, so no drop line is drawn, as the table's held row. A cell has no 40 percent copy and no dashed outline outside a box a column from its neighbours, so neither is drawn (open questions, C35)."
+                "note": "The grip of an arranged grid, a tool and a Tab stop. When it has the focus, the arrows move the panel a place as on the web (Left and Up earlier, Right and Down later). , and . do the same (index.json's cell rules). The focus stays on the grip. Enter and Space do nothing: there is no drag preview, so each keyboard move is already a place. There is no larger step, as on the web. The status line shows dashboardArrange.moved (Hosts moved to 2 of 7) until the next key. While a press holds the grip, it has the tool's hover paint (foreground on the hover ground). A drag carries the panel live. When it passes over another panel, it takes that panel's place and the others move. Thus no drop line is drawn, as for the row that is held in the table. A cell has no copy at 40 percent. It has no dashed outline outside a box that is a column from its neighbors. Thus neither is drawn (open questions, C35)."
             },
             "sizeMenu": {
-                "note": "Read as a dropdown menu's popup (dropdown-menu's cells), under the size tool and lined up with its end (align end): the widths the grid offers (dashboardArrange.spans.*) as radio rows, the panel's own chosen. Enter, Space or Down on the tool opens it; its keys then dropdown-menu's, Escape closing it onto the tool (open questions, C35)."
+                "note": "The popup of a dropdown menu (dropdown-menu's cells), under the size tool and lined up with its end (align end). It has the widths that the grid offers (dashboardArrange.spans.*) as radio rows, with the panel's own chosen. Enter, Space or Down on the tool opens it. It then takes the keys of dropdown-menu, and Escape closes it and moves the focus to the tool (open questions, C35)."
             },
             "stale": {
-                "note": "The stale glyph and since when, after the subtitle; its whole words in the status line on focus."
+                "note": "The stale glyph and since when, after the subtitle. The status line shows all of its words on focus."
             },
             "body": {
                 "padX": {"regular": 2, "compact": 1},
@@ -164,13 +167,13 @@
                 "note": "No padding when flush."
             },
             "loadingBar": {
-                "note": "A cell has no half strength, so the content cannot stay under the bar: while loading, the spinner and words.loading stand in the content's place."
+                "note": "A cell has no half strength, so the content cannot stay under the bar. While loading, the spinner and words.loading are in the content's place."
             },
             "empty": {"note": "words.empty centered in the body, in muted-foreground."},
             "failure": {
-                "note": "The circle-alert mark, what failed, then Retry as a one-row button (rotate-cw); the raw message in the status line on focus."
+                "note": "The circle-alert mark, what failed, then Retry as a one-row button (rotate-cw). The status line shows the raw message on focus."
             },
-            "foot": {"rows": 1, "padX": 1, "note": "A rule row of tees over it, then one row."}
+            "foot": {"rows": 1, "padX": 1, "note": "One row, with a rule row of tees over it."}
         },
         "glyphs": [
             "box",
@@ -194,31 +197,34 @@
     },
     "states": {
         "rest": {"means": "The head, then the content."},
-        "hover": {"means": "The pointer over a tool: the hover wash, its icon in foreground.", "reached": "the pointer"},
+        "hover": {
+            "means": "The pointer is over a tool: the hover wash, its icon in foreground.",
+            "reached": "the pointer"
+        },
         "focus": {
-            "means": "Keyboard focus on a tool: the frame's focus outline, in ring, focus-ring-width wide, focus-ring-offset off.",
+            "means": "Keyboard focus is on a tool: the frame's focus outline, in ring, focus-ring-width wide, focus-ring-offset off.",
             "on": "keyboard",
             "reached": "Tab"
         },
         "loading": {
-            "means": "The query is under way: after 300 ms the content at half strength under the loading bar, taking no presses; the head stays as it is.",
+            "means": "The query runs. After 300 ms, the content is at half strength under the loading bar and takes no presses. The head does not change.",
             "reached": "loading",
             "effect": {"piece": "body", "opacity": 0.5}
         },
         "empty": {
-            "means": "The query came back with nothing: words.empty in the content's place.",
+            "means": "The query gave no data: words.empty is in the content's place.",
             "reached": "empty, with no error"
         },
         "failed": {
-            "means": "The query failed: the failure and Retry in the content's place; no stale mark.",
+            "means": "The query failed: the failure and Retry are in the content's place. There is no stale mark.",
             "reached": "error true or a string"
         },
         "stale": {
-            "means": "The figures fell behind: the content kept, the stale mark in the head.",
+            "means": "The figures are not up to date: the content stays, and the stale mark is in the head.",
             "reached": "stale true or a string, with no error"
         },
         "expanded": {
-            "means": "The content in a full-screen dialog over the page, the panel's place kept.",
+            "means": "The content is in a full-screen dialog over the page, and the panel keeps its place.",
             "reached": "expand pressed, or expanded"
         }
     },
@@ -254,27 +260,27 @@
         {"keys": ["Enter", "Space"], "does": "Opens the content in its full-screen dialog.", "when": "expand has focus"},
         {
             "keys": ["Enter", "Space", "ArrowDown"],
-            "does": "Opens the panel menu, its keys then parts/dropdown-menu's.",
+            "does": "Opens the panel menu, which then takes the keys of parts/dropdown-menu.",
             "when": "the menu's button has focus"
         },
         {
             "keys": ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"],
-            "does": "Moves the panel a place in the arranged grid, Left and Up earlier, Right and Down later; the move is said (dashboardArrange.moved) and focus stays on the grip.",
+            "does": "Moves the panel a place in the arranged grid (Left and Up earlier, Right and Down later). A screen reader reads the move (dashboardArrange.moved), and the focus stays on the grip.",
             "when": "an arranged grid's grip has focus"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Picks the panel up to carry it by the arrows, and puts it down.",
+            "does": "Picks the panel up, so that the arrows carry it, and puts it down.",
             "when": "an arranged grid's grip has focus"
         },
         {
             "keys": ["Enter", "Space", "ArrowDown"],
-            "does": "Opens the size menu, its keys then parts/dropdown-menu's.",
+            "does": "Opens the size menu, which then takes the keys of parts/dropdown-menu.",
             "when": "an arranged grid's size tool has focus"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the menu, or the full-screen dialog, focus back on what opened it.",
+            "does": "Closes the menu or the full-screen dialog, and what opened it gets the focus again.",
             "when": "the menu or the expanded content is open"
         }
     ],
@@ -301,12 +307,12 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The grid is a container (@container/dashboard): a panel's span follows the grid's own width at @2xl (a sixth) and @4xl, never the window's.",
-            "Loading waits 300 ms (useLongWait) before it dims, so a quick query never flickers; the bar is LoadingBar over the body.",
-            "The failure is Problem, its raw message under an Unfoldable; Retry is parts/button outline at sm.",
-            "expandable holds the body in WindowedPane, so the content keeps its state as it moves to the dialog and back.",
-            "PanelToolsProvider hands an arranged grid's tools (DashboardArrange) to every panel's head through context; outside one the slot draws nothing.",
-            "The words are a module-private object (WORDS: expand, menu, empty, and PANEL_STATE_WORDS spread in), merged under words; PANEL_STATE_WORDS is exported."
+            "The grid is a container (@container/dashboard). A panel's span follows the grid's own width at @2xl (a sixth) and @4xl, never the window's.",
+            "Loading waits 300 ms (useLongWait) before it dims the content, so a quick query does not flicker. The bar is LoadingBar over the body.",
+            "The failure is Problem, with its raw message under an Unfoldable. Retry is parts/button, outline at sm.",
+            "expandable puts the body in WindowedPane, so the content keeps its state when it moves to the dialog and back.",
+            "PanelToolsProvider gives the tools of an arranged grid (DashboardArrange) to the head of every panel through context. Outside an arranged grid, the slot draws nothing.",
+            "The words are an object that is private to the module (WORDS: expand, menu, empty, and PANEL_STATE_WORDS spread in), merged under words. PANEL_STATE_WORDS is exported."
         ]
     },
     "drift": []

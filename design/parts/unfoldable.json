@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c11 reads it: the row's pad columns hold the focus ring; the content is the app's."
+            "note": "It follows proposal c11: the row's pad columns hold the focus ring, and the content is the app's."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A heading that opens what is under it. The whole heading row is the control: the chevron turns, the row says whether it is open, and it washes under the pointer the way a menu row does. A line under the heading can say in short what is folded away while it is shut, facts can stand at the row's end, and a row with nothing to unfold is static, lined up with the rest. Held open while forced, as a filter does while it is typed.",
+    "summary": "A heading that opens what is under it. The whole heading row is the control: the chevron turns, and a screen reader reads from the row whether it is open. Under the pointer, the row has a wash as a menu row does. While it is shut, a line under the heading can tell in short what is folded away. Facts can be at the row's end. A row with nothing to unfold is static, and is aligned with the rest. While it is forced, it stays open, as a filter needs while the user types in it.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/Unfoldable.tsx"],
         "sokkel-gpui": [
@@ -27,41 +27,41 @@
     },
     "anatomy": {
         "unfoldable": "The column: the row, then the summary while shut or the content while open, 8 apart.",
-        "row": "The heading row, the whole of it the control while it unfolds (a button): the chevron, then the heading; padded 4 all round and reaching 4 past the column on each side, so its words line up with the text around it.",
-        "chevron": "A chevron pointing at the heading, turned down while open; 14 square, in muted-foreground. While forced it is turned down in faint; a static row keeps its room empty.",
+        "row": "The heading row. While it unfolds, all of it is the control (a button): the chevron, then the heading. It is padded 4 all round and reaches 4 past the column on each side, so its words are aligned with the text around it.",
+        "chevron": "A chevron that points at the heading, and turns down while open; 14 square, in muted-foreground. While forced, it is turned down in faint. A static row keeps its room empty.",
         "heading": "The heading, text.sm at 450, cut to one line.",
         "aside": "Facts at the row's end, outside the button's name, such as a count: text.xs in muted-foreground, 8 apart.",
-        "summary": "While shut, a line under the heading saying what the folded part holds in short: text.xs in muted-foreground, under the heading's start (layout.indent), 6 up into the column's gap, one line unless wrapSummary.",
-        "content": "While open, what it holds, under the heading's start (layout.indent)."
+        "summary": "While shut, a line under the heading that tells in short what the folded part has. It is text.xs in muted-foreground, under the heading's start (layout.indent), 6 up into the column's gap. It is one line unless wrapSummary.",
+        "content": "While open, what the part has, under the heading's start (layout.indent)."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover", "sidebar"]},
     "options": {
-        "heading": {"type": "node", "does": "What the row says."},
+        "heading": {"type": "node", "does": "What the row shows."},
         "aside": {"type": "node", "does": "Facts at the row's end, outside the button's name, such as a count."},
         "summary": {
             "type": "node",
-            "does": "A line under the heading while it is shut, such as what the folded part holds in short."
+            "does": "A line under the heading while it is shut, such as what the folded part has in short."
         },
         "open": {
             "type": "boolean",
-            "does": "Whether it is open, held by the app with onOpenChange; held inside when not given."
+            "does": "Whether it is open, when the app keeps this state with onOpenChange. When open is not given, the part keeps the state."
         },
-        "defaultOpen": {"type": "boolean", "default": false, "does": "Starts it open."},
-        "onOpenChange": {"type": "callback", "does": "Called with the open state the reader asked for."},
+        "defaultOpen": {"type": "boolean", "default": false, "does": "Whether it is open at the start."},
+        "onOpenChange": {"type": "callback", "does": "Called with the open state that the reader asked for."},
         "forced": {
             "type": "boolean",
             "default": false,
-            "does": "Holds it open whatever the reader chose, as a filter does while it is typed: the row is static meanwhile, its chevron turned down in faint, and the reader's own choice returns when it is let go."
+            "does": "Keeps it open whatever the reader chose, as a filter does while the user types in it. During this, the row is static, with its chevron turned down in faint. When forced ends, the reader's own choice returns."
         },
         "wrapSummary": {
             "type": "boolean",
             "default": false,
-            "does": "Lets a long summary wrap onto more lines instead of being cut to one."
+            "does": "Lets a long summary wrap onto more lines. Without it, the summary is cut to one line."
         },
         "children": {
             "type": "node",
-            "does": "What opens under the heading. Without it the row is static: no chevron and no button, its heading where an unfoldable row's stands, so a list of mixed rows lines up."
+            "does": "What opens under the heading. Without it, the row is static, with no chevron and no button. Its heading is where an unfoldable row's heading is, so a list of mixed rows is aligned."
         }
     },
     "sizes": {
@@ -80,11 +80,11 @@
     "layout": {
         "indent": {
             "value": 22,
-            "note": "The summary's and the content's start: the chevron's 14 and the row's 8, so they line up with the heading."
+            "note": "The summary's and the content's start: the chevron's 14 and the row's 8, so they are aligned with the heading."
         }
     },
     "states": {
-        "rest": {"means": "Shut: the chevron points at the heading, the summary under it."},
+        "rest": {"means": "Shut: the chevron points at the heading, and the summary is under it."},
         "hover": {"means": "The pointer is over a row that unfolds.", "reached": "pointer over"},
         "focus": {
             "means": "Keyboard focus on the row: the focus ring inside its edge.",
@@ -92,10 +92,10 @@
             "on": "keyboard"
         },
         "open": {
-            "means": "Open: the chevron turned down, the content under the heading, no summary.",
+            "means": "Open: the chevron is turned down, the content is under the heading, and there is no summary.",
             "reached": "a press, Enter or Space on the row; open or defaultOpen"
         },
-        "forced": {"means": "Held open: the row is static, its chevron turned down in faint.", "reached": "forced"}
+        "forced": {"means": "Held open: the row is static, with its chevron turned down in faint.", "reached": "forced"}
     },
     "pieces": {
         "row": {
@@ -103,7 +103,7 @@
                 "radius": "radius-md",
                 "text": "text.sm",
                 "weight": 450,
-                "note": "In the ink of what it stands on."
+                "note": "In the ink of the surface that it is on."
             },
             "hover": {"ground": "hover"},
             "focus": {
@@ -122,13 +122,13 @@
     "words": {},
     "messages": {},
     "appText": {
-        "heading": "What the row says.",
+        "heading": "What the row shows.",
         "aside": "The row's facts.",
-        "summary": "What the folded part holds, in short."
+        "summary": "What the folded part has, in short."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The row is a native button with aria-expanded; a static row (no children, or forced) is a div.",
+            "The row is a native button with aria-expanded. A static row (no children, or forced) is a div.",
             "The chevron turns with a CSS transition."
         ]
     },

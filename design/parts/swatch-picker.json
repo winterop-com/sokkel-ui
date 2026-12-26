@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "586f905",
-            "note": "SwatchPicker, in the core (BasemapGallery is built on it): a tile each, the picture 4 by 3 with radius-mini and a 1 ring of foreground at 15 percent (an image egui loads, or painted by the app), its name on one line in muted-foreground, cut; as many to a row as the size's least width holds (sm 64, md 88, lg 128) sharing the rest, 6 apart, or columns given; the chosen one ringed 2 in primary, its name in foreground at 450; the hover wash; a radio group named by label, Tab reaching the chosen tile (the first when none is), the arrows moving and choosing with wrapping, a press choosing; enabled(false) at disabled-opacity, taking no press. value is the app's (&mut Option<String>)."
+            "note": "SwatchPicker is in the core, and BasemapGallery is built on it. Each picture has a tile. The picture is 4 by 3 with radius-mini and a 1 ring of foreground at 15 percent. It is an image that egui loads, or the app paints it. Its name is on one line in muted-foreground, cut. A row has as many tiles as the size's least width holds (sm 64, md 88, lg 128), which share the rest, 6 apart, or the columns given. The chosen tile is ringed 2 in primary, with its name in foreground at 450. The hover wash is drawn. It is a radio group named by label. Tab reaches the chosen tile (the first when none is chosen). The arrows move and choose, and wrap. A press chooses. enabled(false) is at disabled-opacity and takes no press. The app keeps value (&mut Option<String>)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "Tiles, a chosen tile's heavy ring, keys, press, disabled; a swatch's picture is the app's to draw in its cells."
+            "note": "It has the tiles, the heavy ring of a chosen tile, the keys, the press and disabled. The app draws the picture of a swatch in its cells."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One of a few pictures to choose, such as a sky, a basemap or a backdrop: a tile each, its picture over its name, as many to a row as the box holds, the chosen one ringed in primary. It is a radio group: the arrow keys move between the tiles and choose, and Tab enters at the chosen one. sokkel-ui's SwatchPicker; the maps add-on's BasemapGallery is one, three to a row.",
+    "summary": "A choice of one of a few pictures, such as a sky, a basemap or a backdrop. Each picture is a tile, with the picture over its name. A row has as many tiles as the box holds, and the chosen tile is ringed in primary. It is a radio group: the arrow keys move between the tiles and choose, and Tab enters at the chosen one. The picker is sokkel-ui's SwatchPicker, and the maps add-on's BasemapGallery is one, three to a row.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/SwatchPicker.tsx",
@@ -30,19 +30,19 @@
         ]
     },
     "anatomy": {
-        "grid": "The tiles in rows, each at least the size's width (sm 64, md 88, lg 128) and sharing the row's rest evenly, 6 apart. A radio group, named by label.",
-        "tile": "One picture: its image over its name, 4 inside and 4 between, corners radius-md; a radio of the group.",
-        "image": "The picture, 4 by 3 as wide as the tile within its padding, corners radius-mini, covering its box: an image's address drawn as an image, or the app's node. A 1 wide foreground/15 ring around it; chosen, a 2 wide primary ring.",
-        "name": "The picture's label on one line, cut with an ellipsis, in muted-foreground; chosen, in foreground at 450. text.2xs at sm, text.xs at md and lg."
+        "grid": "The tiles in rows, 6 apart. Each is at least the size's width (sm 64, md 88, lg 128), and the tiles share the rest of the row evenly. It is a radio group, named by label.",
+        "tile": "One picture: its image over its name, 4 inside and 4 between, corners radius-md. It is a radio of the group.",
+        "image": "The picture, 4 by 3, as wide as the tile within its padding, corners radius-mini. It covers its box. It is an image's address drawn as an image, or the app's node. A 1 wide foreground/15 ring is around it. When it is chosen, the ring is 2 wide in primary.",
+        "name": "The picture's label on one line, cut with an ellipsis, in muted-foreground. When it is chosen, it is in foreground at 450. It is text.2xs at sm, and text.xs at md and lg."
     },
     "standsOn": {"default": "background"},
     "options": {
-        "value": {"type": "text", "does": "The value of the chosen picture, held from outside with onValueChange."},
-        "defaultValue": {"type": "text", "does": "The chosen picture at the start when value is not given."},
-        "onValueChange": {"type": "callback", "does": "Hears the picture chosen, by a press or the arrow keys."},
+        "value": {"type": "text", "does": "The value of the chosen picture. The app keeps it, with onValueChange."},
+        "defaultValue": {"type": "text", "does": "The picture that is chosen at the start when value is not given."},
+        "onValueChange": {"type": "callback", "does": "Called with the picture that a press or the arrow keys choose."},
         "options": {
             "type": "rows",
-            "does": "The pictures: { value, label, image }, the image an address (a URL or a data URI) or a node."
+            "does": "The pictures: { value, label, image }. The image is an address (a URL or a data URI) or a node."
         },
         "size": {"values": ["sm", "md", "lg"], "default": "md", "does": "How wide a tile is at least: 64, 88 or 128."},
         "label": {"type": "text", "does": "What the choice is called, for a screen reader."},
@@ -60,7 +60,7 @@
             "gap": 4,
             "radius": "radius-md",
             "text": "text.2xs",
-            "note": "The tile's least width, its padding and the gap between its picture and its name."
+            "note": "These are the tile's least width, its padding, and the gap between its picture and its name."
         },
         "md": {"width": 88, "padX": 4, "padY": 4, "gap": 4, "radius": "radius-md", "text": "text.xs"},
         "lg": {"width": 128, "padX": 4, "padY": 4, "gap": 4, "radius": "radius-md", "text": "text.xs"}
@@ -68,19 +68,19 @@
     "layout": {"gridGap": 6, "imageRadius": "radius-mini"},
     "states": {
         "rest": {"means": "A picture not chosen."},
-        "hover": {"means": "The pointer over a tile: washed.", "reached": "pointer over"},
+        "hover": {"means": "The pointer is over a tile, which is washed.", "reached": "pointer over"},
         "chosen": {
-            "means": "The chosen picture: its image ringed in primary, its name in foreground at 450.",
+            "means": "The chosen picture. Its image is ringed in primary, and its name is in foreground at 450.",
             "reached": "value, a press or the arrow keys",
             "sokkel-ui": "aria-checked"
         },
         "focus": {
-            "means": "Keyboard focus on a tile: the focus ring around it.",
+            "means": "Keyboard focus is on a tile, with the focus ring around it.",
             "reached": "Tab, the arrow keys",
             "on": "keyboard"
         },
         "disabled": {
-            "means": "Shut: at disabled-opacity, taking no press.",
+            "means": "The choice is shut. It is at disabled-opacity and takes no press.",
             "reached": "disabled",
             "effect": {"piece": "tile", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         }
@@ -100,16 +100,16 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches the chosen tile, or the first when none is chosen; Tab again leaves the group."
+            "does": "Reaches the chosen tile, or the first when none is chosen. Tab again leaves the group."
         },
         {
             "keys": ["ArrowRight", "ArrowDown"],
-            "does": "Moves to the next tile and chooses it, wrapping.",
+            "does": "Moves to the next tile and chooses it. It wraps at the end.",
             "when": "a tile has focus"
         },
         {
             "keys": ["ArrowLeft", "ArrowUp"],
-            "does": "Moves to the tile before and chooses it, wrapping.",
+            "does": "Moves to the tile before and chooses it. It wraps at the start.",
             "when": "a tile has focus"
         },
         {"keys": ["Click"], "does": "Chooses the tile."}
@@ -123,23 +123,23 @@
         "pieces": {
             "grid": {
                 "gap": 1,
-                "note": "As many tiles to a row as fit at the size's least width (sm 64, md 88, lg 128 px: 8, 10 and 15 columns), a column apart (6 px), the row's rest shared evenly with the first tiles a column wider where it does not divide; a row with fewer pictures keeps its empty places (auto-fill). Rows of tiles with no blank row between them (6 px)."
+                "note": "A row has as many tiles as fit at the size's least width (sm 64, md 88, lg 128 px: 8, 10 and 15 columns), a column apart (6 px). The tiles share the rest of the row evenly, and the first tiles are a column wider where it does not divide. A row with fewer pictures keeps its empty places (auto-fill). There is no blank row between rows of tiles (6 px)."
             },
             "tile": {
                 "padX": 1,
                 "padY": 0,
-                "note": "A column of padding at each side and no padding row (4 px); the picture's ring, the picture inside it, then the name on the next row (4 px is no row). Hover lays the tile's hover paint's flat ground under its cells, the picture's aside. Keyboard focus is focus-ring-start and focus-ring-end in ring in the column beside each side of the tile, on each of its rows (the gap holds them); without color the name in reverse video. Disabled: a cell has no opacity, so the names and the rings are faint, and no key or press acts."
+                "note": "It has a column of padding at each side and no padding row (4 px). First is the picture's ring with the picture inside it, then the name on the next row (4 px is no row). Hover puts the flat ground of the tile's hover paint under its cells, but not under the picture's. Keyboard focus is focus-ring-start and focus-ring-end in ring, in the column beside each side of the tile, on each of its rows (they are in the gap). Without color, the name is in reverse video. Disabled: a cell has no opacity, so the names and the rings are faint, and no key or press acts."
             },
             "image": {
-                "note": "The ring is a box round the picture in the box glyphs (radius-mini is above 0: rounded corners) in the image's rest ring (foreground/15, its flat form); chosen, the heavy box in primary, for its 2 px. Inside it, a picture has no cell form (index.json's cell rules): the picker hands the app its cells, 4 by 3 by the cell's shape (round(w * 3 / 8) rows at w columns), terminal's ground until the app draws it, as the video parts' are. An image's address is not drawn: a renderer without a graphics protocol has nothing to draw it with."
+                "note": "The ring is a box around the picture in the box glyphs (radius-mini is above 0: rounded corners) in the image's rest ring (foreground/15, its flat form). When the picture is chosen, the ring is the heavy box in primary, for its 2 px. Inside the ring, a picture has no cell form (index.json's cell rules). The picker gives its cells to the app, 4 by 3 by the cell's shape (round(w * 3 / 8) rows at w columns). They are on terminal's ground until the app draws the picture, as the video parts' are. An image's address is not drawn, because a renderer without a graphics protocol cannot draw it."
             },
             "name": {
                 "rows": 1,
-                "note": "Cut with the ellipsis, in the help role, muted-foreground, chosen foreground (450 is not bold in a cell). Without color the chosen name is bold, since in ASCII the heavy box is the plain one and nothing else marks it there."
+                "note": "Cut with the ellipsis, in the help role, in muted-foreground, and in foreground when chosen (450 is not bold in a cell). Without color, the chosen name is bold. In ASCII, the heavy box is the plain one, so nothing else marks the chosen picture there."
             }
         },
         "glyphs": ["box", "ellipsis", "focus-ring-start", "focus-ring-end"],
-        "note": "Right and Down choose the next picture, Left and Up the one before, wrapping; Space chooses the focused one while none is chosen. The status line says the group's label and the focused picture's (Sky: Larkspur dusk), as a screen reader would. From sokkel-tui's proposal, section c50."
+        "note": "Right and Down choose the next picture, and Left and Up the one before. They wrap. Space chooses the focused picture while none is chosen. The status line shows the group's label and the focused picture's (Sky: Larkspur dusk), as a screen reader reads them. From sokkel-tui's proposal, section c50."
     },
-    "rendererSpecific": {"sokkel-gpui": ["A picture rounds its own corners, as gpui clips to rectangles only."]}
+    "rendererSpecific": {"sokkel-gpui": ["A picture rounds its own corners, because gpui clips to rectangles only."]}
 }

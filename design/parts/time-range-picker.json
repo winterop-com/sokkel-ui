@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "a68d7cd",
-            "note": "TimeRangePicker (crates/core/src/time_range_picker.rs) as sokkel-tui's proposals c130 to c133 read it in cells: the trigger as button outline at sm, the range's name (a default preset's from lastHours or lastDays, an app's own as given, a custom span written as rangeLabel writes it or in the app's words, TimeRangePicker::range_label) and chevron-down in muted-foreground, no lead icon (glyphs.json has no calendar-range); the popover at the trigger's end on popover in its border-strong edge at radius-surface; the presets column 19 columns (160 px) with the rule in border at its end, a preset a row, the chosen on secondary in the label role (reverse video without color), hover's flat ground, the focus ring in the row's end columns, a preset reaching outside min, max or maxDays turned off in faint, still a stop, the status line saying longest where it is too long; from sm the custom column: the heading (custom in the label role, longest at its end, muted-foreground), two months of the date field's calendar side by side from md and one over the other below it, paged by their chevrons (each a stop), a span picked as react-day-picker's range does, its ends on picked's primary, the days between on muted (underlined without color and in sixteen colors), days before min, after max and past a first day's maxDays reach shut in faint; with times the start and end time fields side by side under a rule on either clock, 00:00 and 23:59 until changed; the foot's rule and Apply (button default at sm), faded while it waits for a span that keeps to the limits and, with times, ends after it starts, yet a stop. Tab and Shift+Tab round the presets, the chevrons, the day, the time fields' stops and Apply; the calendar's keys on the day; Escape closing without applying, focus back on the trigger; the pointer on every piece, a press outside closing it. loading draws the spinner in the months' place. On the gallery's range sheet."
+            "note": "TimeRangePicker (crates/core/src/time_range_picker.rs) follows sokkel-tui's proposals c130 to c133 in cells. The trigger is button outline at sm: the range's name and chevron-down in muted-foreground. It has no lead icon (glyphs.json has no calendar-range). The name is a default preset's from lastHours or lastDays, or an app's own as given. For a custom span, it is written as rangeLabel writes it or in the app's words (TimeRangePicker::range_label). The popover is at the trigger's end on popover, in its border-strong edge at radius-surface. The presets column is 19 columns wide (160 px) with the rule in border at its end, and each preset is a row. The chosen preset is on secondary in the label role (reverse video without color). Hover has its flat ground, and the focus ring is in the row's end columns. A preset that would include days outside min, max or maxDays is off, in faint. It is still a stop, and the status line shows longest where it is too long. From sm, there is the custom column. Its heading has custom in the label role and longest at its end, in muted-foreground. Under it are two months of the date field's calendar, side by side from md and one over the other below it. Their chevrons page them, and each chevron is a stop. A span is picked as react-day-picker's range does. Its ends are on picked's primary, and the days between are on muted (underlined without color and in sixteen colors). The days before min, after max and further from a first day than maxDays allows are disabled, in faint. With times, the start and end time fields are side by side under a rule, on either clock, at 00:00 and 23:59 until changed. Then come the foot's rule and Apply (button default at sm). Apply is faded while it waits for a span that is in the limits and, with times, ends after it starts. It is still a stop. Tab and Shift+Tab go round the presets, the chevrons, the day, the time fields' stops and Apply. The calendar's keys work on the day. Escape closes the popover and applies nothing, and the trigger gets the focus again. The pointer works on every piece, and a press outside closes the popover. loading draws the spinner in the months' place. It is on the gallery's range sheet."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The range a dashboard covers. A trigger names the current range and opens a popover: a column of presets beside a calendar for a custom span. A preset applies at once; a custom span applies with Apply. A relative preset (the last hour, the last 7 days) ends on today, or on max where that falls before today, and keeps its length; an absolute one (a month) covers its own days. With times, a custom span starts and ends at a time of day typed or picked under the calendar. min, max and maxDays hold a range to the days an app can show: the calendar offers no day outside them, says the longest span beside its heading, and once a first day is picked offers none further from it; a preset that would reach outside them is turned off, never shortened.",
+    "summary": "The range that a dashboard covers. A trigger names the current range and opens a popover, with a column of presets beside a calendar for a custom span. A preset applies immediately. A custom span applies with Apply. A relative preset (the last hour, the last 7 days) ends on today and keeps its length. If max is before today, it ends on max. An absolute preset (a month) covers its own days. With times, a custom span starts and ends at a time of day that the reader types or picks under the calendar. min, max and maxDays keep a range to the days that an app can show. The calendar offers no day outside them, and the longest span is beside its heading. When only a first day is picked, the calendar offers no day further from it than maxDays allows. A preset is off if it would include a day outside the limits. It is never made shorter.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/dashboard/TimeRange.tsx",
@@ -34,67 +34,67 @@
         ]
     },
     "anatomy": {
-        "trigger": "parts/button outline at sm: a calendar-range icon, the range's name (a preset's, or the custom span written by words.range), and a chevron in muted-foreground, 6 apart.",
-        "popover": "The popover at the trigger's end, on the popup's look (parts/select's popup), no padding of its own: the presets, then the custom column.",
+        "trigger": "parts/button outline at sm: a calendar-range icon, the name of the range (a preset's, or the custom span as words.range writes it), and a chevron in muted-foreground, 6 apart.",
+        "popover": "The popover at the end of the trigger, on the popup's look (parts/select's popup), with no padding of its own: the presets, then the custom column.",
         "presets": "A column 160 wide, padded 6, its presets 2 apart, a 1px border rule at its end.",
-        "preset": "One preset: a row 32 tall, 8 across, radius-md, text.sm, the name at its start (a default preset's from words.lastHours or words.lastDays, an app's own as given). The chosen one on secondary at weight 450; a hovered one on hover. A preset that would reach outside min, max or maxDays is turned off: faded to disabled-opacity, the cursor not-allowed, still reached by Tab and described by the longest span where it is too long.",
-        "custom": "The custom column beside the presets, from sm (640) up; below it the popover holds the presets alone.",
-        "heading": "Over the calendar: words.custom at weight 450 at its start and, with maxDays, words.longest at its end, 12 apart on one baseline, in text.xs and muted-foreground, 12 across and 10 over.",
-        "calendar": "parts/date-field's calendar over two months, side by side from md, picking a span: its first and last day filled primary at radius-md, the days between on muted in foreground with square corners, today marked, the defaultMonth first. Days before min and after max are shut, and once a first day is picked alone so is every day further from it than maxDays reach, on either side.",
-        "times": "With times: the start and end times, two parts/time-field fields side by side 12 apart, words.start and words.end their labels, on the clock given, padded 12 across and 10 down under a 1px border rule; the whole of the span's days (00:00 to 23:59) until one is changed.",
+        "preset": "One preset: a row 32 tall, 8 across, radius-md, text.sm, with the name at its start (a default preset's from words.lastHours or words.lastDays, an app's own as given). When chosen, it is on secondary at weight 450. When the pointer is over it, it is on hover. A preset is off if it would include days outside min, max or maxDays. It is then at disabled-opacity, and the cursor is not-allowed. Tab still reaches it, and the longest span describes it where it is too long.",
+        "custom": "The custom column, beside the presets from sm (640) up. Below sm, the popover has only the presets.",
+        "heading": "Over the calendar: words.custom at weight 450 at its start and, with maxDays, words.longest at its end. They are 12 apart on one baseline, in text.xs and muted-foreground, 12 across and 10 over.",
+        "calendar": "parts/date-field's calendar over two months, side by side from md, in which the reader picks a span. The span's first and last day are filled primary at radius-md. The days between are on muted in foreground with square corners. Today is marked, and defaultMonth is the first month. The days before min and after max are disabled. When only a first day is picked, every day further from it than maxDays allows is also disabled, on either side.",
+        "times": "With times: the start and end times. They are two parts/time-field fields side by side, 12 apart, with the labels words.start and words.end, on the clock given. They are padded 12 across and 10 down under a 1px border rule. They cover the whole of the span's days (00:00 to 23:59) until the reader changes one.",
         "foot": "Under the calendar: a 1px border rule, then Apply at its end, padded 8.",
-        "apply": "Apply: parts/button default at sm. It waits, shut and faded with the cursor not-allowed, until a span is picked that keeps to the limits, and with times ends after it starts.",
-        "spinner": "In the calendar's place while it loads, the first time: a spinner in muted-foreground in a box 424 by 288."
+        "apply": "Apply: parts/button default at sm. It waits, disabled and faded with the cursor not-allowed, until a span is picked that is in the limits. With times, the span must also end after it starts.",
+        "spinner": "In the place of the calendar while it loads the first time: a spinner in muted-foreground in a box 424 by 288."
     },
     "standsOn": {"default": "background", "popover": "popover", "preset": "popover", "heading": "popover"},
     "options": {
         "value": {
             "type": "node",
-            "does": "What the dashboard covers: a preset by its id, or a custom span from and to (days at midnight, or moments with times).",
+            "does": "What the dashboard covers: a preset by its id, or a custom span with from and to (days at midnight, or moments with times).",
             "sokkel-ui": "TimeRangeValue"
         },
-        "onValueChange": {"type": "callback", "does": "Hears a preset chosen or a custom span applied."},
+        "onValueChange": {
+            "type": "callback",
+            "does": "Tells the app when a preset is chosen or a custom span is applied."
+        },
         "presets": {
             "type": "rows",
-            "does": "The presets in order, each an id and a label, with days (how many days a relative preset reaches back, a part of one for hours) or from and to (the days an absolute preset covers). Left out, the default presets: the last hour, 24 hours, 7, 30 and 90 days, which know their own days.",
+            "does": "The presets in order, each with an id and a label. A relative preset has days: how many days it covers, or a part of one for hours. An absolute preset has from and to: the days that it covers. If presets is not given, there are the default presets: the last hour, 24 hours, 7, 30 and 90 days. These know their own days.",
             "sokkel-ui": "RangePreset, DEFAULT_PRESETS"
         },
         "defaultMonth": {"type": "instant", "does": "The month the calendar shows first."},
         "today": {
             "type": "instant",
-            "does": "The day the calendar marks as today and the relative presets end on; the clock's day when left out."
+            "does": "The day that the calendar marks as today and on which the relative presets end. When it is not given, this is the clock's day."
         },
         "times": {
             "type": "boolean",
             "default": false,
-            "does": "Whether a custom span takes a time of day at each end, typed or picked under the calendar; whole days from midnight to midnight when off."
+            "does": "Whether a custom span has a time of day at each end, typed or picked under the calendar. When it is off, the span is whole days from midnight to midnight."
         },
         "clock": {
             "type": "number",
             "default": 24,
-            "does": "The clock the times are written on: 24-hour (14:30) or 12-hour (2:30 PM), in the fields and the trigger's name."
+            "does": "The clock for the times: 24-hour (14:30) or 12-hour (2:30 PM), in the fields and in the trigger's name."
         },
         "min": {
             "type": "instant",
-            "does": "The earliest day a range may start on: the calendar offers none before it, and a preset reaching back further is turned off."
+            "does": "The earliest day on which a range may start. The calendar offers no day before it, and a preset that would start before it is off."
         },
         "max": {
             "type": "instant",
-            "does": "The latest day a range may end on: the calendar offers none after it and Apply waits for a span that keeps to it. Where it falls before today, the relative presets end on it, and an absolute preset reaching past it is turned off."
+            "does": "The latest day on which a range may end. The calendar offers no day after it, and Apply waits for a span that ends by it. If it is before today, the relative presets end on it. An absolute preset that would end after it is off."
         },
         "maxDays": {
             "type": "number",
-            "does": "The most days a custom span may cover, its first and last day each counted whole (a server reading at most two weeks takes 14): said as words.longest, no day further from a first day picked is offered, and a preset longer than it is turned off."
+            "does": "The most days that a custom span may cover, with its first and last day each counted whole. A server that reads at most two weeks takes 14. words.longest shows it. The calendar offers no day further from a first picked day, and a longer preset is off."
         },
         "open": {
             "type": "boolean",
-            "does": "Whether the popover is open, held by the app with onOpenChange; left out, the picker holds it from defaultOpen (false).",
+            "does": "Whether the popover is open, kept by the app with onOpenChange. If it is not given, the picker keeps it from defaultOpen (false).",
             "sokkel-ui": "TimeRangePickerProps open, defaultOpen, onOpenChange"
         },
-        "words": {
-            "type": "node",
-            "does": "The picker's words, by key, and range, which writes a custom span for a reader."
-        }
+        "words": {"type": "node", "does": "The picker's words, by key. range writes a custom span for a reader."}
     },
     "sizes": {
         "trigger": {"height": "density.control-sm", "gap": 6, "icon": 14},
@@ -104,7 +104,7 @@
             "padX": 12,
             "gap": 12,
             "text": "text.xs",
-            "note": "10 over it, none under; the calendar's own padding follows."
+            "note": "10 over it and none under. The calendar's own padding follows."
         },
         "times": {"padX": 12, "padY": 10, "gap": 12},
         "foot": {"padX": 8, "padY": 8},
@@ -114,50 +114,50 @@
         "headingTop": {"value": 10, "note": "The heading's padding over it."},
         "customFrom": {
             "value": 640,
-            "note": "The window's width from which the custom column shows beside the presets (sm)."
+            "note": "The width of the window from which the custom column shows beside the presets (sm)."
         },
         "monthsSideBySide": {
             "value": 768,
-            "note": "From md the two months stand side by side, 16 apart; below it one over the other (the calendar's own)."
+            "note": "From md, the two months are side by side, 16 apart. Below it, they are one over the other (the calendar's own layout)."
         }
     },
     "states": {
         "rest": {"means": "The trigger naming the range."},
         "open": {
-            "means": "The popover open at the trigger's end, focus on the chosen preset, or on the first while the range is a custom span.",
+            "means": "The popover is open at the end of the trigger. The chosen preset has the focus, or the first preset while the range is a custom span.",
             "reached": "a press on the trigger, open, or defaultOpen"
         },
-        "hover": {
-            "means": "The pointer on a preset that is not turned off: the hover ground.",
-            "reached": "the pointer"
-        },
+        "hover": {"means": "The pointer is over a preset that is not off: the hover ground.", "reached": "the pointer"},
         "focus": {
             "means": "Keyboard focus on a preset: the focus outline in ring, focus-ring-width wide, with no offset.",
             "on": "keyboard",
             "reached": "Tab, or the popover opening"
         },
-        "chosen": {"means": "The preset the value names: secondary at weight 450.", "reached": "value is that preset"},
+        "chosen": {
+            "means": "The preset that the value names: on secondary at weight 450.",
+            "reached": "value is that preset"
+        },
         "off": {
-            "means": "A preset that would reach outside min, max or maxDays: faded and taking no press, described by words.longest where it is too long.",
+            "means": "A preset that would include days outside min, max or maxDays. It is faded, and a press does nothing. words.longest describes it where it is too long.",
             "reached": "min, max or maxDays",
             "effect": {"piece": "preset", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         },
         "waiting": {
-            "means": "Apply before a span that keeps to the limits is picked: shut and faded, the cursor not-allowed.",
+            "means": "Apply, before a span in the limits is picked: it is disabled and faded, and the cursor is not-allowed.",
             "reached": "no span, one outside the limits, or with times an end not after the start",
             "effect": {"piece": "apply", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         },
         "picked": {
-            "means": "A span in the calendar: its ends filled primary, the days between on muted.",
+            "means": "A span in the calendar: its ends are filled primary, and the days between are on muted.",
             "reached": "two days picked, or a custom value"
         },
         "loading": {
-            "means": "The calendar not here yet: the spinner in its place.",
-            "reached": "the popover opened before the calendar has loaded"
+            "means": "The calendar has not loaded: the spinner is in its place.",
+            "reached": "the popover opens before the calendar has loaded"
         }
     },
     "pieces": {
-        "trigger": {"rest": {"note": "parts/button's outline paints at sm; its chevron in muted-foreground."}},
+        "trigger": {"rest": {"note": "parts/button's outline paints at sm. Its chevron is in muted-foreground."}},
         "popover": {
             "rest": {
                 "ground": "popover",
@@ -181,7 +181,7 @@
             "picked": {
                 "ground": "primary",
                 "ink": "primary-foreground",
-                "note": "The span's first and last day, at radius-md (the calendar's cell radius); the days between on muted in foreground, square."
+                "note": "The span's first and last day, at radius-md (the calendar's cell radius). The days between are on muted in foreground, with square corners."
             }
         },
         "times": {"rest": {"rule": "border", "note": "The rule over the fields."}},
@@ -192,7 +192,7 @@
     "keyboard": [
         {
             "keys": ["Enter", "Space"],
-            "does": "Opens the popover, focus on the chosen preset, or on the first while the range is a custom span.",
+            "does": "Opens the popover. The chosen preset gets the focus, or the first preset while the range is a custom span.",
             "when": "the trigger has focus"
         },
         {
@@ -201,22 +201,22 @@
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Applies the preset and closes the popover; on a preset turned off, nothing.",
+            "does": "Applies the preset and closes the popover. On a preset that is off, it does nothing.",
             "when": "a preset has focus"
         },
         {
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
-            "does": "Moves the calendar's focused day a day or a week; Enter or Space picks it as the span's first or last day. Its keys are parts/date-field's calendar's.",
+            "does": "Moves the calendar's focused day a day or a week. Enter or Space picks it as the span's first or last day. The keys are those of parts/date-field's calendar.",
             "when": "a day has focus"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Applies the picked span and closes the popover; while it waits, nothing.",
+            "does": "Applies the picked span and closes the popover. While Apply waits, it does nothing.",
             "when": "Apply has focus"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the popover without applying, focus back on the trigger.",
+            "does": "Closes the popover and applies nothing. The trigger gets the focus again.",
             "when": "the popover is open"
         }
     ],
@@ -260,27 +260,27 @@
     },
     "appText": {
         "presets": "An app's own presets' labels.",
-        "range": "A custom span written in the app's locale (rangeLabel): Oct 3 to Oct 17, 2026; with a time at either end not midnight, Oct 3, 09:00 to Oct 17, 2026, 17:30, or Oct 3, 2026, 09:00 to 17:30 within one day; each end written in the locale and joined by words.between."
+        "range": "A custom span in the app's locale (rangeLabel): Oct 3 to Oct 17, 2026. If the time at either end is not midnight, it is Oct 3, 09:00 to Oct 17, 2026, 17:30, or Oct 3, 2026, 09:00 to 17:30 within one day. Each end is written in the locale, and words.between joins them."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The popover is Base UI's Popover, its initial focus the chosen preset (with none chosen, the first tabbable, the first preset); the calendar is react-day-picker in range mode, loaded with its date library when the trigger is first pointed at or focused, and the time fields with it when times is on.",
-            "A preset turned off keeps aria-disabled rather than disabled, so it stays in the Tab order and a screen reader hears why (aria-describedby the longest span).",
-            "presetSpan gives the days a preset covers (its own from and to, or its days ending on today, or on max where that falls before it), presetFits whether they keep to the limits, rangeFits whether a span does and closedDays the days the calendar shuts; an app resolves an applied preset to the same days with presetSpan.",
-            "The calendar's own max counts nights, so maxDays 14 is given as 13."
+            "The popover is Base UI's Popover. Its initial focus is the chosen preset. With none chosen, it is the first tabbable element, which is the first preset. The calendar is react-day-picker in range mode. It loads with its date library when the pointer is first over the trigger or the trigger first gets the focus. The time fields load with it when times is on.",
+            "A preset that is off has aria-disabled, not disabled. Thus it stays in the Tab order, and a screen reader reads why (aria-describedby the longest span).",
+            "presetSpan gives the days that a preset covers. These are its own from and to, or its days up to today (up to max if max is before today). presetFits says whether they are in the limits, and rangeFits says whether a span is. closedDays gives the days that the calendar disables. An app gets the same days for an applied preset with presetSpan.",
+            "The calendar's own max counts nights, so a maxDays of 14 is given to it as 13."
         ]
     },
     "drift": [
         {
             "renderer": "sokkel-egui",
             "what": "the calendar's arrow keys",
-            "spec": "ArrowLeft, ArrowRight, ArrowUp and ArrowDown move the calendar's focused day a day or a week; Enter or Space picks it as the span's first or last day (parts/date-field's calendar's keys).",
-            "today": "As of ed5558c, RangeCalendar takes no arrow keys: a day is picked with the pointer alone."
+            "spec": "ArrowLeft, ArrowRight, ArrowUp and ArrowDown move the calendar's focused day a day or a week. Enter or Space picks it as the span's first or last day (the keys of parts/date-field's calendar).",
+            "today": "As of ed5558c, RangeCalendar has no arrow keys: a user can pick a day only with the pointer."
         },
         {
             "renderer": "sokkel-egui",
             "what": "loading",
-            "spec": "loading: the popover opened before the calendar has loaded shows a spinner in muted-foreground in the calendar's place, a box 424 by 288.",
+            "spec": "loading: if the popover opens before the calendar has loaded, a spinner in muted-foreground is in the calendar's place, in a box 424 by 288.",
             "today": "As of ed5558c, TimeRangePicker has no loading state: the calendar is always drawn."
         }
     ]

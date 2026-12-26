@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "One row as its cells note says: the tone's mark or the app's icon, the app's actions as sm outline buttons and the dismiss at the row's end, stops after the top bar's; its words by message id. Below 256 px the words are cut, not wrapped."
+            "note": "It is one row, as its cells note says: the mark of the tone or the app's icon, then the words. The app's actions, as sm outline buttons, and the dismiss are at the end of the row. They are stops after the stops of the top bar. Its words are by message id. Below 256 px the words are cut, not wrapped."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A strip across the top of a screen or the app for a state that holds until it changes: the server is not answering, a read-only instance, a pending upgrade. The tone's mark, the words, the app's actions at the end and a dismiss, on the tone's wash with a rule in the tone under it. One line where it fits; where the strip is narrow the words wrap rather than lose what is needed to act, and the actions move under them. In the shell it stands in the banner slot between the top bar and the content, and does not scroll with the content.",
+    "summary": "A strip across the top of a screen or the app, for a state that holds until it changes. Examples are a server that does not answer, a read-only instance and a pending upgrade. The strip shows the mark of the tone, the words, the app's actions at the end and a dismiss. It sits on the wash of the tone, with a rule in the tone under it. The banner is one line where it fits. Where the strip is narrow, the words wrap, so that nothing that a reader needs to act is lost. The actions move under the words. In the shell, the banner is in the banner slot between the top bar and the content. It does not scroll with the content.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Banner.tsx",
@@ -31,11 +31,11 @@
         ]
     },
     "anatomy": {
-        "container": "The strip: a row that wraps, on the tone's wash, in the tone's ink, with a 1px rule in the tone under it. Announced as an alert in the critical tone, politely (a status) in the others.",
-        "mark": "The tone's mark at the row's start, 16 square, in the strip's ink: a circled alert (critical), a triangle (warning), an info mark (info), a circled check (good); the app's own icon in its place where given.",
-        "message": "The words the app gives (children), taking the room left. Never cut: below 256 of room the actions wrap under them, and a long line wraps.",
-        "actions": "With actions: the app's controls (most often parts/button at sm, outline) at the row's end, 8 apart.",
-        "dismiss": "With onOpenChange: an icon button (parts/button, ghost, square at sm) with an x, last in the row, named words.dismiss, its tooltip the same; its ink the strip's at rest. It goes with the actions at the row's end, and to a line's end when it wraps, with no actions too."
+        "container": "The strip: a row that wraps, on the wash of the tone, in the ink of the tone. A 1px rule in the tone is under it. A screen reader gets the critical tone as an alert, and the others politely, as a status.",
+        "mark": "The mark of the tone at the start of the row, 16 square, in the strip's ink. It is a circled alert (critical), a triangle (warning), an info mark (info) or a circled check (good). If the app gives its own icon, that icon replaces the mark.",
+        "message": "The words that the app gives (children). They take the room that is left and are never cut. If there is less than 256 of room, the actions wrap under them. A long line wraps.",
+        "actions": "With actions: the app's controls (most often parts/button at sm, outline) at the end of the row, 8 apart.",
+        "dismiss": "With onOpenChange: an icon button (parts/button, ghost, square at sm) with an x, last in the row. Its name and its tooltip are words.dismiss. Its ink at rest is the ink of the strip. It is at the end of the row with the actions. When it wraps, it is at the end of a line, also with no actions."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card"]},
@@ -43,38 +43,38 @@
         "tone": {
             "values": ["critical", "warning", "info", "good"],
             "default": "info",
-            "does": "What the state is: critical (something is broken, such as the server not answering), warning (something is held back, such as a read-only instance), info (a fact, such as a newer version), good (all is well again). It picks the wash, the rule, the ink, the mark and the announcement."
+            "does": "What the state is: critical (something is broken, such as a server that does not answer), warning (something is held back, such as a read-only instance), info (a fact, such as a newer version) or good (all is well again). It sets the wash, the rule, the ink, the mark and the announcement."
         },
-        "icon": {"type": "node", "does": "An icon in place of the tone's mark."},
+        "icon": {"type": "node", "does": "An icon that replaces the mark of the tone."},
         "actions": {
             "type": "node",
-            "does": "Controls at the row's end, such as Retry or Reload; they wrap under the words where the strip is narrow."
+            "does": "Controls at the end of the row, such as Retry or Reload. They wrap under the words where the strip is narrow."
         },
         "open": {
             "type": "boolean",
             "default": true,
-            "does": "Whether the banner shows, held by the app; false draws nothing."
+            "does": "Whether the banner shows. The app keeps it. With false, nothing is drawn."
         },
         "onOpenChange": {
             "type": "callback",
-            "does": "Given, a dismiss button ends the row and calls it with false; the app then stops drawing the banner or sets open false. Without it the banner holds until the app takes it away."
+            "does": "With it, a dismiss button is at the end of the row and calls it with false. The app then stops drawing the banner or sets open to false. Without it, the banner stays until the app removes it."
         },
-        "children": {"type": "node", "does": "The words: what holds, and what it means for the reader."}
+        "children": {"type": "node", "does": "The words: the state that holds, and what it means for the reader."}
     },
     "sizes": {
         "container": {
             "padX": 12,
             "padY": 6,
             "gap": 8,
-            "note": "8 across between its pieces, layout.rowGap down between wrapped lines; the rule under it 1."
+            "note": "8 across between its pieces, and layout.rowGap down between wrapped lines. The rule under it is 1."
         },
         "mark": {"icon": 16},
         "message": {
-            "note": "text.body, as its paint says; layout.messageBasis wide at least before the actions wrap under it."
+            "note": "text.body, as its paint says. It is at least layout.messageBasis wide; with less room, the actions wrap under it."
         },
         "actions": {
             "gap": 8,
-            "note": "Pushed to the row's end with the dismiss after them, as one group, and to a line's end when they wrap; a dismiss with no actions goes to the line's end too."
+            "note": "At the end of the row as one group, with the dismiss after them. When they wrap, they are at the end of a line. A dismiss with no actions is also at the end of the line."
         },
         "dismiss": {
             "height": "density.control-sm",
@@ -88,32 +88,32 @@
         "rowGap": {"value": 4, "note": "Between the lines of a wrapped strip: the words, then the actions under them."},
         "messageBasis": {
             "value": 256,
-            "note": "The words' least room on a shared line: where less is left, the actions and the dismiss wrap to the next line."
+            "note": "The least room of the words on a shared line. If less is left, the actions and the dismiss wrap to the next line."
         }
     },
     "cells": {
         "rows": 1,
         "padX": 1,
         "gap": 1,
-        "width": "Fills the width it is given (the shell's banner slot fills the window's width beside the rail).",
+        "width": "It fills the width that it is given (the shell's banner slot fills the window's width beside the rail).",
         "density": "Nothing changes: one row at both.",
         "pieces": {
             "container": {
                 "rows": 1,
-                "note": "One row on the tone's flat ground, in the tone's ink. The rule under it is not drawn: it has no row of its own, and the flat ground marks the strip. In the shell's banner slot it is one row under the top bar and the page starts a row lower while it shows; with no banner the slot takes no row."
+                "note": "One row on the flat ground of the tone, in the ink of the tone. The rule under it is not drawn: it has no row of its own, and the flat ground marks the strip. In the banner slot of the shell, it takes one row under the top bar while it shows, and the page starts a row lower. With no banner, the slot takes no row."
             },
-            "mark": {"width": "1 column, the tone's icon (or the app's), and a gap of 1 before the words."},
+            "mark": {"width": "1 column, the icon of the tone (or the app's), and a gap of 1 before the words."},
             "message": {
-                "note": "One line, never wrapped: words that do not fit are cut with the ellipsis, and the whole is said in the status line's note while they are cut (principle 23)."
+                "note": "One line, never wrapped. Words that do not fit are cut with an ellipsis. While they are cut, the note of the status line shows the full text (principle 23)."
             },
             "actions": {
                 "rows": 1,
                 "gap": 1,
-                "note": "parts/button, one row each, at the row's end, 1 column apart and 1 after the words. A banner carries its actions in cells as on the web: they are the part's options."
+                "note": "parts/button, one row each, at the end of the row, 1 column apart and 1 after the words. In cells, as on the web, a banner has its actions, because they are options of the part."
             },
             "dismiss": {
-                "width": "3 columns: the x icon with 1 at each side, as parts/button's icon button.",
-                "note": "Last in the row, 1 column after the actions. It is drawn whenever onOpenChange is given, as on the web; its name, words.dismiss, is said in the status line while it has focus (principle 23)."
+                "width": "3 columns: the x icon with 1 on each side, as parts/button's icon button.",
+                "note": "Last in the row, 1 column after the actions. It is drawn whenever onOpenChange is given, as on the web. The status line shows its name, words.dismiss, while it has the focus (principle 23)."
             }
         },
         "glyphs": [
@@ -131,7 +131,7 @@
     },
     "states": {
         "rest": {
-            "means": "Shown: the strip in its tone, until the app stops drawing it or sets open false (after onOpenChange, or when the state it says is over).",
+            "means": "Shown: the strip in its tone. It stays until the app stops drawing it or sets open to false (after onOpenChange, or when the state is over).",
             "reached": "drawn"
         }
     },
@@ -149,18 +149,18 @@
         "good": {"rest": {"ground": "good/12", "rule": "good/35", "ink": "good-ink"}}
     },
     "pieces": {
-        "mark": {"rest": {"note": "In the strip's ink: the tone's ink."}},
+        "mark": {"rest": {"note": "In the ink of the strip: the ink of the tone."}},
         "message": {"rest": {"text": "text.body", "note": "In the strip's ink."}},
         "dismiss": {
             "rest": {
-                "note": "parts/button's ghost icon button, its ink the strip's (the tone's ink) at rest in place of the icon button's quiet ink; under the pointer and in focus as parts/button's ghost."
+                "note": "parts/button's ghost icon button. At rest, its ink is the ink of the strip (the ink of the tone), not the quiet ink of the icon button. Under the pointer and in focus it is as parts/button's ghost."
             }
         }
     },
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches each action, then the dismiss, in the row's order.",
+            "does": "Reaches each action, then the dismiss, in the order of the row.",
             "when": "with actions or onOpenChange"
         },
         {
@@ -172,16 +172,16 @@
     "words": {"dismiss": "Dismiss"},
     "messages": {"dismiss": {"id": "banner.dismiss", "en": "Dismiss"}},
     "appText": {
-        "children": "What holds and what it means for the reader.",
+        "children": "The state that holds, and what it means for the reader.",
         "actions": "The app's own controls, with their words."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "role=alert in the critical tone, role=status in the others.",
-            "The strip is a flex row that wraps (flex-wrap, gap-x-2 gap-y-1); the words take basis-3xs (256) and the rest, and the actions take ms-auto, so they move under the words where the strip is narrow.",
-            "The dismiss is IconButton with text-current, so its icon wears the tone's ink; its label is its accessible name and its tooltip.",
-            "Shell draws the banner slot as a shrink-0 box between the top bar and the page column, outside the scroller, so the banner neither scrolls nor covers the content.",
-            "The words, the actions and the dismiss are given and drawn by the app; the banner holds no shown state of its own."
+            "role=alert in the critical tone, and role=status in the others.",
+            "The strip is a flex row that wraps (flex-wrap, gap-x-2 gap-y-1). The words take basis-3xs (256) and the room that is left. The actions have ms-auto, so they move under the words where the strip is narrow.",
+            "The dismiss is IconButton with text-current, so its icon has the ink of the tone. Its label is its accessible name and its tooltip.",
+            "Shell draws the banner slot as a shrink-0 box between the top bar and the page column, outside the scroller. Thus the banner does not scroll and does not cover the content.",
+            "The app gives the words and the actions, and answers the dismiss. The app keeps whether the banner is shown; the banner does not."
         ],
         "sokkel-egui": [
             "Banner::open(&mut bool) draws the dismiss and sets it false when pressed, egui's form of open and onOpenChange.",

@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "The tile 112 (144 with a target), thresholds and color, colorMode, the sparkline behind 45 percent of the tile or a quarter with a target, delta with its arrow by direction or the minus rule in the good and critical inks, compared, info, the value with format or decimals, unit, note, no data, and the target meter (its track muted, on-fill at 25 percent when filled, its tick in the foreground) with words.target; loading, failed with Retry, stale. The title on up to two lines broken between words, the second cut short, its whole text on hover. The change shares the title's line while both fit whole, else drops under it and the tile grows by that line. href (opened with the context's open_url) or selected(&mut bool) make the whole tile one link or button, one stop named \"title: figure\", ringed inside its edge, its hover ground and edge from stat-panel.base.hover.tile; menu(items, &mut Option<usize>) draws the actions button after the title, its own stop, opened by a press or Arrow down, named by words.menu. The filled ground as the contrast round draws it: from the tone's ink to 80 percent of it over the foreground at 70 percent of the way in light, from 45 to 34 percent of the tone over the background in dark."
+            "note": "The tile is 112 (144 with a target). It has thresholds and color, colorMode, and the sparkline behind 45 percent of the tile, or a quarter with a target. delta has its arrow by direction or the minus rule, in the good and critical inks. The tile also has compared, info, the value with format or decimals, unit, note, and no data. The target meter has words.target. Its track is muted, on-fill at 25 percent when filled, and its tick is in the foreground. The tile has loading, failed with Retry, and stale. The title is on up to two lines, broken between words. The second line is cut short, and the whole text shows on hover. The change shares the title's line while both fit whole. Else it goes under the title, and the tile grows by that line. href (opened with the context's open_url) or selected(&mut bool) makes the whole tile one link or button. It is one stop named \"title: figure\", with a ring inside its edge. Its hover ground and edge are from stat-panel.base.hover.tile. menu(items, &mut Option<usize>) draws the actions button after the title. The button is its own stop, opens by a press or Arrow down, and is named by words.menu. The filled ground is as the contrast round draws it. In light, it goes from the tone's ink to 80 percent of it over the foreground, at 70 percent of the way. In dark, it goes from 45 to 34 percent of the tone over the background."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "In cells as proposal c4 reads it; the cells notes here say the same. The arrow by direction, arrow-right when flat, else down for a leading - or U+2212; where the title and the change with compared do not fit one row whole, the change takes a second row under the title (proposal c41)."
+            "note": "It follows proposal c4, and the cells notes here say the same. The arrow follows direction: arrow-right when flat, else down for a leading - or U+2212. If the title and the change with compared do not fit whole on one row, the change takes a second row under the title (proposal c41)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One reading as a dashboard tile: a small title, the value written large with its unit, and optionally a trend drawn faintly behind it, a change against an earlier period in its tone, a note, and a meter toward a target. A threshold scale (or a fixed color token) picks the reading's color, which inks the value or fills the whole tile. A null value says there is no data, in neutral ink and without its trend. It shares the dashboard panel's states (parts/dashboard-panel): loading, failed in the value's place with Retry, stale marked under the value. A tile with href or onSelect is one link or button, its info and menu still their own.",
+    "summary": "One reading as a dashboard tile. It has a small title, and the value in large type with its unit. It can also draw a faint trend behind the value, a change against an earlier period in its tone, a note, and a meter toward a target. A threshold scale (or a fixed color token) picks the reading's color, which inks the value or fills the whole tile. For a null value, the tile shows that there is no data, in neutral ink and without its trend. It shares the dashboard panel's states (parts/dashboard-panel): loading, failed in the value's place with Retry, and stale marked under the value. A tile with href or onSelect is one link or button, and its info and menu are still their own buttons.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/dashboard/StatPanel.tsx",
@@ -31,79 +31,85 @@
         ]
     },
     "anatomy": {
-        "tile": "The box: at least 112 tall (144 with a target meter), radius-surface, a 1px border edge on card in card-foreground, clipping. Filled by its tone (colorMode background): the tone as a diagonal gradient, no edge, in on-fill. It takes its span's columns (parts/dashboard-panel), a sixth by default.",
-        "spark": "With sparkline and a value: the values as an area under a line, stretched across the tile's foot, 45 percent of its height (a quarter with a target), behind everything, in the value's ink (muted-foreground, the tone when inked, on-fill when filled) faded: the line at 70 percent, the area from 32 to 4 percent.",
-        "head": "The head row: at least 28 tall, 10 across, 4 over, its pieces 4 apart: the title, the change, info, the menu's button and an arranged grid's tools. The title and the change share its line while both fit whole; else the change, with what it is against, takes a line of its own under the title, the tools staying on the title's line.",
-        "title": "The title in text.xs at weight 450, muted-foreground, at most two lines; one cut short gives its whole text on hover.",
-        "delta": "With delta and a value: an arrow (14), up, down or across as direction says (without it, down when the change starts with a minus, - or the minus sign − U+2212, else up), then the change in tabular figures at text.xs and 450, then what it is against (compared) at weight 400, cut short; titled with both. Its tone: good, critical when good is false, muted-foreground when good is not given.",
-        "tool": "info (a 12 info icon opening the tooltip with info, named words.info) and the menu's button (a 14 ellipsis, named and titled words.menu): 20 square, radius-md, in muted-foreground.",
-        "value": "The reading, centered in the room under the head, 10 across and 28 under: written by format, else with decimals and grouped thousands (en-US), in text.statistic with tabular figures; the unit 4 after it at text.sm and 450, in muted-foreground unless inked or filled. A null value says words.noData in text.detail-title and muted-foreground, with no unit.",
-        "unit": "With unit and a value: the unit 4 after the value on its baseline, at text.sm and weight 450, in muted-foreground unless inked or filled, when it takes the value's ink.",
+        "tile": "The box: at least 112 tall (144 with a target meter), radius-surface, a 1px border-strong edge on card in card-foreground. It clips its content. Filled by its tone (colorMode background), it has the tone as a diagonal gradient, no edge, and is in on-fill. It takes its span's columns (parts/dashboard-panel), a sixth by default.",
+        "spark": "With sparkline and a value: the values as an area under a line, stretched across the tile's foot, behind everything. It is 45 percent of the tile's height (a quarter with a target). It is in the value's ink (muted-foreground, the tone when inked, on-fill when filled), faded: the line at 70 percent, the area from 32 to 4 percent.",
+        "head": "The head row: at least 28 tall, 10 across, 4 over, its pieces 4 apart. The pieces are the title, the change, info, the menu's button and an arranged grid's tools. The title and the change share its line while both fit whole. Else the change, with what it is against, takes a line of its own under the title, and the tools stay on the title's line.",
+        "title": "The title in text.xs at weight 450, muted-foreground, at most two lines. A title that is cut short shows all of its text on hover.",
+        "delta": "With delta and a value: an arrow (14), then the change in tabular figures at text.xs and 450, then what it is against (compared) at weight 400, cut short. Its title attribute has both. The arrow points up, down or across, as direction says. Without direction, it points down when the change starts with a minus (- or the minus sign − U+2212), else up. Its ink: good-ink, critical-ink when good is false, muted-foreground when good is not given.",
+        "tool": "info (a 12 info icon that opens the tooltip with info, named words.info) and the menu's button (a 14 ellipsis, named and titled words.menu). Each is 20 square, radius-md, in muted-foreground.",
+        "value": "The reading, centered in the room under the head, 10 across and 28 under. format writes it, else it has decimals and grouped thousands (en-US). It is in text.statistic with tabular figures. The unit is 4 after it at text.sm and 450, in muted-foreground unless inked or filled. For a null value, it is words.noData in text.detail-title and muted-foreground, with no unit.",
+        "unit": "With unit and a value: the unit 4 after the value on its baseline, at text.sm and weight 450. It is in muted-foreground, but takes the value's ink when inked or filled.",
         "note": "With note: a line under the value in text.xs, muted-foreground, cut short.",
         "stale": "With stale: parts/dashboard-panel's stale mark, under the value.",
-        "meter": "With target and a value: a meter under the value, 8 below it and 12 above the tile's foot, at most 192 wide, its pieces 4 apart: the track, then the target written out.",
-        "track": "The target meter's track, 6 tall and at most meterMaxWidth wide, filled from its start as far as the reading in the reading's own color (set at run time), the tick at the target over it.",
-        "tick": "A mark at the target across the track: 2 wide, reaching 4 above and below it, radius-mini, in foreground (on-fill when filled).",
-        "targetLabel": "words.target, then the target written as the value is with a string unit after it (Target 99.5%), centered, at text.xs, the figure in the code face with tabular figures, in muted-foreground (on-fill at 85 percent when filled).",
-        "failure": "With error: what failed (error's own words, else words.failed) at text.xs in critical-ink, centered in the value's place, then Retry with onRetry: a 12 turning arrow and words.retry, a tool as wide as its words.",
-        "cover": "With href or onSelect: the whole tile is one link or button under the head and body, named the title and the value (Success rate: 99.3); info and the menu stay their own buttons over it."
+        "meter": "With target and a value: a meter under the value, 8 below it and 12 above the tile's foot, at most 192 wide. Its pieces are 4 apart: the track, then the target in figures.",
+        "track": "The track of the target meter, 6 tall and at most meterMaxWidth wide. It is filled from its start as far as the reading, in the reading's own color (set at run time). The tick is over it at the target.",
+        "tick": "A mark at the target across the track: 2 wide, 4 over and under the track, radius-mini, in foreground (on-fill when filled).",
+        "targetLabel": "words.target, then the target, written as the value is, with a string unit after it (Target 99.5%). It is centered, at text.xs, with the figure in the code face with tabular figures, in muted-foreground (on-fill at 90 percent when filled).",
+        "failure": "With error: what failed (error's own words, else words.failed) at text.xs in critical-ink, centered in the value's place. With onRetry, Retry is after it: a 12 turning arrow and words.retry, a tool as wide as its words.",
+        "cover": "With href or onSelect: the whole tile is one link or button under the head and body. Its name is the title and the value (Success rate: 99.3). info and the menu are still their own buttons over it."
     },
     "standsOn": {"default": "card", "tile": "background"},
     "options": {
         "title": {"type": "node", "does": "The tile's title."},
-        "value": {"type": "number", "does": "The reading; null says there is no data."},
+        "value": {"type": "number", "does": "The reading. For null, the tile shows that there is no data."},
         "unit": {"type": "node", "does": "Written after the value: %, ms, /min."},
         "decimals": {
             "type": "number",
-            "does": "Decimals the value is written with; when omitted, none for an integer or a value of 100 or more, else one. Thousands grouped (formatValue, en-US)."
+            "does": "How many decimals the value has. When it is omitted, an integer or a value of 100 or more has none, and any other value has one. Thousands are grouped (formatValue, en-US)."
         },
-        "format": {"type": "callback", "does": "Writes the value and the target, in place of decimals."},
+        "format": {"type": "callback", "does": "Writes the value and the target. It replaces decimals."},
         "thresholds": {
             "type": "rows",
-            "does": "A threshold scale: [{ value?, color }], from each step's value up a reading takes its color token (good, warning, critical, chart-2); the first step covers everything below the second. A null value takes the first step's color, which a null value never draws."
+            "does": "A threshold scale: [{ value?, color }]. From each step's value up, a reading takes the step's color token (good, warning, critical, chart-2). The first step covers everything below the second. A null value takes the first step's color, but the tile does not draw it."
         },
         "color": {"type": "text", "does": "A fixed color token, when the tile has no thresholds."},
         "colorMode": {
             "values": ["value", "background", "none"],
             "default": "value",
-            "does": "value inks the value, its unit and its trend in the reading's color; background fills the tile with it, every ink on-fill; none leaves the color out.",
+            "does": "value puts the value, its unit and its trend in the reading's color. background fills the tile with it, and every ink is on-fill. none shows no color.",
             "sokkel-ui": "StatPanelProps colorMode"
         },
         "sparkline": {
             "type": "rows",
-            "does": "The values behind the reading, drawn as a faint area across the tile's foot."
+            "does": "The values behind the reading. They are drawn as a faint area across the tile's foot."
         },
         "delta": {
             "type": "text",
-            "does": "The change written for a reader: +12%, -0.4s, or as a locale writes it (−12 %). Its arrow by direction."
+            "does": "The change, written for a reader: +12%, -0.4s, or as a locale writes it (−12 %). direction sets its arrow."
         },
         "direction": {
             "values": ["up", "down", "flat"],
-            "does": "Which way the change goes, for its arrow: up, down, or flat (an arrow across). When omitted, down when delta starts with a minus (- or the minus sign −), else up; given where the written change does not say, such as (3) or a sign after the figure.",
+            "does": "The direction of the change, for its arrow: up, down, or flat (an arrow across). When it is omitted, the arrow is down when delta starts with a minus (- or the minus sign −), else up. Give it where the written change does not show the direction, such as (3) or a sign after the figure.",
             "sokkel-ui": "StatPanelProps direction"
         },
-        "compared": {"type": "text", "does": "What the change is against (vs yesterday), said after it."},
+        "compared": {
+            "type": "text",
+            "does": "What the change is against (vs yesterday). It is written after the change."
+        },
         "good": {
             "type": "boolean",
-            "does": "Whether the change is an improvement: good or critical; neutral when omitted."
+            "does": "Whether the change is an improvement: good or critical. When it is omitted, the change is neutral."
         },
         "target": {
             "type": "number",
-            "does": "The value the reading aims for: a meter under the value with the target written out."
+            "does": "The value that the reading aims for. A meter is under the value, with the target in figures."
         },
         "targetRange": {
             "type": "rows",
-            "does": "The meter's ends [low, high]; from 0 to the larger of the reading and the target when omitted."
+            "does": "The ends of the meter, [low, high]. When it is omitted, they are 0 and the larger of the reading and the target."
         },
         "note": {"type": "node", "does": "A line under the value."},
         "info": {"type": "node", "does": "What the tile measures, in the info button's tooltip."},
-        "menu": {"type": "node", "does": "The tile menu's items, as parts/dashboard-panel's menu."},
-        "href": {"type": "text", "does": "Makes the whole tile one link, such as to the records its figure counts."},
-        "onSelect": {"type": "callback", "does": "Makes the whole tile one button, in place of href."},
+        "menu": {"type": "node", "does": "The items of the tile menu, as the menu of parts/dashboard-panel."},
+        "href": {
+            "type": "text",
+            "does": "Makes the whole tile one link, such as to the records that its figure counts."
+        },
+        "onSelect": {"type": "callback", "does": "Makes the whole tile one button. It is used in place of href."},
         "span": {
             "values": ["sixth", "quarter", "third", "half", "two-thirds", "full"],
             "default": "sixth",
-            "does": "parts/dashboard-panel's span; a sixth by default, so tiles stand two to a row on a phone.",
+            "does": "The span of parts/dashboard-panel. It is a sixth by default, so tiles are two to a row on a phone.",
             "sokkel-ui": "StatPanelProps span (PanelSpan)"
         },
         "loading": {
@@ -113,9 +119,9 @@
         },
         "error": {
             "type": "text",
-            "does": "true, or what failed: the failure with Retry in the value's place; onRetry offers Retry."
+            "does": "true, or what failed. The failure with Retry is in the value's place. onRetry shows Retry."
         },
-        "stale": {"type": "text", "does": "true, or since when: the value kept, the stale mark under it."},
+        "stale": {"type": "text", "does": "true, or since when. The value stays, with the stale mark under it."},
         "words": {"type": "node", "does": "The tile's words, by key."}
     },
     "sizes": {
@@ -125,11 +131,11 @@
             "note": "At least 112; at least 144 with a target meter and a value."
         },
         "head": {"height": 28, "padX": 10, "gap": 4, "note": "At least 28 tall, 4 over its pieces."},
-        "title": {"note": "text.xs at weight 450, as its paint says; at most two lines."},
-        "delta": {"gap": 2, "icon": 14, "note": "text.xs at weight 450, as its paint says."},
+        "title": {"note": "text.xs at weight 450, as its paint gives, and at most two lines."},
+        "delta": {"gap": 2, "icon": 14, "note": "text.xs at weight 450, as its paint gives."},
         "tool": {"height": 20, "width": 20, "radius": "radius-md", "note": "info's icon 12, the menu's 14."},
         "value": {"gap": 4, "padX": 10, "text": "text.statistic", "note": "28 under the value's room."},
-        "unit": {"note": "text.sm at weight 450, as its paint says."},
+        "unit": {"note": "text.sm at weight 450, as its paint gives."},
         "note": {"text": "text.xs"},
         "meter": {"gap": 4, "note": "At most layout.meterMaxWidth wide."},
         "track": {"height": 6, "radius": "radius-mini"},
@@ -140,37 +146,40 @@
     "layout": {
         "valueFoot": {
             "value": 28,
-            "note": "Under the value's room (pb-7); none with a target meter, whose own room under it centers the value and the meter in the tile."
+            "note": "Under the value's room (pb-7). With a target meter, there is none: the meter's own room under it centers the value and the meter in the tile."
         },
         "meterTop": {"value": 8, "note": "Between the value and the meter."},
         "meterFoot": {"value": 12, "note": "Under the meter."},
-        "tickOverhang": {"value": 4, "note": "The tick reaches this far above and below the track."},
-        "sparkHeight": {"value": 0.45, "note": "The trend's share of the tile's height; a quarter with a target meter."},
-        "meterMaxWidth": {"value": 192, "note": "The target meter is at most this wide (max-w-48)."}
+        "tickOverhang": {"value": 4, "note": "How far the tick goes above and below the track."},
+        "sparkHeight": {
+            "value": 0.45,
+            "note": "The trend's share of the tile's height. It is a quarter with a target meter."
+        },
+        "meterMaxWidth": {"value": 192, "note": "The largest width of the target meter (max-w-48)."}
     },
     "cells": {
         "padX": 1,
         "width": "Its span of the dashboard grid (parts/dashboard-panel's cells).",
-        "density": "The blank rows between its pieces are there at regular and gone at compact; its height in rows follows what it holds, never 112 or 144 px.",
+        "density": "The blank rows between its pieces are there at regular and not at compact. Its height in rows follows its content, never 112 or 144 px.",
         "pieces": {
             "tile": {
-                "note": "A box in border-strong on card, its corners by radius-surface; filled, the box's ground is the reading's color and its inks on-fill."
+                "note": "A box in border-strong on card. radius-surface gives its corners. When filled, the box's ground is the reading's color and its inks are on-fill."
             },
             "head": {
-                "note": "One row, or two: the title, then the change at the row's end while the title and the change with what it is against fit one row whole; where they do not, the change takes a second row under the title, at its start, what it is against cut with the ellipsis, and the tile is a row taller. info and the menu's button stay on the title's row, 3 columns each. The change's arrow by direction: arrow-up, arrow-down, arrow-right when flat; without one, down for a leading - or U+2212. From sokkel-tui's proposal, section c41."
+                "note": "One row, or two. The change is at the end of the title's row while the title and the change, with what it is against, fit whole on one row. If they do not fit, the change takes a second row under the title, at its start. What it is against is then cut with the ellipsis, and the tile is a row taller. info and the menu's button stay on the title's row, 3 columns each. The arrow of the change follows direction: arrow-up, arrow-down, arrow-right when flat. Without direction, it is down for a leading - or U+2212. From sokkel-tui's proposal, section c41."
             },
             "value": {
                 "rows": 1,
-                "note": "In text.statistic: one size in a cell, so large is its weight; the unit one column after it."
+                "note": "In text.statistic. A cell has one size, so the weight shows that the value is large. The unit is one column after it."
             },
             "note": {"rows": 1, "note": "The note, or the stale mark and its words."},
             "meter": {
                 "rows": 2,
-                "note": "The track one row (rule-heavy, the reading's color as far as the reading goes, muted past it, the tick at the target in foreground), then Target and its figure under it."
+                "note": "The track is one row: rule-heavy, in the reading's color as far as the reading goes, in muted past it, with the tick at the target in foreground. Target and its figure are under it."
             },
             "spark": {
                 "rows": 1,
-                "note": "The foot row: each value one cell of spark-levels in the reading's color (muted-foreground with no reading), opaque: a cell has no faint area."
+                "note": "The foot row: each value is one cell of spark-levels in the reading's color (muted-foreground with no reading). It is opaque, because a cell has no faint area."
             },
             "failure": {"note": "What failed in the value's row, in critical-ink."}
         },
@@ -191,38 +200,38 @@
     "states": {
         "rest": {"means": "The title, the value with its unit, in card-foreground on card."},
         "hover": {
-            "means": "The pointer over a tile that is a link or a button: the hover wash and an edge in foreground at 25 percent; over a tool, its icon in foreground.",
+            "means": "The pointer is over a tile that is a link or a button: the hover wash and an edge in foreground at 25 percent. Over a tool: its icon is in foreground.",
             "reached": "the pointer, with href or onSelect"
         },
         "focus": {
-            "means": "Keyboard focus on the tile's cover: the frame's focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the tile's edge. On a tool: the outline in ring, focus-ring-width wide, with no offset.",
+            "means": "Keyboard focus is on the tile's cover: the frame's focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside the tile's edge. On a tool: the outline in ring, focus-ring-width wide, focus-ring-offset off.",
             "on": "keyboard",
             "reached": "Tab"
         },
         "inked": {
-            "means": "The reading has a color (thresholds or color) and colorMode is value: the value, its unit and its trend in that color, set at run time from the token the scale picks.",
+            "means": "The reading has a color (thresholds or color) and colorMode is value. The value, its unit and its trend are in that color, set at run time from the token that the scale picks.",
             "reached": "thresholds or color, colorMode value"
         },
         "filled": {
-            "means": "colorMode background: the tile filled by the reading's color, no edge, every ink on-fill (the title, the change and the tools at 90 percent, the note and the target at 85).",
+            "means": "colorMode background: the tile is filled with the reading's color, with no edge. Every ink is on-fill (the title, the change, the tools, the note and the target at 90 percent).",
             "reached": "thresholds or color, colorMode background"
         },
-        "good": {"means": "A change that is an improvement: in good.", "reached": "good true"},
-        "bad": {"means": "A change that is not: in critical.", "reached": "good false"},
+        "good": {"means": "A change that is an improvement. It is in good-ink.", "reached": "good true"},
+        "bad": {"means": "A change that is not an improvement. It is in critical-ink.", "reached": "good false"},
         "noData": {
             "means": "A null value: words.noData in text.detail-title and muted-foreground, no unit, no trend, no change, no meter, no color.",
             "reached": "value null"
         },
         "loading": {
-            "means": "parts/dashboard-panel's loading: after 300 ms the body at half strength under the loading bar.",
+            "means": "The loading of parts/dashboard-panel: after 300 ms, the body is at half strength under the loading bar.",
             "reached": "loading",
             "effect": {"piece": "value", "opacity": 0.5}
         },
         "failed": {
-            "means": "The failure and Retry in the value's place, in critical-ink (on-fill at 90 percent when filled).",
+            "means": "The failure and Retry are in the value's place, in critical-ink (on-fill at 90 percent when filled).",
             "reached": "error true or a string"
         },
-        "stale": {"means": "The value kept, the stale mark under it.", "reached": "stale true or a string"}
+        "stale": {"means": "The value stays, with the stale mark under it.", "reached": "stale true or a string"}
     },
     "pieces": {
         "tile": {
@@ -231,7 +240,7 @@
                 "edge": "border-strong",
                 "ink": "card-foreground",
                 "radius": "radius-surface",
-                "note": "parts/dashboard-panel's edge, so a grid of panels and tiles wears one."
+                "note": "The edge of parts/dashboard-panel, so that panels and tiles in a grid have the same edge."
             },
             "hover": {"ground": "hover", "edge": "foreground/25"},
             "filled": {
@@ -239,7 +248,7 @@
                 "edge": "none",
                 "ink": "on-fill",
                 "dark": {"ground": "mix-oklab(chart-2 45%, background)"},
-                "note": "Shown for the tone chart-2. The ground is the reading's color token's ink (the token itself where it has no ink) as a gradient, to it mixed 80 percent with foreground at 70 percent; in dark, the token mixed with background at 45 then 34 percent. Set at run time; on-fill reads on it at 4.5:1 or more in every theme for every tone with an ink."
+                "note": "Shown for the tone chart-2. The ground is a gradient from the ink of the reading's color token (the token itself where it has no ink) to that ink mixed 80 percent with foreground, at 70 percent. In dark, it is the token mixed with background at 45 then 34 percent. It is set at run time. on-fill has 4.5:1 or more on it in every theme for every tone with an ink."
             }
         },
         "title": {
@@ -297,10 +306,14 @@
         },
         {
             "keys": ["Enter", "Space", "ArrowDown"],
-            "does": "Opens the tile menu, its keys then parts/dropdown-menu's.",
+            "does": "Opens the tile menu, which then takes the keys of parts/dropdown-menu.",
             "when": "the menu's button has focus"
         },
-        {"keys": ["Escape"], "does": "Closes the menu, focus back on its button.", "when": "the menu is open"}
+        {
+            "keys": ["Escape"],
+            "does": "Closes the menu, and its button gets the focus again.",
+            "when": "the menu is open"
+        }
     ],
     "words": {
         "noData": "No data",
@@ -330,12 +343,12 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The reading's color is set at run time as the CSS variable --tone from the token the scale picks (tokenVar); text-(--tone) inks, and the filled ground is a gradient of it, so neither is a resolved paint.",
-            "The meter's fill is bg-current in full, the reading's own ink set at run time; its track is the muted token (track).",
-            "The trend is an SVG area (SparkArea), its stroke not scaled with the box.",
-            "A title cut short sets its title attribute only while it is clamped (useClamped).",
-            "The words are a module-private object (WORDS: noData, info, menu, loading, target, and PANEL_STATE_WORDS spread in), merged under words.",
-            "formatValue writes en-US until a locale arrives (roadmap), as the table's counts do."
+            "The reading's color is set at run time as the CSS variable --tone, from the token that the scale picks (tokenVar). text-(--tone) gives the inks, and the filled ground is a gradient of it. Thus neither is a resolved paint.",
+            "The meter's fill is bg-current at full strength, which is the reading's own ink, set at run time. Its track is the muted token (track).",
+            "The trend is an SVG area (SparkArea). Its stroke does not scale with the box.",
+            "A title sets its title attribute only while it is cut short (useClamped).",
+            "The words are an object that is private to the module (WORDS: noData, info, menu, loading, target, and PANEL_STATE_WORDS spread in), merged under words.",
+            "formatValue writes en-US until it has a locale (roadmap), as the table's counts do."
         ],
         "sokkel-egui": [
             "egui answers in the frame it draws, so href opens the address with the context's open_url in the same tab, selected sets the app's &mut bool when the tile is pressed (onSelect), and menu writes the chosen item's place to an &mut Option<usize>; show returns nothing, so a tile stays one line in a board (proposal f80)."

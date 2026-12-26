@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c11 reads it: one stop, the arrows choosing; the radio is status-dot chosen and grid-dot not, glyphs.json having no radio."
+            "note": "As proposal c11 reads it: the list is one stop, and the arrows choose. A chosen radio is status-dot and a radio that is not chosen is grid-dot, because glyphs.json has no radio."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Pick one of a few choices, each a row with its radio, its name and a line saying what choosing it means. The whole row is pressable and the chosen one is filled, so the choice reads at a glance where a bare radio would be easy to miss.",
+    "summary": "The reader selects one of a few choices. Each choice is a row with its radio, its name and a line that tells what the choice means. The whole row can be pressed, and the chosen row is filled. Thus the choice is easy to see, where a bare radio is easy to miss.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/ChoiceList.tsx", "packages/core/src/components/ui/radio-group.tsx"],
         "sokkel-gpui": [
@@ -26,24 +26,24 @@
         ]
     },
     "anatomy": {
-        "list": "The rows one under the other, 2 apart: a radio group.",
-        "row": "One choice, the whole of it pressable: the radio, then the label over the description; padded 10 across and 8 down, 12 between the radio and the words, rounded by radius-control. The chosen row is filled.",
-        "radio": "The choice's radio, 16 square and round: an edge in input, filled in primary with a dot in primary-foreground while chosen. Set at the top with a description, 2 down, level with the label's first line.",
-        "label": "The choice's name, text.sm at 450 where it is words; a richer row (a person, a theme's sample) as the app draws it.",
-        "description": "A line under the label: what choosing it means, text.xs in muted-foreground.",
-        "aside": "With a choice's aside: a value at the row's end, 12 after the words, in tabular figures and muted-foreground, level with the label (at the top with a description), never shrunk, so a price (parts/money, with was for a lowered one) or a count lines up down the list."
+        "list": "The rows, one under the other, 2 apart. The list is a radio group.",
+        "row": "One choice. The whole row can be pressed: the radio, then the label over the description. It is padded 10 across and 8 down, with 12 between the radio and the words, and is rounded by radius-control. The chosen row is filled.",
+        "radio": "The choice's radio, 16 square and round, with an edge in input. While it is chosen, it is filled in primary with a dot in primary-foreground. With a description, it is at the top, 2 down, level with the first line of the label.",
+        "label": "The choice's name, text.sm at 450 where it is words. A richer row (a person, a sample of a theme) is as the app draws it.",
+        "description": "A line under the label that tells what the choice means, text.xs in muted-foreground.",
+        "aside": "With a choice's aside: a value at the end of the row, 12 after the words, in tabular figures and muted-foreground. It is level with the label (at the top with a description) and never shrinks. Thus prices (parts/money, with was for a lowered one) or counts line up down the list."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["popover", "card"]},
     "options": {
         "options": {"type": "rows", "does": "The choices, in order: { value, label, description?, aside? }."},
         "value": {"type": "text", "does": "The chosen value."},
-        "onValueChange": {"type": "callback", "does": "Called with the value chosen."},
-        "label": {"type": "text", "does": "The list's accessible name, where no visible heading names it."},
+        "onValueChange": {"type": "callback", "does": "Called with the value that the reader chooses."},
+        "label": {"type": "text", "does": "The accessible name of the list, for use where no visible heading names it."},
         "readOnly": {
             "type": "boolean",
             "default": false,
-            "does": "The choice is shown and cannot be changed, such as while its form is sent: a press, the arrows and Space leave it as it is, focus still moves through the rows, and the list says it is read only to assistive technology (aria-readonly on the radio group)."
+            "does": "The choice is shown and cannot be changed, for example while its form is sent. A press, the arrows and Space do not change it. The focus still moves through the rows. The list tells assistive technology that it is read only (aria-readonly on the radio group)."
         }
     },
     "sizes": {
@@ -52,16 +52,19 @@
         "radio": {"height": 16, "width": 16}
     },
     "states": {
-        "rest": {"means": "A choice not chosen."},
-        "hover": {"means": "The pointer is over a row not chosen.", "reached": "pointer over"},
-        "chosen": {"means": "The chosen row: filled in secondary, its radio filled in primary.", "reached": "value"},
+        "rest": {"means": "A choice that is not chosen."},
+        "hover": {"means": "The pointer is over a row that is not chosen.", "reached": "pointer over"},
+        "chosen": {
+            "means": "The chosen row. It is filled in secondary, and its radio is filled in primary.",
+            "reached": "value"
+        },
         "focus": {
-            "means": "Keyboard focus on the chosen radio (or the first): the focus outline around the radio.",
+            "means": "Keyboard focus is on the chosen radio, or on the first radio if none is chosen. The focus outline is around the radio.",
             "reached": "Tab",
             "on": "keyboard"
         },
         "readOnly": {
-            "means": "The choice held as it is: the chosen row stays filled; a row draws no hover fill and no pointer, as nothing in it can be pressed. No look of its own otherwise; focusable.",
+            "means": "The choice cannot change, and the chosen row stays filled. A row shows no hover fill and no pointer, because nothing in it can be pressed. The state has no other look of its own. The rows can still get the focus.",
             "reached": "readOnly"
         }
     },
@@ -80,7 +83,7 @@
             "rest": {
                 "text": "text.sm",
                 "weight": 450,
-                "note": "Where the label is words; in the ink of what it stands on."
+                "note": "Where the label is words. It is in the ink of the surface that it is on."
             }
         },
         "description": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
@@ -89,16 +92,16 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches the list at the chosen choice (the first when none is chosen); Tab again leaves it."
+            "does": "Reaches the list at the chosen choice, or at the first choice if none is chosen. Tab again leaves the list."
         },
         {
             "keys": ["ArrowDown", "ArrowRight"],
-            "does": "Moves to the next choice and chooses it, wrapping; with readOnly it moves and chooses nothing.",
+            "does": "Moves to the next choice and chooses it. After the last choice, it goes to the first. With readOnly it moves and chooses nothing.",
             "when": "a choice has focus"
         },
         {
             "keys": ["ArrowUp", "ArrowLeft"],
-            "does": "Moves to the choice before and chooses it, wrapping; with readOnly it moves and chooses nothing.",
+            "does": "Moves to the choice before and chooses it. Before the first choice, it goes to the last. With readOnly it moves and chooses nothing.",
             "when": "a choice has focus"
         },
         {"keys": ["Space"], "does": "Chooses the focused choice, unless readOnly.", "when": "a choice has focus"}
@@ -108,10 +111,10 @@
     "appText": {"options": "Each choice's label and description.", "label": "The list's accessible name."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "A radio group (Base UI's RadioGroup); each row is a label around its radio, so a press anywhere on it chooses.",
-            "Settings' theme list (useThemeSettings' themeList) is a ChoiceList whose labels are each theme's sample.",
-            "labelledBy names the list by the id of a visible heading (aria-labelledby), where label is not given.",
-            "readOnly is Base UI's RadioGroup readOnly, which sets aria-readonly and data-readonly on the group and keeps a press, the arrows and Space from choosing."
+            "A radio group (Base UI's RadioGroup). Each row is a label around its radio, so a press anywhere on it chooses.",
+            "The theme list of the settings (useThemeSettings' themeList) is a ChoiceList. Each label is the sample of its theme.",
+            "labelledBy names the list by the id of a visible heading (aria-labelledby), for use where label is not given.",
+            "readOnly is the readOnly of Base UI's RadioGroup. It sets aria-readonly and data-readonly on the group. A press, the arrows and Space then choose nothing."
         ]
     },
     "drift": []

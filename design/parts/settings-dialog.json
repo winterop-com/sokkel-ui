@@ -8,12 +8,12 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "Drawn: the 896 by 704 box held to the window, the head with its close (and Back) at density.control-sm, a finger on a phone, the column with search, group titles and entries (a focus ring, the foreground under the pointer), the pane with headings, a section's lead and foot, and rows (trailing from 512, else below; notes; rules between), the footer, and the phone list and section with Back (phone_start); the search narrows the column to the sections with a match and the pane to the shown section's matching rows, held by the dialog or by the app (proposal f6); Reset to defaults asks through a ConfirmDialog over a nested shade, for the shown section or every setting (reset_scope); every word the spec names. Settings is open state the app holds, not a route, and going back is the app's back stack (proposal f49)."
+            "note": "It draws the 896 by 704 box, limited to the window. The head has its close (and Back) at density.control-sm, a finger on a phone. The column has the search, group titles and entries (a focus ring, and the foreground under the pointer). The pane has headings, a section's lead and foot, and rows (trailing from 512, else below; notes; rules between). It also draws the footer, and the phone list and section with Back (phone_start). The search narrows the column to the sections with a match and the pane to the shown section's matching rows. The dialog or the app keeps the search (proposal f6). Reset to defaults asks through a ConfirmDialog over a nested shade, for the shown section or every setting (reset_scope). It has every word that the spec names. Settings is open state that the app keeps, not a route, and going back is the app's back stack (proposal f49)."
         },
         "sokkel-tui": {"state": "built", "as_of": "64f4b19"},
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "An app's preferences as one large dialog over the page it was opened from, on its own route (principle 9): a head with the title and a close; the sections in a column under their group titles, with a search over every setting at its top; the shown section's rows beside it, scrolling on their own; and a footer with Reset to defaults for the shown section, a note that changes are kept as they are made, and Done. Below 768 it fills the screen, and the column is a list of sections to go into.",
+    "summary": "An app's preferences as one large dialog over the page that it was opened from, on its own route (principle 9). It has a head with the title and a close. The sections are in a column under their group titles, with a search over every setting at the top. The shown section's rows are beside the column, and scroll on their own. A footer has Reset to defaults for the shown section, a note that changes are kept as they are made, and Done. Below 768, the dialog fills the screen, and the column is a list of sections to go into.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/SettingsDialog.tsx",
@@ -34,79 +34,82 @@
         ]
     },
     "anatomy": {
-        "box": "The dialog's box (parts/dialog) with no padding of its own, its 1px border-strong edge and elevation-dialog under it: 896 wide and 704 tall, at most the window less 32 across and 64 down. The page under it is shaded by the dialog's backdrop. Below 768 it is a full-screen sheet, with no edge or shadow.",
-        "head": "48 tall across the box under a rule: the title at its start, the close at its end; on a phone in a section, Back before the title.",
+        "box": "The dialog's box (parts/dialog) with no padding of its own, with its 1px border-strong edge and elevation-dialog under it. It is 896 wide and 704 tall, at most the window less 32 across and 64 down. The dialog's backdrop shades the page under it. Below 768, it is a full-screen sheet with no edge or shadow.",
+        "head": "48 tall across the box, with a rule along its foot: the title at its start, and the close at its end. On a phone in a section, Back is before the title.",
         "title": "words.title, in the heading face.",
-        "close": "A ghost button square at sm at the head's end, named words.close; it closes the dialog.",
-        "back": "On a phone in a section: an icon button before the title, named words.back, back to the list of sections.",
-        "column": "The navigation, 224 wide at the box's start under a rule at its end, scrolling on its own: the search, then each group's sections under its title, 16 apart. Named words.title.",
-        "search": "A search field over every setting: words.search as its placeholder, named words.searchLabel, cleared by words.clear. It narrows the column to the sections with a match and the pane to the matching rows.",
-        "groupTitle": "A group's title over its sections, small and muted; a group may have none.",
-        "entry": "A section in the column: its optional icon and its label, cut short. The shown one is marked; on a phone each is a finger tall with a chevron at its end, and none is marked.",
+        "close": "A ghost button, square at sm, at the head's end, named words.close. It closes the dialog.",
+        "back": "On a phone in a section: an icon button before the title, named words.back, which goes back to the list of sections.",
+        "column": "The navigation, 224 wide at the box's start, with a rule at its end. It scrolls on its own: the search, then each group's sections under its title, 16 apart. It is named words.title.",
+        "search": "A search field over every setting. Its placeholder is words.search, its name is words.searchLabel, and words.clear clears it. It narrows the column to the sections with a match, and the pane to the matching rows.",
+        "groupTitle": "A group's title over its sections, small and muted. A group can have none.",
+        "entry": "A section in the column: its optional icon and its label, cut with an ellipsis. The shown one is marked. On a phone, each is a finger tall with a chevron at its end, and none is marked.",
         "chevron": "On a phone, at an entry's end: a chevron, faint.",
-        "pane": "The shown section, scrolling on its own: its heading, its lead, its rows and its foot; words.noMatch when the search leaves nothing.",
+        "pane": "The shown section, which scrolls on its own: its heading, its lead, its rows and its foot. When the search leaves nothing, it shows words.noMatch.",
         "heading": "The shown section's heading, or its label.",
-        "lead": "A section's own line above its rows: what the whole section is for.",
-        "row": "One setting (SettingRow): its title, what it does under it, and its control at the row's end while the row is at least 512 wide, else under its words; a note under both. Rows are ruled apart.",
+        "lead": "A section's own line above its rows, which tells what the whole section is for.",
+        "row": "One setting (SettingRow): its title, and what it does under the title. Its control is at the row's end while the row is at least 512 wide, else under its words. A note is under both. The rows have rules between them.",
         "rowTitle": "A setting's title.",
         "rowDescription": "What a setting does, under its title.",
         "rowNote": "A line under a setting on the muted ground: what it needs, or what it changes elsewhere.",
-        "rowRule": "The rule between two rows; none over the first or under the last.",
-        "foot": "A section's own line under its rows: a refusal, where else these settings apply.",
+        "rowRule": "The rule between two rows. There is none over the first or under the last.",
+        "foot": "A section's own line under its rows, such as a refusal, or where else these settings apply.",
         "noMatch": "words.noMatch, muted, in the pane (and in the column on a phone) when the search leaves no setting.",
-        "footer": "Under the column and the pane, outside their scroll: the band of parts/dialog's footer, on the muted wash under a rule. Reset to defaults at its start, the note, and Done at its end.",
-        "reset": "Reset to defaults (words.reset), a ghost button at the footer's start. It asks once more, a ConfirmDialog (parts/dialog), before it resets the shown section, or every setting with resetScope all. Left out while the shown section says reset: false.",
-        "saved": "The footer's note: words.saved, or the app's own (footer), announced as a status.",
+        "footer": "Under the column and the pane, outside their scroll: the band of parts/dialog's footer, on the muted wash under a rule. Reset to defaults is at its start, then the note, and Done is at its end.",
+        "reset": "Reset to defaults (words.reset), a ghost button at the footer's start. It asks once more, with a ConfirmDialog (parts/dialog), before it resets the shown section, or every setting with resetScope all. It is not shown while the shown section has reset: false.",
+        "saved": "The footer's note: words.saved, or the app's own (footer). A screen reader reads it as a status.",
         "done": "Done (words.done), a default button at the footer's end, which closes the dialog."
     },
     "standsOn": {"default": "popover", "box": "background"},
     "options": {
         "open": {
             "type": "boolean",
-            "does": "Shown over the page: on #/settings, drawn by the shell's route.",
+            "does": "The dialog shows over the page: on #/settings, where the shell's route draws it.",
             "sokkel-ui": "open, onOpenChange (useOverlayRoute)"
         },
         "groups": {
             "type": "rows",
-            "does": "The sections under their group titles: [{ id, title?, sections: [{ id, label, icon?, heading?, lead?, foot?, settings: [{ id, title, description?, note?, control, layout?, keywords? }], reset? }] }]. Data, the same on every target. A setting's words are data beside its control, so a renderer may take them as data and find the rows a search keeps without drawing them (sokkel-egui's proposal f6).",
+            "does": "The sections under their group titles: [{ id, title?, sections: [{ id, label, icon?, heading?, lead?, foot?, settings: [{ id, title, description?, note?, control, layout?, keywords? }], reset? }] }]. This is data, the same on every target. A setting's words are data beside its control. Thus a renderer can take them as data and find the rows that a search keeps without drawing them (sokkel-egui's proposal f6).",
             "sokkel-ui": "SettingsDialog groups (SettingsGroup, SettingsSection, Setting)"
         },
         "active": {
             "type": "text",
-            "does": "The shown section's id; the first section with a match is shown while the search leaves the chosen one none.",
+            "does": "The shown section's id. When a search leaves the chosen section no match, the first section with a match is shown.",
             "sokkel-ui": "active, onActiveChange"
         },
         "search": {"type": "text", "does": "What the search holds.", "sokkel-ui": "search, onSearchChange"},
         "phoneStart": {
             "values": ["list", "section"],
             "default": "list",
-            "does": "Which view a phone opens on: the list of sections, or the shown section."
+            "does": "The view that opens first on a phone: the list of sections, or the shown section."
         },
-        "footer": {"type": "node", "does": "The footer's note in place of words.saved: when the settings last synced."},
+        "footer": {
+            "type": "node",
+            "does": "The footer's note in place of words.saved, such as when the settings last synced."
+        },
         "onReset": {
             "type": "callback",
-            "does": "Adds Reset to defaults, which asks once more and then gets the shown section's id, or nothing when resetScope is all."
+            "does": "Adds Reset to defaults. It asks once more, and then the app gets the shown section's id, or nothing when resetScope is all."
         },
         "resetScope": {
             "values": ["section", "all"],
             "default": "section",
-            "does": "What Reset to defaults puts back: the shown section (principle 9), or every setting, which shows on a phone's list too."
+            "does": "What Reset to defaults resets: the shown section (principle 9), or every setting. With every setting, the button shows on a phone's list too."
         },
         "sectionReset": {
             "type": "boolean",
             "default": true,
-            "does": "A section's reset: false leaves Reset to defaults out while it is shown, for a section with nothing to put back (an account, sample data). Only a section reset reads it.",
+            "does": "A section's reset: false leaves out Reset to defaults while the section is shown. It is for a section with nothing to reset (an account, sample data). Only a section reset reads it.",
             "sokkel-ui": "SettingsSection reset"
         },
         "layout": {
             "values": ["auto", "trailing", "below"],
             "default": "auto",
-            "does": "Where a setting's control sits: trailing in a column at the row's end, level with the title, for a switch or a small button; below under the description, for a wide control; auto trailing while the row is at least 512 wide, else below.",
+            "does": "Where a setting's control is. trailing puts it in a column at the row's end, level with the title, for a switch or a small button. below puts it under the description, for a wide control. auto is trailing while the row is at least 512 wide, else below.",
             "sokkel-ui": "Setting layout (SettingRowLayout)"
         },
         "keywords": {
             "type": "rows",
-            "does": "More words a setting is found by, never drawn: logout for Sign out, dark for the scheme.",
+            "does": "More words by which a search finds a setting, never drawn: logout for Sign out, dark for the scheme.",
             "sokkel-ui": "Setting keywords"
         }
     },
@@ -115,7 +118,7 @@
             "width": 896,
             "height": 704,
             "radius": "radius-surface",
-            "note": "parts/dialog's box with no padding; at most the window less 32 across and 64 down (layout)."
+            "note": "parts/dialog's box with no padding. It is at most the window less 32 across and 64 down (layout)."
         },
         "head": {"height": 48, "padX": 16, "gap": 4, "note": "On a phone it pads 8 at its start."},
         "title": {"text": "text.detail-title"},
@@ -126,14 +129,14 @@
             "radiusMax": 12,
             "phoneMinHeight": "spacing-finger",
             "phoneMinWidth": "spacing-finger",
-            "note": "parts/button, ghost, square at sm; a 16 icon."
+            "note": "parts/button, ghost, square at sm, with a 16 icon."
         },
         "column": {
             "width": 224,
             "padX": 12,
             "padY": 12,
             "gap": 16,
-            "note": "The whole width on a phone. The search is a control tall (parts/text-field)."
+            "note": "The whole width on a phone. The search is as tall as a control (parts/text-field)."
         },
         "groupTitle": {"padX": 8, "text": "text.badge", "note": "4 under it (layout)."},
         "entry": {
@@ -144,11 +147,11 @@
             "text": "text.body",
             "radius": "radius-md",
             "phoneMinHeight": "spacing-finger",
-            "note": "34 tall from 768: 6 over and under a 22 line; 2 apart (layout). A finger tall below 768, where the column is a list."
+            "note": "34 tall from 768: 6 over and under a 22 line. The entries are 2 apart (layout). Below 768, where the column is a list, it is a finger tall."
         },
         "pane": {"padX": 32, "padY": 20, "note": "16 across on a phone."},
         "heading": {"text": "text.detail-title", "note": "4 under it (layout)."},
-        "row": {"padY": 16, "gap": 32, "note": "gap: between the words and a trailing control."},
+        "row": {"padY": 16, "gap": 32, "note": "gap is between the words and a trailing control."},
         "rowTitle": {"text": "text.action"},
         "rowDescription": {"text": "text.body"},
         "rowNote": {"padX": 10, "padY": 6, "radius": "radius-control", "text": "text.help"},
@@ -156,41 +159,41 @@
             "padX": 16,
             "padY": 16,
             "gap": 8,
-            "note": "65 tall at regular: 16, Done's density.control, 16, and its 1px rule; 61 at compact."
+            "note": "65 tall at regular: 16, Done's density.control, 16, and its 1px rule. It is 61 at compact."
         },
         "saved": {"text": "text.help"}
     },
     "layout": {
-        "windowRoom": {"value": 32, "note": "The box is at most the window less this wide."},
-        "heightRoom": {"value": 64, "note": "The box is at most the window less this tall."},
+        "windowRoom": {"value": 32, "note": "The box is at most as wide as the window less this."},
+        "heightRoom": {"value": 64, "note": "The box is at most as tall as the window less this."},
         "groupTitleBelow": {"value": 4, "note": "Under a group's title, before its first entry's 2."},
         "entryGap": {"value": 2, "note": "Between a group's title and its entries, and between entries."},
         "headingBelow": {"value": 4, "note": "Under the section's heading, over its first row's 16."},
         "descriptionTop": {"value": 2, "note": "Between a setting's title and its description."},
         "noteTop": {"value": 8, "note": "Over a setting's note."},
-        "controlTop": {"value": 12, "note": "Over a control placed under its words."},
+        "controlTop": {"value": 12, "note": "Over a control that is under its words."},
         "trailingFrom": {
             "value": 512,
-            "note": "The row's own width from which auto places its control at the end (a container query)."
+            "note": "The row's own width from which auto puts its control at the end (a container query)."
         },
         "phoneBelow": {
             "value": "breakpoint-md",
-            "note": "Below this window width (768) the dialog fills the screen and the column is a list of sections to go into, at the dialog's own line (parts/dialog)."
+            "note": "Below this window width (768), the dialog fills the screen. The column is then a list of sections to go into, at the dialog's own line (parts/dialog)."
         },
         "phoneHeadStart": {"value": 8, "note": "The head's start pad on a phone."},
         "sectionsBetween": {"value": 16, "note": "Between the search and the first group, and between groups."}
     },
     "routes": {
-        "settings": "#/settings: the dialog over the page it was opened from (principle 9). Back, Done, the close or Escape returns to that page; a link opening the app on #/settings draws the app's home under it. A renderer without routes (a native window, a terminal) holds the dialog as open state over the page, its own back stack returning to that page (principle 9, sokkel-egui's proposal f49)."
+        "settings": "#/settings: the dialog over the page that it was opened from (principle 9). Back, Done, the close or Escape goes back to that page. A link that opens the app on #/settings draws the app's home under it. A renderer without routes (a native window, a terminal) keeps the dialog as open state over the page. Its own back stack goes back to that page (principle 9, sokkel-egui's proposal f49)."
     },
     "cells": {
         "padX": {"regular": 2, "compact": 1},
-        "width": "107 columns (896 px), as tall as its tallest pane and at most the window less 4 across and 2 down. Below md (90 columns) a list of sections filling the window, then a section with Back, filling it too.",
-        "density": "The pane's side padding is 2 columns at regular and 1 at compact; settings a blank row apart at regular, a rule row at both.",
+        "width": "107 columns (896 px), as tall as its tallest pane, and at most the window less 4 across and 2 down. Below md (90 columns), it is a list of sections that fills the window, then a section with Back, which fills it too.",
+        "density": "The pane's side padding is 2 columns at regular and 1 at compact. Settings are a blank row apart at regular, with a rule row at both levels.",
         "sizes": {"box": {"width": "107 columns"}, "column": {"width": "27 columns (224 px)"}},
         "pieces": {
             "box": {"note": "The dialog's box: border-strong, corners by radius-surface, on popover."},
-            "head": {"rows": 2, "note": "The title row, its close at the end, then a rule row."},
+            "head": {"rows": 2, "note": "The title row, with its close at the end, then a rule row."},
             "column": {
                 "width": "27 columns, a rule down its end (the box's down glyph).",
                 "note": "Its search row, then the groups' titles and entries, one row each."
@@ -198,23 +201,23 @@
             "entry": {
                 "rows": 1,
                 "padX": 1,
-                "note": "The active entry on accent, focus-mark at its start for keyboard focus as a list's row (index.json cells)."
+                "note": "The active entry is on accent. Keyboard focus is focus-mark at its start, as in a list's row (index.json cells)."
             },
             "pane": {"padX": {"regular": 2, "compact": 1}, "note": "The section's heading row, then its settings."},
             "row": {
-                "note": "A setting: its title and description on the start; its control at the row's end from 61 columns of pane (512 px), under its words below that."
+                "note": "A setting: its title and description at the start. Its control is at the row's end when the pane has at least 61 columns (512 px), else under its words."
             },
             "rowRule": {"rows": 1, "note": "A row of the rule glyph between settings."},
             "back": {"rows": 1, "note": "Below md: chevron-left and the word Back at the section's top."},
             "footer": {"rows": 2, "note": "The dialog's footer: a rule row and a row of verbs."}
         },
         "glyphs": ["box", "rule", "x", "search", "chevron-right", "chevron-left", "focus-mark", "check"],
-        "note": "What lies under it follows index.json's colorDepth.underLayer (open-questions.md, T2, decided). From sokkel-tui's proposal, section c3."
+        "note": "What is under it follows index.json's colorDepth.underLayer (open-questions.md, T2, decided). From sokkel-tui's proposal, section c3."
     },
     "states": {
-        "rest": {"means": "Open over the page on the shown section."},
+        "rest": {"means": "The dialog is open over the page, on the shown section."},
         "searching": {
-            "means": "The search holds words: the column keeps the sections with a setting that holds every word in its title, description, keywords, or its section's label or heading; the pane shows the shown section's matching rows, or the first section left.",
+            "means": "The search has words. The column keeps the sections with a setting that has every word in its title, description or keywords, or in its section's label or heading. The pane shows the matching rows of the shown section, or of the first section left.",
             "reached": "words in the search"
         },
         "hover": {"means": "The pointer over an entry.", "reached": "pointer over"},
@@ -225,15 +228,15 @@
             "sokkel-ui": "aria-current=page"
         },
         "noReset": {
-            "means": "The shown section says reset: false: the footer leaves Reset to defaults out and keeps the note and Done.",
+            "means": "The shown section has reset: false. The footer leaves out Reset to defaults and keeps the note and Done.",
             "reached": "a section with reset false, under a section reset"
         },
         "confirming": {
-            "means": "Reset to defaults was pressed: a ConfirmDialog asks words.resetSection (or words.resetAll) with words.resetSectionDetail under it, words.resetConfirm as a destructive answer and words.cancel; the settings dialog is shaded under it (parts/dialog, nested).",
+            "means": "Reset to defaults was pressed. A ConfirmDialog asks words.resetSection (or words.resetAll) with words.resetSectionDetail under it. Its answers are words.resetConfirm, which is destructive, and words.cancel. The settings dialog under it is shaded (parts/dialog, nested).",
             "reached": "Reset to defaults"
         },
         "phoneList": {
-            "means": "Below 768, on the list: the column fills the screen, each entry a finger tall with a chevron, none marked; a section reset is left out.",
+            "means": "Below 768, on the list: the column fills the screen. Each entry is a finger tall with a chevron, and none is marked. A section reset is left out.",
             "reached": "a window below 768, phoneStart list, or Back"
         },
         "phoneSection": {
@@ -248,12 +251,14 @@
                 "edge": "border-strong",
                 "ink": "popover-foreground",
                 "radius": "radius-surface",
-                "note": "parts/dialog's box: a 1px border-strong edge and elevation-dialog under it; below 768 a sheet with neither."
+                "note": "parts/dialog's box: a 1px border-strong edge and elevation-dialog under it. Below 768, it is a sheet with neither."
             }
         },
         "head": {"rest": {"rule": "border", "note": "The rule along its foot."}},
         "title": {"rest": {"text": "text.detail-title", "note": "In the heading face, the box's ink."}},
-        "column": {"rest": {"rule": "border", "note": "The rule along its end, from 768; no ground of its own."}},
+        "column": {
+            "rest": {"rule": "border", "note": "The rule is along its end, from 768. It has no ground of its own."}
+        },
         "groupTitle": {"rest": {"ink": "muted-foreground", "text": "text.badge"}},
         "entry": {
             "rest": {"ink": "muted-foreground", "radius": "radius-md", "text": "text.body"},
@@ -276,7 +281,7 @@
             "rest": {
                 "ground": "muted/50",
                 "rule": "border",
-                "note": "parts/dialog's footer band; its rule along its top."
+                "note": "parts/dialog's footer band, with its rule along its top."
             }
         },
         "saved": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
@@ -284,16 +289,16 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Moves from the search through the entries, the pane and the footer, held inside the dialog."
+            "does": "Moves from the search through the entries, the pane and the footer, and stays inside the dialog."
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Shows that section; on a phone, goes into it.",
+            "does": "Shows that section. On a phone, it goes into it.",
             "when": "an entry has focus"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the dialog: on #/settings, back to the page it was opened from.",
+            "does": "Closes the dialog: on #/settings, it goes back to the page that the dialog was opened from.",
             "when": "no layer is open over it"
         }
     ],
@@ -351,22 +356,22 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The app holds open, active and search; useOverlayRoute (hooks/use-overlay-route) draws the dialog on #/settings over the page it was opened from, and closing goes back through the history.",
+            "The app keeps open, active and search. useOverlayRoute (hooks/use-overlay-route) draws the dialog on #/settings over the page that it was opened from. When the dialog closes, it goes back through the history.",
             "Base UI's Dialog through the dialog primitives, with the dialog's box, its sheet below breakpoint-md (SHEET) and its footer.",
-            "From 768 the search takes focus on opening; on a phone or a foldable the view in sight does, so no keyboard rises.",
+            "From 768, the search gets the focus when the dialog opens. On a phone or a foldable, the view in sight gets it, so no keyboard comes up.",
             "The pane is keyed by the shown section, so a new section starts at its top.",
             "A row's auto layout is a container query on the row (@lg, 32rem).",
             "On a phone the footer pads its foot by the home indicator's inset (env(safe-area-inset-bottom)).",
-            "SettingsNavList draws the same sections beside a settings page on the rail's ground (ground sidebar), the shown one in the rail's accent; that page is not this part."
+            "SettingsNavList draws the same sections beside a settings page on the rail's ground (ground sidebar), with the shown one in the rail's accent. That page is not this part."
         ],
         "sokkel-egui": [
             "SettingsDialog::new(id, sections, &mut active).words(..).show(ctx, rows) returns SettingsOutcome { close, reset }, with phone_start, reset_scope and search (the app's own) as options; rows draws a section's rows with setting_row or setting_row_found_by.",
             "Settings is open state the app holds, not a route: egui has no URL, and Back is the app's back stack.",
-            "Unless the app holds the search, the dialog holds it and clears it on closing.",
+            "If the app does not keep the search, the dialog keeps it and clears it when it closes.",
             "A section's rows are drawn by the app's code (setting_row), so while the search holds words the dialog learns which sections match by calling each section's rows once more, unseen, counting the rows the search keeps: the app's row code runs twice a frame then (proposal f6).",
             "theme_settings draws the appearance rows every app shares."
         ],
-        "sokkel-gpui": ["Which section is open is the app's state; there is no route."]
+        "sokkel-gpui": ["The app's state gives the section that is open; there is no route."]
     },
     "drift": []
 }

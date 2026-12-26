@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
-            "note": "MoneyField: parts/number-field's NumberField in major units with places at the currency's exponent, its value, min, max and step in minor units (the step one whole unit by default), written and read in the locale's marks in tabular figures, the currency's mark its prefix or suffix where the locale puts it (display name drawn as symbol); a sum finer than one minor unit said with numberField.places (numberField.whole for a currency without decimals) and not taken; a bound said and offered as money writes it; stepper, scrub, size, placeholder, required, bare, enabled, read_only, hint, description, help, error and issues. Sums as money's (proposal f7). A phone shows its text keyboard: egui cannot ask for the decimal one (proposal f9). As of ff63c38 it takes reason and issues_below as parts/number-field does."
+            "note": "MoneyField is parts/number-field's NumberField in major units, with places at the currency's exponent. Its value, min, max and step are in minor units (the step is one whole unit by default). It is written and read in the locale's marks in tabular figures. The currency's mark is its prefix or suffix where the locale puts it (display name is drawn as symbol). For a sum finer than one minor unit, the issue is numberField.places (numberField.whole for a currency without decimals), and the sum is not accepted. A bound is shown and offered as money writes it. It has stepper, scrub, size, placeholder, required, bare, enabled, read_only, hint, description, help, error and issues. Sums are as money's (proposal f7). A phone shows its text keyboard, because egui cannot ask for the decimal one (proposal f9). As of ff63c38, it has reason and issues_below as parts/number-field does."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "d7c4a6c",
-            "note": "As parts/number-field in cells (c43) in minor units (c65): the currency's mark the prefix or suffix where the locale puts it, in mark's paint, a column from the number; the minus sign, - in ASCII; what is typed read in the locale's marks; a sum finer than one minor unit said with numberField.places (numberField.whole for a currency without decimals) and a bound with its currency, from the number field's places and bound words. The locale as money's (c64)."
+            "note": "It follows parts/number-field in cells (c43), in minor units (c65). The currency's mark is the prefix or suffix where the locale puts it, in mark's paint, a column from the number. The minus sign is - in ASCII. The typed text is read in the locale's marks. For a sum finer than one minor unit, the issue is numberField.places (numberField.whole for a currency without decimals). A bound has its currency. Both come from the number field's places and bound words. The locale is as money's (c64)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A sum of money typed in and held in whole minor units of its currency (cents, øre, yen): parts/number-field in minor units, written in the locale's marks with the currency's decimals and its symbol or code where the locale puts it; a sum finer than one minor unit refused, a bound said in its currency.",
+    "summary": "A sum of money that a user types in, kept in whole minor units of its currency (cents, øre, yen). It is parts/number-field in minor units. The sum is written in the locale's marks, with the currency's decimals and its symbol or code where the locale puts it. The field refuses a sum finer than one minor unit, and gives a bound in its currency.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/MoneyField.tsx",
@@ -31,38 +31,41 @@
         ]
     },
     "anatomy": {
-        "field": "parts/number-field's field: the label, the description, the help and the issue mark; drawn bare, the control alone.",
+        "field": "parts/number-field's field: the label, the description, the help and the issue mark. When bare, only the control.",
         "control": "parts/number-field's frame, its stepper with stepper.",
-        "input": "The sum in major units, written in the locale's decimal mark and groups with exactly the currency's decimals (1,250.50 in en-US, 1 250,50 in nb-NO, 1,250 for JPY), in tabular figures; a negative sum with the minus sign (U+2212). The decimal keyboard on a phone while the currency has decimals, where the platform lets a renderer ask for one (sokkel-egui's proposal f9).",
-        "mark": "The currency's symbol or code, before the number (prefix) or after it (suffix) as the locale writes a sum ($ before in en-US, kr after in nb-NO, NOK before in en-US), in muted-foreground, never selected; none with display none."
+        "input": "The sum in major units, with exactly the currency's decimals and the locale's decimal mark and groups (1,250.50 in en-US, 1 250,50 in nb-NO, 1,250 for JPY). It is in tabular figures, with the minus sign (U+2212) for a negative sum. On a phone, it uses the decimal keyboard while the currency has decimals, where the platform lets a renderer ask for one (sokkel-egui's proposal f9).",
+        "mark": "The currency's symbol or code, before the number (prefix) or after it (suffix) as the locale writes a sum ($ before in en-US, kr after in nb-NO, NOK before in en-US). It is in muted-foreground and never selected. With display none, there is no mark."
     },
     "standsOn": {"default": "background", "control": "background"},
     "alsoStandsOn": {"default": ["card", "popover"]},
     "options": {
         "value": {
             "type": "number",
-            "does": "The sum in whole minor units (7250 is 72.50 NOK), or null for none, or for text that does not read, so a form never sends a value the field shows as wrong; held from outside with onValueChange, or started at defaultValue. onValueChange hears whole minor units.",
+            "does": "The sum in whole minor units (7250 is 72.50 NOK), or null for none, or for text that does not read as a sum. Thus a form never sends a value that the field shows as wrong. The app keeps it, with onValueChange, or it starts at defaultValue. onValueChange gives whole minor units.",
             "sokkel-ui": "value, defaultValue, onValueChange"
         },
         "currency": {"type": "text", "does": "The currency, an ISO 4217 code: NOK, USD, JPY."},
         "exponent": {
             "type": "number",
-            "does": "The digits after the decimal mark, and so the minor units in one: the currency's own from ISO 4217 when left out (2 for NOK and USD, 0 for JPY, 3 for KWD). A sum typed with more decimals is said with words.places and not taken."
+            "does": "The digits after the decimal mark, which set how many minor units are in one unit. When it is left out, it is the currency's own from ISO 4217 (2 for NOK and USD, 0 for JPY, 3 for KWD). A sum typed with more decimals is not taken, and the issue is words.places."
         },
         "display": {
             "values": ["symbol", "narrowSymbol", "code", "none"],
             "default": "symbol",
             "does": "How the currency is named beside the number: its symbol as the locale writes it (NOK in en-US, kr in nb-NO), a narrow symbol, its code, or nothing."
         },
-        "locale": {"type": "text", "does": "The locale the sum is written and read in: the app's locale when left out."},
+        "locale": {
+            "type": "text",
+            "does": "The locale that the sum is written and read in. When it is left out, it is the app's locale."
+        },
         "min": {
             "type": "number",
-            "does": "The least sum, in minor units: one under it is kept and said with the bound in its currency (words.under), with words.use as its action."
+            "does": "The smallest sum, in minor units. The field keeps a sum under it, and its issue gives the bound in its currency (words.under), with words.use as its action."
         },
-        "max": {"type": "number", "does": "The most, in minor units, as min."},
+        "max": {"type": "number", "does": "The largest sum, in minor units, as min."},
         "step": {
             "type": "number",
-            "does": "How far an arrow key, the stepper and a pixel of scrub move the sum, in minor units: one whole unit by default (100 for NOK)."
+            "does": "How far an arrow key, the stepper and a pixel of scrub move the sum, in minor units. It is one whole unit by default (100 for NOK)."
         },
         "stepper": {"type": "boolean", "default": false, "does": "parts/number-field's stepper."},
         "scrub": {"type": "boolean", "default": false, "does": "parts/number-field's scrub."},
@@ -107,21 +110,21 @@
         }
     },
     "states": {
-        "rest": {"means": "Empty with its placeholder, or holding a sum written with the currency's decimals."},
+        "rest": {"means": "Empty with its placeholder, or with a sum written with the currency's decimals."},
         "focus": {
-            "means": "Focus anywhere in the frame: the ring edge and a 1px ring.",
+            "means": "The focus is anywhere in the frame: the ring edge and a 1px ring.",
             "reached": "Tab, or a press anywhere in the frame",
             "on": "any",
             "effect": {"piece": "control", "ring": {"color": "ring", "width": 1}}
         },
         "disabled": {
-            "means": "Cannot be used: faded, no buttons, no scrub.",
+            "means": "It cannot be used: faded, no buttons, no scrub.",
             "reached": "disabled",
             "effect": {"piece": "control", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         },
         "invalid": {
             "means": "Text that is not a sum, a sum finer than one minor unit, a sum outside the bounds, or the app's error.",
-            "reached": "an unreadable sum left, a sum out of bounds, error, or a critical issue"
+            "reached": "the field loses the focus with a sum that cannot be read, a sum out of bounds, error, or a critical issue"
         }
     },
     "pieces": {
@@ -142,17 +145,17 @@
     "keyboard": [
         {
             "keys": ["ArrowUp", "ArrowDown"],
-            "does": "Steps the number up or down by step, ten steps with Shift, kept within the bounds; no number starts from 0.",
+            "does": "Moves the number up or down by step, or by ten steps with Shift, and keeps it within the bounds. With no number, it starts from 0.",
             "when": "the input has focus"
         },
         {
             "keys": ["PageUp", "PageDown"],
-            "does": "Steps the number up or down ten steps.",
+            "does": "Moves the number up or down ten steps.",
             "when": "the input has focus"
         },
         {
             "keys": ["Tab"],
-            "does": "Focuses the input, then the issue mark when there is one; the stepper is never in the tab order."
+            "does": "Moves the focus to the input, then to the issue mark if there is one. The stepper is never in the tab order."
         }
     ],
     "words": {
@@ -210,27 +213,27 @@
     "cells": {
         "rows": 2,
         "padX": 1,
-        "width": "The width its column gives it, as parts/number-field.",
+        "width": "The width that its column gives it, as parts/number-field.",
         "density": "Nothing changes, as parts/number-field.",
         "pieces": {
             "control": {
                 "rows": 1,
                 "padX": 1,
-                "note": "parts/number-field's control at xs, sm and md alike: its stepper a column each at its end, its issue mark's action (Use {bound}) on Enter, as parts/number-field's cells say."
+                "note": "parts/number-field's control, the same at xs, sm and md. Its stepper is a column each at its end, and the action of its issue mark (Use {bound}) is on Enter, as the cells of parts/number-field say."
             },
             "mark": {
-                "note": "The number field's prefix or suffix where the locale puts the currency's mark, a column from the number, in mark's muted-foreground; none with display none."
+                "note": "The number field's prefix or suffix where the locale puts the currency's mark, a column from the number, in mark's muted-foreground. With display none, there is no mark."
             },
             "input": {
-                "note": "A negative sum takes the minus sign, a hyphen in ASCII. What is typed reads in the locale's marks (parts/money's cells): its decimal mark, its group mark between groups of three, any space for a spaced group, a minus or a hyphen. A sum finer than one minor unit is said with numberField.places (numberField.whole for a currency without decimals) and not taken, and a bound with the bound written as money writes it (Enter $500.00 or less, Use $500.00)."
+                "note": "A negative sum has the minus sign, a hyphen in ASCII. The typed text reads in the locale's marks (parts/money's cells): its decimal mark, its group mark between groups of three, any space for a spaced group, a minus or a hyphen. A sum finer than one minor unit is not taken, and the issue is numberField.places (numberField.whole for a currency without decimals). A bound is written as money writes it (Enter $500.00 or less, Use $500.00)."
             }
         },
         "glyphs": ["edge-start", "edge-end", "minus", "plus", "circle-alert", "triangle-alert"],
-        "note": "rows counts the label and the control; bare, the control alone. From sokkel-tui's proposal, section c65."
+        "note": "rows counts the label and the control. When bare, it counts only the control. From sokkel-tui's proposal, section c65."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The words are parts/number-field's, under its message ids: the field is NumberField in major units with places set to the exponent, its value, bounds and step moved to minor units at its edge; words.under, words.over and words.use are said with the bound written as formatMoney writes a sum (the currency's mark with it).",
+            "The words are parts/number-field's, under its message ids. The field is NumberField in major units, with places set to the exponent. The field changes its value, bounds and step to and from minor units at its edge. words.under, words.over and words.use have the bound as formatMoney writes a sum (with the currency's mark).",
             "The currency's decimals and mark come from Intl.NumberFormat (currencyExponent and currencyMark in lib/money)."
         ],
         "sokkel-egui": [

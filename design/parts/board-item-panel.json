@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c13 reads it: the sections as parts/detail-pane's, the bar one row of rule-heavy; read only, the box in faint and the words in muted-foreground, since the step's faded.readOnly has no colors."
+            "note": "It follows proposal c13. The sections are as parts/detail-pane's, and the bar is one row of rule-heavy. When read only, the box is in faint and the words are in muted-foreground, because the step's faded.readOnly has no colors."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One work item of a board as a side panel's tab holds it, in two parts that work together. BoardItemPanel: a head with the item's code over its title and a line of its column's chip and its labels, then its description, its fields, its checklist and its activity, each a section of its own (parts/detail-pane's sections), drawn only when given. BoardChecklist: the checklist as such a section, its heading saying the steps done of the steps in all, a bar filled as far, and each step a checkbox field that ticks it, a done step's words struck through and quiet. The checklist is held from outside: a tick calls onStepChange; without it the steps are read only.",
+    "summary": "One work item of a board in a side panel's tab, in two parts that work together. BoardItemPanel draws a head: the item's code over its title, then a line with its column's chip and its labels. Its description, fields, checklist and activity follow. Each is a section of its own (as parts/detail-pane draws them), drawn only when it is given. BoardChecklist is the checklist as such a section. Its heading shows the number of steps done and the number of steps in all, and a bar fills to the same share. Each step is a checkbox field that ticks it. The words of a done step are struck through and quiet. The app keeps the checklist: a tick calls onStepChange, and without it the steps are read only.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/board/BoardItemPanel.tsx",
@@ -34,39 +34,39 @@
         ]
     },
     "anatomy": {
-        "head": "The item's head (PaneHeader at size lg): padded 16 across and 12 down and up, at least density.panel-head tall, a 1px rule in border under it; the code, the title and the chips in a column 8 apart.",
-        "code": "With code: the item's code over its title, such as HRB-142, in the code face, cut short.",
-        "title": "The item's title, the h2, wrapping and breaking long words, in the heading face.",
+        "head": "The item's head (PaneHeader at size lg): padded 16 across and 12 down and up, at least density.panel-head tall, with a 1px rule in border under it. The code, the title and the chips are in a column, 8 apart.",
+        "code": "With code: the item's code over its title, such as HRB-142, in the code face, cut with an ellipsis.",
+        "title": "The item's title, the h2, in the heading face. It wraps, and breaks long words.",
         "chips": "With state or labels: the column's chip, then the labels, in a row that wraps, 6 apart.",
-        "stateChip": "The column the item stands in: a chip (parts of Badge, secondary) with the column's icon before its label.",
-        "section": "Each of description, fields, checklist and activity: a section as parts/detail-pane draws one (padded 16 by 12, its small heading, a rule under it, none under the last), drawn only when given and not empty.",
-        "heading": "A section's heading: parts/detail-pane's, the checklist's with its steps done of the steps in all after the title.",
-        "description": "The Description section's prose, wrapping evenly, on lines 24 tall.",
-        "fields": "The Fields section's terms beside their values, the term column as wide as the longest term (parts/detail-pane's facts).",
-        "checklist": "BoardChecklist: a section headed words.checklist.title with the steps done and the steps in all (Checklist 2/4); the bar, then the steps.",
-        "progress": "The bar, named words.checklist.progress: a track 4 tall in muted, fully round, filled in primary as far as the share of steps done; its value said as a percent.",
-        "fill": "The progress bar's fill, as far along as the steps done of the steps in all.",
-        "steps": "The steps in a list, reaching 4 into the section's padding on each side so the boxes line up with the heading.",
-        "step": "One step: parts/checkbox-field's row with quiet checked, the whole row its label, so a press anywhere on it ticks the box.",
-        "box": "The step's checkbox, parts/checkbox-field's box: 16 square, 2 under the row's top, its check 14 in it.",
-        "stepLabel": "The step's words beside the box; while done, in muted-foreground and struck through (parts/checkbox-field's label, quiet checked).",
+        "stateChip": "The column that the item is in: a chip (parts of Badge, secondary) with the column's icon before its label.",
+        "section": "Each of description, fields, checklist and activity: a section as parts/detail-pane draws one, drawn only when it is given and not empty. It is padded 16 by 12, with its small heading, and a rule under each section but the last.",
+        "heading": "A section's heading, as parts/detail-pane's. The checklist's heading has the steps done and the steps in all after the title.",
+        "description": "The Description section's prose. It wraps evenly, on lines 24 tall.",
+        "fields": "The Fields section's terms beside their values. The term column is as wide as the longest term (parts/detail-pane's facts).",
+        "checklist": "BoardChecklist: a section with the heading words.checklist.title, which has the steps done and the steps in all (Checklist 2/4). The bar is under it, then the steps.",
+        "progress": "The bar, named words.checklist.progress: a track 4 tall in muted, fully round, filled in primary as far as the share of steps done. A screen reader reads its value as a percent.",
+        "fill": "The progress bar's fill, as far as the share of steps done.",
+        "steps": "The steps in a list. They go 4 into the section's padding on each side, so that the boxes line up with the heading.",
+        "step": "One step: parts/checkbox-field's row with quiet checked. The whole row is its label, so a press anywhere on it ticks the box.",
+        "box": "The step's checkbox, parts/checkbox-field's box: 16 square, 2 under the row's top, with a 14 check in it.",
+        "stepLabel": "The step's words beside the box. When the step is done, they are in muted-foreground and struck through (parts/checkbox-field's label, quiet checked).",
         "activity": "The Activity section: what happened to the item, oldest first, as a timeline."
     },
     "standsOn": {"default": "sidebar"},
     "options": {
         "code": {"type": "node", "does": "The item's code over its title."},
         "title": {"type": "node", "does": "The item's title."},
-        "state": {"type": "node", "does": "The column it stands in: { label, icon? }, drawn as a chip."},
+        "state": {"type": "node", "does": "The column that the item is in: { label, icon? }, drawn as a chip."},
         "labels": {"type": "node", "does": "Its labels on the chips' line, such as BoardLabels."},
         "description": {
             "type": "node",
-            "does": "What the item is about, as prose; its section is drawn only when given."
+            "does": "What the item is about, as prose. Its section is drawn only when it is given."
         },
         "fields": {"type": "rows", "does": "Its fields as terms beside values: project, assignee, due date, reporter."},
-        "checklist": {"type": "rows", "does": "Its steps, { text, done }; the section is drawn only when it has steps."},
+        "checklist": {"type": "rows", "does": "Its steps, { text, done }. The section is drawn only when it has steps."},
         "onChecklistChange": {
             "type": "callback",
-            "does": "Hears a step ticked or unticked, by its place in the checklist; without it the steps are read only.",
+            "does": "Tells the app that a step is ticked or its tick is cleared, by its place in the checklist. Without it, the steps are read only.",
             "sokkel-ui": "BoardItemPanel onChecklistChange; BoardChecklist onStepChange"
         },
         "activity": {"type": "rows", "does": "What happened to it, oldest first (TimelineEvent)."}
@@ -77,7 +77,7 @@
             "padX": 16,
             "padY": 12,
             "gap": 8,
-            "note": "At least this tall; the code, the title and the chips 8 apart."
+            "note": "At least this tall. The code, the title and the chips are 8 apart."
         },
         "code": {"text": "text.xs", "note": "In typeface-mono."},
         "title": {"text": "text.detail-title", "note": "In typeface-heading."},
@@ -85,7 +85,7 @@
         "stateChip": {"height": 20, "padX": 6, "gap": 4, "icon": 12, "radius": "radius-chip", "text": "text.badge"},
         "section": {"padX": 16, "padY": 12, "gap": 8},
         "heading": {
-            "note": "parts/detail-pane's heading: text.xs at weight 450, as its paint says; uppercase, tracked wide."
+            "note": "parts/detail-pane's heading: text.xs at weight 450, as its paint gives, uppercase and tracked wide."
         },
         "description": {"text": "text.sm", "note": "On lines 24 tall."},
         "progress": {"height": 4},
@@ -100,29 +100,29 @@
         "box": {"height": 16, "width": 16, "icon": 14, "radius": "radius-sm"}
     },
     "layout": {
-        "stepsInset": {"value": -4, "note": "The steps reach this far past the section's padding on each side."},
-        "boxTop": {"value": 2, "note": "The box's offset from the row's top, so it sits on the label's first line."}
+        "stepsInset": {"value": -4, "note": "The steps go this far past the section's padding on each side."},
+        "boxTop": {"value": 2, "note": "The box's offset from the row's top, so that it is on the label's first line."}
     },
     "states": {
-        "rest": {"means": "The head and every section given; a step not done, its box empty."},
-        "hover": {"means": "The pointer is over a step: the row washed hover.", "reached": "the pointer"},
+        "rest": {"means": "The head and every section that is given. A step that is not done has an empty box."},
+        "hover": {"means": "The pointer is over a step: its row is on hover.", "reached": "the pointer"},
         "focus": {
             "means": "Keyboard focus on a step's box: the focus outline in ring, focus-ring-width wide, focus-ring-offset off.",
             "on": "keyboard",
             "reached": "Tab"
         },
         "checked": {
-            "means": "A step done: the box filled primary with a check in primary-foreground, the words in muted-foreground and struck through.",
+            "means": "A step is done: its box is primary with a check in primary-foreground. Its words are in muted-foreground and struck through.",
             "reached": "done on a step, or a press on it"
         },
         "readOnly": {
-            "means": "Without onChecklistChange: every box is disabled, the step's row at disabled-opacity, its box with it and not again on its own, the row's cursor not-allowed.",
+            "means": "Without onChecklistChange, every box is disabled. The step's row is at disabled-opacity together with its box, which is not faded again on its own. The row's cursor is not-allowed.",
             "reached": "no onChecklistChange",
             "effect": {"piece": "step", "opacity": "disabled-opacity", "cursor": "not-allowed"}
         }
     },
     "pieces": {
-        "head": {"rest": {"rule": "border", "note": "1 wide under the head; no ground of its own."}},
+        "head": {"rest": {"rule": "border", "note": "1 wide under the head. The head has no ground of its own."}},
         "code": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
         "title": {"rest": {"ink": "section-head-ink", "text": "text.detail-title"}},
         "stateChip": {
@@ -153,7 +153,7 @@
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
         "stepLabel": {
-            "rest": {"text": "text.sm", "note": "In the ink of what it stands on."},
+            "rest": {"text": "text.sm", "note": "In the ink of the surface that it is on."},
             "checked": {"ink": "muted-foreground", "note": "Struck through."}
         }
     },
@@ -195,8 +195,8 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "A step's box is PlainCheckbox, a native button with role checkbox, so the panel loads none of Base UI's checkbox.",
-            "The words are default objects, exported as BOARD_ITEM_PANEL_WORDS and BOARD_CHECKLIST_WORDS (title a function of the steps done and in all), merged under words; BoardItemPanel passes words.checklist to BoardChecklist."
+            "A step's box is PlainCheckbox, a native button with role checkbox. Thus the panel loads none of Base UI's checkbox.",
+            "The words are default objects, exported as BOARD_ITEM_PANEL_WORDS and BOARD_CHECKLIST_WORDS, and merged under words. BOARD_CHECKLIST_WORDS's title is a function of the steps done and the steps in all. BoardItemPanel gives words.checklist to BoardChecklist."
         ]
     }
 }

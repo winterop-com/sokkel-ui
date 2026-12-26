@@ -7,7 +7,7 @@
         "sokkel-ui": {
             "state": "built",
             "as_of": "6cc9f2e",
-            "note": "allowHtml drops a script and a style with their content (rehype-sanitize with GitHub's schema and strip: ['script', 'style'], its PR 1152). links' label (its PR 1189): a [[link]] with no label of its own, and a note embed drawn as its framed link, shows the words label(target, heading) gives as a text node, set where the tree is drawn as HTML, so live={false} and highlight see them too; an embed's words are its own where they are not the target's (with the heading after a chevron)."
+            "note": "allowHtml drops a script and a style with their content (rehype-sanitize with GitHub's schema and strip: ['script', 'style'], its PR 1152). links' label (its PR 1189): label(target, heading) gives the words of a [[link]] with no label of its own, and of a note embed drawn as its framed link. They are a text node, set where the tree is drawn as HTML, so live={false} and highlight also get them. The words of an embed are its own where they are not the target's (with the heading after a chevron)."
         },
         "sokkel-egui": {
             "state": "built",
@@ -17,15 +17,15 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "b0432de",
-            "note": "line (v0.14.0): the innermost block across the line, else the first after it, scrolled into view and marked on reached for 2 seconds; in cells the block is no stop of its own, so focus leaves the stops and the next Tab goes to the first stop at the block. The mentionMe piece. Decision 13 (as of 42ad68a, its PR 124): a part whose marker stands in a sentence is drawn under that sentence's block (a paragraph or heading, a list item, a table), a blank row below it at the block's full width (f92); allowHtml reads the HTML into markdown's own looks (markdown_html): a script and a style dropped with their content, br a line break, blockquote a quote, pre a code block (its language- class kept), table a table (a th row or thead its head), an input checkbox a task's box, mark highlighted, b, i, del, code, a (held to linkSchemes), img, h1 to h6, hr and the lists their looks, any other element its words, a block element's a block of their own (f93). A mermaid fence is its source in a fence's box with its copy (f91). links.label (MarkdownView::link_label, a closure of the target and heading): a [[link]] with no label of its own, and a note embed drawn as its framed link, shows the app's words as text; [[target|words]] keeps its own and is not asked, none or empty words keep the link's own, and the link still opens its target, which the status line says."
+            "note": "line (v0.14.0): it finds the innermost block across the line, else the first after it. That block is scrolled into view and marked on reached for 2 seconds. In cells the block is not a stop of its own, so the focus leaves the stops, and the next Tab goes to the first stop at the block. The mentionMe piece is drawn. Decision 13 (as of 42ad68a, its PR 124): a part whose marker is in a sentence is drawn under the block of that sentence (a paragraph or heading, a list item, a table). It is a blank row below the block, at the block's full width (f92). allowHtml reads the HTML into markdown's own looks (markdown_html, f93). A script and a style are dropped with their content. br is a line break, blockquote a quote, pre a code block (its language- class kept), and table a table (a th row or thead its head). An input checkbox is a task's box, and mark is highlighted. b, i, del, code, a (held to linkSchemes), img, h1 to h6, hr and the lists have their looks. Any other element is its words, and a block element's words are a block of their own. A mermaid fence is its source in a fence's box with its copy (f91). links.label (MarkdownView::link_label, a closure of the target and heading): a [[link]] with no label of its own, and a note embed drawn as its framed link, shows the app's words as text. [[target|words]] keeps its own words, and label is not asked for it. If label gives none or empty words, the link keeps its own. The link still opens its target, which the status line shows."
         },
-        "sokkel-gpui": {"state": "partial", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A markdown text drawn as prose: GitHub-flavored markdown (headings, emphasis, lists and tasks, quotes, rules, tables, footnotes, links, images, fenced code) with callouts, math, diagrams, the app's own parts, links between notes and tags, and notes as a vault writes them (frontmatter, comments, titled and folded callouts, highlights, embeds). Raw HTML is shown as typed unless the app allows it, and then it is sanitized. Text other people wrote is held to what the app allows: images off, the link schemes it lists, headings moved under the page's own. Every color and size is the theme's, so code, callouts and diagrams follow the theme and scheme around them. A text is read once into its tree (markdown/README.md), and the tree is drawn: given a tree read elsewhere, such as on a server, the view draws it as it would the text.",
+    "summary": "A markdown text drawn as prose. It reads GitHub-flavored markdown (headings, emphasis, lists and tasks, quotes, rules, tables, footnotes, links, images, fenced code) with callouts, math, diagrams, the app's own parts, links between notes, and tags. It also reads notes as a vault writes them (frontmatter, comments, titled and folded callouts, highlights, embeds). Raw HTML shows as it was typed unless the app allows it, and then it is sanitized. Text that other people wrote is held to what the app allows: images off, the link schemes that it lists, headings moved under those of the page. Every color and size comes from the theme, so code, callouts and diagrams follow the theme and scheme around them. A text is read once into its tree (markdown/README.md), and the tree is drawn. The view draws a tree that was read elsewhere, such as on a server, exactly as it would draw the text.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/markdown-view.tsx (MarkdownView, MARKDOWN_WORDS, splitFrontmatter, markdownSection, markdownHeadings)",
-            "packages/core/src/lib/markdown-parse.ts (parseTree: the text read into its tree) and lib/markdown-tree.ts (parseMarkdown, frontmatterOf: the same, public, with the frontmatter's properties)",
+            "packages/core/src/lib/markdown-parse.ts (parseTree: reads the text into its tree) and lib/markdown-tree.ts (parseMarkdown, frontmatterOf: the same, public, with the frontmatter's properties)",
             "packages/core/src/components/Markdown.tsx (Markdown: with math and diagrams)",
             "packages/core/src/components/PlainMarkdown.tsx (PlainMarkdown: without them)",
             "packages/core/src/components/MermaidDiagram.tsx (the diagram frame)",
@@ -42,58 +42,61 @@
         ]
     },
     "anatomy": {
-        "body": "The prose: text.sm on relaxed lines in foreground. A block's first child has no space above it and its last none below. With measure, paragraphs, lists, quotes and headings stop at reading-measure while tables, code, diagrams, math and parts take the full width. With measureAlign center, the column (reading-measure at the body's size, so headings in a larger face center on it too) is in the middle of the pane, and a table is centered, as wide as its columns ask up to the pane.",
-        "heading": "h1 to h6, each in the text role its level takes at the view's scale (messageHeading1 to 4, documentHeading1 to 4); h5 and h6 in the body's text. With anchors each has the id its words make (lowercased, spaces as dashes, punctuation dropped), a repeated heading numbered -1, -2 after the first.",
-        "messageHeading1": "An h1 at the message scale, in text.detail-title; 20 above and 8 below.",
-        "messageHeading2": "An h2 at the message scale, in text.section-title at weight 500; 16 above and 8 below.",
-        "messageHeading3": "An h3 at the message scale, in text.section-title; 12 above and 6 below.",
-        "messageHeading4": "An h4 at the message scale, in text.head; 12 above and 4 below.",
-        "documentHeading1": "An h1 at the document scale, in text.page-title; 24 above and 12 below.",
-        "documentHeading2": "An h2 at the document scale, in text.detail-title; 20 above and 8 below.",
-        "documentHeading3": "An h3 at the document scale, in text.section-title; 16 above and 6 below.",
-        "documentHeading4": "An h4 at the document scale, in text.head; 12 above and 4 below.",
-        "paragraph": "A paragraph, 8 above and below. A single line break inside it is a space, as CommonMark has it.",
-        "list": "Bullets (disc) and numbers (decimal), 20 in, 8 above and below, each item 2 apart; a task item has a checkbox, read only.",
-        "quote": "A quote: a 2 wide border-strong rule at its start, 12 in, in muted-foreground.",
+        "body": "The prose: text.sm on relaxed lines in foreground. The first child of a block has no space above, and its last none below. With measure, paragraphs, lists, quotes and headings stop at reading-measure, while tables, code, diagrams, math and parts take the full width. With measureAlign center, the column is in the middle of the pane. It is reading-measure at the body's size, so headings in a larger face center on it too. A table is then centered, as wide as its columns ask, up to the pane.",
+        "heading": "h1 to h6, each in the text role of its level at the view's scale (messageHeading1 to 4, documentHeading1 to 4). h5 and h6 are in the body's text. With anchors, each heading has an id from its words (in lower case, with dashes for spaces and no punctuation). A repeat is numbered -1, -2 after the first.",
+        "messageHeading1": "An h1 at the message scale, in text.detail-title, 20 above and 8 below.",
+        "messageHeading2": "An h2 at the message scale, in text.section-title at weight 500, 16 above and 8 below.",
+        "messageHeading3": "An h3 at the message scale, in text.section-title, 12 above and 6 below.",
+        "messageHeading4": "An h4 at the message scale, in text.head, 12 above and 4 below.",
+        "documentHeading1": "An h1 at the document scale, in text.page-title, 24 above and 12 below.",
+        "documentHeading2": "An h2 at the document scale, in text.detail-title, 20 above and 8 below.",
+        "documentHeading3": "An h3 at the document scale, in text.section-title, 16 above and 6 below.",
+        "documentHeading4": "An h4 at the document scale, in text.head, 12 above and 4 below.",
+        "paragraph": "A paragraph, 8 above and below. A single line break in it is a space (CommonMark).",
+        "list": "Bullets (disc) and numbers (decimal), 20 in, 8 above and below, with items 2 apart. A task item has a checkbox that is read only.",
+        "quote": "A quote, with a 2 wide border-strong rule at its start, 12 in, in muted-foreground.",
         "rule": "A thematic break: a 1px border rule, 16 above and below.",
-        "table": "A table, scrolled sideways inside itself when wider than the view. Cells have a 1px border edge, 10 across and 4 down; the head row is on muted, its text as a table's column head (one step above the cells). A head row whose cells are all empty is left out. Code in a cell stays on one line; the cells' prose wraps instead.",
-        "tableCell": "A body cell: a 1px border edge, layout.cellPadX across and layout.cellPadY down.",
-        "tableHead": "A head cell: on muted with a 1px border edge, its text a table's column head.",
-        "inlineCode": "Code in a sentence in the code face: as a chip on muted (chip, the default), as the face alone (plain), or on a faint wash with no fill in a table (wash).",
-        "codeBlock": "A fence: the code block, highlighted in the code-* colors in the language the fence names, with a copy button (codeBlock.copy, then codeBlock.copied). Built in: bash, css, diff, html, javascript, jq, json, jsx, markdown, python, rust, sql, tsx, typescript, xml and yaml, and ansi output; others are added by the app.",
-        "diagram": "A mermaid fence: the diagram in the theme's colors, a pie's slices and an xychart's bars and lines in chart-1 to chart-5 in order, in a frame with a toggle between diagram and source (diagram, source), a copy (copy, copied) and an expand into a window (expand, close; in its place meanwhile, away). Drawn whole, shrunk to fit the frame's width at any width; in the window as large as it allows, its labels never under text.2xs, panning where the window is narrower. Source that does not parse shows its source and failed. While streaming, the source until the text completes. A renderer with no diagram engine draws the fence as its source: a code block with its copy (codeBlock's words), no toggle and no expand, there being nothing to toggle to (sokkel-egui's proposal f91).",
-        "math": "LaTeX: $...$ and \\(...\\) in a sentence, $$...$$, \\[...\\] and a math fence on their own lines, scrolled sideways inside itself when wide. A lone $ is math only as Pandoc reads it, so prices stay prices. A formula that does not parse is its source in the failed ink. A renderer without TeX layout draws a formula as its source in the code face, a display formula as a code block without a copy button (sokkel-egui's proposal f62).",
-        "link": "A link in primary-ink, underlined 2 below. A link to a place in the page stays in it, one the app answers for (onLink) stays in the app, any other opens in a new tab. A link whose scheme is not allowed is drawn as its words.",
-        "wikiLink": "With links: [[Note]], [[Note|words]] and [[Note#Heading]] as links the app follows (onOpen), the heading after a chevron; with href, each carries the address it returns, a plain press following it through onOpen and a press with a modifier key or the middle button left to the browser, else #; a link to a note that does not exist drawn at 60 percent. With label, a link with no label of its own shows the words label gives, as text, its target, heading and address unchanged. Never read inside code.",
-        "tag": "With links and onTag: #tag as a chip on primary/12, no underline, that the app follows.",
-        "mention": "With mentions: @handle of one of the people given (lib/mentions reads them alike: after a space, an opening mark or the start, its handle's case aside, a full stop after it not its own) as a chip padded 2 across at 500, on primary/12 in primary-ink, or on warning/20 in foreground when it names the reader (me), the person's name on hover; with onOpen a button that follows the person, underlined on hover. Never read inside code, links or math; an @ naming no one stays text.",
-        "image": "An image at its own size, at most the view's width. With images off: its alt text and address as text, and nothing fetched. A renderer that cannot set a picture in a line of text draws an image among words as its alt text and address, and a paragraph of images alone as the images (sokkel-egui's proposal f63).",
-        "embed": "With links, ![[...]]: a note drawn by the app (links.embed) set off by a 2 wide border-strong rule at its start and 12 in, or without it the note's link in a 1px border frame, its words label's where the embed has no label of its own; an image file as an image, a number after its bar as its width (300) or width and height (300x200), other words as its alt text; any other file as a link to it. Never a stray !.",
-        "embedFrame": "The frame round a note's link when the app draws no embed: a 1px border edge.",
-        "embedRule": "The rule at the start of a note the app draws: 2 wide in border-strong.",
-        "callout": "A quote whose first line is [!kind]: a box on the kind's wash with an edge in the kind, its icon at the start, its title in the kind's ink, then its body. The title is the rest of the marker's line, or the kind's word. A - after the marker folds it closed and + open, the title then a press that folds and unfolds it, with a chevron at its end.",
-        "frontmatter": "A YAML block at the top (--- on the first line, closed by --- or ..., every line reading as properties): left out (hide), shown above the text as YAML code (show), or read as markdown (markdown). In the tree it is the yaml node, first in the root, its properties read.",
+        "table": "A table, which scrolls sideways inside itself when it is wider than the view. Cells have a 1px border edge, and are padded 10 across and 4 down. The head row is on muted, and its text is a table's column head (one step above the cells). A head row of empty cells is left out. Code in a cell stays on one line, and the prose of the cells wraps instead.",
+        "tableCell": "A body cell with a 1px border edge, padded layout.cellPadX across and layout.cellPadY down.",
+        "tableHead": "A head cell on muted with a 1px border edge. Its text is a table's column head.",
+        "inlineCode": "Code in a sentence, in the code face. It is a chip on muted (chip, the default), the face alone (plain), or on a faint wash with no fill in a table (wash).",
+        "codeBlock": "A fence: the code block in the code-* colors, in the language that the fence names, with a copy button (codeBlock.copy, then codeBlock.copied). These languages are built in: bash, css, diff, html, javascript, jq, json, jsx, markdown, python, rust, sql, tsx, typescript, xml and yaml, and ansi output. The app can add others.",
+        "diagram": "A mermaid fence: the diagram in the theme's colors. The slices of a pie and the bars and lines of an xychart are in chart-1 to chart-5, in order. Its frame has a toggle between diagram and source (diagram, source), a copy (copy, copied), and an expand into a window (expand, close). While the diagram is in the window, away is in its place. It is drawn whole, and shrinks to fit the frame at any width. In the window it is as large as the window allows, and its labels are never under text.2xs. It pans where the window is narrower. Source that does not parse shows its source and failed. While the text streams, the source shows until the text is complete. A renderer with no diagram engine draws the fence as its source. That is a code block with its copy (codeBlock's words) and no toggle or expand, because there is nothing to toggle to (sokkel-egui's proposal f91).",
+        "math": "LaTeX: $...$ and \\(...\\) in a sentence, and $$...$$, \\[...\\] and a math fence on their own lines, which scroll sideways inside themselves when they are wide. A lone $ is math only as Pandoc reads it, so prices stay prices. A formula that does not parse is its source in the failed ink. A renderer without TeX layout draws a formula as its source in the code face. It draws a display formula as a code block without a copy button (sokkel-egui's proposal f62).",
+        "link": "A link in primary-ink, underlined 2 below. A link to a place in the page stays in the page, and onLink keeps the app's own in the app. Any other link opens a new tab. If a scheme is not allowed, only the words are drawn.",
+        "wikiLink": "With links: [[Note]], [[Note|words]] and [[Note#Heading]] are links that the app follows (onOpen), with the heading after a chevron. With href, each has the address that href returns. A plain press then follows it through onOpen, and the browser takes a press with a modifier key or the middle button. If href gives no address, it is #. A link to a note that does not exist is drawn at 60 percent. With label, a link with no label of its own shows the words that label gives, as text. Its target, heading and address do not change. It is never read inside code.",
+        "tag": "With links and onTag: #tag is a chip on primary/12, with no underline, that the app follows.",
+        "mention": "With mentions: @handle of one of the people given is a chip padded 2 across at 500, on primary/12 in primary-ink. When it names the reader (me), it is on warning/20 in foreground. lib/mentions reads the handles in one way: after a space, an opening mark or the start, in upper or lower case, without a full stop that follows. The name of the person shows on hover. With onOpen it is a button that follows the person, underlined on hover. It is never read inside code, links or math. An @ that names no one stays text.",
+        "image": "An image at its own size, at most the view's width. With images off, its alt text and address show as text, and nothing is fetched. Some renderers cannot set a picture in a line of text. There, an image among words is its alt text and address, and a paragraph of images alone is the images (sokkel-egui's proposal f63).",
+        "embed": "With links, ![[...]]. For a note, it is what the app draws (links.embed), set off by a 2 wide border-strong rule at its start and 12 in. Without that, it is the note's link in a 1px border frame, with the words of label where the embed has no label of its own. An image file is an image. A number after its bar is its width (300) or its width and height (300x200), and other words are its alt text. Any other file is a link to it. There is never a stray !.",
+        "embedFrame": "The frame round the link of a note when the app draws no embed: a 1px border edge.",
+        "embedRule": "The rule at the start of a note that the app draws: 2 wide in border-strong.",
+        "callout": "A quote with [!kind] on its first line: a box on the kind's wash with an edge in the kind. It has the kind's icon at the start, its title in the kind's ink, then its body. The title is the rest of the marker's line, or the kind's word. A - after the marker folds it closed and a + folds it open. A press on the title then folds and unfolds it, and the title has a chevron at its end.",
+        "frontmatter": "A YAML block at the top (--- on the first line, closed by --- or ..., where every line reads as properties). It is left out (hide), shown above the text as YAML code (show), or read as markdown (markdown). In the tree it is the yaml node, the first in the root, with its properties read.",
         "comment": "An HTML comment: never drawn, with or without allowHtml.",
         "mark": "==words==: a highlight on warning/25 in the text's own ink.",
-        "searchMark": "With highlight: each place the words stand, in any case and outside code and math, on primary/15 in primary-ink.",
-        "reached": "The block a line opened at: on warning/10 with small rounded corners, for 2 seconds; it keeps the focus after.",
-        "part": "<!-- part:ID -->: the app's own part for that ID, a block on a line of its own (12 above and below) and inline in a sentence; nothing where the app has none. A renderer that cannot set a part among a line's words draws one whose marker stands in a sentence under the block that sentence is in (a paragraph, a list item, a table), 12 below it at the block's width, the sentence's words closing over the marker (sokkel-egui's proposal f92).",
-        "footnotes": "Footnote references as superscript links, and the notes listed at the end, each with a link back.",
-        "caret": "With caret while streaming: a 6 by 16 block in foreground after the last words, pulsing.",
-        "mentionMe": "A mention naming the reader (me): as mention, on warning/20 in foreground."
+        "searchMark": "With highlight: each place where the words are, in upper or lower case and outside code and math, on primary/15 in primary-ink.",
+        "reached": "The block that a line opened at, on warning/10 with small rounded corners, for 2 seconds. It keeps the focus after that.",
+        "part": "<!-- part:ID -->: the app's own part for that ID. On a line of its own it is a block (12 above and below), and in a sentence it is inline. If the app has none, nothing is drawn. Some renderers cannot set a part among the words of a line. There, a part in a sentence is drawn under the block of that sentence (a paragraph, a list item, a table). It is 12 below that block, at the block's width, and the words of the sentence close over the marker (sokkel-egui's proposal f92).",
+        "footnotes": "Footnote references are superscript links. The notes are listed at the end, each with a link back.",
+        "caret": "With caret, while the text streams: a 6 by 16 block in foreground after the last words, which pulses.",
+        "mentionMe": "A mention that names the reader (me): as mention, on warning/20 in foreground."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover", "sidebar"]},
     "options": {
-        "content": {"type": "text", "does": "The markdown text, read into its tree and drawn; or tree."},
+        "content": {
+            "type": "text",
+            "does": "The markdown text, which is read into its tree and drawn. tree takes its place."
+        },
         "tree": {
             "type": "node",
-            "does": "The text already read into its tree (schema/markdown-tree.schema.json), drawn in place of content with nothing read again. What the app allows (links, images, linkSchemes, resolveUrl, live, allowHtml) is held as it is drawn, as for text. With a tree, frontmatter markdown is as hide."
+            "does": "The text already read into its tree (schema/markdown-tree.schema.json). It is drawn in place of content, and nothing is read again. What the app allows (links, images, linkSchemes, resolveUrl, live, allowHtml) is applied when the tree is drawn, as for text. With a tree, frontmatter markdown is as hide."
         },
         "scale": {
             "values": ["message", "document"],
             "default": "message",
-            "does": "The headings' sizes: within a message (the largest a detail title) or a document's (from a page title down)."
+            "does": "The sizes of the headings: those of a message (the largest is a detail title) or those of a document (from a page title down)."
         },
         "inlineCode": {
             "values": ["chip", "plain", "wash"],
@@ -103,59 +106,66 @@
         "frontmatter": {
             "values": ["hide", "show", "markdown"],
             "default": "hide",
-            "does": "What becomes of a YAML frontmatter block at the top: left out, shown as YAML code above the text, or read as markdown (a rule and a heading)."
+            "does": "What the view does with a YAML frontmatter block at the top: leaves it out, shows it as YAML code above the text, or reads it as markdown (a rule and a heading)."
         },
         "streaming": {
             "type": "boolean",
             "default": false,
-            "does": "The text is still arriving: a diagram shows its source and an unclosed $$ block its source until they complete."
+            "does": "The text still arrives. Until they are complete, a diagram shows its source, and so does an unclosed $$ block."
         },
-        "caret": {"type": "boolean", "default": false, "does": "While streaming, a caret after the last words."},
+        "caret": {
+            "type": "boolean",
+            "default": false,
+            "does": "While the text streams, shows a caret after the last words."
+        },
         "allowHtml": {
             "type": "boolean",
             "default": false,
-            "does": "Reads raw HTML and sanitizes it (GitHub's schema), a script and a style dropped with their content; off, it is shown as typed. Comments are never drawn either way. A renderer with no HTML layout of its own draws what the sanitizer keeps in markdown's own looks: b and strong bold; i and em italic; del, s and strike struck; code, kbd, samp and tt as code; mark highlighted; a with an href a link held to linkSchemes; img with a src an image; h1 to h6 headings; hr a rule; ul, ol and li a list; an input checkbox a task's box; blockquote a quote; pre a code block; table, with its rows and cells, a table; br a line break. An element markdown has no look for (sup, sub, ins, q, var, details and summary, open, dl, dt and dd, ruby, div, span, p, section) is its words, a block element's words a block of their own (sokkel-egui's proposal f93)."
+            "does": "Reads raw HTML and sanitizes it (GitHub's schema). A script and a style are dropped with their content. When it is off, raw HTML shows as it was typed. Comments are never drawn in either case. A renderer with no HTML layout of its own draws what the sanitizer keeps in markdown's own looks: b and strong bold; i and em italic; del, s and strike struck; code, kbd, samp and tt as code; mark highlighted; a with an href a link held to linkSchemes; img with a src an image; h1 to h6 headings; hr a rule; ul, ol and li a list; an input checkbox a task's box; blockquote a quote; pre a code block; table, with its rows and cells, a table; br a line break. Markdown has no look for some elements (sup, sub, ins, q, var, details and summary, open, dl, dt and dd, ruby, div, span, p, section). Such an element is its words, and a block element's words are a block of their own (sokkel-egui's proposal f93)."
         },
         "images": {
             "type": "boolean",
             "default": true,
-            "does": "Off, an image is its alt text and address, and nothing is fetched."
+            "does": "When it is off, an image is its alt text and address, and nothing is fetched."
         },
         "linkSchemes": {
             "type": "text",
-            "does": "The schemes a link may have to be live, relative standing for a path, a query or a fragment; any other link is its words. javascript:, vbscript: and data: links never are."
+            "does": "The schemes that a link may have to be live. relative is a path, a query or a fragment. Any other link is its words. javascript:, vbscript: and data: links are never live."
         },
         "resolveUrl": {
             "type": "callback",
-            "does": "Rewrites each image's and link's address before it is drawn (a relative attachment path pointed at the app's server); a link's result is then held to linkSchemes, and an image's may be a blob: or data:image/ address only from here."
+            "does": "Rewrites the address of each image and link before it is drawn (for example, it points a relative attachment path at the app's server). The result for a link is then held to linkSchemes. An image may have a blob: or data:image/ address only from here."
         },
         "inline": {
             "type": "boolean",
             "default": false,
-            "does": "Only the content of paragraphs, in the container's own type and color, for one line of help; a block is laid out as its text."
+            "does": "Draws only the content of paragraphs, in the container's own type and color, for one line of help. A block is laid out as its text."
         },
         "headingOffset": {
             "type": "number",
             "default": 0,
-            "does": "Moves every heading down this many levels, to h6 at most."
+            "does": "Moves every heading down by this number of levels, to h6 at most."
         },
-        "anchors": {"type": "boolean", "default": false, "does": "Gives every heading an id made from its words."},
-        "math": {"type": "boolean", "default": true, "does": "Draws LaTeX math; off, every $ is a dollar."},
+        "anchors": {"type": "boolean", "default": false, "does": "Gives every heading an id from its words."},
+        "math": {"type": "boolean", "default": true, "does": "Draws LaTeX math. When it is off, every $ is a dollar."},
         "measure": {
             "type": "boolean",
             "default": false,
-            "does": "Holds paragraphs, lists, quotes and headings to reading-measure; tables, code, diagrams, math and parts keep the full width."
+            "does": "Holds paragraphs, lists, quotes and headings to reading-measure. Tables, code, diagrams, math and parts keep the full width."
         },
         "measureAlign": {
             "values": ["start", "center"],
             "default": "start",
-            "does": "With measure: start keeps the prose at the pane's start beside full-width blocks; center stands the prose, code, diagrams and math in a reading column in the middle, and lets a table grow past it, centered, to the pane's width."
+            "does": "With measure. start keeps the prose at the start of the pane, beside blocks of the full width. center puts the prose, code, diagrams and math in a reading column in the middle. A table can then be wider than the column, centered, up to the pane's width."
         },
-        "parts": {"type": "node", "does": "The app's own parts by ID, drawn where the text has <!-- part:ID -->."},
-        "partMarker": {"type": "text", "default": "part", "does": "The word a part's marker starts with."},
+        "parts": {
+            "type": "node",
+            "does": "The app's own parts by ID. Each is drawn where the text has <!-- part:ID -->."
+        },
+        "partMarker": {"type": "text", "default": "part", "does": "The word that a part's marker starts with."},
         "links": {
             "type": "callback",
-            "does": "Links between notes and tags: onOpen(target, heading), href(target, heading), exists(target), label(target, heading), onTag(tag), embed(target, heading). label gives the words a [[link]] with no label of its own shows, such as a note's title for its path, and is not asked for one with a label ([[target|words]] keeps its words); none or empty words keep the link's own. The words are drawn as text, never read as markdown or HTML. target is what stands before the link's first #, trimmed and as written, a vault's prefix included (harbor:runbooks/sync-inventory in [[harbor:runbooks/sync-inventory#Retries]]), and heading what stands after that #, trimmed (Retries), or none: the tree's wikiLink and embed target and heading. label changes only the words drawn: onOpen, href, exists and embed still get the target."
+            "does": "Links between notes and tags: onOpen(target, heading), href(target, heading), exists(target), label(target, heading), onTag(tag), embed(target, heading). label gives the words that a [[link]] with no label of its own shows, such as a note's title for its path. It is not asked for a link with a label ([[target|words]] keeps its words). If it gives none or empty words, the link keeps its own. The words are drawn as text, never read as markdown or HTML. target is what is before the link's first #, trimmed and as written, so a vault's prefix stays in it (harbor:runbooks/sync-inventory in [[harbor:runbooks/sync-inventory#Retries]]). heading is what is after that #, trimmed (Retries), or none. They are the target and heading of the tree's wikiLink and embed. label changes only the words that are drawn: onOpen, href, exists and embed still get the target."
         },
         "mentions": {
             "type": "node",
@@ -165,21 +175,21 @@
         "live": {
             "type": "boolean",
             "default": true,
-            "does": "False draws every link as its words, a [[link]] as the words it shows, for a text set inside something pressed as a whole (a backlink's line in a row that opens its note)."
+            "does": "false draws every link as its words, and a [[link]] as the words that it shows. It is for a text inside something that is pressed as a whole (the line of a backlink in the row that opens its note)."
         },
         "highlight": {
             "type": "text",
-            "does": "Marks each place these words stand, in any case and outside code and math, as a search's matches are marked."
+            "does": "Marks each place where these words are, in upper or lower case and outside code and math, as the matches of a search are marked."
         },
         "line": {
             "type": "number",
-            "does": "Opens the text at this line of its source, 1-based: once drawn, the innermost block written across the line (or the first written after it) is scrolled into view, marked as reached for 2 seconds and given the focus. It opens again when the line or the text changes, never on a draw for anything else. A tree needs its nodes' position for it; a text is read with positions while it is set. Each block whose place is known carries its first and last line (data-line and data-line-end on the web), for an app that scrolls by itself."
+            "does": "Opens the text at this line of its source, 1-based. After the text is drawn, the innermost block written across the line (or the first written after it) is scrolled into view, marked as reached for 2 seconds and given the focus. It opens again when the line or the text changes, never when the view is drawn again for another reason. A tree needs the position of its nodes for this. A text is read with positions while line is set. Each block whose place is known has its first and last line (data-line and data-line-end on the web), for an app that scrolls by itself."
         },
         "onLink": {
             "type": "callback",
-            "does": "Called with a link's address on a plain press; answering true keeps the press in the page (a time in an episode's notes, an app route)."
+            "does": "Called with the address of a link on a plain press. If it answers true, the press stays in the page (a time in an episode's notes, an app route)."
         },
-        "words": {"type": "text", "does": "The callouts' titles, and the code blocks' and diagrams' words."}
+        "words": {"type": "text", "does": "The titles of the callouts, and the words of the code blocks and diagrams."}
     },
     "layout": {
         "blockGap": {"value": 8, "note": "Above and below a paragraph, a list, a quote and a table."},
@@ -189,13 +199,13 @@
         "cellPadY": {"value": 4, "note": "A table cell's inset down."},
         "calloutPadX": {"value": 12, "note": "A callout's inset across."},
         "calloutPadY": {"value": 10, "note": "A callout's inset down."},
-        "calloutGap": {"value": 10, "note": "Between a callout's icon and its title and body."}
+        "calloutGap": {"value": 10, "note": "Between the icon of a callout and its title and body."}
     },
     "states": {
         "rest": {"means": "The text drawn."},
         "folded": {
-            "means": "A callout written with - after its marker, or folded by a press: its title alone.",
-            "reached": "[!kind]- or a press on an open folding callout's title"
+            "means": "A callout with - after its marker, or one that a press folded: only its title shows.",
+            "reached": "[!kind]- or a press on the title of an open callout that folds"
         }
     },
     "variants": {
@@ -204,7 +214,7 @@
                 "ground": "info/8",
                 "edge": "info/45",
                 "ink": "info-ink",
-                "note": "The ink is the icon's and the title's; the body is in the prose's ink."
+                "note": "The ink is that of the icon and the title. The body is in the ink of the prose."
             }
         },
         "tip": {"rest": {"ground": "good/8", "edge": "good/45", "ink": "good-ink"}},
@@ -227,7 +237,10 @@
         "tableCell": {"rest": {"edge": "border"}},
         "tableHead": {"rest": {"ground": "muted", "edge": "border"}},
         "inlineCode": {
-            "rest": {"ground": "muted", "note": "chip; wash is on secondary with no fill in a table, plain has none."}
+            "rest": {
+                "ground": "muted",
+                "note": "This is chip. wash is on secondary with no fill in a table, and plain has none."
+            }
         },
         "link": {"rest": {"ink": "primary-ink", "underline": true}},
         "tag": {"rest": {"ground": "primary/12", "underline": false}},
@@ -235,18 +248,18 @@
         "mark": {"rest": {"ground": "warning/25", "note": "In the text's own ink."}},
         "searchMark": {"rest": {"ground": "primary/15", "ink": "primary-ink"}},
         "reached": {"rest": {"ground": "warning/10", "note": "For 2 seconds after line opens the text there."}},
-        "embedFrame": {"rest": {"edge": "border", "note": "A note's link with no embed drawn by the app."}},
-        "embedRule": {"rest": {"edge": "border-strong", "note": "The rule at the start of a note the app draws."}},
+        "embedFrame": {"rest": {"edge": "border", "note": "The link of a note when the app draws no embed."}},
+        "embedRule": {"rest": {"edge": "border-strong", "note": "The rule at the start of a note that the app draws."}},
         "mentionMe": {"rest": {"ground": "warning/20", "ink": "foreground"}}
     },
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches each link, each code block's copy and each diagram's controls, in the text's order."
+            "does": "Reaches each link, the copy of each code block and the controls of each diagram, in the order of the text."
         },
         {
             "keys": ["Enter"],
-            "does": "Follows the link with focus: a [[link]] or a #tag through the app, another as a link does."
+            "does": "Follows the link that has the focus. The app follows a [[link]] or a #tag, and any other link opens as a link does."
         },
         {
             "keys": ["Enter", "Space"],
@@ -264,17 +277,17 @@
     },
     "appText": {
         "content": "The text, as written.",
-        "title": "A callout's title written after its marker; a further marker with none (todo, bug) is titled with its own word, capitalized, as the text has it."
+        "title": "The title of a callout, written after its marker. A further marker with no title (todo, bug) is titled with its own word, capitalized, as the text has it."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "react-markdown with remark-gfm; KaTeX for math and Mermaid for diagrams, loaded the first time a text needs them, and left out of PlainMarkdown so a build of it carries neither. rehype-raw and rehype-sanitize (GitHub's schema) under allowHtml, loaded then.",
-            "Shiki highlights code in one theme drawn in var(--code-*), so code follows the theme with no second pass.",
-            "A folding callout is a details element with the title as its summary.",
-            "The callout markers beyond GitHub's five: info, todo, abstract, summary, tldr, example, quote and cite draw as note; hint, success, check and done as tip; question, help and faq as important; attention as warning; danger, error, failure, fail, missing and bug as caution. Any other marker leaves a quote.",
-            "Not read, so shown as typed: %%comments%%, inline footnotes ^[...] and block ids ^id.",
-            "splitFrontmatter hands an app the frontmatter to read, markdownSection the text under a heading for a section embed, and markdownHeadings the headings and their ids for a table of contents.",
-            "While streaming the text drawn trails the text given when React is busy, so tokens that land faster than a parse are drawn together."
+            "react-markdown with remark-gfm. KaTeX draws math and Mermaid draws diagrams. They load the first time that a text needs them, and PlainMarkdown leaves them out, so a build of it includes neither. allowHtml uses rehype-raw and rehype-sanitize (GitHub's schema), which load then.",
+            "Shiki highlights code in one theme that is drawn in var(--code-*). Thus code follows the theme with no second pass.",
+            "A callout that folds is a details element with the title as its summary.",
+            "The callout markers other than GitHub's five are drawn as one of the five. info, todo, abstract, summary, tldr, example, quote and cite are drawn as note. hint, success, check and done are drawn as tip. question, help and faq are drawn as important. attention is drawn as warning. danger, error, failure, fail, missing and bug are drawn as caution. Any other marker leaves a quote.",
+            "These are not read, so they show as typed: %%comments%%, inline footnotes ^[...] and block ids ^id.",
+            "splitFrontmatter gives an app the frontmatter to read. markdownSection gives the text under a heading, for a section embed. markdownHeadings gives the headings and their ids, for a table of contents.",
+            "While the text streams, the drawn text is behind the given text when React is busy. Thus tokens that arrive faster than a parse are drawn together."
         ],
         "sokkel-egui": [
             "Math is left as written in the code face, egui having no TeX layout (proposal f62).",
@@ -284,23 +297,18 @@
             "Allowed HTML is read line by line into markdown before the text is parsed (Markdown::allow_html), egui having no layout of HTML's own (proposal f93)."
         ],
         "sokkel-tui": [
-            "A mermaid fence is its source in a fence's box with its copy: a cell draws no diagram (f91).",
-            "A part whose marker stands in a sentence is drawn under the sentence's block, a blank row below it: a cell cannot set a part among a line's words (f92).",
-            "Allowed HTML is read into markdown's own looks as it is drawn (markdown_html), a terminal having no HTML layout of its own (f93)."
+            "A mermaid fence is its source in a fence's box with its copy, because a cell draws no diagram (f91).",
+            "A part whose marker is in a sentence is drawn under the block of that sentence, a blank row below it. The reason is that a cell cannot set a part among the words of a line (f92).",
+            "Allowed HTML is read into markdown's own looks when it is drawn (markdown_html), because a terminal has no HTML layout of its own (f93)."
         ],
         "sokkel-gpui": [
-            "A formula and a diagram are drawn as their source.",
-            "An image among words is its alt text and address, and a part among words stands under them.",
-            "The link back from a footnote is named in English, as no message holds it."
+            "A formula is laid out after KaTeX's rules and painted in KaTeX's faces. A diagram is drawn as its source.",
+            "An image among words is its alt text and address, and a part among words is under them.",
+            "The link back from a footnote is named in English, because no message holds it."
         ]
     },
-    "drift": [
-        {
-            "renderer": "sokkel-gpui",
-            "what": "diagrams",
-            "spec": "anatomy.diagram: a mermaid fence is drawn as a diagram, with a toggle to its source.",
-            "today": "As of e224d77, a mermaid fence stays its source, as a code block."
-        }
-    ],
-    "cells": {"note": "A mention's 2 of padding across is a column each side; its 500 weight is not drawn bold."}
+    "drift": [],
+    "cells": {
+        "note": "The padding of a mention, 2 across, is a column on each side. The 500 weight of a mention is not drawn bold."
+    }
 }

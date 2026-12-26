@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "Segmented: track, tint, outline and solid at sm and md, dots, counts, icons, an icon alone, off options, fill, wrapping onto even rows, focus ring, disabled. md below breakpoint-md as its cells note reads it (c77): the app gives the window's width class, and md in a narrow window is a grid two options wide across the width it is given, an odd last option spanning both, each row its own frame, the options sharing a row evenly; without it the part reads the window as wide. optionWidth content: each labelled option as wide as its own face, every option growing by the same amount with fill or where they wrap (Segmented::option_width)."
+            "note": "Segmented has track, tint, outline and solid at sm and md, dots, counts, icons, an icon alone, and off options. It has fill, wrapping onto even rows, the focus ring and disabled. md below breakpoint-md follows its cells note (c77): the app gives the window's width class. md in a narrow window is a grid two options wide across the width that it is given. An odd last option spans both, each row has its own frame, and the options share a row evenly. Without the width class, the part reads the window as wide. With optionWidth content, each labelled option is as wide as its own face. Every option grows by the same amount with fill, or where the options wrap (Segmented::option_width)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A choice from a small fixed set, drawn as one control with every option in view: a group of pressed buttons, the chosen one marked by the variant's look. Every option takes an equal share, as wide as the widest label, or with optionWidth content is as wide as its own label, every label with the same padding; fill stretches the control to its container, and where the room is narrower than the options they wrap onto more lines, each shared out evenly, so the control never overflows. An option may carry a dot, an icon, a count and a hint, stand as its icon alone, or be off on its own. sm is a settings row's or a toolbar's control; md stands beside a form field at its height and becomes a grid two wide on a phone.",
+    "summary": "A choice from a small fixed set, drawn as one control with every option in view. It is a group of pressed buttons, and the variant's look marks the chosen one. Every option takes an equal share, as wide as the widest label. With optionWidth content, each option is as wide as its own label, and every label has the same padding. fill stretches the control to its container. Where the room is narrower than the options, they wrap onto more lines, and the options share each line evenly. Thus the control never overflows. An option can have a dot, an icon, a count and a hint. It can be its icon alone, or be off on its own. sm is a settings row's or a toolbar's control. md is beside a form field at its height, and becomes a grid two wide on a phone.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Segmented.tsx (Segmented, SegmentedProps, Segment, SegmentedVariant)",
@@ -31,52 +31,52 @@
         ]
     },
     "anatomy": {
-        "frame": "The group, named by label (role group): the variant's frame around the options. track: a recessed track on muted with a 1px border edge (background and border-strong in dark), radius-control, 1 inside its edge. tint: no frame, the options 2 apart. outline: a 1px border-strong edge, radius-control, a 1px border-strong divider between options, clipping them. solid: a 1px border edge, radius-control, clipping the options. At sm it is as wide as its options (inline) or, with fill, its container's width; at md it is a row at least density.control tall from breakpoint-md (its container's width with fill) and below it a grid two wide that fills the row.",
-        "option": "A button, pressed while it is the value (aria-pressed), its face centred. At sm every labelled option takes an equal share, as wide as the widest labelled face: each face is laid over the others in one cell and only its own is seen, so nothing is measured. With optionWidth content each labelled option is as wide as its own face and its padding, and with fill or on a wrapped line every option grows by the same amount, so the room around every label stays equal. Its least height is a finger below breakpoint-md and from it a small control's height less the frame's edge and inset. At md the options share the row equally from breakpoint-md (with optionWidth content each as wide as its face, growing by the same amount), at least control-sm tall; below it each grid cell is a finger tall, an odd last option spanning both cells.",
-        "face": "What an option shows, in order and 6 apart: its dot, its icon, its label, its count. With iconOnly and an icon, the icon alone.",
-        "dot": "A dot (parts/dot at sm, 6 across) in the option's dot color, before the label: the state the option filters to.",
+        "frame": "The group, named by label (role group), in the variant's frame. track: a recessed track on muted with a 1px border edge (background and border-strong in dark), radius-control, 1 inside its edge. tint: no frame, the options 2 apart. outline: a 1px border-strong edge, radius-control, a 1px border-strong divider between options, clipping them. solid: a 1px border edge, radius-control, clipping the options. At sm, it is as wide as its options (inline), or as its container with fill. At md, it is a row at least density.control tall from breakpoint-md (its container's width with fill). Below that, it is a grid two wide that fills the row.",
+        "option": "A button, pressed while it is the value (aria-pressed), with its face centered. At sm, every labelled option takes an equal share, as wide as the widest labelled face. The faces are laid over each other in one cell and only the option's own face shows, so nothing is measured. With optionWidth content, each labelled option is as wide as its own face and its padding. With fill, or on a wrapped line, every option grows by the same amount, so the room around every label stays equal. Below breakpoint-md, an option is at least a finger tall. From it, an option is at least a small control's height less the frame's edge and inset. At md, the options share the row equally from breakpoint-md, at least control-sm tall. With optionWidth content, each is as wide as its face and grows by the same amount. Below breakpoint-md, each grid cell is a finger tall, and an odd last option spans both cells.",
+        "face": "What an option shows, in order and 6 apart: its dot, its icon, its label, its count. With iconOnly and an icon, it is the icon alone.",
+        "dot": "A dot (parts/dot at sm, 6 across) in the option's dot color, before the label. It is the state that the option filters to.",
         "icon": "The option's icon at 14, before its label, in the option's ink.",
-        "iconOnly": "An option drawn as its icon alone: as wide as its icon and 6 each side rather than taking a share, and a finger wide below breakpoint-md, so its hit area stays inside the control. Its label names it to a screen reader (aria-label) and shows in its tooltip.",
+        "iconOnly": "An option drawn as its icon alone. It is as wide as its icon and 6 each side, and does not take a share. Below breakpoint-md, it is a finger wide, so its hit area stays inside the control. A screen reader reads its label as its name (aria-label), and its tooltip shows the label.",
         "count": "After the label: the count in figures, in the mono face at 400, tabular, in the option's ink at 70 percent.",
-        "hint": "A tooltip on an option, on hover and focus: its hint, else, for an icon-only option, its label. Below breakpoint-md the tooltip's trigger carries a finger-square hit area centred on it, drawn as an invisible ::after, so the option keeps its size."
+        "hint": "A tooltip on an option, on hover and focus: its hint, else an icon-only option's label. Below breakpoint-md, the tooltip's trigger has a finger-square hit area centered on it, drawn as an invisible ::after, so the option keeps its size."
     },
     "standsOn": {"default": "background", "frame": "background"},
     "options": {
-        "label": {"type": "text", "does": "What the group is called, for a screen reader."},
-        "id": {"type": "text", "does": "The group's id, for a field around it to point its label at."},
-        "value": {"type": "text", "does": "The chosen option's value, held from outside with onValueChange."},
+        "label": {"type": "text", "does": "The name of the group, for a screen reader."},
+        "id": {"type": "text", "does": "The group's id, so that a field around it can point its label at it."},
+        "value": {"type": "text", "does": "The chosen option's value, which the app keeps with onValueChange."},
         "onValueChange": {
             "type": "callback",
-            "does": "Hears a press on an option that is not off, with its value; pressing the chosen option again tells it again."
+            "does": "Tells the app the value of an option that is pressed and is not off. A press on the chosen option tells the app again."
         },
         "options": {
             "type": "rows",
-            "does": "The options in order: { value, label, disabled?, hint?, count?, dot?, icon?, iconOnly? }. disabled shows the option but it cannot be chosen, still taking focus so its hint can say why; hint is a tooltip on hover and focus; count is drawn after the label in figures; dot is a CSS color drawn as a dot before the label; icon is drawn before the label, or alone with iconOnly, the label then naming it to a screen reader and in its tooltip."
+            "does": "The options in order: { value, label, disabled?, hint?, count?, dot?, icon?, iconOnly? }. With disabled, the option shows but a user cannot choose it. It can still get the focus, so its hint can tell why. hint is a tooltip on hover and focus. count is drawn after the label in figures. dot is a CSS color, drawn as a dot before the label. icon is drawn before the label, or alone with iconOnly. The label is then its name for a screen reader and shows in its tooltip."
         },
         "size": {
             "values": ["sm", "md"],
             "default": "sm",
-            "does": "sm: a settings row's or a toolbar's control, in text.xs. md: beside a form field at its height, in text.sm; below breakpoint-md a grid two wide."
+            "does": "sm: a settings row's or a toolbar's control, in text.xs. md: beside a form field at its height, in text.sm. Below breakpoint-md, md is a grid two wide."
         },
         "variant": {
             "values": ["track", "tint", "outline", "solid"],
             "default": "track",
-            "does": "The look: a recessed track with the chosen option raised on it (track); loose options, the chosen one on an accent tint (tint); a bordered group with dividers, the chosen one on a neutral wash (outline); a bordered group with the chosen one filled with the primary (solid)."
+            "does": "The look. track: a recessed track with the chosen option raised on it. tint: loose options, the chosen one on an accent tint. outline: a bordered group with dividers, the chosen one on a neutral wash. solid: a bordered group with the chosen one filled with the primary."
         },
         "optionWidth": {
             "values": ["equal", "content"],
             "default": "equal",
-            "does": "How wide each option is: equal, every labelled option as wide as the widest label; content, each as wide as its own label with the same padding around every label, for labels of very different lengths. With fill, or where the options wrap, every option grows by the same amount. Below breakpoint-md, md's grid cells stay equal either way."
+            "does": "How wide each option is. equal: every labelled option is as wide as the widest label. content: each is as wide as its own label with the same padding around every label, for labels of very different lengths. With fill, or where the options wrap, every option grows by the same amount. Below breakpoint-md, md's grid cells stay equal with both."
         },
         "fill": {
             "type": "boolean",
             "default": false,
-            "does": "Stretches the control across its container, so controls stacked in one column line up on both edges; the options share the room equally."
+            "does": "Stretches the control across its container, so that controls stacked in one column line up on both edges. The options share the room equally."
         },
         "disabled": {
             "type": "boolean",
             "default": false,
-            "does": "The whole control cannot be used: faded and out of the tab order."
+            "does": "A user cannot use the whole control: it is faded and out of the tab order."
         }
     },
     "sizes": {
@@ -87,7 +87,7 @@
             "gap": 6,
             "text": "text.xs",
             "phoneMinHeight": "spacing-finger",
-            "note": "The frame's height from breakpoint-md; each option's least height is control-sm less the frame's edge and inset (4 on track, 2 on outline and solid, none on tint), and a finger below breakpoint-md. An icon-only option has 6 each side in place of 10, and is at least a finger wide below breakpoint-md."
+            "note": "The frame's height from breakpoint-md. Each option's least height is control-sm less the frame's edge and inset (4 on track, 2 on outline and solid, none on tint), and a finger below breakpoint-md. An icon-only option has 6 each side in place of 10, and is at least a finger wide below breakpoint-md."
         },
         "md": {
             "height": "density.control",
@@ -96,39 +96,45 @@
             "gap": 6,
             "text": "text.sm",
             "phoneMinHeight": "spacing-finger",
-            "note": "The frame is at least control tall from breakpoint-md and each option at least control-sm; below breakpoint-md the frame is a grid two wide filling the row, each cell a finger tall with 4 above and below its face, an odd last option spanning both."
+            "note": "From breakpoint-md, the frame is at least control tall and each option at least control-sm. Below breakpoint-md, the frame is a grid two wide that fills the row. Each cell is a finger tall with 4 above and below its face, and an odd last option spans both."
         }
     },
     "layout": {
-        "tintGap": {"value": 2, "note": "Between the options of the tint look; the other looks set them edge to edge."},
+        "tintGap": {
+            "value": 2,
+            "note": "Between the options of the tint look. The other looks have no gap between options."
+        },
         "frameInset": {"value": 1, "note": "The track look's padding inside its edge."},
         "dot": {"value": 6, "note": "The dot's diameter (parts/dot at sm)."},
         "iconOnlyPadX": {"value": 6, "note": "An icon-only option's padding each side, at sm."},
         "iconOnlyPhoneWidth": {
             "value": "spacing-finger",
-            "note": "An icon-only option's least width below breakpoint-md, so its tooltip's finger hit area stays inside the control and the pane holding it."
+            "note": "An icon-only option's least width below breakpoint-md, so that its tooltip's finger hit area stays inside the control and the pane that has the control in it."
         }
     },
     "states": {
         "rest": {"means": "An option that is not the value: muted-foreground, no ground."},
-        "hover": {"means": "The pointer over an option that is not the value and not off.", "reached": "pointer over"},
+        "hover": {
+            "means": "The pointer is over an option that is not the value and is not off.",
+            "reached": "pointer over"
+        },
         "chosen": {
             "means": "The option that is the value, in the variant's chosen look, at 450.",
             "reached": "value",
             "sokkel-ui": "aria-pressed"
         },
         "off": {
-            "means": "An option that shows but cannot be chosen: the faint ink, no hover, the not-allowed pointer. It still takes focus, so its hint can say why; a press does nothing.",
+            "means": "An option that shows, but that a user cannot choose: the faint ink, no hover, the not-allowed pointer. It can still get the focus, so its hint can tell why. A press does nothing.",
             "reached": "disabled on the option",
             "sokkel-ui": "aria-disabled"
         },
         "disabled": {
-            "means": "The whole control cannot be used: at disabled-opacity, its options out of the tab order, no hover.",
+            "means": "A user cannot use the whole control: it is at disabled-opacity, with its options out of the tab order and no hover.",
             "reached": "disabled",
             "effect": {"piece": "frame", "opacity": "disabled-opacity", "focusable": false}
         },
         "keyFocus": {
-            "means": "Keyboard focus on an option: the focus outline in ring, 1 off, drawn over its neighbours.",
+            "means": "Keyboard focus on an option: the focus outline in ring, 1 off, drawn over its neighbors.",
             "reached": "Tab",
             "on": "keyboard",
             "effect": {"piece": "option", "ring": {"color": "ring", "width": "focus-ring-width", "offset": 1}}
@@ -183,7 +189,7 @@
                 "ground": "muted",
                 "edge": "border",
                 "radius": "radius-control",
-                "note": "The track look's frame; outline's has no ground and a border-strong edge with border-strong dividers, solid's no ground and a border edge, tint none.",
+                "note": "The track look's frame. outline has no ground, a border-strong edge and border-strong dividers. solid has no ground and a border edge. tint has no frame.",
                 "dark": {"ground": "background", "edge": "border-strong"}
             },
             "disabled": {"opacity": "disabled-opacity"}
@@ -199,11 +205,11 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Moves focus to the next option: every option is in the tab order, an off one included."
+            "does": "Moves focus to the next option. Every option is in the tab order, and an off one is too."
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Chooses the focused option; on an off option it does nothing.",
+            "does": "Chooses the focused option. On an off option, it does nothing.",
             "when": "an option has focus"
         }
     ],
@@ -213,34 +219,34 @@
     "cells": {
         "rows": 1,
         "padX": 1,
-        "width": "As wide as its options and the frame's cells: each labelled option as wide as the widest labelled face (with optionWidth content, as wide as its own face), an icon alone as wide as its icon, each with a column either side. With fill, or where it wraps, the width it is given.",
-        "density": "Nothing changes: one row a line at sm and md alike.",
+        "width": "As wide as its options and the frame's cells. Each labelled option is as wide as the widest labelled face (with optionWidth content, as wide as its own face). An icon alone is as wide as its icon. Each has a column at each side. With fill, or where it wraps, it has the width that it is given.",
+        "density": "Nothing changes: each line is one row, at sm and md alike.",
         "sizes": {"sm": {"rows": 1, "padX": 1}, "md": {"rows": 1, "padX": 1}},
         "pieces": {
             "frame": {
                 "rows": 1,
-                "note": "A cell at each end of the frame and one between two options: track draws edge-start and edge-end in the frame's edge on its ground, the cells between blank on it; outline the ends, and the box's down between options, in border-strong on no ground; solid the ends in border, the cells between blank; tint no ends, a blank column between options (its 2 px). Disabled draws the frame in its faded paint (faded.disabled)."
+                "note": "There is a cell at each end of the frame and one between two options. track draws edge-start and edge-end in the frame's edge on its ground, and the cells between options are blank on it. outline draws the ends, and the box's down between options, in border-strong on no ground. solid draws the ends in border, and the cells between options are blank. tint draws no ends, and has a blank column between options (its 2 px). Disabled draws the frame in its faded paint (faded.disabled)."
             },
             "option": {
                 "rows": 1,
                 "padX": 1,
-                "note": "Its face with a column each side (10 and 12 px, and an icon alone's 6 px). Labelled options are as wide as the widest labelled face; an icon alone as wide as its icon. The chosen option on its variant's chosen ground and ink, in reverse video without color: 450 is not bold in a cell, so the ground alone marks it. Hover on its ground; an off option in its faint ink. Disabled draws every option in parts/text-field's disabled ink, the chosen one keeping its chosen ground, as the option paints have no faded form. Keyboard focus is focus-ring-start and focus-ring-end in ring in the cells either side of the option, over the frame's end or the cell it shares with a neighbor, as a button group's divider takes it; without color the option in reverse video."
+                "note": "Its face with a column each side (10 and 12 px, and an icon alone's 6 px). Labelled options are as wide as the widest labelled face, and an icon alone is as wide as its icon. The chosen option is on its variant's chosen ground and ink, or in reverse video without color. 450 is not bold in a cell, so the ground alone marks it. On hover, an option is on its hover ground. An off option is in its faint ink. Disabled draws every option in parts/text-field's disabled ink, because the option paints have no faded form. The chosen one keeps its chosen ground. Keyboard focus is focus-ring-start and focus-ring-end in ring in the cells on either side of the option. They are over the frame's end or the cell that it shares with a neighbor, as on a button group's divider. Without color, the option is in reverse video."
             },
-            "face": {"gap": 1, "note": "The dot, the icon, the label and the count a column apart (6 px)."},
-            "dot": {"width": "1 column: status-dot in the option's own color, the app's color drawn as given."},
+            "face": {"gap": 1, "note": "The dot, the icon, the label and the count are a column apart (6 px)."},
+            "dot": {"width": "1 column: status-dot in the option's own color, which is the app's color drawn as given."},
             "hint": {
-                "note": "No floating tooltip: the status line says the group's label, the focused option's label and its hint (principle 23), which also names an icon-only option."
+                "note": "There is no floating tooltip. The status line shows the group's label, the focused option's label and its hint (principle 23). This also names an icon-only option."
             }
         },
         "glyphs": ["edge-start", "edge-end", "box", "status-dot", "focus-ring-start", "focus-ring-end"],
-        "note": "Where the width given is narrower than the options they wrap onto the fewest rows that hold them, each row an even share of them stretched to the width, each row its own frame; fill stretches one row the same way, an icon alone keeping its width. From sokkel-tui's proposal, section c43. md below breakpoint-md is the grid two options wide across the width it is given, a row each two, an odd last option spanning both, each row its own frame as a wrapped row is, the options sharing a row evenly (an icon alone too), each still one row. A part in a terminal does not know the window's width, so the app gives it the window's width class, as it gives a dialog's phone fit; given none, the part reads the window as wide and wraps as above. From sokkel-tui's proposal, section c77. The width class stays the cell renderer's own: sokkel-ui reads the window by a media query and sokkel-egui by the window's width, so only a renderer that never sees the window takes it from the app; breakpoint-md names the line, and index.json carries no width class of its own (decided for c77)."
+        "note": "Where the width given is narrower than the options, they wrap onto the fewest rows that hold them. Each row has an even share of them, stretched to the width, and its own frame. fill stretches one row in the same way, and an icon alone keeps its width. From sokkel-tui's proposal, section c43. md below breakpoint-md is the grid two options wide across the given width, with one row for each two. An odd last option spans both. Each row has its own frame, as a wrapped row has. The options share a row evenly (an icon alone too), and each is still one row. A part in a terminal does not know the window's width. Thus the app gives it the window's width class, as it gives a dialog's phone fit. Without it, the part reads the window as wide and wraps as above. From sokkel-tui's proposal, section c77. The width class stays the cell renderer's own. sokkel-ui reads the window by a media query, and sokkel-egui reads it by the window's width. Thus only a renderer that never sees the window gets the class from the app. breakpoint-md names the line, and index.json has no width class of its own (decided for c77)."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The options are native buttons with aria-pressed in a div with role group; there is no roving focus and no arrow keys, as a row of toggles.",
-            "An option with a tooltip is Base UI's tooltip trigger rendering the button; the trigger adds the finger hit area (FINGER_HIT) below md.",
-            "An icon-only option is left out of the widest-label cell, so the labelled options share their width among themselves.",
-            "className lays the control out in its container."
+            "The options are native buttons with aria-pressed in a div with role group. There is no roving focus and there are no arrow keys, because this is a row of toggles.",
+            "An option with a tooltip is Base UI's tooltip trigger, which renders the button. The trigger adds the finger hit area (FINGER_HIT) below md.",
+            "An icon-only option is not in the widest-label cell, so the labelled options share their width among themselves.",
+            "className sets the control's layout in its container."
         ]
     }
 }

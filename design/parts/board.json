@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "9a69666",
-            "note": "Board in crates/core/src/board.rs, as its cells say: columns of 34 with their heads, counts, limits and grips; cards with the code, menu, title on titleLines, labels and the foot; selected and focus; the empty zone's dashed box; lanes under a heads row, folded by their button; cards and columns carried by the keyboard past locked columns and those canDrop refuses, with the drop line. As its cells note reads them (c87): a column's foot, a ghost sm button with plus at its last row, a stop after its cards (BoardEvent::Foot), none with lanes; a card carried into the open lane above or below by Up and Down past its zone's ends; the pointer, a card opening on a press let go on it, cards and column grips dragged off their cell with the drop line following the column, lane and place under the pointer and the board scrolling at its start and end columns. Its own: the right button on a card with a menu opens it."
+            "note": "Board in crates/core/src/board.rs, as its cells say. It has columns of 34 with their heads, counts, limits and grips, and cards with the code, menu, title on titleLines, labels and the foot. It has selected and focus, the empty zone's dashed box, and lanes under a heads row, folded by their button. The keyboard carries cards and columns past locked columns and those that canDrop refuses, with the drop line. The next points are as its cells note reads them (c87). A column's foot, a ghost sm button with plus at its last row, is a tab stop after its cards (BoardEvent::Foot). There is none with lanes. Up and Down past a zone's ends carry a card into the open lane above or below. With the pointer, a press and a release on a card opens it, and cards and column grips can be dragged off their cell. The drop line follows the column, lane and place under the pointer, and the board scrolls at its start and end columns. One thing is its own: the right button on a card with a menu opens the menu."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Work items as cards in columns, moved by drag and drop. Each column has a head (its icon, title and a count, which warns past the column's limit), its cards in a list that scrolls on its own, and an optional foot such as Add item. A card shows its code, its title on up to three lines, its labels, and a foot with the due date, the comment and checklist counts and the assignee; the whole card opens the item, and a menu sits at its head's end. A card drags from anywhere and from the keyboard by its grip: it fades where it was, a copy follows the pointer, and a line shows where it lands. With lanes, a header across the board heads each lane and folds it away, and each lane has a cell per column. The board holds no order of its own: it says each move and the app moves the card.",
+    "summary": "Work items as cards in columns, moved by drag and drop. Each column has a head: its icon, its title and a count that warns when it is past the column's limit. Under the head are its cards, in a list that scrolls on its own, and an optional foot such as Add item. A card shows its code, its title on up to three lines and its labels. Its foot shows the due date, the comment and checklist counts and the assignee. A press anywhere on the card opens the item, and a menu is at the end of the card's head. A user can drag a card from any point on it, and from the keyboard by its grip. The card fades where it was, a copy follows the pointer, and a line shows where it lands. With lanes, a header across the board heads each lane and folds it away, and each lane has a cell for each column. The board keeps no order of its own: it tells the app each move, and the app moves the card.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/board/Board.tsx",
@@ -36,43 +36,43 @@
         ]
     },
     "anatomy": {
-        "board": "The ground the columns or lanes stand on, and their layout: the columns side by side, 12 apart and as tall as the board (on a board of no set height, as tall as the tallest), or with align start each as tall as its cards; with lanes, the heads then the lanes, 4 apart. It scrolls sideways when they are wider than the room, and while a card is dragged near an edge it scrolls that way.",
-        "column": "One column, columnWidth wide, on a muted wash with corners by radius-surface: the head, the zone, then the foot. It is as tall as its cards up to the room it is given, and its zone scrolls on its own.",
-        "head": "The column's icon, its title, and its count; at the end the app's actions, then the grip on a board that moves its columns.",
-        "headTitle": "The column's title on one line, cut short.",
-        "count": "How many cards the column holds, as a small chip; with a limit, count / limit, and past the limit in the warning tone. Its tooltip says words.limit, or words.over past it.",
-        "zone": "Where cards lie and land (a column's list, or a lane's cell): the cards 8 apart, at least 80 tall. While a card is carried over it, it washes in primary.",
-        "empty": "An empty zone's words (empty), centered in a dashed box.",
+        "board": "The ground under the columns or lanes, and their layout. The columns are side by side, 12 apart and as tall as the board (or as the tallest column, if the board has no set height). With align start, each is as tall as its cards. With lanes, the heads and then the lanes are 4 apart. It scrolls sideways when they are wider than the room. While a card is dragged near an edge, it scrolls toward that edge.",
+        "column": "One column, columnWidth wide, on a muted wash with corners in radius-surface: the head, the zone, then the foot. It is as tall as its cards, up to the room that it has, and its zone scrolls on its own.",
+        "head": "The column's icon, its title and its count. At the end are the app's actions, then the grip when columns move.",
+        "headTitle": "The column's title on one line, cut with an ellipsis.",
+        "count": "The number of cards in the column, as a small chip. With a limit, it is count / limit, and past the limit it is in the warning tone. Its tooltip is words.limit, or words.over past the limit.",
+        "zone": "Where cards lie and land (a column's list, or a lane's cell). The cards are 8 apart, and the zone is at least 80 tall. It has a wash in primary while a card is over it.",
+        "empty": "An empty zone's words (empty), in the middle of a dashed box.",
         "columnFoot": "The app's foot under the zone, such as an Add item button.",
-        "dropLine": "A 2 line in primary where a carried card would land: above the card it would land before, or at the zone's end; between two columns for a column carried there.",
-        "card": "One work item on the card ground, a 1px border-strong edge, corners by radius-surface and elevation-surface under it. The whole card is one control that opens the item (onSelect); selected marks the open one. A renderer whose drag starts as soon as a finger moves on a card (with no hold before it) lets the board scroll from outside its cards (sokkel-egui's proposal f68).",
-        "code": "With code, the item's code above its title in the code face, cut short on one line.",
-        "cardTitle": "The title on up to titleLines lines (3 by default), cut short with its whole text on hover.",
-        "grip": "On a board, beside the menu: the drag grip a keyboard picks the card up by, named words.move; from md up shown while the card is hovered or the grip has focus.",
-        "menu": "With menu: an icon button with three dots at the head's end, named words.menu, opening the app's entries; from md up shown while the card is hovered, the button has focus or its menu is open.",
-        "labels": "With labels, a wrapping row of small chips.",
-        "label": "One label: its name in its kind's wash and ink (the name picks the kind unless color is given).",
-        "cardFoot": "With any of them: the due date (its calendar icon and the date, in critical-ink once passed and warning-ink on the day), the comment count and the checklist's done / total (in good-ink once all are done), each with its icon, then the assignee's avatar at the end.",
-        "laneHead": "With lanes: a header across the board that stays in view as it scrolls sideways: the fold button, the lane's title and its count. Folded, the lane's cells are hidden.",
-        "laneToggle": "The fold button at the lane head's start: a chevron turned down while the lane is open, named words.collapse, or words.expand while it is folded.",
-        "lane": "A lane's cells, one zone per column, lined up under the columns' heads, 12 apart.",
-        "heads": "With lanes: the columns' heads in a row over the lanes, 12 apart, each over its column with a 1px rule under it, on the background; it stays in view as the board scrolls down."
+        "dropLine": "A 2 line in primary where a carried card would land: above the card that it would land before, or at the zone's end. For a carried column, it is between two columns.",
+        "card": "One work item on the card ground, with a 1px border-strong edge, corners in radius-surface and elevation-surface under it. The whole card is one control that opens the item (onSelect), and selected marks the open one. In some renderers a drag starts as soon as a finger moves on a card, with no hold before it. Such a renderer lets the board scroll from outside its cards (sokkel-egui's proposal f68).",
+        "code": "With code, the item's code above its title in the code face, on one line, cut with an ellipsis.",
+        "cardTitle": "The title on up to titleLines lines (3 by default), then cut with an ellipsis. Its whole text shows on hover.",
+        "grip": "On a board, beside the menu: the drag grip, named words.move, with which the keyboard picks up the card. From md up, it shows while the pointer is over the card or the grip has focus.",
+        "menu": "With menu: an icon button with three dots at the head's end, named words.menu. It opens the app's entries. From md up, it shows while the pointer is over the card, the button has focus or its menu is open.",
+        "labels": "With labels, a row of small chips that wraps.",
+        "label": "One label: its name in its kind's wash and ink. The name chooses the kind if color is not given.",
+        "cardFoot": "Drawn when the card has one of these pieces. The due date is its calendar icon and the date, in critical-ink when it is past and warning-ink on the day. The comment count and the checklist's done / total (in good-ink when all are done) each have an icon. The assignee's avatar is at the end.",
+        "laneHead": "With lanes: a header across the board that stays in view as the board scrolls sideways. It has the fold button, the lane's title and its count. When it is folded, the lane's cells are hidden.",
+        "laneToggle": "The fold button at the lane head's start: a chevron that points down while the lane is open. It is named words.collapse, or words.expand while the lane is folded.",
+        "lane": "A lane's cells, one zone for each column, in line under the columns' heads, 12 apart.",
+        "heads": "With lanes: the columns' heads in a row over the lanes, on the background, 12 apart. Each is over its column with a 1px rule under it. They stay in view as the board scrolls down."
     },
     "standsOn": {"default": "background"},
     "options": {
         "onMove": {
             "type": "callback",
-            "does": "Hears a card let go in a new place: the card, the zone it left, the zone it lands in, the card it lands before (or none for the end) and its place there. The app moves it.",
+            "does": "Tells the app that a card is dropped in a new place. It gives the card, the zone that it left, the zone that it lands in, the card that it lands before (or none for the end) and its place there. The app moves the card.",
             "sokkel-ui": "Board onMove(move)"
         },
         "canDrop": {
             "type": "callback",
-            "does": "Whether a card may land where a move would put it; a refused place shows no line, and a card let go there goes back.",
+            "does": "Whether a card may land where a move would put it. A refused place shows no line, and a card dropped there goes back.",
             "sokkel-ui": "Board canDrop(move)"
         },
         "onColumnMove": {
             "type": "callback",
-            "does": "Given, the columns move too: a column drags by its head, and from the keyboard by the grip at its head's end. Hears where it went, from and to counted from 0.",
+            "does": "When it is given, the columns move too: a column drags by its head, and from the keyboard by the grip at its head's end. It tells the app where the column went, from and to, counted from 0.",
             "sokkel-ui": "Board onColumnMove(from, to)"
         },
         "columnWidth": {
@@ -84,29 +84,29 @@
         "lanes": {
             "type": "boolean",
             "default": false,
-            "does": "Lays the board out in lanes: the heads row, then each lane, stacked. Without it the board's children are its columns, laid side by side.",
+            "does": "Lays the board out in lanes: the heads row, then each lane, stacked. Without it, the board's children are its columns, side by side.",
             "sokkel-ui": "Board lanes; BoardHeads holds the heads"
         },
         "align": {
             "values": ["stretch", "start"],
             "default": "stretch",
-            "does": "How tall the columns stand: stretch makes each as tall as the board, or on a board of no set height as the tallest; start keeps each only as tall as its cards.",
+            "does": "How tall the columns are. With stretch, each is as tall as the board, or as the tallest column if the board has no set height. With start, each is only as tall as its cards.",
             "sokkel-ui": "Board align"
         },
         "limit": {
             "type": "number",
-            "does": "The most cards a column should hold; past it the count warns.",
+            "does": "The most cards that a column should have. Past it, the count warns.",
             "sokkel-ui": "BoardColumn limit"
         },
         "locked": {
             "type": "boolean",
             "default": false,
-            "does": "On a column or a zone: it neither gives nor takes a card, and on a board that moves its columns it keeps its place and no column crosses it. On a card: it stays where it is and draws no grip.",
+            "does": "On a column or a zone: no card can leave or enter it. On a board whose columns move, it keeps its place and no column crosses it. On a card: the card stays where it is and shows no grip.",
             "sokkel-ui": "BoardColumn, BoardDrop and BoardItem locked"
         },
         "empty": {
             "type": "node",
-            "does": "What an empty zone says, such as No items.",
+            "does": "The words of an empty zone, such as No items.",
             "sokkel-ui": "BoardColumn and BoardDrop empty"
         },
         "foot": {
@@ -122,19 +122,19 @@
         },
         "onSelect": {
             "type": "callback",
-            "does": "Given, the whole card is a control that opens its item.",
+            "does": "When it is given, the whole card is a control that opens its item.",
             "sokkel-ui": "BoardCard onSelect"
         },
         "titleLines": {
             "values": ["1", "2", "3", "4"],
             "default": "3",
-            "does": "How many lines a card's title may take before it is cut short.",
+            "does": "The most lines that a card's title has before it is cut with an ellipsis.",
             "sokkel-ui": "BoardCard titleLines"
         },
         "collapsed": {
             "type": "boolean",
             "default": false,
-            "does": "A lane folded away, its cells hidden; the fold button calls onCollapsedChange.",
+            "does": "The lane is folded away and its cells are hidden. The fold button calls onCollapsedChange.",
             "sokkel-ui": "BoardLane collapsed, onCollapsedChange"
         }
     },
@@ -142,53 +142,53 @@
         "column": {
             "width": 288,
             "radius": "radius-surface",
-            "note": "columnWidth; as tall as its cards up to the room it is given."
+            "note": "columnWidth wide, and as tall as its cards, up to the room that it has."
         },
         "head": {
             "height": 36,
             "padX": 12,
             "gap": 8,
-            "note": "6 above it inside the column; the title text.sm at weight 450, as its paint says."
+            "note": "6 above it inside the column. The title is text.sm at weight 450, as its paint gives."
         },
         "count": {
             "padX": 6,
             "padY": 2,
             "radius": "radius-chip",
-            "note": "text.xs in tabular figures, as its paint says."
+            "note": "text.xs in tabular figures, as its paint gives."
         },
-        "zone": {"padX": 8, "gap": 8, "note": "6 above the first card, 8 below the last; at least 80 tall."},
+        "zone": {"padX": 8, "gap": 8, "note": "6 above the first card and 8 below the last. It is at least 80 tall."},
         "empty": {
             "padX": 12,
             "padY": 24,
             "radius": "radius-md",
-            "note": "text.xs, as its paint says; a 1px dashed edge."
+            "note": "text.xs, as its paint gives, with a 1px dashed edge."
         },
         "card": {
             "padX": 12,
             "padY": 12,
             "gap": 8,
             "radius": "radius-surface",
-            "note": "The head, the labels and the foot 8 apart; text.sm."
+            "note": "The head, the labels and the foot are 8 apart, in text.sm."
         },
-        "cardTitle": {"note": "text.section-title on 20 high lines, as its paint says."},
+        "cardTitle": {"note": "text.section-title on lines 20 tall, as its paint gives."},
         "labels": {"gap": 4},
         "label": {"padX": 6, "padY": 1, "radius": "radius-chip", "note": "text.badge, as its paint says."},
-        "cardFoot": {"gap": 12, "note": "text.xs in tabular figures; each count's icon 14, 4 before its figure."},
+        "cardFoot": {"gap": 12, "note": "text.xs in tabular figures. Each count's icon is 14, and 4 before its figure."},
         "menu": {"height": 28, "width": 28, "radius": "radius-md", "note": "Its icon 16."},
         "laneHead": {
             "padY": 8,
             "gap": 8,
-            "note": "The fold button 24 square with a 16 chevron, turned down while the lane is open."
+            "note": "The fold button is 24 square with a 16 chevron, which points down while the lane is open."
         },
         "heads": {
             "gap": 12,
-            "note": "Each head columnWidth wide, padded 6 more at each side than a column's own head, a 1px rule under it."
+            "note": "Each head is columnWidth wide, padded 6 more at each side than a column's own head, with a 1px rule under it."
         }
     },
     "layout": {
         "columnGap": {
             "value": 12,
-            "note": "Between columns, which the board lays out side by side, and between a lane's cells and the heads over them."
+            "note": "Between columns, which are side by side on the board. Also between a lane's cells, and between the heads over them."
         },
         "laneGap": {
             "value": 4,
@@ -196,28 +196,28 @@
         },
         "dropLine": {
             "value": 2,
-            "note": "The line's thickness, 5 above the card a carried card lands before; 6 beside the column a carried column lands by."
+            "note": "The line's thickness. It is 5 above the card that a carried card lands before, and 6 beside the column that a carried column lands by."
         },
         "dragFade": {
             "value": 40,
-            "note": "Percent opacity of a card or column while it is carried, its copy following the pointer at full strength."
+            "note": "The opacity in percent of a card or column while it is carried. Its copy follows the pointer at full strength."
         }
     },
     "cells": {
         "gap": 1,
-        "width": "Each column 34 columns (columnWidth 288 px), a column apart (columnGap); only whole columns are drawn and the board scrolls across to the focused one, the first cut where the room is narrower than a column.",
-        "density": "The card's blank row above and below its pieces (12 px) and an empty zone's above and below its words (24 px) go at compact; nothing else changes.",
+        "width": "Each column is 34 columns wide (columnWidth 288 px), a column apart (columnGap). Only whole columns are drawn, and the board scrolls across to the focused one. The first is cut if the room is narrower than a column.",
+        "density": "At compact, two things go: the card's blank row above and below its pieces (12 px), and an empty zone's above and below its words (24 px). Nothing else changes.",
         "pieces": {
-            "column": {"note": "On its paint's flat ground the board's whole height."},
+            "column": {"note": "On its paint's flat ground, the board's whole height."},
             "head": {
                 "rows": 1,
                 "padX": 1,
-                "note": "The icon and a column, the title in the body role (450 is not bold in a cell) cut first with the ellipsis, the count a column after it; with onColumnMove the grip at the row's end. The heads stay where they are; the cards under them scroll as one with the focus kept in view."
+                "note": "The icon and a column, the title in the body role (450 is not bold in a cell), and the count a column after it. The title is cut first, with the ellipsis. With onColumnMove, the grip is at the row's end. The heads stay where they are. The cards under them scroll together, and the focus stays in view."
             },
             "count": {
                 "rows": 1,
                 "padX": 1,
-                "note": "A chip on its paint's ground: the count, or count/limit with a limit; past the limit on the over wash in warning-ink. Its tip (limit or over) is said in the status line."
+                "note": "A chip on its paint's ground: the count, or count/limit with a limit. Past the limit, it is on the over wash in warning-ink. Its tooltip (limit or over) is in the status line."
             },
             "zone": {
                 "padX": 1,
@@ -227,41 +227,41 @@
             "card": {
                 "padX": 1,
                 "padY": {"regular": 1, "compact": 0},
-                "note": "A box in its paint's edge, corners by radius-surface, on card. Its rows, none between them: the code in muted-foreground with the menu's ellipsis at the row's end; the title; the labels; the foot. Selected draws the edge in primary; keyboard focus draws it in the focus outline's color. With no color, focus reverses the top edge and selection puts focus-mark down the start edge. Its whole is said in the status line while it has focus: the title, the due date in full, the counts, the assignee, the labels."
+                "note": "A box in its paint's edge, corners by radius-surface, on card. Its rows, with no blank row between them, are the code in muted-foreground with the menu's ellipsis at the row's end, the title, the labels and the foot. Selected draws the edge in primary, and keyboard focus draws it in the focus outline's color. Without color, focus reverses the top edge, and selection puts focus-mark down the start edge. While it has focus, the status line shows all of it: the title, the due date in full, the counts, the assignee, the labels."
             },
             "cardTitle": {
-                "note": "The section-title role (bold) on up to titleLines rows, the last cut with the ellipsis."
+                "note": "The section-title role (bold) on up to titleLines rows. The last row is cut with the ellipsis."
             },
             "labels": {
                 "rows": 1,
                 "gap": 1,
-                "note": "Chips a column apart on one row; those that do not fit are left out, all of them said in the status line."
+                "note": "Chips a column apart on one row. Those that do not fit are left out, and the status line shows all of them."
             },
             "cardFoot": {
                 "rows": 1,
                 "gap": 2,
-                "note": "clock and the due date (critical-ink once passed, warning-ink on the day), a glyph for the comment count (glyphs.json holds none yet; sokkel-tui draws its own), check and done/total (good-ink once all are done), two columns apart; the assignee's name at the row's end."
+                "note": "First clock and the due date (critical-ink when it is past, warning-ink on the day). Then a glyph for the comment count (glyphs.json has none yet; sokkel-tui draws its own), and check with done/total (good-ink when all are done). These are two columns apart. The assignee's name is at the row's end."
             },
-            "menu": {"width": "3 columns: the ellipsis with 1 at each side, the focus ring beside it."},
+            "menu": {"width": "3 columns: the ellipsis with 1 at each side, and the focus ring beside it."},
             "empty": {
                 "padY": {"regular": 1, "compact": 0},
-                "note": "The words in a dashed box (dashed-across, dashed-down) in its paint's edge and ink, at the middle row."
+                "note": "The words are at the middle row of a dashed box (dashed-across, dashed-down), in its paint's edge and ink."
             },
             "columnFoot": {
                 "rows": 1,
-                "note": "The column's last row, under the zone that scrolls: the app's foot, such as parts/button's ghost sm button with plus and its words at the cards' start, one stop after the column's cards and their menus. A board with lanes has no foot, as the web's lanes have none."
+                "note": "The column's last row, under the zone that scrolls: the app's foot. It is, for example, parts/button's ghost sm button with plus, with its words at the cards' start. It is one tab stop after the column's cards and their menus. A board with lanes has no foot, as on the web."
             },
             "dropLine": {
                 "rows": 1,
-                "note": "A row of rule-heavy in its paint where the carried card would land, the card drawn faded where it was (dragFade)."
+                "note": "A row of rule-heavy in its paint where the carried card would land. The card is faded where it was (dragFade)."
             },
             "heads": {
                 "rows": 2,
-                "note": "With lanes: the heads row on its ground, then a row of rule in its paint under the columns; both stay in view."
+                "note": "With lanes: the heads row on its ground, then a row of rule in its paint under the columns. Both stay in view."
             },
             "laneHead": {
                 "rows": 1,
-                "note": "The fold button (chevron-down open, chevron-right folded) with the focus ring beside it, a column, the title in the head role (bold), its count in muted-foreground. A lane's 4 px is no row; its cells are as tall as its tallest."
+                "note": "The fold button (chevron-down open, chevron-right folded) with the focus ring beside it, a column, the title in the head role (bold), and its count in muted-foreground. A lane's 4 px is no row. Its cells are as tall as its tallest cell."
             }
         },
         "glyphs": [
@@ -281,12 +281,12 @@
             "focus-ring-end",
             "plus"
         ],
-        "note": "Carrying from the keyboard: Space on a card picks it up (its control and its grip are one stop in a cell), the arrows carry it (Up and Down in its zone, Left and Right to the next column that takes it, past a locked one or one canDrop refuses; with lanes, Up past its zone's first place to the same column in the open lane above, at its end, and Down past its last to the lane below, at its start, a folded lane passed over, as the web's arrows go to the nearest place that way), Space or Enter lets it go, Escape puts it back. A column is carried by its grip the same way. Not carried, the arrows move focus between the cards: one stop per card is many Tab presses. By the pointer (index.json's pointer rule): a card pressed and let go on its cell opens its item, the web's click; dragged off its cell it is picked up, and the drop line follows the pointer: the column under it (one that does not take the card keeps the line where it was), the lane under it, and the place by the cards' middle rows (a row cannot split a card's height as the web's middle does). The carried card stays faded where it was (dragFade) and the status line says the move. At the board's start or end column the target steps to the column out of view and the board scrolls to it, the web's edge scrolling. Let go, it moves, or where it started it is put back; Escape puts it back. A column's grip dragged carries the column, never across a locked one. From sokkel-tui's proposal, sections c40 and c87."
+        "note": "From the keyboard, Space on a card picks it up (in a cell, its control and its grip are one tab stop). Up and Down carry it in its zone, and Left and Right to the next column that takes it, past one that is locked or that canDrop refuses. With lanes, Up past its zone's first place goes to the end of the same column in the open lane above. Down past its zone's last place goes to its start in the lane below. A folded lane is skipped. The web's arrows go to the nearest place in that direction in the same way. Space or Enter drops the card, and Escape puts it back. A column's grip carries the column the same way. When no card is carried, the arrows move focus between the cards, because one tab stop for each card is many Tab presses. With the pointer (index.json's pointer rule), a press and a release on a card's cell opens its item, as the web's click does. A drag off the cell picks the card up, and the drop line follows the pointer: the column, the lane and the place under it. The line does not move for a column that does not take the card. The cards' middle rows decide the place, because a row cannot split a card's height as the web's middle does. The carried card stays faded where it was (dragFade), and the status line shows the move. At the board's start or end column, the target steps to the column out of view and the board scrolls to it, as the web scrolls at an edge. A release moves the card, or puts it back if it is where it started. Escape puts it back. A drag on a column's grip carries the column, never across a locked one. From sokkel-tui's proposal, sections c40 and c87."
     },
     "states": {
         "rest": {"means": "Shown.", "reached": "drawn"},
         "hover": {
-            "means": "The pointer on a card: its edge strengthens, and from md up its grip and menu show.",
+            "means": "The pointer is over a card: its edge becomes stronger, and from md up its grip and menu show.",
             "reached": "hover",
             "on": "any"
         },
@@ -296,17 +296,17 @@
             "on": "keyboard"
         },
         "selected": {
-            "means": "The card whose item is open: its edge in primary with a 1px ring of primary.",
+            "means": "The card whose item is open: its edge is in primary, with a 1px ring of primary.",
             "reached": "selected"
         },
-        "over": {"means": "A column's count past its limit: the count in the warning tone.", "reached": "limit"},
+        "over": {"means": "A column's count is past its limit: the count is in the warning tone.", "reached": "limit"},
         "dragging": {
-            "means": "A card or a column carried: it fades where it was, a copy follows the pointer, the zone under it washes, and a line shows where it would land.",
+            "means": "A card or a column is carried. It fades where it was, a copy follows the pointer, the zone under it has a wash, and a line shows where it would land.",
             "reached": "drag",
             "on": "any"
         },
         "collapsed": {
-            "means": "A lane folded: its header alone, the chevron pointing to the end.",
+            "means": "A lane is folded: only its header shows, and the chevron points to the end.",
             "reached": "collapsed"
         }
     },
@@ -357,17 +357,17 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches each card's control, then its grip and its menu, in the cards' order; with lanes, each lane's fold button before its cells."
+            "does": "Reaches each card's control, then its grip and its menu, in the cards' order. With lanes, each lane's fold button comes before its cells."
         },
         {"keys": ["Enter", "Space"], "does": "Opens the card's item (onSelect).", "when": "a card's control has focus"},
         {
             "keys": ["Space", "Enter"],
-            "does": "Picks the card up; the arrows then carry it, and Space or Enter again lets it go there (onMove).",
+            "does": "Picks the card up. The arrows then carry it, and a second Space or Enter drops it there (onMove).",
             "when": "a card's grip has focus"
         },
         {
             "keys": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
-            "does": "Carries the picked-up card between the cards and the columns, the line showing where it would land; past the last card to its zone's end. A renderer may step the card by the places themselves rather than move a copy and find the place under it: Up and Down along the zone's places and past its ends to the zone above or below, Left and Right to the nearest zone that way, a locked zone passed by (sokkel-egui's proposal f70).",
+            "does": "Carries the picked-up card between the cards and the columns, and past the last card to its zone's end. The line shows where it would land. A renderer may step the card by the places themselves, and not move a copy to find the place under it. Then Up and Down go along the zone's places, and past its ends to the zone above or below. Left and Right go to the nearest zone in that direction, past a locked zone (sokkel-egui's proposal f70).",
             "when": "a card is picked up"
         },
         {
@@ -377,7 +377,7 @@
         },
         {
             "keys": ["Space", "Enter"],
-            "does": "Picks the column up; the arrows carry it beside the next column, and Space or Enter again lets it go there (onColumnMove).",
+            "does": "Picks the column up. The arrows carry it beside the next column, and a second Space or Enter drops it there (onColumnMove).",
             "when": "a column's grip has focus, on a board with onColumnMove"
         },
         {"keys": ["Enter", "Space"], "does": "Folds or unfolds the lane.", "when": "a lane's fold button has focus"}
@@ -442,11 +442,11 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "dnd-kit through the library's DragDrop: a mouse drags once it has moved a few pixels, a finger once it has held still a moment (so a swipe still scrolls), and the keyboard sensor picks up from a grip. dnd-kit's live region says each pickup, move and drop.",
-            "Board is the scrolling ground (overflow auto) and the drag's context, setting --board-column, and lays its children out: the columns in a row (flex, gap-3, stretched to its height), or with lanes the BoardHeads and BoardLanes in a column (gap-1). A column is BoardColumn, a lane BoardLane, a zone BoardDrop, a card BoardCard or any content in a BoardItem.",
-            "A card's control is a button covering the card (aria-pressed for selected), its words in a visually hidden span; the head's grip and menu stand over it. Anything marked data-no-drag keeps its own press.",
-            "The title's whole text is its title attribute once it is cut short (useClamped).",
-            "The due date is DueText; the assignee PersonAvatar at xs."
+            "dnd-kit through the library's DragDrop. A mouse drags after it moves a few pixels. A finger drags after it holds still for a moment, so a swipe still scrolls. The keyboard sensor picks up from a grip. dnd-kit's live region announces each pickup, move and drop.",
+            "Board is the scroller (overflow auto) and the drag's context. It sets --board-column and lays out its children: the columns in a row (flex, gap-3, stretched to its height), or with lanes the BoardHeads and BoardLanes in a column (gap-1). A column is BoardColumn, a lane BoardLane, a zone BoardDrop, and a card BoardCard or any content in a BoardItem.",
+            "A card's control is a button that covers the card (aria-pressed for selected), with its words in a visually hidden span. The head's grip and menu are over it. Anything marked data-no-drag keeps its own press.",
+            "The title's whole text is its title attribute when the title is cut (useClamped).",
+            "The due date is DueText, and the assignee is PersonAvatar at xs."
         ],
         "sokkel-egui": [
             "Board::show answers a BoardResponse (moved, column_moved); BoardMove carries from and before. A card answers a CardResponse (opened), a lane a LaneResponse (collapsed).",
@@ -455,7 +455,7 @@
             "A card carried from the keyboard steps by places, not by a copy and the pointer's geometry: Up and Down along the zone's places, past its first or last to the open zone above or below, Left and Right to the nearest zone that way at the place level with the line; a locked zone is passed by, and a place can_drop refuses shows no line. The card fades in its place while the line shows where it lands (proposal f70)."
         ],
         "sokkel-gpui": [
-            "gpui does not tell a finger from a pointer, so a finger drags at once, with no hold before it."
+            "gpui does not separate a finger from a pointer, so a finger drags at once, with no hold before it."
         ]
     }
 }

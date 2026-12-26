@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "ce4d82d",
-            "note": "SubNav (crates/core/src/sub_nav.rs) as sokkel-tui's proposal c126 reads it in cells, the spec having no cells note: 29 columns by default (192 to 400 px, 23 to 48), on the column's sidebar ground in sidebar-foreground, its last column the edge (scroll-track in border-strong, scroll-thumb in primary while hovered, focused or dragged); a column of padding each side, padY and the gap a blank row at regular and none at compact; the top row's title as a group label, a search's room and the actions' columns for the app, the content under it (SubNavLayout); the edge's keys (two columns a step, Home, End, Enter the default) and a double click putting the default back; a drag; with folds (onOpenChange) a drag under foldBelow (11 columns) fading the column in faded.folding (SubNav::finish over the app's content) and folding on release at the width before the drag, Left at the narrowest folding it unless it is a held key's repeat (two Lefts within 400 ms), the closed edge a one-column stop that Enter, Space or Right opens; words.folded and words.unfolded said once in the status line (SubNavEvent::said), words.resize or words.show the edge's tip; not drawn below from (SubNav::window). In sixteen colors the folding fade does not show, the faded ink falling to the same index."
+            "note": "SubNav (crates/core/src/sub_nav.rs), as sokkel-tui's proposal c126 reads it in cells, because the spec has no cells note. It is 29 columns by default (192 to 400 px, 23 to 48), on the column's sidebar ground in sidebar-foreground. Its last column is the edge: scroll-track in border-strong, and scroll-thumb in primary while the pointer is over it, it has the focus or it is dragged. There is a column of padding on each side. padY and the gap are a blank row at regular and none at compact. The top row has the title as a group label, the room of a search, and the columns of the actions for the app. The content is under it (SubNavLayout). The edge has its keys (two columns a step, Home, End, Enter for the default) and a drag, and a double click puts the default back. With folds (onOpenChange), a drag under foldBelow (11 columns) fades the column in faded.folding (SubNav::finish over the app's content). A release then folds it, at the width before the drag. Left at the narrowest also folds it, unless it is the repeat of a held key (two Lefts within 400 ms). The closed edge is a stop of one column that Enter, Space or Right opens. The status line shows words.folded and words.unfolded once (SubNavEvent::said), and words.resize or words.show is the tip of the edge. The column is not drawn below from (SubNav::window). In sixteen colors the fade of the fold does not show, because the faded ink falls to the same index."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The second column beside the rail: what the app's section holds, such as a tree of folders, a section's pages or a month to pick a day from. It stands on the rail's ground with a strong rule at its end, holds a title (a group label) or a search at its top with actions beside them, and scrolls its content under them. Its end edge resizes it; where the app holds whether it is open, a drag well past its narrowest, or a further step from the keyboard, folds it away, and the app's toggle brings it back at its last width.",
+    "summary": "The second column beside the rail. It shows what the app's section has, such as a tree of folders, a section's pages or a month to pick a day from. It is on the rail's ground, with a strong rule at its end. At its top is a title (a group label) or a search, with actions beside them. Its content scrolls under them. Its end edge resizes it. Where the app keeps whether the column is open, a drag well past its narrowest folds it away, and so does one more step from the keyboard. The app's toggle brings it back at its last width.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/SubNav.tsx",
@@ -34,21 +34,24 @@
         ]
     },
     "anatomy": {
-        "column": "The column down its container's height: sidebar ground, a 1px border-strong rule at its end, 8 in across and 12 down, its top row and its content 12 apart, the content scrolling under the top row. It is named by its title, or by label where it has none. Below its from breakpoint it is not drawn, and the page reaches the same places another way.",
-        "top": "The row at the column's top, drawn when it has a title, a search or actions: the title or the search taking the room, the actions at its end; 4 in across, its items 4 apart.",
-        "title": "The column's heading, a parts/group-label (an h2), 4 in inside the top row, taking the room the search does not.",
+        "column": "The column down its container's height, on sidebar ground with a 1px border-strong rule at its end. It is 8 in across and 12 down. Its top row and content are 12 apart, and the content scrolls under the top row. It is named by its title, or by label where it has none. Below its from breakpoint it is not drawn, and the page reaches the same places in another way.",
+        "top": "The row at the column's top, drawn with a title, a search or actions. The title or the search takes the room, and the actions are at its end. It is 4 in across, with its items 4 apart.",
+        "title": "The column's heading, a parts/group-label (an h2), 4 in inside the top row. It takes the room that the search does not.",
         "actions": "Controls at the top row's end, such as a button that adds a page, 2 apart.",
-        "content": "What the section holds, scrolled under the top row: a tree, a list of pages, a month.",
-        "edge": "The resize edge along the column's end (ResizeHandle): an 8 wide hit area straddling the rule, a 2 wide primary line while hovered, focused or dragged. A drag sets the width between minSize and maxSize; with onOpenChange, a drag well past the narrowest previews the fold (folding) and folds the column on release.",
-        "closedEdge": "While the column is folded (open false), its edge stays a keyboard stop at the column's place, named words.show, whose Enter, Space or the arrow that widens open the column again; the pointer passes through it, so a rail's edge beside it is still dragged, and the app's toggle is the pointer's way back.",
-        "announcement": "A polite live region, unseen, that says words.folded when the edge folds the column (a drag or a key) and words.unfolded when the closed edge opens it; a change the app makes, as from its toggle, is said by the toggle."
+        "content": "What the section has, scrolled under the top row: a tree, a list of pages, a month.",
+        "edge": "The resize edge along the column's end (ResizeHandle). It is an 8 wide hit area over the rule, with a 2 wide primary line while the pointer is over it, it has the focus or it is dragged. A drag sets the width between minSize and maxSize. With onOpenChange, a drag well past the narrowest previews the fold (folding), and a release folds the column.",
+        "closedEdge": "While the column is folded (open false), its edge is still a keyboard stop at the column's place, named words.show. Enter, Space or the arrow that widens opens the column again. The pointer passes through it, so a rail's edge beside it can still be dragged. The pointer's way back is the app's toggle.",
+        "announcement": "A polite live region that is not seen. It gives words.folded when the edge folds the column (a drag or a key), and words.unfolded when the closed edge opens it. When the app makes the change, as from its toggle, the toggle announces it."
     },
     "standsOn": {"default": "sidebar"},
     "options": {
-        "title": {"type": "text", "does": "A group label over the content, such as Folders; the column's name too."},
+        "title": {
+            "type": "text",
+            "does": "A group label over the content, such as Folders. It is also the column's name."
+        },
         "search": {
             "type": "node",
-            "does": "A search field at the top, in the title's place or beside it, before actions."
+            "does": "A search field at the top, in place of the title or beside it, before actions."
         },
         "actions": {"type": "node", "does": "Controls at the end of the top row, such as a button that adds a page."},
         "children": {"type": "node", "does": "The content: a tree, a section's pages, a month."},
@@ -56,49 +59,49 @@
         "from": {
             "values": ["always", "md", "lg", "xl"],
             "default": "lg",
-            "does": "The breakpoint the column is drawn from; below it, it is not drawn."
+            "does": "The breakpoint from which the column is drawn. Below it, the column is not drawn."
         },
         "size": {
             "type": "length",
             "default": 240,
-            "does": "The width; held by the column from defaultSize unless the app holds it with onSizeChange. minSize 192 and maxSize 400 bound a drag and the keys. A fold keeps the width, which the column opens at again.",
+            "does": "The width. The column keeps it from defaultSize unless the app keeps it with onSizeChange. minSize 192 and maxSize 400 limit a drag and the keys. A fold keeps the width, and the column opens at it again.",
             "sokkel-ui": "size, onSizeChange, defaultSize, minSize, maxSize"
         },
         "resizable": {
             "type": "boolean",
             "default": true,
-            "does": "Whether the end edge drags and steps to resize the column, and folds it where the app hears onOpenChange."
+            "does": "Whether a drag or the keys on the end edge resize the column, and fold it where the app gives onOpenChange."
         },
         "open": {
             "type": "boolean",
             "default": true,
-            "does": "Whether the column is shown or folded away; held by the app with onOpenChange, so its toggle (a ribbon's press, a button in the top bar) brings the column back, or from defaultOpen by the column. Folded, the column eases to no width as far as motion allows, its content kept as it was (a tree's open levels, its scroll) but taking no focus, and opens at its last width.",
+            "does": "Whether the column is shown or folded away. The app keeps it with onOpenChange, so its toggle (a press in a ribbon, a button in the top bar) brings the column back. Else the column keeps it, from defaultOpen. When folded, the column eases to no width as far as motion allows. Its content stays as it was (a tree's open levels, its scroll) but takes no focus. The column opens at its last width.",
             "sokkel-ui": "open, defaultOpen, onOpenChange"
         },
         "onOpenChange": {
             "type": "callback",
-            "does": "Hears the edge fold the column (a drag past foldBelow, or ArrowLeft at the narrowest) and the closed edge open it. Given, the edge folds; without it the column has no fold of its own, as a rail without onCollapsedChange has no collapse control, since nothing of the column's would bring it back for a pointer."
+            "does": "Called when the edge folds the column (a drag past foldBelow, or ArrowLeft at the narrowest) and when the closed edge opens it. The edge folds the column only where the app gives it. Without it, a folded column would have no way back for a pointer. This is also the rule of a rail without onCollapsedChange, which has no collapse control."
         }
     },
     "states": {
-        "rest": {"means": "The column shown at its width, its edge unseen."},
-        "hover": {"means": "The pointer over the edge: its line shows.", "reached": "pointer over"},
+        "rest": {"means": "The column is shown at its width, and its edge is not seen."},
+        "hover": {"means": "The pointer is over the edge, and its line shows.", "reached": "pointer over"},
         "focus": {
-            "means": "Keyboard focus on the edge, or on the closed edge: its line shows.",
+            "means": "Keyboard focus is on the edge, or on the closed edge, and its line shows.",
             "reached": "Tab",
             "on": "keyboard"
         },
         "dragging": {
-            "means": "The edge is being dragged: its line shows, and the width follows the pointer between minSize and maxSize.",
+            "means": "The edge is dragged. Its line shows, and the width follows the pointer between minSize and maxSize.",
             "reached": "pointer down on the edge"
         },
         "folding": {
-            "means": "A drag that has gone well past the narrowest, the width under the pointer below foldBelow, with onOpenChange: the column stays at minSize and fades, saying a release folds it; back above foldBelow it is whole again.",
+            "means": "With onOpenChange, a drag is well past the narrowest, and the width under the pointer is below foldBelow. The column stays at minSize and fades, to show that a release folds it. When the width is above foldBelow again, the fade ends.",
             "reached": "a drag of the edge below foldBelow",
             "effect": {"piece": "column", "opacity": 0.4}
         },
         "closed": {
-            "means": "The column folded away: no width, its content kept and inert, its closed edge a keyboard stop. It opens again at the width it had before the drag or the key that folded it.",
+            "means": "The column is folded away. It has no width, its content is kept and inert, and its closed edge is a keyboard stop. It opens again at the width it had before the drag or the key that folded it.",
             "reached": "a release while folding, ArrowLeft at the narrowest, or open false",
             "sokkel-ui": "inert on the column, its width 0"
         }
@@ -109,7 +112,7 @@
                 "ground": "sidebar",
                 "ink": "sidebar-foreground",
                 "edge": "border-strong",
-                "note": "The edge is at the end only, 1px."
+                "note": "The rule is at the end only, 1px."
             }
         },
         "edge": {
@@ -124,45 +127,48 @@
             "padX": 8,
             "padY": 12,
             "gap": 12,
-            "note": "Between the top row and the content, and between the content's own blocks."
+            "note": "Between the top row and the content, and between the blocks of the content."
         },
         "top": {"padX": 4, "gap": 4},
-        "title": {"padX": 4, "note": "Inside the top row's own 4; its text is parts/group-label's."},
+        "title": {"padX": 4, "note": "Inside the 4 of the top row. Its text is that of parts/group-label."},
         "actions": {"gap": 2},
-        "edge": {"width": 8, "note": "The hit area, straddling the column's end edge; the line drawn in it is 2 wide."}
+        "edge": {"width": 8, "note": "The hit area, over the column's end edge. The line drawn in it is 2 wide."}
     },
     "layout": {
-        "width": {"value": 240, "note": "By default (defaultSize); a double click on the edge or Enter puts it back."},
+        "width": {
+            "value": 240,
+            "note": "The default (defaultSize). A double click on the edge, or Enter, puts it back."
+        },
         "minWidth": 192,
         "maxWidth": 400,
         "step": {"value": 16, "note": "How far an arrow moves the edge."},
         "foldBelow": {
             "value": 96,
-            "note": "Half of minWidth (minSize / 2 for a column with its own minSize): a drag whose width under the pointer falls below it previews the fold, and a release there folds the column. Half the narrowest is VS Code's rule for snapping a view closed in its split views, the distance an editor's reader already has in hand; 96 past the narrowest stop is far beyond a slip at the minimum and reached in one stroke, and at that point more than half the narrowest column would be gone."
+            "note": "Half of minWidth (minSize / 2 for a column with its own minSize). When the width under the pointer falls below it, a drag previews the fold, and a release there folds the column. Half the narrowest is VS Code's rule for snapping a view closed in its split views. Thus a reader who uses an editor already knows this distance. The 96 past the narrowest stop is far more than a slip at the minimum, but one stroke reaches it. At that point, more than half the narrowest column would be gone."
         },
         "widthEase": {
             "value": "motion-base",
-            "note": "How long the width eases as the column folds or opens, as far as motion allows; with reduced motion it folds and opens at once. The fade while folding eases the same."
+            "note": "How long the width eases when the column folds or opens, as far as motion allows. With reduced motion, it folds and opens at once. The fade while folding eases in the same way."
         }
     },
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches the column's own controls (the search, the actions, the content), then the edge; while folded, the closed edge alone."
+            "does": "Reaches the column's own controls (the search, the actions, the content), then the edge. While the column is folded, it reaches only the closed edge."
         },
         {
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End", "Enter"],
-            "does": "16 narrower or wider a press, the narrowest or the widest, and Enter (or a double click) puts back defaultSize.",
+            "does": "The arrows move the edge 16 a press, narrower or wider. Home and End go to the narrowest and the widest. Enter (or a double click) puts back defaultSize.",
             "when": "the edge has focus"
         },
         {
             "keys": ["ArrowLeft"],
-            "does": "Folds the column, a step past the narrowest: focus stays on the edge, now the closed edge, and words.folded is said. A held key's repeats stop at the narrowest; a new press folds.",
+            "does": "Folds the column, one step past the narrowest. The focus stays on the edge, which is now the closed edge, and a screen reader reads words.folded. The repeats of a held key stop at the narrowest, but a new press folds the column.",
             "when": "the edge has focus at the narrowest, with onOpenChange"
         },
         {
             "keys": ["Enter", "Space", "ArrowRight"],
-            "does": "Opens the column at its last width, focus staying on the edge, and words.unfolded is said.",
+            "does": "Opens the column at its last width. The focus stays on the edge, and a screen reader reads words.unfolded.",
             "when": "the closed edge has focus"
         }
     ],
@@ -185,10 +191,10 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The column is an aside in a box whose width eases (transition-[width], motion-base, zeroed by the library's reduced motion); the aside keeps its width inside it, so the content does not reflow as it folds. Folded, the box has no width and is inert.",
-            "The drag follows the pointer on the document (use-drag-size), writing the width each move and the size each frame; while folding it sets data-folding on the box, which fades the aside, and a release there puts back the width it started from and calls onOpenChange(false).",
-            "The edge is a separator with aria-valuenow, aria-valuemin and aria-valuemax while the column is open; folded it is the closed edge, with no value, pointer-events none, and Enter, Space and ArrowRight open the column (ResizeHandle's onExpand).",
-            "Below from the column and its edge are display none (hidden md:flex and the like), so a column shown from lg takes no room on a phone."
+            "The column is an aside in a box whose width eases (transition-[width], motion-base, set to zero by the library's reduced motion). The aside keeps its width inside the box, so the content does not reflow while it folds. When folded, the box has no width and is inert.",
+            "The drag follows the pointer on the document (use-drag-size), and writes the width at each move and the size at each frame. While folding, it sets data-folding on the box, which fades the aside. A release there puts back the width that the drag started from and calls onOpenChange(false).",
+            "The edge is a separator with aria-valuenow, aria-valuemin and aria-valuemax while the column is open. When folded, it is the closed edge, with no value and pointer-events none. Enter, Space and ArrowRight then open the column (ResizeHandle's onExpand).",
+            "Below from, the column and its edge are display none (hidden md:flex and similar). Thus a column that shows from lg takes no room on a phone."
         ],
         "sokkel-egui": [
             "SubNav::new(id, &mut width) with title, label, actions, from, open and range; show(ui, search, body) or show_content(ui, body): the app holds the width and, with open, whether it is shown."

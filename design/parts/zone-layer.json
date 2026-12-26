@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "bf73cac",
-            "note": "As proposal c17 reads it and its cells note says: the edge stepped through cells, light at rest and heavy under the pointer or selected, dashed two cells of three, hatched in any tone, a plain zone's fill in 24-bit and 256 colors, its label kept whole under later layers' lines, the selected one's placed first and ringed. As the cells note reads them (c115, with the pin at dc8852e): a toned zone's wash its tone's variant in its flat form (zone-layer.<tone>.<state>.container, MapTone with the primary tone) at rest, under the pointer and selected; a zone in a color the app gives (ZoneLayer::colors) its lines in it and no wash; group selecting every zone and link naming the same thing, a press selecting the group; opacity whole above 0 and nothing at 0 (ZoneLayer::opacity); the glow and the halo not drawn (principle 21); no fill in sixteen colors."
+            "note": "It follows proposal c17 and its cells note. The edge is stepped through cells, light at rest and heavy under the pointer or selected, dashed two cells of three. A zone is hatched in any tone. A plain zone's fill shows in 24-bit and 256 colors. Its label stays whole under later layers' lines, and the selected zone's label is placed first, with a ring. The rest follows the cells note (c115, with the pin at dc8852e). A toned zone's wash is its tone's variant in its flat form (zone-layer.<tone>.<state>.container, MapTone with the primary tone) at rest, under the pointer and selected. A zone in a color that the app gives (ZoneLayer::colors) has its lines in that color and no wash. group selects every zone and link that names the same thing, and a press selects the group. The layer is whole at an opacity above 0, and is not drawn at 0 (ZoneLayer::opacity). The glow and the halo are not drawn (principle 21). There is no fill in sixteen colors."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Areas on a map, each in its tone: its inside a light wash of the tone, diagonal lines in it or nothing, inside a solid or a dashed edge, and its label written at its middle. The zone under the pointer deepens; the selected zone is edged in the selection color. With glow, a soft blurred line in each zone's tone stands just outside its edge.",
+    "summary": "Areas on a map, each in its tone. The inside of a zone is a light wash of the tone, diagonal lines in it, or nothing. Its edge is solid or dashed, and its label is at its middle. The zone under the pointer becomes deeper. The selected zone is edged in the selection color. With glow, a soft blurred line in each zone's tone is just outside its edge.",
     "sources": {
         "sokkel-ui": [
             "packages/maps/src/ZoneLayer.tsx",
@@ -30,10 +30,10 @@
         ]
     },
     "anatomy": {
-        "fill": "solid: the tone at 0.18 of full, 0.24 under the pointer, 0.3 selected. hatched: diagonal lines in the tone, 1 wide every 6, rising to the right, on nothing, at 0.7 of full, 0.95 under the pointer, full selected. none: nothing, though the inside still answers the pointer.",
-        "edge": "Round the zone and its holes, 1.5 wide in the tone, 2 under the pointer, 2.5 selected in map-selection over a 5 wide halo in card; dashed 3 on 2 when the edge is dashed.",
-        "label": "The zone's label at the middle of its area (of its largest part's), centered on it: text.2xs at 450 on card at 80 percent, padded 4 across, rounded by radius-mini. A label that would cover another zone's is left out; the selected zone's never is, and is placed first, on card, ringed 1 in map-selection.",
-        "glow": "With glow, under the edge: a soft blurred line round the zone just outside it, in the tone. Not animated. A renderer with no blur may draw it as lines stacked from wide to narrow along the same place, each faint, so it is strongest along its middle (open questions, decision 14)."
+        "fill": "solid: the tone at 0.18 of full, 0.24 under the pointer, 0.3 selected. hatched: diagonal lines in the tone, 1 wide every 6, which rise to the right, on nothing. They are at 0.7 of full, 0.95 under the pointer, full selected. none: nothing, though the inside still answers the pointer.",
+        "edge": "Round the zone and its holes, 1.5 wide in the tone, 2 under the pointer. When selected, it is 2.5 in map-selection over a 5 wide halo in card. It is dashed 3 on 2 when the edge is dashed.",
+        "label": "The zone's label at the middle of its area (of its largest part's), centered on it: text.2xs at 450 on card at 80 percent, padded 4 across, rounded by radius-mini. A label that would cover another zone's label is not drawn. The selected zone's label is always drawn. It is placed first, on card, with a ring 1 wide in map-selection.",
+        "glow": "With glow, under the edge: a soft blurred line round the zone just outside it, in the tone. Not animated. A renderer that cannot blur may draw it as lines from wide to narrow, one over the other along the same place. Each line is faint, so the glow is strongest along its middle (open questions, decision 14)."
     },
     "standsOn": {"default": "card"},
     "variants": {
@@ -41,7 +41,7 @@
             "rest": {
                 "ground": "track-friend/18",
                 "edge": "track-friend",
-                "note": "A zone in this tone: its solid fill (ground) and its edge; a plain zone's are pieces.fill and pieces.edge. Resolved so a renderer that cannot blend has each tone's wash in its flat form (sokkel-tui's proposal c115, as C28 settled picture-zones' tones)."
+                "note": "A zone in this tone: its solid fill (ground) and its edge. Those of a plain zone are pieces.fill and pieces.edge. The tone is resolved so that a renderer that cannot blend has the wash of each tone in its flat form (sokkel-tui's proposal c115, as C28 settled picture-zones' tones)."
             },
             "hover": {"ground": "track-friend/24"},
             "selected": {"ground": "track-friend/30", "edge": "map-selection"}
@@ -75,19 +75,19 @@
     "options": {
         "zones": {
             "type": "rows",
-            "does": "Each zone { id, area, tone?, fill?, edge?, label?, group? }: the area an outline of positions (longitude, latitude) or a polygon or multipolygon, holes included. Plain unless given. The tone is friend, hostile, neutral, unknown or pending, drawn in that track affiliation's token (track-friend and the rest); primary, for what belongs to the app itself such as the area it serves, drawn in primary; or plain, drawn in muted-foreground. group names the thing the zone is a part of: features of any layer naming the same thing are selected as one, a press on any of them selecting the thing, and all take the selection's look."
+            "does": "Each zone { id, area, tone?, fill?, edge?, label?, group? }. The area is an outline of positions (longitude, latitude) or a polygon or multipolygon, holes included. The tone is plain unless given. The tones friend, hostile, neutral, unknown and pending are drawn in that track affiliation's token (track-friend and the rest). The tone primary is drawn in primary, and is for what belongs to the app itself, such as the area that it serves. The tone plain is drawn in muted-foreground. group names the thing that the zone is a part of. Features of any layer that name the same thing are selected as one: a press on any of them selects the thing, and all take the selection's look."
         },
         "fill": {
             "type": "text",
             "values": ["solid", "hatched", "none"],
             "default": "solid",
-            "does": "How each zone's inside is drawn unless the zone says."
+            "does": "How each zone's inside is drawn, unless the zone gives its own."
         },
         "edge": {
             "type": "text",
             "values": ["solid", "dashed"],
             "default": "solid",
-            "does": "How each zone's edge is drawn unless the zone says."
+            "does": "How each zone's edge is drawn, unless the zone gives its own."
         },
         "labels": {"type": "boolean", "default": true, "does": "Writes each zone's label at its middle."},
         "colors": {"type": "rows", "does": "Colors for the tones in place of their tokens."},
@@ -96,7 +96,7 @@
         "interactive": {
             "type": "boolean",
             "default": true,
-            "does": "Zones answer the pointer and presses; a press selects one as the map's selection."
+            "does": "Zones answer the pointer and presses. A press selects a zone as the map's selection."
         },
         "glow": {"type": "boolean", "default": false, "does": "A soft glow in each zone's tone just outside its edge."}
     },
@@ -104,36 +104,39 @@
         "label": {
             "padX": 4,
             "radius": "radius-mini",
-            "note": "Centered on the zone's middle; text.2xs at 450, as its paint says."
+            "note": "Centered on the zone's middle. text.2xs at 450, as its paint gives."
         }
     },
     "layout": {
-        "edgeWidth": {"value": 1.5, "note": "The edge at rest; 2 under the pointer, 2.5 selected."},
-        "hatchSpacing": {"value": 6, "note": "How far apart the hatch's lines are, along the edge of its tile."},
+        "edgeWidth": {"value": 1.5, "note": "The edge at rest. It is 2 under the pointer and 2.5 selected."},
+        "hatchSpacing": {"value": 6, "note": "The distance between the hatch's lines, along the edge of its tile."},
         "haloWidth": {"value": 5, "note": "The selected zone's halo in card, under its edge."}
     },
     "states": {
         "rest": {"means": "A zone drawn."},
         "hover": {
-            "means": "The pointer is over the zone: its inside deepens and its edge thickens.",
+            "means": "The pointer is over the zone: its inside becomes deeper and its edge thicker.",
             "reached": "pointer over"
         },
         "selected": {
-            "means": "The map's selected zone, or a zone of the selected thing: edged in the selection color over a halo, its label marked.",
-            "reached": "a press on it, or the map's selected, or a press on any part of the thing its group names"
+            "means": "The map's selected zone, or a zone of the selected thing. It is edged in the selection color over a halo, and its label is marked.",
+            "reached": "a press on it, or the map's selected, or a press on any part of the thing that its group names"
         }
     },
     "pieces": {
         "fill": {
             "rest": {
                 "ground": "muted-foreground/18",
-                "note": "A plain zone's; a toned zone's is its tone's variant. Hatched and none as the anatomy says."
+                "note": "That of a plain zone. That of a toned zone is its tone's variant. Hatched and none are as the anatomy gives them."
             },
             "hover": {"ground": "muted-foreground/24"},
             "selected": {"ground": "muted-foreground/30"}
         },
         "edge": {
-            "rest": {"edge": "muted-foreground", "note": "A plain zone's; a toned zone's is its tone's variant."},
+            "rest": {
+                "edge": "muted-foreground",
+                "note": "That of a plain zone. That of a toned zone is its tone's variant."
+            },
             "selected": {"edge": "map-selection"}
         },
         "label": {
@@ -153,10 +156,10 @@
     "appText": {"label": "Each zone's label."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "Drawn on maplibre: the zones as one GeoJSON source with style layers for each fill, the halo and each edge; the hatch is a pattern image made in code for each tone, in its resolved color.",
-            "Labels are written in the map's overlay at each zone's middle, projected again after every move, and only those in view.",
-            "zoneLegendEntry keys a zone's tone and fill in a MapLegend.",
-            "The glow is one more line layer on the zones' source, under the halo and the edges, with a line-offset of half its width signed by the outline's winding; without glow it is drawn at no opacity, which maplibre skips."
+            "Drawn on maplibre. The zones are one GeoJSON source with style layers for each fill, the halo and each edge. The hatch is a pattern image that code makes for each tone, in its resolved color.",
+            "The labels are written in the map's overlay at the middle of each zone, and only those in view. They are projected again after every move.",
+            "zoneLegendEntry gives a zone's tone and fill as an entry of a MapLegend.",
+            "The glow is one more line layer on the zones' source, under the halo and the edges. Its line-offset is half its width, with a sign from the outline's winding. Without glow it is drawn at no opacity, which maplibre skips."
         ],
         "sokkel-egui": [
             "egui's painter has no blur: the glow is nine lines from 18 to 2 wide along the edge moved 5 outward, each the tone at 0.55 of 12 percent, in place of maplibre's 10 wide line blurred over 8; it is strongest along its middle, its steps faintly visible."
@@ -164,6 +167,6 @@
     },
     "drift": [],
     "cells": {
-        "note": "As sokkel-tui's proposal c17 reads a zone and c115 its washes. The edge is stepped through cells, light at rest and the heavy box under the pointer and selected, whatever its width (1.5, 2 or 2.5); dashed two cells of three. A solid fill is the zone's wash in its flat form over card, in 24-bit and 256 colors: a plain zone's zone-layer.base.<state>.fill, a toned zone's zone-layer.<tone>.<state>.container (friend, hostile, neutral, unknown, pending and primary), at rest, under the pointer and selected; a zone in a color the app gives in colors has no resolved flat form, so it lays no wash, its edge and hatching carrying it. Hatched in its tone's edge in any tone. The glow and the selected zone's halo are blurs and lines under a line, below a cell: not drawn in cells, and a zone drawn without them is built, as principle 21 says of a pulse drawn still. opacity is a blend: the layer is drawn whole at any opacity above 0, and not at all at 0. group selects every feature naming the same thing, as the web's. In sixteen colors a zone draws no fill: its edge and hatching carry it, and the map under it stays read (colorDepth.ansi16.mapWash)."
+        "note": "A zone in cells comes from sokkel-tui's proposal c17, and its washes from c115. The edge is stepped through cells, whatever its width (1.5, 2 or 2.5). It is light at rest, and the heavy box under the pointer and when selected. A dashed edge is two cells of three. A solid fill is the zone's wash in its flat form over card, in 24-bit and 256 colors, at rest, under the pointer and selected. A plain zone's is zone-layer.base.<state>.fill. A toned zone's is zone-layer.<tone>.<state>.container (friend, hostile, neutral, unknown, pending and primary). A zone in a color that the app gives in colors has no resolved flat form. Thus it has no wash, and its edge and hatching show it. A hatched zone is in its tone's edge in any tone. The glow and the selected zone's halo are blurs and lines under a line, smaller than a cell. They are not drawn in cells. A zone that is drawn without them is built, as principle 21 says of a pulse that is drawn still. opacity is a blend: the layer is drawn whole at any opacity above 0, and is not drawn at 0. group selects every feature that names the same thing, as on the web. In sixteen colors, a zone draws no fill. Its edge and hatching show it, and the map under it stays legible (colorDepth.ansi16.mapWash)."
     }
 }

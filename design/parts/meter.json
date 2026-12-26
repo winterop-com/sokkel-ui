@@ -13,7 +13,7 @@
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "How much of something there is on a known scale, as a bar: a disk filled, a quota used, a battery left. With bounds the bar takes a tone: good, warning or critical.",
+    "summary": "A bar that shows how much of something there is on a known scale: a disk filled, a quota used, a battery left. With bounds, the bar takes a tone: good, warning or critical.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/ui/meter.tsx"],
         "sokkel-gpui": [
@@ -22,11 +22,11 @@
         ]
     },
     "anatomy": {
-        "container": "A row wrapping, 12 apart across and 6 down: the label and the value on the first line, the track under them across the whole width.",
+        "container": "A row that wraps, 12 apart across and 6 down. The label and the value are on the first line, and the track is under them across the whole width.",
         "label": "At text.action.",
-        "value": "At the line's end at text.sm in muted-foreground, tabular; in warning-ink in the warning tone, at 450 in critical-ink when critical. Without a format, the share as a whole percent.",
+        "value": "At the line's end at text.sm in muted-foreground, in tabular figures. It is in warning-ink in the warning tone, and at 450 in critical-ink when critical. Without a format, it is the share as a whole percent.",
         "track": "6 tall, rounded full, on muted.",
-        "indicator": "The track filled from its start to the value over the scale, rounded full: primary without bounds, else good, warning or critical."
+        "indicator": "The track filled from its start to the value over the scale, rounded full. It is primary without bounds, or else good, warning or critical."
     },
     "standsOn": {"default": "background"},
     "options": {
@@ -38,23 +38,23 @@
         "optimum": {
             "values": ["low", "high"],
             "default": "low",
-            "does": "Which end is good: low, so a fuller bar reads worse, or high."
+            "does": "Which end is good. With low, a fuller bar reads worse. The other choice is high."
         },
-        "format": {"type": "callback", "does": "Writes the value; a whole percent of the scale by default."}
+        "format": {"type": "callback", "does": "Writes the value. The default is a whole percent of the scale."}
     },
     "sizes": {"track": {"height": 6}, "label": {"text": "text.action"}},
     "states": {
-        "rest": {"means": "No bounds: the bar in primary.", "reached": "neither low nor high"},
+        "rest": {"means": "There are no bounds. The bar is in primary.", "reached": "neither low nor high"},
         "good": {
-            "means": "Within the good end: the bar in good.",
+            "means": "The value is within the good end. The bar is in good.",
             "reached": "up to low (with optimum high, from high up)"
         },
         "warning": {
-            "means": "Between the bounds: the bar in warning, the value in warning-ink.",
+            "means": "The value is between the bounds. The bar is in warning, and the value in warning-ink.",
             "reached": "between low and high"
         },
         "critical": {
-            "means": "Past the bad bound: the bar in critical, the value in critical-ink.",
+            "means": "The value is past the bad bound. The bar is in critical, and the value in critical-ink.",
             "reached": "past high (with optimum high, under low)"
         }
     },
@@ -80,19 +80,19 @@
         "rows": 2,
         "gap": 1,
         "width": "The width it is given.",
-        "density": "Nothing changes: the 6 px between the line and the track is no blank row.",
+        "density": "Nothing changes, because the 6 px between the line and the track is not a blank row.",
         "pieces": {
             "label": {
                 "rows": 1,
-                "note": "At the first row's start in the action role, cut first when the value needs the room; a column at least before the value."
+                "note": "At the start of the first row in the action role, at least a column before the value. If the value needs the room, the label is cut first."
             },
             "value": {
                 "rows": 1,
-                "note": "At the first row's end; the critical value's medium (450) is the body weight in a cell, not bold."
+                "note": "At the end of the first row. The medium weight (450) of the critical value is the body weight in a cell, not bold."
             },
             "track": {
                 "rows": 1,
-                "note": "Across the whole width in rule-heavy, as the stat tile's meter: the indicator's ground from the start over the share, rounded to whole columns, the track's ground past it. Without color the track past the value is the light rule, so the share still reads."
+                "note": "Across the whole width in rule-heavy, as the meter of the stat tile. The indicator's ground goes from the start over the share, rounded to whole columns, and the track's ground is past it. Without color, the track past the value is the light rule, so the share still shows."
             }
         },
         "glyphs": ["rule-heavy", "rule"]

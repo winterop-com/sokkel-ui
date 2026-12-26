@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "8cfcd03",
-            "note": "Letter after sokkel-ui's, as wide as its container: padded 16 across (24 from md, 768), 12 over, 12 under a folded letter and 20 under an open one, then a 1 rule in border across its whole width. The head: the sender's picture (PersonAvatar at md: 32 round, the initials on the name's kind wash, the picture from from.image drawn over them cut round once it has loaded; PersonAvatar gains image for it), then 12 on a column of the name line over the line under it. The name line set on one baseline: the name in the action role (text.sm at 450) in foreground, while open the address 8 after it in the help role (text.xs) in muted-foreground, left out below 640 of the window; the two cut short with an ellipsis, shrinking by the same share as flex items do; at the end the time in the help role in muted-foreground in tabular figures, with a 14 Lucide paperclip 4 before it in the same ink when attached. Under it in the body role (text.sm) in muted-foreground, cut short: while open words.to of the recipients joined by a comma and a space, while folded the snippet. While open the app's body (a closure) 12 under the head, its pieces 16 apart, indented 44 from 640 up. While foldable the head is a button over the whole head, named by what it holds (the name, the address when drawn, words.attached, the time, the line) and saying whether it is expanded; Tab reaches it, Enter, Space or a press folds or unfolds the letter (LetterResponse::toggled, open), and its focus ring (focus-ring-width in ring, radius-control, no offset) shows from the keyboard only, as a press gives no focus. Left to itself the letter holds whether it is open from default_open; open(&mut bool) holds it from outside as open with onOpenChange; foldable(false) keeps it open, its head a label no key reaches. Words are fields of LetterWords (attached, to a closure of the listed names)."
+            "note": "Letter is laid out as sokkel-ui's, as wide as its container. It is padded 16 across (24 from md, 768) and 12 over, with 12 under a folded letter and 20 under an open one. Then a 1 rule in border goes across its whole width. The head has the sender's picture, then, 12 on, a column of the name line over the line under it. The picture is PersonAvatar at md: 32 round, the initials on the name's kind wash. The picture from from.image is drawn over them, cut round, when it has loaded. PersonAvatar gets image for it. The name line is set on one baseline. The name is in the action role (text.sm at 450) in foreground. While open, the address is 8 after it in the help role (text.xs) in muted-foreground, left out below 640 of the window. The two are cut with an ellipsis, and shrink by the same share as flex items do. At the end is the time in the help role in muted-foreground, in tabular figures. When attached, a 14 Lucide paperclip is 4 before it in the same ink. Under the name line is a line in the body role (text.sm) in muted-foreground, cut at the end. While open, it is words.to of the recipients, joined by a comma and a space. While folded, it is the snippet. While open, the app's body (a closure) is 12 under the head, its pieces 16 apart, indented 44 from 640 up. While foldable, the whole head is a button, and a screen reader reads whether it is expanded. Its name is what it has: the name, the address when drawn, words.attached, the time and the line. Tab reaches it, and Enter, Space or a press folds or unfolds the letter (LetterResponse::toggled, open). Its focus ring (focus-ring-width in ring, radius-control, no offset) shows from the keyboard only, because a press gives no focus. By default, the letter keeps whether it is open, from default_open. With open(&mut bool), the app keeps it, as open with onOpenChange. foldable(false) keeps it open, and its head is a label that no key reaches. Words are fields of LetterWords (attached, to a closure of the listed names)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c13 reads it: the initials on muted (PersonAvatar has no paint), the attachment mark plus until glyphs.json has a paperclip."
+            "note": "It follows proposal c13. The initials are on muted (PersonAvatar has no paint), and the attachment mark is plus until glyphs.json has a paperclip."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One letter in a thread of mail: a head with the sender's picture, their name, their address while open, the time at the end with a paperclip before it when files came along, and under the name the recipients while open or the letter's first words while folded. The body follows under the head, lined up with the name from 640 up. The head is a button that folds and unfolds the letter, as a thread folds the letters already read; foldable false keeps a letter open (the thread's latest) with a head that is no button. A rule under each letter sets the letters of a thread apart.",
+    "summary": "One letter in a thread of mail. Its head has the sender's picture and name, their address while open, and the time at the end. A paperclip is before the time when the letter has files. Under the name, it shows the recipients while open, or the letter's first words while folded. The body is under the head, in line with the name from 640 up. The head is a button that folds and unfolds the letter, as a thread folds the letters that are already read. foldable false keeps a letter open (the thread's latest), and its head is then not a button. A rule under each letter keeps a thread's letters apart.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/Letter.tsx", "packages/core/src/components/PersonAvatar.tsx"],
         "sokkel-gpui": [
@@ -26,35 +26,46 @@
         ]
     },
     "anatomy": {
-        "letter": "An article, padded 16 across (24 from md) and 12 down and up, 20 under an open letter, with a 1px rule in border under it.",
-        "head": "The head: the picture, then a column of the name line and the line under it. While foldable, a button over the whole head, named by what it holds and saying whether it is expanded; otherwise plain.",
-        "avatar": "The sender's picture (parts of PersonAvatar at md): 32 round, their initials where no picture is given.",
-        "name": "The sender's name, cut short on one line.",
-        "address": "While open: the address it came from, 8 after the name, cut short; not drawn below 640.",
-        "time": "At the name line's end: the time it was sent, in tabular figures, with a 14 paperclip before it, named words.attached, when files came along.",
-        "line": "Under the name: while open, the recipients (words.to); while folded, the snippet, its first words. Cut short on one line.",
-        "body": "While open: the app's content (the letter's text, its files, its replies), 12 under the head, its pieces 16 apart, indented 44 from 640 up so it lines up with the name."
+        "letter": "An article padded 16 across (24 from md) and 12 down and up, with 20 under an open letter. It has a 1px rule in border under it.",
+        "head": "The picture, then a column of the name line and the line under it. While foldable, the whole head is a button. It is named by what it has, and a screen reader reads whether it is expanded. Otherwise it is not a button.",
+        "avatar": "The sender's picture (PersonAvatar at md): 32 round, with the initials where no picture is given.",
+        "name": "The sender's name on one line, cut with an ellipsis.",
+        "address": "While open: the address that the letter came from, 8 after the name, cut with an ellipsis. It is not drawn below 640.",
+        "time": "At the name line's end: the time that the letter was sent, in tabular figures. When the letter has files, a 14 paperclip is before it, named words.attached.",
+        "line": "Under the name: the recipients while open (words.to), or the snippet, the letter's first words, while folded. It is on one line, cut with an ellipsis.",
+        "body": "While open: the app's content (the letter's text, its files, its replies). It is 12 under the head, its pieces 16 apart. It is indented 44 from 640 up, in line with the name."
     },
     "standsOn": {"default": "background"},
     "options": {
         "from": {"type": "node", "does": "The sender: { name, address?, image? }."},
         "to": {
             "type": "rows",
-            "does": "The recipients' names, read out under the sender while the letter is open (words.to)."
+            "does": "The recipients' names, listed under the sender while the letter is open (words.to)."
         },
-        "time": {"type": "node", "does": "When it was sent, at the head's end."},
-        "attached": {"type": "boolean", "default": false, "does": "Files came with it: a paperclip before the time."},
-        "snippet": {"type": "node", "does": "The line under the sender while the letter is folded: its first words."},
+        "time": {"type": "node", "does": "When the letter was sent, at the head's end."},
+        "attached": {
+            "type": "boolean",
+            "default": false,
+            "does": "The letter has files: a paperclip is before the time."
+        },
+        "snippet": {
+            "type": "node",
+            "does": "The line under the sender while the letter is folded: the letter's first words."
+        },
         "open": {
             "type": "boolean",
-            "does": "Whether the letter is open, when the app holds it (open with onOpenChange); left to itself it starts at defaultOpen.",
+            "does": "Whether the letter is open, when the app keeps it (open with onOpenChange). If it is not given, the letter keeps it and starts at defaultOpen.",
             "sokkel-ui": "open, onOpenChange"
         },
-        "defaultOpen": {"type": "boolean", "default": false, "does": "Whether a letter that holds itself starts open."},
+        "defaultOpen": {
+            "type": "boolean",
+            "default": false,
+            "does": "Whether the letter is open at the start, when open is not given."
+        },
         "foldable": {
             "type": "boolean",
             "default": true,
-            "does": "Whether a press on the head folds the letter; false keeps it open, its head no button."
+            "does": "Whether a press on the head folds the letter. false keeps it open, and its head is not a button."
         },
         "children": {"type": "node", "does": "The letter's body, its files and its replies, drawn while it is open."}
     },
@@ -62,10 +73,10 @@
         "letter": {"padX": 16, "padY": 12, "note": "24 across from md (768); 20 under an open letter."},
         "head": {"gap": 12, "radius": "radius-control", "note": "The picture, then the name's column."},
         "avatar": {"height": 32, "width": 32},
-        "name": {"note": "text.sm at weight 450, as its paint says."},
+        "name": {"note": "text.sm at weight 450, as its paint gives."},
         "nameLine": {
             "gap": 8,
-            "note": "The name, the address and the time on one line, set on their baseline; the time pushed to the end."
+            "note": "The name, the address and the time are on one line, set on their baseline. The time is at the end."
         },
         "address": {"text": "text.xs"},
         "time": {"gap": 4, "icon": 14, "text": "text.xs"},
@@ -78,17 +89,17 @@
         "bodyTop": {"value": 12, "note": "Between the head and the body."},
         "bodyIndent": {
             "value": 44,
-            "note": "The body's start from 640 up: the picture's 32 and the head's 12, so it lines up with the name."
+            "note": "The body's start from 640 up: the picture's 32 and the head's 12, in line with the name."
         },
-        "addressFrom": {"value": 640, "note": "Below this width of the window the address is not drawn."}
+        "addressFrom": {"value": 640, "note": "Below this width of the window, the address is not drawn."}
     },
     "states": {
         "rest": {
-            "means": "Folded: the picture, the name, the time and the snippet under the name; no body.",
+            "means": "Folded: the picture, the name, the time, and the snippet under the name, with no body.",
             "reached": "defaultOpen false"
         },
         "open": {
-            "means": "Open: the address beside the name, the recipients under it, the body under the head, 20 under the letter.",
+            "means": "Open: the address beside the name, the recipients under it and the body under the head, with 20 under the letter.",
             "reached": "a press on the head, open, defaultOpen, or foldable false"
         },
         "focus": {
@@ -97,7 +108,7 @@
             "reached": "Tab"
         },
         "fixed": {
-            "means": "foldable false: the letter is open and its head is no button, reached by no key.",
+            "means": "foldable false: the letter is open. Its head is not a button, and no key reaches it.",
             "reached": "foldable false"
         }
     },
@@ -107,7 +118,7 @@
             "rest": {"radius": "radius-control"},
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width"}}
         },
-        "name": {"rest": {"text": "text.sm", "weight": 450, "note": "In the ink of what it stands on."}},
+        "name": {"rest": {"text": "text.sm", "weight": 450, "note": "In the ink of the surface that it is on."}},
         "address": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
         "time": {
             "rest": {
@@ -134,14 +145,14 @@
     },
     "appText": {
         "from": "The sender's name, address and picture.",
-        "time": "When it was sent, as the app writes it.",
+        "time": "When the letter was sent, as the app writes it.",
         "snippet": "The letter's first words.",
-        "to": "The recipients' names, which the letter lists in the locale (Intl.ListFormat, \"me, linus, margaret\") and gives words.to as one string."
+        "to": "The recipients' names. The letter lists them in the locale (Intl.ListFormat, \"me, linus, margaret\") and gives words.to the list as one string."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The head is a native button with aria-expanded; the time is set with tabular-nums.",
-            "Its words are a private default object (WORDS) merged under words; to is a function of the names."
+            "The head is a native button with aria-expanded. The time is set with tabular-nums.",
+            "Its words are a private default object (WORDS), merged under words. to is a function of the names."
         ]
     },
     "drift": []

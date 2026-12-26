@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "af13ff0",
-            "note": "egui lays text out a character at a time and shapes no sequences, so it offers no skin tones or country flags (no tone button, skinTone or skinTones), as anatomy.toneButton allows (proposal f65). The box is 384 tall, the grid taking what the head and the tabs leave it. The group heads stick at the grid's top as it scrolls, the next pushing the last up. recent is the app's, or, not given, kept by the picker in egui's persisted memory under <store_key>.recent (emoji_recent_storage_id), which eframe saves between runs in the app's storage (proposal f28); each pick answers the new list, cut to recent_limit (24), in EmojiPickerResponse::recent, as onRecentChange. Its words from the catalog under emojiPicker.*. EmojiPickerPopover holds it in a popover from a trigger (side, align, side offset, closeOnPick, turned over where there is no room, 8 from the window's edges, Escape closing it with the focus back on the trigger), opened by the message composer's emoji button and the reaction bar's more button. The grid is one Tab stop, the cell last reached, and the tabs one, the current tab, the arrows walking them and stopping at the first and the last; a cell's or a tab's focus outline drawn inside it in ring at focus-ring-offset. The data set is in the crate, so no loading or failed state is drawn."
+            "note": "egui lays text out a character at a time and shapes no sequences. Thus the picker offers no skin tones or country flags (no tone button, skinTone or skinTones), as anatomy.toneButton allows (proposal f65). The box is 384 tall, and the grid takes the room that the head and the tabs leave. The group heads stay at the grid's top as it scrolls, and the next one pushes the last one up. The app gives recent. If it is not given, the picker keeps it in egui's persisted memory under <store_key>.recent (emoji_recent_storage_id). eframe saves this memory between runs in the app's storage (proposal f28). Each pick answers the new list, cut to recent_limit (24), in EmojiPickerResponse::recent, as onRecentChange. Its words come from the catalog under emojiPicker.*. EmojiPickerPopover has the picker in a popover from a trigger, with side, align, side offset and closeOnPick. The popover turns over where there is no room, and stays 8 from the window's edges. Escape closes it, and the trigger gets the focus again. The message composer's emoji button and the reaction bar's more button open it. The grid is one Tab stop, the cell last reached, and the tabs are one, the current tab. The arrows move along the tabs and stop at the first and the last. The focus outline of a cell or a tab is drawn inside it in ring at focus-ring-offset. The data set is in the crate, so no loading or failed state is drawn."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c16 reads it, over the app's own emoji: 38 by 21 cells, cells four columns eight to a row, a tab a group's first emoji (the group icons have no cell form), the current tab's bar over it."
+            "note": "It follows proposal c16, over the app's own emoji: 38 by 21 cells, with emoji cells of four columns, eight to a row. A tab shows its group's first emoji (the group icons have no cell form), and the current tab's bar is over it."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The full list of emoji to pick one from, in a box 320 wide and 384 tall on the popover's ground: a search over the emoji's English names and keywords with a skin tone button beside it, a grid of 8 to a row grouped by kind under headings that stay at the top as it scrolls, Recent first when there are recent emoji, and a tab per group along the foot that scrolls to its group and marks the one in view. The arrow keys move through the grid. A picked emoji goes to onPick in the chosen skin tone with its English name and joins the recent ones. The list loads the first time a picker is drawn, a spinner meanwhile, and keeps only the emoji the fonts draw. EmojiPickerPopover holds it in a popover opened from a trigger.",
+    "summary": "The full list of emoji to pick one from, 320 wide and 384 tall on the popover's ground. At its top is a search over the emoji's English names and keywords, with a skin tone button beside it. The grid has 8 emoji to a row. They are in groups by kind, under headings that stay at the top as the grid scrolls. Recent is first when there are recent emoji. Along the foot is a tab for each group, which scrolls to its group and marks the one in view. The arrow keys move through the grid. A picked emoji goes to onSelect in the chosen skin tone with its English name, and joins the recent ones. The list loads the first time that a picker is drawn, and a spinner shows until then. The picker keeps only the emoji that the fonts draw. EmojiPickerPopover has the picker in a popover that a trigger opens.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/EmojiPicker.tsx",
@@ -35,57 +35,57 @@
         ]
     },
     "anatomy": {
-        "box": "The picker: boxWidth wide (never wider than its container) and boxHeight tall, on the popover's ground and ink, its corners its container's. Inline it stands on what holds it; in EmojiPickerPopover the popover's box, with no pad of its own, is its frame.",
-        "head": "The search and the skin tone button in a row at the top, 8 in at the top and sides and 6 over the grid.",
-        "search": "parts/text-field's search field, filling the row: a search glyph, the query or words.search, a clear button once there is a query; named words.searchLabel. It has focus when the picker is drawn (autoFocus).",
-        "toneButton": "The skin tone button at the row's end, with skinTones: a square a control tall holding the raised hand in the chosen tone, named words.skinTone. Pressed, the row turns into the tone choice. A renderer that cannot shape emoji sequences (a skin tone's modifier, a joiner, a flag's two letters) leaves them out of what it offers, with no tone button, and an app hands it emoji of one code point (sokkel-egui's proposal f65).",
-        "toneChoice": "In the head's place while it is open: a radio group named words.skinTone of the six hands, the default and light to dark, spread across the row, each a square a control tall named by words.tones, the chosen one on muted; focus starts on the chosen one. A choice closes it and focus goes back to the tone button.",
-        "grid": "The emoji, scrolling down under the head, 8 in at its sides and foot: a section per group, each a heading and 8 cells to a row. Searching, one section of what the search found, under words.results.",
-        "heading": "A section's heading (words.groups, or words.results), small and muted on the popover's ground, staying at the grid's top while its section scrolls under it.",
-        "cell": "One emoji: a square, an eighth of the grid's width, the emoji large and centered, named and titled by its English name. Washed hover under the pointer and while it has keyboard focus. Only the cell the arrows last reached is a tab stop.",
-        "tabs": "A toolbar named words.tabs along the foot, ruled over: Recent (when there are recent emoji) and each group, spread across it. Shut while the list loads.",
-        "tab": "A group's tab: its icon (a clock, a smile, a hand, a paw, an apple, a ball, a car, a bulb, a heart, a flag) in a 28 square, named and titled by its group's words. Pressed, it clears the search and scrolls to its group. The group in view is its current tab: its icon primary-ink over a short primary bar at its foot; none while searching.",
-        "tabMark": "The current tab's bar: 2 tall, rounded fully, 6 in from the tab's sides and 4 under its foot.",
-        "loading": "While the list loads: a spinner in the grid's place, named words.loading, shown only once the load has taken 250 ms.",
-        "failed": "When the list could not be loaded: words.failed, centered, and parts/button's outline button at sm saying words.retry under it, which loads it again.",
+        "box": "The picker: boxWidth wide (never wider than its container) and boxHeight tall, on the popover's ground and ink, with its container's corners. Inline, it is directly on its container. In EmojiPickerPopover, the popover's box, with no pad of its own, is its frame.",
+        "head": "The search and the skin tone button in a row at the top, 8 in at the top and sides, and 6 over the grid.",
+        "search": "parts/text-field's search field, which fills the row. It has a search glyph, the query or words.search, and a clear button when there is a query. It is named words.searchLabel. It gets the focus when the picker is drawn (autoFocus).",
+        "toneButton": "The skin tone button at the row's end, with skinTones: a square as tall as a control with the raised hand in the chosen tone, named words.skinTone. A press on it puts the tone choice in the row's place. Some renderers cannot shape emoji sequences (a skin tone's modifier, a joiner, a flag's two letters). Such a renderer leaves the sequences out of what it offers and has no tone button. An app gives it emoji of one code point (sokkel-egui's proposal f65).",
+        "toneChoice": "In the place of the head while open: a radio group, named words.skinTone, of the six hands, the default and light to dark, spread across the row. Each is a square as tall as a control, named by words.tones, and the chosen one is on muted. Focus starts on the chosen one. A choice closes it, and focus goes back to the tone button.",
+        "grid": "The emoji under the head, 8 in at the sides and foot. The grid scrolls down. It has a section for each group, with a heading and 8 cells to a row. During a search, it has one section of the emoji found, under words.results.",
+        "heading": "A section's heading (words.groups, or words.results), small and muted on the popover's ground. It stays at the grid's top while its section scrolls under it.",
+        "cell": "One emoji: a square, an eighth of the grid's width, with the emoji large and centered. Its English name is its name and its title. It has a hover wash under the pointer and while it has keyboard focus. Only the last cell that the arrows reached is a tab stop.",
+        "tabs": "A toolbar along the foot, named words.tabs, with a rule over it. It has Recent (when there are recent emoji) and each group, spread across it. It is shut while the list loads.",
+        "tab": "A group's tab: its icon (a clock, a smile, a hand, a paw, an apple, a ball, a car, a bulb, a heart, a flag) in a 28 square. Its group's words are its name and its title. A press clears the search and scrolls to its group. The group in view has the current tab: its icon is primary-ink over a short primary bar at its foot. No tab is current during a search.",
+        "tabMark": "The current tab's bar: 2 tall, fully round, 6 in from the tab's sides and 4 under its foot.",
+        "loading": "While the list loads: a spinner in the grid's place, named words.loading. It shows only after the load has taken 250 ms.",
+        "failed": "When the list could not be loaded: words.failed, centered. Under it is parts/button's outline button at sm with words.retry, which loads the list again.",
         "empty": "When a search finds nothing: words.empty, centered in the grid's place."
     },
     "standsOn": {"default": "popover", "box": "background"},
     "options": {
         "onSelect": {
             "type": "callback",
-            "does": "Hears the emoji picked, in the chosen skin tone, and its English name."
+            "does": "Tells the app the emoji picked, in the chosen skin tone, and its English name."
         },
         "recent": {
             "type": "rows",
-            "does": "The emoji picked lately, newest first, when the app holds them; otherwise the picker keeps them per person under storeKey, where its platform keeps an app's state between runs (see storeKey)."
+            "does": "The emoji picked lately, newest first, when the app keeps them. Without it, the picker keeps them for each person under storeKey, where its platform keeps an app's state between runs (see storeKey)."
         },
         "onRecentChange": {
             "type": "callback",
-            "does": "Hears the new recent list after each pick: the emoji first, the rest after it with it taken out, cut to recentLimit."
+            "does": "Tells the app the new recent list after each pick. The picked emoji is first, then the others without it, cut to recentLimit."
         },
         "recentLimit": {"type": "number", "default": 24, "does": "How many recent emoji are kept."},
         "skinTone": {
             "values": ["0", "1", "2", "3", "4", "5"],
-            "does": "The skin tone, when the app holds it: 0 the default yellow, 1 to 5 light to dark; otherwise the picker keeps it per person under storeKey. An emoji that takes a tone is listed and picked in it.",
+            "does": "The skin tone, when the app keeps it: 0 is the default yellow, and 1 to 5 are light to dark. Without it, the picker keeps the tone for each person under storeKey. An emoji that takes a tone is listed and picked in it.",
             "sokkel-ui": "skinTone, onSkinToneChange (SkinTone)"
         },
         "skinTones": {"type": "boolean", "default": true, "does": "Offers the skin tone button beside the search."},
         "storeKey": {
             "type": "text",
             "default": "emoji",
-            "does": "Where the person's recent emoji and tone are kept: <storeKey>.recent and <storeKey>.tone. On the web, the browser's storage; in a native renderer, the toolkit's own store of an app's state that is saved between runs (egui's persisted memory, saved where the app turns on eframe's persistence), never a temporary one that the next run loses. A renderer whose platform keeps no state for it (a terminal) leaves recent and the tone to the app, which holds them and hears each change (onRecentChange, onSkinToneChange) (sokkel-egui's proposal f28)."
+            "does": "Where the person's recent emoji and tone are kept: <storeKey>.recent and <storeKey>.tone. On the web, this is the browser's storage. In a native renderer, it is the toolkit's own store of an app's state that is saved between runs, and never a temporary one that the next run loses. In egui, this is the persisted memory, saved where the app turns on eframe's persistence. Some platforms keep no state for a renderer (a terminal). Such a renderer leaves the recent emoji and the tone to the app, which keeps them and gets each change (onRecentChange, onSkinToneChange) (sokkel-egui's proposal f28)."
         },
         "autoFocus": {"type": "boolean", "default": true, "does": "Gives the search focus when the picker is drawn."},
         "onOpenChange": {
             "type": "callback",
-            "does": "Hears false on Escape once the search is empty, for a picker drawn inline."
+            "does": "Tells the app false on Escape when the search is empty, for a picker drawn inline."
         },
         "defaultQuery": {"type": "text", "default": "", "does": "The search the picker opens with."},
         "side": {
             "type": "text",
             "default": "top",
-            "does": "EmojiPickerPopover: the side of the trigger it opens on (top, right, bottom or left), turned to the other side where there is no room.",
+            "does": "EmojiPickerPopover: the side of the trigger that it opens on (top, right, bottom or left). If there is no room, it opens on the other side.",
             "sokkel-ui": "EmojiPickerPopover side"
         },
         "align": {
@@ -97,11 +97,11 @@
         "closeOnPick": {
             "type": "boolean",
             "default": true,
-            "does": "EmojiPickerPopover: closes once an emoji is picked; false to pick several in a row."
+            "does": "EmojiPickerPopover: closes when an emoji is picked. Use false to pick several in a row."
         },
         "trigger": {
             "type": "node",
-            "does": "EmojiPickerPopover: the button that opens it; the list starts loading as the pointer reaches it or it takes focus. Left out, the popover opens at anchor, held open from outside."
+            "does": "EmojiPickerPopover: the button that opens it. The list starts to load when the pointer reaches the button or it gets the focus. Without a trigger, the popover opens at anchor, and the app keeps it open or closed."
         }
     },
     "sizes": {
@@ -109,7 +109,7 @@
             "width": 320,
             "height": 384,
             "text": "text.body",
-            "note": "Never wider than its container; in a popover never wider than the window less 16."
+            "note": "Never wider than its container. In a popover, it is never wider than the window less 16."
         },
         "head": {"padX": 8, "gap": 6, "note": "8 over it, 6 under it."},
         "toneButton": {
@@ -121,13 +121,16 @@
             "phoneMinWidth": "spacing-finger",
             "note": "The hand in the emoji face."
         },
-        "toneChoice": {"height": "density.control", "note": "Each hand a square a control tall, radius-md, text.emoji."},
+        "toneChoice": {
+            "height": "density.control",
+            "note": "Each hand is a square as tall as a control, radius-md, text.emoji."
+        },
         "grid": {"padX": 8, "note": "8 under the last row too."},
         "heading": {"padX": 4, "text": "text.badge", "note": "6 over and 4 under its line."},
         "cell": {
             "radius": "radius-md",
             "text": "text.emoji",
-            "note": "Square: an eighth of the grid's width, 38 in a 320 box. The emoji in the emoji face."
+            "note": "Square: an eighth of the grid's width, 38 in a 320 box. The emoji is in the emoji face."
         },
         "tabs": {"padX": 6, "padY": 4, "gap": 2},
         "tab": {
@@ -135,7 +138,7 @@
             "width": 28,
             "icon": 16,
             "radius": "radius-md",
-            "note": "Narrower when the row cannot hold every tab at 28."
+            "note": "Narrower when the row does not have room for every tab at 28."
         },
         "tabMark": {"height": 2}
     },
@@ -145,44 +148,44 @@
         "boxHeight": {"value": 384},
         "firstPaint": {
             "value": 400,
-            "note": "How many emoji the first drawing holds; the rest follow a frame later, at once when a key or a tab asks for them, so the picker opens at once."
+            "note": "How many emoji the first drawing has, so that the picker opens at once. The rest follow a frame later, or at once when a key or a tab asks for them."
         },
         "inView": {
             "value": 4,
-            "note": "A section is the one in view once its top is within this of the grid's scrolled top."
+            "note": "A section is the one in view when its top is within this distance of the grid's scrolled top."
         },
         "popoverEdge": {"value": 8, "note": "EmojiPickerPopover keeps this far from the window's edges."}
     },
     "states": {
         "rest": {
-            "means": "Loaded: the search empty, Recent (when there are recent emoji) and every group, the first tab current."
+            "means": "Loaded: the search is empty, Recent (when there are recent emoji) and every group show, and the first tab is current."
         },
         "hover": {
-            "means": "The pointer is over a cell, a tab or a tone hand: washed hover; a tab's icon in foreground.",
+            "means": "The pointer is over a cell, a tab or a tone hand, which has a hover wash. A tab's icon is in foreground.",
             "reached": "the pointer"
         },
         "focus": {
-            "means": "Keyboard focus on a cell, a tab or a tone hand: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside it, since the picker's edge and its scrolling grid would clip one drawn outside; a cell washed hover too.",
+            "means": "Keyboard focus on a cell, a tab or a tone hand: the focus outline in ring, focus-ring-width wide, drawn focus-ring-offset inside it. The picker's edge and its scrolling grid would clip an outline drawn outside. A cell has a hover wash too.",
             "on": "keyboard",
             "reached": "Tab, the arrows"
         },
         "current": {
-            "means": "The tab of the group in view: its icon primary-ink, its bar under it.",
+            "means": "The tab of the group in view: its icon is primary-ink, with its bar under it.",
             "reached": "scrolling the grid, or pressing the tab"
         },
         "chosen": {"means": "The chosen tone in the tone choice: on muted.", "reached": "skinTone"},
         "searching": {
-            "means": "The search holds a query: one section of the emoji whose name or keywords hold every word of it, those named by it first, then those whose name starts with it, shorter names first; no tab current.",
+            "means": "The search has a query. The grid shows one section of the emoji that have every word of the query in their name or keywords. The order is: the query is the name, the first word is a whole word of the name, starts the name, starts another word of the name, starts a keyword, then the rest. Among equals, shorter names are first. No tab is current.",
             "reached": "typing in the search"
         },
         "loading": {
-            "means": "The list has not loaded: the spinner in the grid's place, the tabs shut.",
+            "means": "The list has not loaded: the spinner is in the grid's place, and the tabs are shut.",
             "reached": "the first picker drawn"
         },
         "failed": {"means": "The list could not be loaded: words.failed and words.retry.", "reached": "a failed load"},
         "empty": {"means": "A search found nothing: words.empty.", "reached": "a query no emoji matches"},
         "disabled": {
-            "means": "The tabs while the list loads: at disabled-opacity, not pressed.",
+            "means": "The tabs while the list loads: they are at disabled-opacity and take no press.",
             "reached": "loading",
             "effect": {"piece": "tab", "opacity": "disabled-opacity"}
         },
@@ -232,29 +235,29 @@
     "keyboard": [
         {
             "keys": ["ArrowDown"],
-            "does": "Enters the grid at the cell last reached, the first at the start.",
-            "when": "the search has focus and the grid holds emoji"
+            "does": "Enters the grid at the last cell reached, which is the first cell at the start.",
+            "when": "the search has focus and the grid has emoji"
         },
         {
             "keys": ["Enter"],
             "does": "Picks the first emoji found.",
-            "when": "the search has focus and holds a query that found any"
+            "when": "the search has focus and has a query that found any"
         },
         {
             "keys": ["ArrowLeft", "ArrowRight"],
-            "does": "Moves to the cell before or after, across rows and sections; it stops at the first and the last.",
+            "does": "Moves to the cell before or after, across rows and sections. It stops at the first and the last.",
             "when": "a cell has focus"
         },
         {
             "keys": ["ArrowUp", "ArrowDown"],
-            "does": "Moves to the row above or below, across sections, in the same column or the row's last when it is shorter; it stops at the last row, and Up from the first row goes back to the search.",
+            "does": "Moves to the row above or below, across sections, in the same column, or to the row's last cell if the row is shorter. It stops at the last row. Up from the first row goes back to the search.",
             "when": "a cell has focus"
         },
         {"keys": ["Home", "End"], "does": "Moves to the first or the last cell.", "when": "a cell has focus"},
         {"keys": ["Enter", "Space"], "does": "Picks the emoji.", "when": "a cell has focus"},
         {
             "keys": ["ArrowLeft", "ArrowRight"],
-            "does": "Moves to the tab before or after; it stops at the first and the last, as every list of choices does.",
+            "does": "Moves to the tab before or after. It stops at the first and the last, as every list of choices does.",
             "when": "a tab has focus"
         },
         {
@@ -264,12 +267,12 @@
         },
         {
             "keys": ["Escape"],
-            "does": "Clears the search while it holds a query, the popover staying open; once it is empty, calls onOpenChange(false), and closes EmojiPickerPopover with focus back on its trigger.",
+            "does": "Clears the search while it has a query, and the popover stays open. When the search is empty, it calls onOpenChange(false) and closes EmojiPickerPopover, and its trigger gets the focus again.",
             "when": "focus is in the picker and the tone choice is not open"
         },
         {
             "keys": ["Escape"],
-            "does": "Closes the tone choice, focus back on the tone button.",
+            "does": "Closes the tone choice, and the tone button gets the focus again.",
             "when": "the tone choice is open"
         }
     ],
@@ -334,11 +337,11 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The data set is src/data/emoji-en.json, written from emojibase-data, fetched as a separate chunk the first time a picker is drawn (loadEmojiData, also called as the pointer reaches a popover's trigger). An emoji newer than the version the page's emoji face draws as one colored glyph is left out: a sample of each version is drawn on a canvas.",
-            "The recent emoji and the tone are kept with useStored, per person, unless the app gives recent and skinTone.",
-            "The headings are sticky in the grid's scroller; the group in view is found from each section's offset as the grid scrolls.",
-            "Escape in the search clears it and stops there, so a popover around the picker stays open; on an empty search it blurs the field and reaches the picker's onOpenChange(false).",
-            "In EmojiPickerPopover, Base UI's popover takes Escape and a press outside, puts focus back on its trigger, and gives the picker's focus to the search (initialFocus false, autoFocus on the search); it is named words.label."
+            "The data set is src/data/emoji-en.json, written from emojibase-data. It is fetched as a separate chunk the first time that a picker is drawn (loadEmojiData, also called when the pointer reaches a popover's trigger). Some emoji are newer than the version that the page's emoji face draws as one colored glyph. These are left out: a sample of each version is drawn on a canvas.",
+            "useStored keeps the recent emoji and the tone, for each person, unless the app gives recent and skinTone.",
+            "The headings are sticky in the grid's scroller. Each section's offset gives the group in view as the grid scrolls.",
+            "Escape in the search clears it and stops there, so a popover around the picker stays open. On an empty search, it blurs the field and reaches the picker's onOpenChange(false).",
+            "In EmojiPickerPopover, Base UI's popover handles Escape and a press outside, and gives the focus back to its trigger. It leaves the picker's focus to the search (initialFocus false, autoFocus on the search). It is named words.label."
         ],
         "sokkel-egui": [
             "sokkel-egui's core keeps no storage of its own: a picker without recent keeps them in egui's persisted memory under <store_key>.recent (emoji_recent_storage_id), which eframe saves between runs where the app turns on its persistence (storeKey, proposal f28), and answers every pick with the new list (EmojiPickerResponse::recent) for an app that keeps them itself.",
@@ -346,7 +349,7 @@
         ],
         "sokkel-gpui": [
             "The emoji are in the crate, so nothing loads and nothing fails.",
-            "The app keeps the recent emoji and the skin tone between runs (EmojiMemory), as gpui has no store."
+            "The app keeps the recent emoji and the skin tone between runs (EmojiMemory), because gpui has no store."
         ]
     }
 }

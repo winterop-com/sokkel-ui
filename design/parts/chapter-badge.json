@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "ChapterBadge::new() with chapters (each its title and start), position, index, count, title, tone, size and words (ChapterBadgeWords, chapterBadge.chapterOf's select read as its two forms), drawn over a picture's rect at a scale (show; show_on over a slide's canvas): the card at the upper end corner, inset 8, 12 from lg or 24 from 4xl, at most half the picture from lg, on chapter-badge.<tone>.rest.container's ground with the pop elevation, rounded by radius-surface; the number in tabular figures in terminal-foreground, then a slash and the count in terminal-muted at 400; the title on the count's baseline 8 after it (12 from 4xl), in capitals, letter-spaced as the eyebrow role, in the tone's ink, cut with an ellipsis, left out of the drawing under lg; one segment per chapter rounded by radius-mini, 2 apart (4 from lg), narrowing together and never under 2, played in terminal-foreground, playing in the tone's mark, to come in chapter-badge.base.rest.segments; sm, md and lg as the sizes say. It finds the chapter playing with its own chapter_at (the last started) and draws nothing before the first or with no chapter at the index; a screen reader hears words.chapterOf with the number, the count and the title. The number is at 600 and the title at 500, as sokkel-ui's code sets them (proposal f33)."
+            "note": "ChapterBadge::new() takes chapters (each its title and start), position, index, count, title, tone, size and words (ChapterBadgeWords, with chapterBadge.chapterOf's select read as its two forms). It is drawn over a picture's rect at a scale (show; show_on over a slide's canvas). The card is at the upper end corner, inset 8, 12 from lg or 24 from 4xl, at most half the picture from lg. It is on chapter-badge.<tone>.rest.container's ground with the pop elevation, rounded by radius-surface. The number is in tabular figures in terminal-foreground, then a slash and the count in terminal-muted at 400. The title is on the count's baseline, 8 after it (12 from 4xl), in capitals, letter-spaced as the eyebrow role, in the tone's ink, cut with an ellipsis. Under lg, the title is not drawn. There is one segment for each chapter, rounded by radius-mini, 2 apart (4 from lg). The segments become narrower together and are never under 2. They are played in terminal-foreground, playing in the tone's mark, to come in chapter-badge.base.rest.segments. The sizes sm, md and lg are as the spec gives them. The part finds the chapter that plays with its own chapter_at (the last started). It draws nothing before the first chapter, or if there is no chapter at the index. A screen reader reads words.chapterOf with the number, the count and the title. The number is at 600 and the title at 500, as sokkel-ui's code sets them (proposal f33)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "As its cells note reads it (c112): ChapterBadge, the card at the picture's upper end corner, inset 8, 12 from lg or 24 from 4xl, on chapter-badge.<tone>.rest.container's flat ground, a column of padding each side; the count bold in chapter-badge.base.rest.count, then / and the count in terminal-muted, the title a column on at the eyebrow role in capitals in the tone's ink, cut with the ellipsis, from lg; the segments on the next row, each chapter whole cells for its segment and gap by size and the player's width, drawn in left eighth blocks (bar-levels) for the segment's share: played terminal-foreground, playing the tone's mark, to come chapter-badge.base.rest.segments' flat ground; without color the playing one a whole cell and those to come the light shade; too many for the room, a cell each and the rest left out; nothing before the first chapter starts; the chapter from position, or index, count and title; words chapterOf and chapterOfTitled for the status line (ChapterBadge::reading)."
+            "note": "ChapterBadge follows its cells note (c112). The card is at the picture's upper end corner, inset 8, 12 from lg or 24 from 4xl. It is on chapter-badge.<tone>.rest.container's flat ground, with a column of padding at each side. The count is bold in chapter-badge.base.rest.count, then / and the count in terminal-muted. From lg, the title is one column after it, at the eyebrow role in capitals in the tone's ink, cut with the ellipsis. The segments are on the next row. Each chapter takes whole cells for its segment and gap, by size and the player's width. The segment's share is drawn in left eighth blocks (bar-levels). Played is terminal-foreground, playing is the tone's mark, to come is chapter-badge.base.rest.segments' flat ground. Without color, the segment that plays is a whole cell and those to come are the light shade. If there are too many chapters for the room, each takes one cell and the rest are not drawn. Nothing is drawn before the first chapter starts. The chapter comes from position, or from index, count and title. The words chapterOf and chapterOfTitled are for the status line (ChapterBadge::reading)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Where a long video stands among its chapters, at the picture's upper right: the chapter's number over how many there are (3 / 10, the number strong and the count muted), its title letter-spaced in capitals in the accent's ink, and under them a bar of one short segment per chapter, those played light, the one playing in the accent and those to come dim, on a dark translucent ground. In a video player it follows the playhead through the chapters it is given; outside one it takes a position, or the chapter as an index and a count. A screen reader hears it as one line: Chapter 3 of 10: The harbor at dawn.",
+    "summary": "The place of a long video among its chapters, at the picture's upper right. It shows the chapter's number over how many there are (3 / 10, the number strong and the count muted). Its title is in letter-spaced capitals in the accent's ink. Under them is a bar of one short segment for each chapter. The played segments are light, the segment that plays is in the accent, and those to come are dim. The badge is on a dark translucent ground. In a video player, it follows the playhead through the chapters that the app gives. Outside a player, it takes a position, or the chapter as an index and a count. A screen reader reads it as one line: Chapter 3 of 10: The harbor at dawn.",
     "sources": {
         "sokkel-ui": [
             "packages/presentation/src/ChapterBadge.tsx",
@@ -31,34 +31,40 @@
         ]
     },
     "anatomy": {
-        "container": "A card in the video player's overlay at the picture's upper end corner, inset 8 from the top and the end (12 from a player as wide as lg, 24 from 4xl), at most the player less its insets wide, and half the player from lg: a column of the count line and the segments, on terminal/80, rounded by radius-surface, the pop elevation under it. A renderer whose video player keeps no playhead or publishes no held room is handed the picture's box, the position and the room held at its foot by the app (sokkel-egui's proposal f31).",
-        "count": "The chapter's number counted from 1 at 600 in terminal-foreground, then a slash and the count in terminal-muted at 400, in tabular figures on one line. Hidden from a screen reader, which hears words.chapterOf.",
-        "title": "The chapter's title after the count, 8 apart (12 from 4xl), on its baseline: letter-spaced as the eyebrow role is (0.18em), in capitals, at 500, in the tone's ink, cut with an ellipsis. On a player narrower than lg it is left out of the drawing (a screen reader still hears it), so the badge keeps to its corner beside a lower third.",
-        "segments": "One segment per chapter, in a row from the start, 2 apart (4 from lg): each 4 tall, rounded by radius-mini, of the same short width (by size), narrowing together where the badge is narrower, never below 2. Played: terminal-foreground. Playing: the tone's mark. To come: terminal-foreground at 25%.",
-        "reading": "What a screen reader hears, words.chapterOf with the number, the count and the title; with a title that is not plain text, words.chapterOf without one, then the title."
+        "container": "A card in the video player's overlay at the picture's upper end corner, inset 8 from the top and the end (12 from a player as wide as lg, 24 from 4xl). Its width is at most the player's less its insets, and at most half the player from lg. It is a column of the count line and the segments, on terminal/80, rounded by radius-surface, with the pop elevation under it. In some renderers, the video player keeps no playhead or does not publish the held room. There, the app gives the picture's box, the position and the room held at the picture's foot (sokkel-egui's proposal f31).",
+        "count": "The chapter's number, counted from 1, at 600 in terminal-foreground, then a slash and the count in terminal-muted at 400, in tabular figures on one line. It is hidden from a screen reader, which reads words.chapterOf.",
+        "title": "The chapter's title after the count, 8 apart (12 from 4xl), on its baseline: letter-spaced as the eyebrow role (0.18em), in capitals, at 500, in the tone's ink, cut with an ellipsis. It is not drawn on a player narrower than lg, so the badge stays in its corner beside a lower third. A screen reader still reads it.",
+        "segments": "One segment for each chapter, in a row from the start, 2 apart (4 from lg). Each is 4 tall, rounded by radius-mini, with the same short width (by size). They become narrower together where the badge is narrower, never below 2. Played: terminal-foreground. Playing: the tone's mark. To come: terminal-foreground at 25%.",
+        "reading": "What a screen reader reads: words.chapterOf with the number, the count and the title. If the title is not plain text, it is words.chapterOf without a title, then the title."
     },
     "standsOn": {"default": "terminal"},
     "options": {
         "chapters": {
             "type": "rows",
-            "does": "The chapters, each its title and the second it starts at, as chapter-list takes them; the one playing is the last started by the playhead (chapterIndex)."
+            "does": "The chapters, each with its title and the second at which it starts, as chapter-list takes them. The chapter that plays is the last one that started, by the playhead (chapterIndex)."
         },
-        "position": {"type": "number", "does": "Where it stands, in seconds, in place of the player's playhead."},
+        "position": {
+            "type": "number",
+            "does": "The position in the video, in seconds. It replaces the player's playhead."
+        },
         "index": {
             "type": "number",
-            "does": "The chapter playing, counted from 0, in place of finding it from chapters."
+            "does": "The chapter that plays, counted from 0. With it, the badge does not find the chapter from chapters."
         },
-        "count": {"type": "number", "does": "How many chapters there are: as many as chapters holds by default."},
-        "title": {"type": "node", "does": "The title of the chapter playing: its title in chapters by default."},
+        "count": {
+            "type": "number",
+            "does": "How many chapters there are. The default is the number of chapters in chapters."
+        },
+        "title": {"type": "node", "does": "The title of the chapter that plays. The default is its title in chapters."},
         "tone": {
             "values": ["primary", "neutral", "warning", "critical"],
             "default": "primary",
-            "does": "The title's ink and the playing segment's mark, as lower-third's tone."
+            "does": "The title's ink and the mark of the segment that plays, as lower-third's tone."
         },
         "size": {
             "values": ["sm", "md", "lg"],
             "default": "md",
-            "does": "How large it is drawn; each size steps up the type scale as the player grows."
+            "does": "How large the badge is. Each size moves up the type scale as the player becomes larger."
         }
     },
     "sizes": {
@@ -68,7 +74,7 @@
             "gap": 4,
             "text": "text.xs",
             "radius": "radius-surface",
-            "note": "On the narrowest player: the count text.xs, the title text.2xs, segments 6 wide. The count steps to text.sm from a player as wide as lg and text.base from 4xl; the title to text.xs from 3xl and text.sm from 6xl; the segments to 8 from lg and 12 from 4xl. padX 10 from 3xl. gap is between the count line and the segments."
+            "note": "On the narrowest player: the count is text.xs, the title text.2xs, and the segments 6 wide. The count becomes text.sm from a player as wide as lg, and text.base from 4xl. The title becomes text.xs from 3xl, and text.sm from 6xl. The segments become 8 from lg, and 12 from 4xl. padX is 10 from 3xl. gap is between the count line and the segments."
         },
         "md": {
             "padX": 10,
@@ -76,7 +82,7 @@
             "gap": 6,
             "text": "text.sm",
             "radius": "radius-surface",
-            "note": "On the narrowest player: the count text.sm, the title text.2xs, segments 8 wide. The count steps to text.base from a player as wide as lg and text.page from 4xl; the title to text.xs from lg and text.sm from 4xl; the segments to 16 from lg and 24 by 6 tall from 4xl. The padding is 12 by 8 from lg and 16 by 12 from 4xl, the gap 8 from 4xl."
+            "note": "On the narrowest player: the count is text.sm, the title text.2xs, and the segments 8 wide. The count becomes text.base from a player as wide as lg, and text.page from 4xl. The title becomes text.xs from lg, and text.sm from 4xl. The segments become 16 from lg, and 24 by 6 tall from 4xl. The padding is 12 by 8 from lg, and 16 by 12 from 4xl. The gap is 8 from 4xl."
         },
         "lg": {
             "padX": 12,
@@ -84,7 +90,7 @@
             "gap": 8,
             "text": "text.base",
             "radius": "radius-surface",
-            "note": "On the narrowest player: the count text.base, the title text.xs, segments 12 wide. The count steps to text.page from a player as wide as lg and text.stat (32) from 4xl; the title to text.sm from lg and text.base from 4xl; the segments to 24 by 6 tall from lg and 32 from 4xl. The padding is 16 by 12 from lg and 20 by 16 from 4xl."
+            "note": "On the narrowest player: the count is text.base, the title text.xs, and the segments 12 wide. The count becomes text.page from a player as wide as lg, and text.stat (32) from 4xl. The title becomes text.sm from lg, and text.base from 4xl. The segments become 24 by 6 tall from lg, and 32 from 4xl. The padding is 16 by 12 from lg, and 20 by 16 from 4xl."
         }
     },
     "layout": {
@@ -96,10 +102,10 @@
         "segmentGap": {"value": 2, "note": "4 from a player as wide as lg."}
     },
     "states": {
-        "rest": {"means": "A chapter is playing: the badge in its corner."},
+        "rest": {"means": "A chapter plays, and the badge is in its corner."},
         "none": {
             "means": "Nothing is drawn.",
-            "reached": "before the first chapter starts, or with no chapter at the index given"
+            "reached": "before the first chapter starts, or if there is no chapter at the given index"
         }
     },
     "variants": {
@@ -107,7 +113,7 @@
             "rest": {
                 "mark": "terminal-accent",
                 "ink": "terminal-accent",
-                "note": "mark is the playing segment's ground; ink the title's."
+                "note": "mark is the ground of the segment that plays. ink is the title's."
             }
         },
         "neutral": {"rest": {"mark": "terminal-muted", "ink": "terminal-foreground"}},
@@ -120,7 +126,7 @@
             "rest": {
                 "ink": "terminal-foreground",
                 "weight": 600,
-                "note": "The number; the slash and the count in terminal-muted at 400."
+                "note": "The number. The slash and the count are in terminal-muted at 400."
             }
         },
         "title": {"rest": {"weight": 500, "note": "In the tone's ink, in capitals, letter-spaced 0.18em."}},
@@ -128,7 +134,7 @@
             "rest": {
                 "ground": "terminal-foreground/25",
                 "radius": "radius-mini",
-                "note": "A segment to come; one played is terminal-foreground, the one playing the tone's mark."
+                "note": "A segment to come. A played segment is terminal-foreground, and the segment that plays is the tone's mark."
             }
         }
     },
@@ -156,38 +162,38 @@
     "appText": {"title": "The chapter's title, from chapters or given."},
     "cells": {
         "rows": 2,
-        "width": "Its count line's width or its segments', a column of padding each side, at most the player less its insets, and half the player from lg. Its lengths are the player's, as parts/lower-third's cells read them.",
+        "width": "The width of its count line or of its segments, with a column of padding on each side. It is at most the player's width less its insets, and half the player from lg. Its lengths are the player's, as the cells of parts/lower-third give them.",
         "pieces": {
             "container": {
-                "note": "At the picture's upper end corner, inset 8 px (12 from lg, 24 from 4xl), on chapter-badge.<tone>.rest.container's flat ground (no blur, no shadow): the count line and the segments' row, with no row between (6 px)."
+                "note": "At the picture's upper end corner, inset 8 px (12 from lg, 24 from 4xl), on chapter-badge.<tone>.rest.container's flat ground (no blur, no shadow). It has the count line and the segments' row, with no row between them (6 px)."
             },
             "count": {
                 "note": "The number bold in chapter-badge.base.rest.count, then / and the count in terminal-muted. Tabular figures change nothing in a cell."
             },
             "title": {
-                "note": "A column (8 px; 12 from 4xl) after the count, at the eyebrow role in capitals in the tone's ink, cut with the ellipsis; left out on a player narrower than lg, as on the web."
+                "note": "A column (8 px; 12 from 4xl) after the count, at the eyebrow role in capitals in the tone's ink, cut with the ellipsis. It is not drawn on a player narrower than lg, as on the web."
             },
             "segments": {
-                "note": "Each chapter takes whole cells, as many as its segment and the gap after it come to by size and the player's width (16 and 4 px in md from lg), at least one, filled from the start in bar-levels' left eighth blocks for the segment's share, so a gap narrower than a cell still shows. Played in terminal-foreground, playing in the tone's mark, to come on chapter-badge.base.rest.segments' flat ground (25 percent, flattened). Without color the playing one is a whole cell (bar-levels' last, @ in ASCII) and those to come the light shade (shades' first). Too many for the room, they narrow to a cell each, and those past it are left out."
+                "note": "Each chapter takes whole cells for its segment and the gap after it, by size and the player's width (16 and 4 px in md from lg), and at least one cell. The segment's share of them is drawn from the start in bar-levels' left eighth blocks, so a gap narrower than a cell still shows. Played is in terminal-foreground, playing is in the tone's mark, and to come is on chapter-badge.base.rest.segments' flat ground (25 percent, flattened). Without color, the segment that plays is a whole cell (bar-levels' last, @ in ASCII), and those to come are the light shade (shades' first). If there are too many chapters for the room, each takes one cell and the rest are not drawn."
             },
             "reading": {
-                "note": "words.chapterOf (or chapterOfTitled) is the status line's to say, where an app gives it one."
+                "note": "The status line shows words.chapterOf (or chapterOfTitled), if an app gives the badge a status line."
             }
         },
         "glyphs": ["bar-levels", "shades", "ellipsis"],
-        "note": "Before the first chapter starts nothing is drawn. The app gives the position, as for parts/lower-third. It takes no keys and no presses. From sokkel-tui's proposal, section c112."
+        "note": "Nothing is drawn before the first chapter starts. The app gives the position, as for parts/lower-third. The badge takes no keys and no presses. From sokkel-tui's proposal, section c112."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "It goes in VideoPlayer's overlay, which spans the player, and places itself there; it reads the playhead through useVideoPicture and useVideoTime, and finds the chapter with chapterIndex (the core's lib/chapters) over the chapters' starts.",
+            "The app puts it in VideoPlayer's overlay, which is as large as the player, and the badge finds its own place there. It reads the playhead through useVideoPicture and useVideoTime. It finds the chapter with chapterIndex (the core's lib/chapters) from the chapters' starts.",
             "It takes no presses (pointer-events none), so a press on it still plays or pauses the video.",
-            "The card blurs what is behind it (backdrop-blur-sm): a look the web draws alone, kept out of every paint, so a renderer without a backdrop filter draws the card on terminal/80 alone (sokkel-egui's proposal f31)."
+            "The card blurs what is behind it (backdrop-blur-sm). Only the web draws this look, and no paint includes it. A renderer without a backdrop filter draws the card on terminal/80 alone (sokkel-egui's proposal f31)."
         ],
         "sokkel-egui": [
             "An add-on depends on the core alone and the chapters' arithmetic is the media add-on's, so ChapterBadge::chapters takes each chapter's title and start and finds the one playing with its own chapter_at, the same rule as chapterIndex (proposal f32). Over a video it takes the picture's rect, the scale and the position from the app, as the lower third does (proposal f31)."
         ],
         "sokkel-gpui": [
-            "gpui blurs no part of a window, so the ground is drawn on its paint alone, with no blur of what is behind it."
+            "gpui cannot blur a part of a window, so the ground is drawn on its paint alone, with no blur of what is behind it."
         ]
     },
     "drift": []

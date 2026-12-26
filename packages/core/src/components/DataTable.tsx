@@ -94,6 +94,7 @@ import {
     keyForTable,
     movedColumn,
     onGround,
+    opensRowMenu,
     orderColumns,
     outgrown,
     pageInRange,
@@ -101,6 +102,7 @@ import {
     rangeKeys,
     redraws,
     roomsWith,
+    rowDomId,
     sortRows,
     stackColumns,
     stackDefault,
@@ -671,6 +673,9 @@ const MUTED_ITEM = '*:opacity-60'
 /** The room a sort arrow takes beside a head's name: its 14 px icon and the 4 px gap before it. */
 const SORT_ARROW_ROOM = 18
 
+/** How far after the start of its row the menu that a key asked for opens, in px. */
+const ROW_MENU_INSET = 16
+
 /** The end cell's track while its labelled actions are measured, apart from any column's id. */
 const END_TRACK = ' actions'
 
@@ -769,9 +774,15 @@ export interface DataTableProps<T> {
      * row's own page rather than showing it beside the list.
      */
     chevron?: boolean
-    /** What a row's menu offers: from the button at its end, and on a right-click anywhere on it. */
+    /**
+     * What a row's menu offers: from the button at its end, on a right-click anywhere on it, and from
+     * Shift+F10 or the menu key on the active row.
+     */
     rowActions?: (row: T) => DataAction[]
-    /** When the menu button at a row's end shows: always, only while the pointer is over the row, or never (right-click only). */
+    /**
+     * When the menu button at a row's end shows: always, only while the pointer is over the row, or
+     * never (a right-click, Shift+F10 or the menu key only).
+     */
     actionButton?: 'always' | 'hover' | 'none'
     /**
      * When the actions drawn on a row (`inline`) show: only while the pointer is over the row (or
@@ -925,6 +936,8 @@ export interface DataTableProps<T> {
     onReorder?: (from: number, to: number) => void
     /** What a row is called by its grip and to a screen reader as it moves; its key without it. */
     rowLabel?: (row: T) => string
+    /** What the table is, for a screen reader, such as Jobs: the accessible name of the grid. */
+    label?: string
     /**
      * What a target outside the table, such as a tree's folders, takes its rows as; only the table
      * takes them without it. Given, the rows drag out to such targets by their grips whether or not
@@ -1000,7 +1013,10 @@ export interface DataTableProps<T> {
  * opens, a spinner in its control until they come. Arrow keys move through the rows, Space
  * selects, Enter opens, and Right and Left open and close a branch. The table is one tab stop: Up
  * from the first row enters the head row, where Left and Right choose a sortable head, Enter or
- * Space turns its order (up, down, then as given) and Down goes back to the rows.
+ * Space turns its order (up, down, then as given) and Down goes back to the rows. Shift+F10 or
+ * the menu key opens the menu of the active row, and Escape or a choice gives the focus back to
+ * the table. The focus stays on the table while the keys move the active row. The grid names that
+ * row to a screen reader, and `label` tells it what the table is.
  *
  * With `detail`, a row opens into a free-form detail of its own, drawn under it across the width
  * of the table, such as a record's fields with their documentation: not more rows of the same shape,
@@ -1153,6 +1169,7 @@ export function DataTable<T>({
     reorderable = true,
     onReorder,
     rowLabel,
+    label,
     dragKind,
     columnWidths: widthsValue,
     defaultColumnWidths = NO_WIDTHS,
@@ -1825,6 +1842,16 @@ export function DataTable<T>({
     const sortHeads = shown.filter((column) => column.sortValue !== undefined).map((column) => column.id)
     const keyHead = headAt !== undefined && !gridView && columnHeads && sortHeads.includes(headAt) ? headAt : undefined
     const marked = keyHead === undefined ? active : undefined
+    // The row whose menu a key asked for, until the row and the parts of the menu are in the page.
+    const [menuAsked, setMenuAsked] = useState<string | undefined>(undefined)
+    /** Asks for the menu of the active row, scrolled into view first. */
+    const askMenu = (key: string) => {
+        moveTo(activeIndex)
+        setMenuAsked(key)
+    }
+    /** Whether a row is in the page now, in the lines that are drawn. */
+    const rowDrawn = (key: string) =>
+        (gridView ? flat.slice(first, last) : drawn.slice(first, last)).some((line) => isRowLine(line) && line.key === key)
 
     // Editable cells, given `editing`: the active cell, the open editor, and each cell's draft while it is open,
     // saving or refused. The editing itself is the app's `editing`, so a table that edits nothing carries none of it.
@@ -1852,8 +1879,7 @@ export function DataTable<T>({
                   open: openCell,
                   setOpen: setOpenCell,
                   held,
-                  drawn: (key) =>
-                      (gridView ? flat.slice(first, last) : drawn.slice(first, last)).some((line) => isRowLine(line) && line.key === key),
+                  drawn: rowDrawn,
                   moveTo,
                   grid: gridView,
                   step: gridView ? perLine : 1,
@@ -1866,6 +1892,12 @@ export function DataTable<T>({
     useEffect(() => {
         if (edits !== undefined) editing?.settle(edits, gridBox.current, scroller.current)
     })
+    // What the grid names to a screen reader as the keys move, while the focus stays on the grid: the active
+    // cell of a table that edits, else the active row. A row that is not drawn has no element to name.
+    const activeRowId = marked !== undefined && rowDrawn(marked) ? rowDomId(tableId, marked) : undefined
+    const cellMarked = edits !== undefined && !gridView && shown.some((column) => column.id === activeColumn)
+    const activeCellId =
+        marked !== undefined && activeRowId !== undefined && cellMarked ? rowDomId(tableId, marked, activeColumn) : undefined
 
     /** A row picked by a press or Enter: opened with `onOpen`, or without it, a row with a detail opened or closed. */
     const pick = (entry: FlatRow<T>) => {
@@ -1912,6 +1944,13 @@ export function DataTable<T>({
             if (entry !== undefined) stepRow(entry.key, event.key === 'ArrowUp' ? -1 : 1)
             return
         }
+        // Shift+F10 or the menu key opens the active row's menu, as a right click on the row does.
+        if (opensRowMenu(event)) {
+            if (entry === undefined || actionsOf(entry.row) === undefined) return
+            event.preventDefault()
+            askMenu(entry.key)
+            return
+        }
         if (edits !== undefined && editing?.keyDown(edits, event, entry) === true) return
         const moves: Record<string, () => void> = {
             ArrowDown: () => moveTo(activeIndex + perLine),
@@ -1948,6 +1987,24 @@ export function DataTable<T>({
         if (move === undefined) return
         event.preventDefault()
         move()
+    }
+
+    /**
+     * The menu key's own event, which a browser sends to what has the focus: the table, or the menu that the
+     * key opened. On the table, it opens the active row's menu. In a menu, it keeps the browser's menu shut.
+     */
+    const onMenuEvent = (event: MouseEvent<HTMLDivElement>) => {
+        // A right click has its own menus: the row's, or the browser's.
+        if (event.button === 2 || !(event.target instanceof Element)) return
+        if (event.target.closest('[role="menu"]') !== null) {
+            event.preventDefault()
+            return
+        }
+        const entry = flat[activeIndex]
+        if (event.target !== event.currentTarget || keyHead !== undefined) return
+        if (entry === undefined || actionsOf(entry.row) === undefined) return
+        event.preventDefault()
+        askMenu(entry.key)
     }
 
     const press = (entry: FlatRow<T>, event: MouseEvent) => {
@@ -1992,6 +2049,32 @@ export function DataTable<T>({
     // pressed or a menu opens; until then a selection box is drawn the same without it.
     const later = useDeferred(selectable || columnMenu || sortMenu || !!reveal)
     const parts = useTableParts(paging !== undefined || rowActions !== undefined || ownSearch)
+    // The menu that a key asked for opens as a right click opens it: by a `contextmenu` event on the row, under
+    // the row at its start. Thus it also opens when the row or the parts of the menu come later. The wish ends
+    // when the row is no longer the active one, or the focus has left the table.
+    useEffect(() => {
+        if (menuAsked === undefined) return
+        const grid = gridBox.current
+        const box = scroller.current
+        if (menuAsked !== marked || grid === null || box === null || !grid.contains(document.activeElement)) {
+            setMenuAsked(undefined)
+            return
+        }
+        const row = parts === undefined ? null : box.querySelector<HTMLElement>(`[data-row="${CSS.escape(menuAsked)}"]`)
+        if (row === null) return
+        setMenuAsked(undefined)
+        const rect = row.getBoundingClientRect()
+        const frame = box.getBoundingClientRect()
+        row.dispatchEvent(
+            new MouseEvent('contextmenu', {
+                bubbles: true,
+                cancelable: true,
+                button: 2,
+                clientX: Math.max(rect.left, frame.left) + ROW_MENU_INSET,
+                clientY: Math.min(rect.bottom, frame.bottom),
+            }),
+        )
+    })
 
     // A row to reveal: its way opened once the code that finds it is here and the row is known, then shown, scrolled
     // to and made active. Each reveal is done once.
@@ -2707,6 +2790,7 @@ export function DataTable<T>({
                 {...passed}
                 ref={dragRef}
                 data-dragging={dragged}
+                id={rowDomId(tableId, entry.key)}
                 role="row"
                 aria-selected={selectable ? chosen : opened === undefined ? undefined : isOpened}
                 data-row={entry.key}
@@ -2975,10 +3059,13 @@ export function DataTable<T>({
                 <div
                     ref={gridBox}
                     role="grid"
+                    aria-label={label}
                     aria-rowcount={failed ? 1 : drawn.length + 1}
                     aria-multiselectable={selectable || undefined}
+                    aria-activedescendant={activeCellId ?? activeRowId}
                     tabIndex={0}
                     onKeyDown={onKeyDown}
+                    onContextMenu={onMenuEvent}
                     // A press on the table's empty ground, past its rows, leaves it, as a press outside would.
                     onMouseDown={(event) => {
                         if (event.target instanceof Element && onGround(event.target)) {
@@ -3282,6 +3369,7 @@ export function DataTable<T>({
                                                 {...passed}
                                                 ref={dragRef}
                                                 data-dragging={dragged}
+                                                id={rowDomId(tableId, entry.key)}
                                                 role="row"
                                                 data-tone={tone}
                                                 aria-selected={selectable ? chosen : opened === undefined ? undefined : isOpened}
@@ -3433,6 +3521,7 @@ export function DataTable<T>({
                                                 {...passed}
                                                 ref={dragRef}
                                                 data-dragging={draggedRow}
+                                                id={rowDomId(tableId, entry.key)}
                                                 role="row"
                                                 data-tone={tone}
                                                 aria-rowindex={first + offset + 2}
@@ -3495,6 +3584,7 @@ export function DataTable<T>({
                                                                 filled === undefined ? undefined : filled.solid === true ? 'solid' : 'tint'
                                                             }
                                                             {...cellProps}
+                                                            id={cellProps?.['data-cell-active'] === true ? activeCellId : undefined}
                                                             className={cn(
                                                                 'flex h-full min-w-0 items-center',
                                                                 pad,

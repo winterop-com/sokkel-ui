@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "As proposal c15 reads it: the glow under the head's rows, the series one row of spark-levels, unknown a plain box in border-strong (no dashed side), the flag an outline chip; the down pulse drawn still (principle 21). A short row keeps its empty places; fill shares the row among the tiles given; columns caps a row, fewer where narrow. detailLines: the detail on up to that many rows, the last cut with the ellipsis (StatusTile::detail_lines, height_at)."
+            "note": "It follows proposal c15. The glow is under the head's rows, and the series is one row of spark-levels. Unknown is a plain box in border-strong (no dashed side). The flag is an outline chip. The down pulse is drawn still (principle 21). A short row keeps its empty places. fill shares the row among the given tiles. columns puts a cap on a row, with fewer where it is narrow. detailLines shows the detail on up to that many rows, and the last is cut with the ellipsis (StatusTile::detail_lines, height_at)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A wall of data sources for a screen across a room. Each tile is one source: its name under a quiet caption, its status as a word with a dot, one large figure with its unit, a line of detail (more with detailLines), its freshness, and its readings over time faint along the foot. The status colors the tile's edge and a glow under it: good while up, warning while degraded, critical and slowly pulsing while down, no color and a hollow dot while unknown. The wall fills each row with as many tiles as fit and wraps, never scrolling sideways.",
+    "summary": "A wall of data sources for a screen across a room. Each tile is one source. It has the source's name under a quiet caption, its status as a word with a dot, and one large figure with its unit. It also has a line of detail (more with detailLines) and its freshness. Its readings over time are faint along the foot. The status colors the tile's edge and a glow under it. It is good while up, and warning while degraded. It is critical with a slow pulse while down. It has no color and a hollow dot while unknown. The wall fills each row with as many tiles as fit and wraps. It never scrolls sideways.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/StatusWall.tsx",
@@ -31,21 +31,21 @@
         ]
     },
     "anatomy": {
-        "wall": "A grid of tiles, 12 apart: as many equal columns as fit with no tile narrower than the wall's tile size (160, 224 or 288), one column where the room is narrower than that; the tiles of a row are as tall as the tallest. A group named by label; at most columns in a row when given, and with fill the tiles given share a row that has room for more.",
-        "tile": "A column, 8 apart, on card with an edge, rounded by radius-surface, padded 12, in card-foreground. With onSelect or href the whole tile is one control under its pieces.",
-        "edge": "Known statuses: the tile's edge is the status color mixed 45 percent into border, and a rule 2 thick in the status color runs along the top inside the edge. Unknown: a dashed border-strong edge and no rule.",
-        "glow": "Known statuses: a wash 64 tall from the tile's top, the status color at 10 percent (up) or 18 percent (degraded, down) fading down to nothing. While down it breathes with the live pulse. None while unknown.",
-        "head": "The caption, text.xs in muted-foreground, cut to one line, with the flag at the line's end, 8 apart; under it, 2 below, the icon (16) and the name, text.label, 6 apart, the name cut to one line.",
+        "wall": "A grid of tiles, 12 apart. It has as many equal columns as fit with no tile narrower than the wall's tile size (160, 224 or 288), and one column where the room is narrower than that. The tiles of a row are as tall as the tallest. It is a group named by label. When columns is given, a row has at most that many tiles. With fill, the given tiles share a row that has room for more.",
+        "tile": "A column, 8 apart, on card with an edge, rounded by radius-surface, padded 12, in card-foreground. With onSelect or href, the whole tile is one control under its pieces.",
+        "edge": "Known statuses: the tile's edge is the status color mixed 45 percent into border, and a rule 2 thick in the status color goes along the top inside the edge. Unknown: a dashed border-strong edge and no rule.",
+        "glow": "Known statuses: a wash 64 tall from the tile's top, in the status color at 10 percent (up) or 18 percent (degraded, down), which fades down to nothing. While down, it pulses with the live pulse. There is none while unknown.",
+        "head": "The caption, text.xs in muted-foreground, cut to one line, with the flag at the line's end, 8 apart. Under it, 2 below, are the icon (16) and the name, text.label, 6 apart, with the name cut to one line.",
         "caption": "The tile's caption at the head's top: text.xs in muted-foreground, cut to one line.",
         "name": "The source's name under the caption, beside its icon: text.label, cut to one line.",
         "flag": "With flag: an outline chip (parts/chip) at the end of the caption's line, such as Simulated.",
-        "status": "A dot 10 across in the status color and the status's word, text.label in the status's ink, 6 apart. Unknown: the dot hollow, edged in faint. Down: the dot breathes with the live pulse.",
+        "status": "A dot 10 across in the status color and the status's word, text.label in the status's ink, 6 apart. Unknown: the dot is hollow, with an edge in faint. Down: the dot pulses with the live pulse.",
         "figure": "With value or unit: the value at text.statistic in tabular figures, cut to one line, and its unit at text.sm in muted-foreground, on one baseline, 6 apart.",
         "value": "The figure's value: text.statistic in tabular figures, cut to one line.",
         "unit": "The figure's unit after its value, on one baseline: text.sm in muted-foreground.",
         "detail": "With detail: at text.help in muted-foreground, at most detailLines lines (one by default), the last cut with an ellipsis.",
         "foot": "With updatedAt: the freshness (parts/freshness) at the end of a line pushed to the tile's foot.",
-        "series": "With series: the readings as a line across the tile's whole width, 32 tall, flush with its foot and sides: values spaced evenly, the lowest 1 above the foot and the highest 1 below the top, inset by 1 so the stroke is never cut, the line 1.5 thick in the status color at 70 percent over an area in it at 12 percent. Equal values, or one, are a level line through the middle."
+        "series": "With series: the readings as a line across the tile's whole width, 32 tall, flush with its foot and sides. The values are spaced evenly, with the lowest 1 above the foot and the highest 1 below the top, inset by 1 so the stroke is never cut. The line is 1.5 thick in the status color at 70 percent, over an area in that color at 12 percent. Equal values, or only one, are a level line through the middle."
     },
     "standsOn": {"default": "background", "tile": "card"},
     "options": {
@@ -53,16 +53,16 @@
         "tile": {
             "values": ["sm", "md", "lg"],
             "default": "md",
-            "does": "The wall: the narrowest a tile gets, 160, 224 or 288."
+            "does": "The wall: the smallest width of a tile, 160, 224 or 288."
         },
         "fill": {
             "type": "boolean",
             "default": false,
-            "does": "The wall: the tiles given share the row, where a few in a wide room would leave empty places at its end."
+            "does": "The wall: the given tiles share the row, where a few in a wide room would leave empty places at its end."
         },
         "columns": {
             "type": "number",
-            "does": "The wall: at most this many tiles in a row, each at least its share of the row less the gaps; fewer where the room is narrow."
+            "does": "The wall: at most this many tiles in a row, each at least its share of the row less the gaps. There are fewer if there is no room."
         },
         "name": {"type": "node", "does": "The tile: the source's name."},
         "status": {"values": ["up", "degraded", "down", "unknown"], "does": "The tile: how the source is doing."},
@@ -74,19 +74,19 @@
         "detailLines": {
             "type": "number",
             "default": 1,
-            "does": "The tile: how many lines the detail may take before it is cut with an ellipsis; 2 lets a long or translated detail wrap onto a second line."
+            "does": "The tile: how many lines the detail may have before it is cut with an ellipsis. With 2, a long or translated detail wraps onto a second line."
         },
         "series": {"type": "rows", "does": "The tile: readings over time, oldest first, drawn along its foot."},
         "seriesLabel": {
             "type": "text",
-            "does": "What the series shows, for a screen reader; without it the series is decoration."
+            "does": "What the series shows, for a screen reader. Without it, the series is decoration."
         },
         "flag": {"type": "node", "does": "The tile: a small chip at the head's end, such as Simulated."},
         "updatedAt": {
             "type": "number",
-            "does": "The tile: when the source was last heard from, in milliseconds since the epoch, or none for never; the freshness is drawn only with it."
+            "does": "The tile: when the last reading came from the source, in milliseconds since the epoch, or none for never. The freshness is drawn only with it."
         },
-        "now": {"type": "number", "does": "The moment the freshness counts from; without it, the shared clock."},
+        "now": {"type": "number", "does": "The moment from which the freshness counts. Without it, the shared clock."},
         "selected": {"type": "boolean", "default": false, "does": "Draws the tile as chosen."},
         "onSelect": {"type": "callback", "does": "Makes the whole tile one button."},
         "href": {"type": "text", "does": "Makes the whole tile one link."}
@@ -100,7 +100,7 @@
         "series": {"height": 32}
     },
     "layout": {
-        "tileSm": {"value": 160, "note": "The narrowest a tile gets at tile sm."},
+        "tileSm": {"value": 160, "note": "The smallest width of a tile at tile sm."},
         "tileMd": {"value": 224, "note": "At tile md, the default."},
         "tileLg": {"value": 288, "note": "At tile lg."},
         "topRule": {"value": 2, "note": "The rule in the status color along the tile's top."},
@@ -108,16 +108,16 @@
         "seriesLine": 1.5
     },
     "states": {
-        "rest": {"means": "The tile drawn."},
+        "rest": {"means": "The tile as drawn."},
         "up": {"means": "The source answers: good.", "reached": "status up"},
         "degraded": {"means": "The source answers badly: warning.", "reached": "status degraded"},
-        "down": {"means": "The source does not answer: critical, its dot and glow breathing.", "reached": "status down"},
+        "down": {"means": "The source does not answer: critical, and its dot and glow pulse.", "reached": "status down"},
         "unknown": {"means": "Not known yet: no color, a dashed edge and a hollow dot.", "reached": "status unknown"},
         "hover": {
-            "means": "The pointer over a tile that is a control: washed.",
+            "means": "The pointer is over a tile that is a control: the tile has a wash.",
             "reached": "pointer over, with onSelect or href"
         },
-        "selected": {"means": "The tile chosen: edged and ringed in primary.", "reached": "selected"},
+        "selected": {"means": "The chosen tile: its edge and ring are in primary.", "reached": "selected"},
         "focus": {
             "means": "Keyboard focus on the tile: the focus outline around it.",
             "reached": "Tab, with onSelect or href",
@@ -136,7 +136,7 @@
             "focus": {"ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"}}
         },
         "glow": {
-            "rest": {"note": "None while unknown; fades to nothing 64 down."},
+            "rest": {"note": "There is none while unknown. It fades to nothing 64 down."},
             "up": {"ground": "good/10"},
             "degraded": {"ground": "warning/18"},
             "down": {"ground": "critical/18", "note": "Breathes with the live pulse."}
@@ -147,14 +147,14 @@
             "rest": {"text": "text.label"},
             "up": {"ink": "good-ink", "mark": "good"},
             "degraded": {"ink": "warning-ink", "mark": "warning"},
-            "down": {"ink": "critical-ink", "mark": "critical", "note": "The dot breathes with the live pulse."},
+            "down": {"ink": "critical-ink", "mark": "critical", "note": "The dot pulses with the live pulse."},
             "unknown": {"ink": "muted-foreground", "mark": "faint", "note": "The dot hollow, edged in faint."}
         },
         "value": {"rest": {"text": "text.statistic"}},
         "unit": {"rest": {"ink": "muted-foreground", "text": "text.sm"}},
         "detail": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
         "series": {
-            "rest": {"note": "The line at 70 percent of the status color, the area under it at 12 percent."},
+            "rest": {"note": "The line is at 70 percent of the status color, and the area under it is at 12 percent."},
             "up": {"mark": "good"},
             "degraded": {"mark": "warning"},
             "down": {"mark": "critical"},
@@ -186,9 +186,9 @@
     "rendererSpecific": {
         "sokkel-ui": [
             "StatusWall and StatusTile, both from @winterop-com/sokkel-ui/StatusWall; the status type is WallStatus.",
-            "With onSelect or href a button or link covers the tile under its pieces, a button saying aria-pressed for selected.",
-            "The status color reaches the edge, the rule, the glow and the series as the tile's --wall-tone.",
-            "The pulse is the animate-live utility, stilled where motion is reduced or turned off."
+            "With onSelect or href, a button or link covers the tile under its pieces. A button has aria-pressed for selected.",
+            "The edge, the rule, the glow and the series get the status color from the tile's --wall-tone.",
+            "The pulse is the animate-live utility, which does not move where motion is reduced or turned off."
         ]
     }
 }

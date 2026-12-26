@@ -45,6 +45,22 @@ export function keyForTable<E extends { closest(selector: string): unknown; cont
     return target.closest(CELL_CONTROL) === null || (key !== ' ' && key !== 'Enter')
 }
 
+/** Whether a key opens the active row's menu: Shift+F10, or the menu key. */
+export function opensRowMenu(event: { key: string; shiftKey: boolean; altKey: boolean; ctrlKey: boolean; metaKey: boolean }): boolean {
+    if (event.altKey || event.ctrlKey || event.metaKey) return false
+    return event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+}
+
+/**
+ * The id of a row in the page, after the id of its table, for the grid's `aria-activedescendant`.
+ * With `column`, it is the id of that cell of the row. An id has no space, so each space is written
+ * as its code.
+ */
+export function rowDomId(table: string, key: string, column?: string): string {
+    const part = (text: string) => text.replace(/[\s%]/g, (mark) => `%${mark.charCodeAt(0).toString(16)}`)
+    return column === undefined ? `${table}-row-${part(key)}` : `${table}-cell-${part(key)}-${part(column)}`
+}
+
 /** A data table's English words, their counts written in `locale`'s figures ("1 234 rows" in `nb-NO`). */
 export function dataTableWords(locale: string): DataTableWords {
     const figures = new Intl.NumberFormat(locale)

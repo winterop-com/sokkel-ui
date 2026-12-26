@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "As proposal c15 reads it: the face a ghost button at sm, the menu the dropdown's popup, the tooltip said in the status line; well, down and checking by circle-check, circle-alert and rotate-cw (no plug glyph); the checking pulse drawn still (principle 21)."
+            "note": "As proposal c15 reads it, the face is a ghost button at sm and the menu is the dropdown's popup. The tooltip shows in the status line. Well, down and checking are circle-check, circle-alert and rotate-cw (no plug glyph). The checking pulse is drawn still (principle 21)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "The server an app talks to, for the top bar's actions: a dot in the state's color (pulsing while the app asks), the server's name and its version in the code face, opening a menu that says the state in words with the server's facts under it, Check again, and the app's own items. The app may add states of its own (degraded), draw a quiet face that is a silent dot until something is wrong, and list every check behind the state in a tooltip on the face and in the menu.",
+    "summary": "The server that an app talks to, for the top bar's actions. Its face has a dot in the state's color, which pulses while the app asks. The face also has the server's name, and its version in the code face. It opens a menu that gives the state in words, with the server's facts under it. The menu also has Check again and the app's own items. The app can add states of its own (degraded). It can draw a quiet face, which is only a dot until something is wrong. It can list every check behind the state in a tooltip on the face and in the menu.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ServerMenu.tsx",
@@ -32,37 +32,40 @@
         ]
     },
     "anatomy": {
-        "face": "parts/button's ghost at sm, 8 across and 8 between its pieces: the dot, the name, the version and a chevron. Its name says words.label, the name, the version and the state. On a phone the name gives way; the dot and the version stay.",
-        "dot": "The state's dot (index.json statuses): up in succeeded, down in failed, checking in skipped and pulsing, an app's own state in its color. Quiet and wrong, the dot also says the state in words.",
-        "name": "The server's name, cut to its room; hidden below md.",
+        "face": "parts/button's ghost at sm, 8 across and 8 between its pieces: the dot, the name, the version and a chevron. Its accessible name is words.label, the name, the version and the state. On a phone the name is not drawn; the dot and the version stay.",
+        "dot": "The state's dot (index.json statuses): up in succeeded, down in failed, checking in skipped and pulsing, an app's own state in its color. When the face is quiet and something is wrong, the state is also in words beside the dot.",
+        "name": "The server's name, cut to its room. It is hidden below md.",
         "version": "The version in the code face on parts/badge's secondary chip.",
-        "chevron": "A chevron down, 16, in muted-foreground; not drawn with onPress or quiet.",
-        "menu": "parts/dropdown-menu's popup at the face's end, 288 wide: the state's label with its icon, the info, the checks behind a separator, then Check again and the app's items behind a separator.",
-        "stateLabel": "The menu's label: the state's icon (a plug while well, a crashed server while down, turning arrows while checking, an alert otherwise), then the state in words.",
-        "info": "Under the label, padded 8 across and 6 under, 4 apart, text.help in muted-foreground: the name at 450 in foreground, the environment after it, the version in the code face while quiet, then each fact on its own line.",
-        "checks": "Every check behind the state, one a line, 4 apart: its dot, its name at 450, its state's words and its detail, quieter; in the menu padded 8 across and 6 down, in the tooltip under its head.",
-        "tooltip": "With checks or checkedAt: parts/tooltip at the face's end, under it: the name at 450, the environment and the version, then words.checkedAt, then the checks."
+        "chevron": "A chevron down, 16, in muted-foreground. It is not drawn with onPress or quiet.",
+        "menu": "parts/dropdown-menu's popup at the face's end, 288 wide. It has the state's label with its icon, the info, the checks behind a separator, then Check again and the app's items behind a separator.",
+        "stateLabel": "The menu's label: the state's icon, then the state in words. The icon is a plug while well, a crashed server while down, turning arrows while checking, and an alert otherwise.",
+        "info": "Under the label, padded 8 across and 6 under, 4 apart, text.help in muted-foreground. First is the name at 450 in foreground, with the environment after it. Then come the version in the code face while quiet, and each fact on its own line.",
+        "checks": "Every check behind the state, one on each line, 4 apart. Each has its dot, its name at 450, its state's words and its detail, quieter. In the menu they are padded 8 across and 6 down. In the tooltip they are under its head.",
+        "tooltip": "With checks or checkedAt: parts/tooltip at the face's end, under it. It has the name at 450, the environment and the version, then words.checkedAt, then the checks."
     },
     "standsOn": {"default": "background", "menu": "popover", "info": "popover"},
     "options": {
-        "name": {"type": "text", "does": "What the server is called, such as the deployment's name."},
-        "version": {"type": "text", "does": "The version it answers with, drawn in the code face beside the name."},
+        "name": {"type": "text", "does": "The name of the server, such as the deployment's name."},
+        "version": {
+            "type": "text",
+            "does": "The version that the server answers with, drawn in the code face beside the name."
+        },
         "environment": {
             "type": "text",
-            "does": "Which deployment it is, such as production, said beside the name in the tooltip and the menu."
+            "does": "Which deployment it is, such as production. It is beside the name in the tooltip and the menu."
         },
         "state": {
             "values": ["up", "down", "checking"],
-            "does": "Whether the server answers, does not, or the app is asking it now; or a state the app names in states."
+            "does": "Whether the server answers, does not answer, or the app asks it now; or a state that the app names in states."
         },
         "states": {
             "type": "rows",
-            "does": "The app's own states with their words and colors, such as degraded in warning; one named up, down or checking changes that state's words or color."
+            "does": "The app's own states with their words and colors, such as degraded in warning. A state named up, down or checking changes that state's words or color."
         },
         "quiet": {
             "type": "boolean",
             "default": false,
-            "does": "A face that is the dot alone while the server is well (its state drawn good or succeeded) or being asked, and the dot with the state in words when it is not. The name and the version stay in the menu and in the face's name."
+            "does": "A quieter face. It is the dot alone while the server is well (its state drawn good or succeeded) or while the app asks it. Otherwise it is the dot with the state in words. The name and the version stay in the menu and in the face's accessible name."
         },
         "checks": {
             "type": "rows",
@@ -70,15 +73,15 @@
         },
         "checkedAt": {
             "type": "text",
-            "does": "When the server was last asked, said in the tooltip relative to now: words.checkedAt."
+            "does": "When the server was last asked. The tooltip shows it relative to now: words.checkedAt."
         },
         "recheck": {
             "type": "callback",
-            "does": "Called as the tooltip opens while the server is not being asked, so the app can ask again."
+            "does": "Called when the tooltip opens while the app does not ask the server, so the app can ask again."
         },
         "onPress": {
             "type": "callback",
-            "does": "Pressing the face calls this in place of opening the menu, for an app with its own pane about the server; no menu and no chevron."
+            "does": "A press on the face calls this instead of opening the menu, for an app with its own pane about the server. There is then no menu and no chevron."
         },
         "facts": {
             "type": "rows",
@@ -86,7 +89,7 @@
         },
         "onCheck": {
             "type": "callback",
-            "does": "Asks the server again: adds Check again to the menu, its icon turning while checking, when it says words.checking and is disabled."
+            "does": "Asks the server again. It adds Check again to the menu. While checking, its icon turns, its words are words.checking, and it is disabled."
         },
         "children": {
             "type": "node",
@@ -95,19 +98,19 @@
         "defaultOpen": {"type": "boolean", "default": false, "does": "Starts with the menu open."}
     },
     "sizes": {
-        "face": {"padX": 8, "gap": 8, "note": "parts/button's sm, its padding and gap set to 8."},
+        "face": {"padX": 8, "gap": 8, "note": "parts/button's sm, with its padding and gap set to 8."},
         "chevron": {"height": 16, "width": 16},
         "menu": {"width": 288},
         "info": {"padX": 8, "gap": 4, "note": "6 under it."}
     },
     "states": {
-        "rest": {"means": "Up: the dot in succeeded.", "reached": "state up"},
+        "rest": {"means": "Up: the dot is in succeeded.", "reached": "state up"},
         "down": {
-            "means": "Not answering: the dot in failed; quiet, the state in words beside it.",
+            "means": "Not answering: the dot is in failed. When quiet, the state is in words beside it.",
             "reached": "state down"
         },
         "checking": {
-            "means": "Being asked: the dot in skipped, pulsing; Check again turns its icon and says words.checking.",
+            "means": "The app asks the server: the dot is in skipped, pulsing. Check again turns its icon and shows words.checking.",
             "reached": "state checking"
         },
         "hover": {"means": "The pointer is over the face.", "reached": "pointer over"},
@@ -132,13 +135,13 @@
         "info": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the face; its tooltip shows on focus."},
+        {"keys": ["Tab"], "does": "Reaches the face. Its tooltip shows on focus."},
         {
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the menu (parts/dropdown-menu's keys), or calls onPress.",
             "when": "the face has focus"
         },
-        {"keys": ["Escape"], "does": "Shuts the menu, the focus back on the face.", "when": "the menu is open"}
+        {"keys": ["Escape"], "does": "Closes the menu, and the face gets the focus again.", "when": "the menu is open"}
     ],
     "words": {
         "up": "Connected",
@@ -171,8 +174,8 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "The dot's color is the state's status color, set as a CSS variable from StatusProvider (useStatus), so an app's own states take their colors there.",
-            "words.checkedAt is said with RelativeTime's relativeTime, in the app's locale."
+            "The dot's color is the state's status color, set as a CSS variable from StatusProvider (useStatus). Thus an app's own states get their colors there.",
+            "RelativeTime's relativeTime writes the time in words.checkedAt, in the app's locale."
         ]
     },
     "drift": []

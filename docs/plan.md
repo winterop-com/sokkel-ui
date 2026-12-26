@@ -1371,7 +1371,8 @@ are an option for short listings. A table does these things:
 - It opens child rows of any depth, loaded when a branch first opens if the app wants this.
 - The keyboard moves in it as one tab stop, and sorts from there too. Up from the first row enters the
   head row. There Left and Right choose a sortable head, Enter or Space turns its order, and Down goes
-  back to the rows.
+  back to the rows. Shift+F10 or the menu key opens the menu of the active row. A screen reader reads
+  the active row as the keys move it, and `label` tells it what the table is.
 - It pages in the browser or from a server, and loads more as its end comes near.
 - It shows the same rows as a grid of cards (an album view) that keeps the selection, menus and sort.
 

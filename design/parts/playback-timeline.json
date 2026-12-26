@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "8de9263",
-            "note": "As proposal c17 reads it: seven rows in a box, the strip two rows of spark-levels; the zone is an offset from UTC. Shift with an arrow moves the playhead a tick's step where the terminal reports it; PageUp, PageDown, Home and End are the spec's own (ten steps, the start, live), so by the cell rule the tick is Shift with the arrow alone."
+            "note": "As proposal c17 reads it: seven rows in a box, with the strip as two rows of spark-levels. The zone is an offset from UTC. Shift with an arrow moves the playhead a tick's step where the terminal reports it. PageUp, PageDown, Home and End are the spec's own (ten steps, the start, live). Thus, by the cell rule, the tick is Shift with the arrow alone."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A time to look back at, such as a map's tracks an hour ago: an axis with day and hour ticks on the zone's clock, the live edge marked, a strip of activity as bars over it, and a playhead to drag or move with the keys. Play moves the time on, Step back and Step forward move it by a step, and Live returns to now; a drag or step that reaches the live edge, or ends within 8 of it, returns to live too. Its axis is the run timeline's (parts/run-timeline).",
+    "summary": "A control to look back in time, such as at a map's tracks an hour ago. It has an axis with day and hour ticks on the zone's clock, and the live edge is marked. A strip of activity is over the axis, as bars. The reader drags the playhead or moves it with the keys. Play moves the time on, Step back and Step forward move it by a step, and Live returns to now. A drag or step that reaches the live edge, or ends within 8 of it, also returns to live. Its axis is the axis of the run timeline (parts/run-timeline).",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/PlaybackTimeline.tsx",
@@ -32,52 +32,55 @@
     },
     "anatomy": {
         "container": "A column on card with a border edge, rounded by radius-surface, in card-foreground.",
-        "bar": "Over a border rule, padded 8 across and 4 down: Step back, Play or Pause, Step forward as ghost icon buttons (sm), 4 apart; the readout in the code face at text.help, Live in good-ink while live, the time shown (Nov 20, 12:30:00) otherwise; the Live button at the end, small, a dot before it (good and pulsing while live, faint otherwise), ghost and pressed while live, outline otherwise.",
-        "strip": "32 tall, on muted at half strength, rounded by radius-mini, padded 12 across inside the box, 8 below the bar: the ticks' lines in border, the live edge's line in primary, the activity as one bar per bin 80 percent of its width, as tall as its count of the tallest, in primary at 55 percent up to the time shown and muted-foreground at 30 after it; past the live edge a hatch in border.",
-        "ticks": "Under the strip, 32 tall, as the run timeline's axis: labels in the code face at text.2xs in muted-foreground, a day's name at the zone's midnight and the time otherwise; the live edge's chip, Live, on primary.",
-        "playhead": "A line 2 wide down the strip at the time shown, with a knob 10 across at its top edged 2 in card: foreground while playing back, good while live.",
-        "readout": "The time shown, or Live, beside the controls, in the code face.",
+        "bar": "Over a border rule, padded 8 across and 4 down. First are Step back, Play or Pause, and Step forward as ghost icon buttons (sm), 4 apart. Then comes the readout in the code face at text.help: Live in good-ink while live, and the time shown (Nov 20, 12:30:00) otherwise. The Live button is at the end. It is small, with a dot before it (good and pulsing while live, faint otherwise). It is ghost and pressed while live, and outline otherwise.",
+        "strip": "32 tall, on muted at half strength, rounded by radius-mini, padded 12 across inside the box, 8 below the bar. The lines of the ticks are in border, and the line of the live edge is in primary. The activity is one bar for each bin, 80 percent of the bin's width. Its height is its count as a share of the tallest bar's count. A bar is in primary at 55 percent up to the time shown, and in muted-foreground at 30 after it. Past the live edge there is a hatch in border.",
+        "ticks": "Under the strip, 32 tall, as the axis of the run timeline. The labels are in the code face at text.2xs in muted-foreground: the name of the day at the zone's midnight, and the time otherwise. The live edge has a chip, Live, on primary.",
+        "playhead": "A line 2 wide down the strip at the time shown. It has a knob 10 across at its top, with an edge 2 wide in card. It is foreground while playing back, and good while live.",
+        "readout": "The time shown, or Live. It is beside the controls, in the code face.",
         "barPlayed": "An activity bar at or before the playhead, in its full ink.",
-        "barAhead": "An activity bar after the playhead, quieter, the time not yet played back.",
-        "liveChip": "The chip at the live edge, Live while the playhead is there."
+        "barAhead": "An activity bar after the playhead. It is quieter, because its time is not yet played back.",
+        "liveChip": "The chip at the live edge. It is Live while the playhead is there."
     },
     "standsOn": {"default": "background"},
     "options": {
-        "from": {"type": "text", "does": "Where the axis starts."},
-        "to": {"type": "text", "does": "Where it ends."},
-        "live": {"type": "text", "does": "The live edge; to by default."},
+        "from": {"type": "text", "does": "The start of the axis."},
+        "to": {"type": "text", "does": "The end of the axis."},
+        "live": {"type": "text", "does": "The live edge. It is to by default."},
         "value": {"type": "number", "does": "The time shown, or null while live."},
         "onValueChange": {
             "type": "callback",
-            "does": "Hears the time a scrub, step or play moves to, or null on returning to live."
+            "does": "Called with the time that a scrub, a step or play moves to, or with null on the return to live."
         },
         "playing": {"type": "boolean", "default": false, "does": "Whether it plays."},
-        "rate": {"type": "number", "default": 60, "does": "How many times real time playing runs."},
+        "rate": {"type": "number", "default": 60, "does": "How many times real time the time moves while playing."},
         "step": {"type": "number", "default": 60000, "does": "How far a step moves, in ms."},
-        "activity": {"type": "rows", "does": "Counts in bins of one size from from to to."},
-        "label": {"type": "text", "does": "What is played back, naming the playhead."}
+        "activity": {"type": "rows", "does": "Counts in bins of one size, from the from time to the to time."},
+        "label": {"type": "text", "does": "What is played back. It names the playhead."}
     },
     "layout": {
-        "liveSnap": {"value": 8, "note": "How near the live edge a drag lets go to return to live."},
+        "liveSnap": {"value": 8, "note": "A drag that ends within this distance of the live edge returns to live."},
         "frame": {"value": 250, "note": "How often playing moves the time on, in ms."},
         "stripHeight": 32
     },
     "states": {
         "live": {
-            "means": "At the live edge: the readout says Live, Play and Step forward are shut.",
+            "means": "At the live edge. The readout shows Live, and Play and Step forward are disabled.",
             "reached": "value null"
         },
-        "back": {"means": "Played back: the readout says the time, the bars after it quieter.", "reached": "value set"},
+        "back": {
+            "means": "The time is played back. The readout shows the time, and the bars after it are quieter.",
+            "reached": "value set"
+        },
         "playing": {
-            "means": "The time moves on at rate; at the live edge it stops and returns to live.",
+            "means": "The time moves on at rate. At the live edge it stops and returns to live.",
             "reached": "Play"
         },
         "focus": {
-            "means": "Keyboard focus on the playhead: the focus outline around it.",
+            "means": "Keyboard focus is on the playhead. The focus outline is around it.",
             "reached": "Tab, or a press on the axis",
             "on": "keyboard"
         },
-        "rest": {"means": "The timeline drawn."}
+        "rest": {"means": "The timeline is drawn."}
     },
     "pieces": {
         "container": {
@@ -107,17 +110,17 @@
     "keyboard": [
         {
             "keys": ["ArrowLeft", "ArrowDown"],
-            "does": "Back a step; with Shift, a tick.",
+            "does": "Goes back a step, or a tick with Shift.",
             "when": "the playhead has focus"
         },
         {
             "keys": ["ArrowRight", "ArrowUp"],
-            "does": "On a step; with Shift, a tick; at the live edge, live.",
+            "does": "Goes on a step, or a tick with Shift. At the live edge, it returns to live.",
             "when": "the playhead has focus"
         },
-        {"keys": ["PageDown", "PageUp"], "does": "Back or on ten steps.", "when": "the playhead has focus"},
-        {"keys": ["Home"], "does": "To the axis's start.", "when": "the playhead has focus"},
-        {"keys": ["End"], "does": "Back to live.", "when": "the playhead has focus"}
+        {"keys": ["PageDown", "PageUp"], "does": "Goes back or on ten steps.", "when": "the playhead has focus"},
+        {"keys": ["Home"], "does": "Goes to the start of the axis.", "when": "the playhead has focus"},
+        {"keys": ["End"], "does": "Returns to live.", "when": "the playhead has focus"}
     ],
     "words": {
         "live": "Live",
@@ -140,8 +143,8 @@
     "appText": {"label": "What is played back."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "The activity is plain SVG, never a chart engine; the axis's ticks and lines are the run timeline's own parts (components/time-axis).",
-            "The readout writes its day and its time apart, each in the locale's words and order, and joins them by the mark the locale's short date and time use (dateTimeWriter in lib/dates): Nov 17, 11:00:00 in English, 17. nov., 11:00:00 in Norwegian, the same in every browser, where Intl alone joins them as Nov 17 at 11:00:00 in Safari."
+            "The activity is plain SVG, never a chart engine. The axis's ticks and lines are the run timeline's own parts (components/time-axis).",
+            "The readout writes its day and its time separately, each in the locale's words and order. It joins them with the mark that the locale's short date and time use (dateTimeWriter in lib/dates). This is Nov 17, 11:00:00 in English and 17. nov., 11:00:00 in Norwegian, the same in every browser. Intl alone joins them as Nov 17 at 11:00:00 in Safari."
         ]
     }
 }

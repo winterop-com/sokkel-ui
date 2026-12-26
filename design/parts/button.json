@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
-            "note": "The six variants at xs, sm, md and lg (ButtonSize::Md the default), icon and trailing icon, busy, reason (hover, focus, tap), pressed, phone heights, square at every size (Button::square: the icon alone, its label its name and tooltip), and IconButton (xs, sm, md; label as name and tooltip, its shortcut in a key cap after the name, its reason shutting it with the reason as its tooltip, the tooltip's side, and a longer sentence for its tooltip with IconButton::tooltip), and inGroup (Button::grouped: the control's full corner at every size, the group's outer corners only, one shared edge between neighbours), and href (Button::href: Role::Link; a press or Enter opens it here, a middle click or the command key in a new tab, Space does not; shut with reason or busy). Built since (to d501ba6): destructive_hover; opens_menu (no sink, the open state, has-popup and expanded said); invalid (the issue edge, critical/80, and the 3 wide ring with keyboard focus); min_width; sm's trailing pad 6 with an icon; xs's finger-square hit area on a phone, the drawn size kept; the link's primary-ink; and the ring on keyboard focus only, on Button and IconButton (proposal f47)."
+            "note": "These are drawn: The six variants at xs, sm, md and lg (ButtonSize::Md is the default). Icon and trailing icon, busy, reason (hover, focus, tap), pressed and phone heights. Square at every size (Button::square): the icon alone, with its label as its name and tooltip. IconButton (xs, sm, md), with its label as name and tooltip, and its shortcut in a key cap after the name. Its reason disables it and is then its tooltip. The app sets the side of the tooltip, and a longer sentence for it with IconButton::tooltip. inGroup (Button::grouped): the control's full corner at every size, only on the outer corners of the group. Neighbors share one edge. href (Button::href), with Role::Link. A press or Enter opens it here. A middle click, or a press with the command key, opens it in a new tab. Space does not open it. With reason or busy it does not act. These are built since (to d501ba6): destructive_hover; opens_menu: no sink, the open state, and has-popup and expanded for a screen reader; invalid: the issue edge, critical/80, and the 3 wide ring with keyboard focus; min_width; the trailing pad of sm, 6 with an icon; the finger-square touch target of xs on a phone, with the drawn size kept; the link's primary-ink; the ring on keyboard focus only, on Button and IconButton (proposal f47)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "1e1f151",
-            "note": "Every variant and state, icon buttons, inGroup; one row at every size (xs, sm, md, lg) with the edge glyphs and the focus ring beside its ends; square (Button::square) for an icon alone, as an icon button always is; href (Button::href) drawn as the button, Enter alone following it (Button::follows, the address for the app) and its address in the status line, the shut button with reason or busy."
+            "note": "Every variant and state, icon buttons, and inGroup. It is one row at every size (xs, sm, md, lg), with the edge glyphs and the focus ring beside its ends. square (Button::square) is for an icon alone, and an icon button is always square. href (Button::href) is drawn as the button, with its address in the status line. Only Enter follows it (Button::follows gives the address to the app). With reason or busy it is the button that does not act."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A button: words, an icon and words, or an icon alone named by its label. A button that cannot act says why; a busy one keeps its place and its focus.",
+    "summary": "A button: words, an icon and words, or an icon alone that its label names. A button that cannot act now says why. A busy button keeps its place and its focus.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/ui/button.tsx", "packages/core/src/components/IconButton.tsx"],
         "sokkel-egui": ["crates/core/src/widgets/button.rs", "crates/core/src/widgets/mod.rs"],
@@ -27,11 +27,11 @@
         ]
     },
     "anatomy": {
-        "container": "The pressable box: ground, edge (1px, transparent unless the variant draws one) and corners.",
-        "label": "The words, on one line, never wrapped. Absent in an icon button.",
-        "icon": "A glyph before the label (start) or after it (end); the whole content of an icon button.",
+        "container": "The box that is pressed: ground, edge (1px, transparent unless the variant draws one) and corners.",
+        "label": "The words, on one line and never wrapped. An icon button has none.",
+        "icon": "A glyph before the label (start) or after it (end). It is all of an icon button.",
         "spinner": "While busy: in the leading icon's place, or before the label when there is no icon. The label stays.",
-        "tooltip": "An icon button's label, or the reason a button cannot be pressed now, with a shortcut key when given. A reason shows on a tap by touch or pen too."
+        "tooltip": "An icon button's label, or the reason that a button cannot be pressed now, with a shortcut key when the app gives one. A reason also shows on a tap by touch or pen."
     },
     "standsOn": {"default": "background"},
     "alsoStandsOn": {"default": ["card", "popover", "section-head-ground", "sidebar"]},
@@ -39,7 +39,7 @@
         "variant": {
             "values": ["default", "outline", "secondary", "ghost", "destructive", "link"],
             "default": "default",
-            "does": "The look. One default (filled) button per group, the main action, placed last."
+            "does": "The look. A group has one default (filled) button. It is the main action, and it is last."
         },
         "size": {
             "values": ["xs", "sm", "md", "lg"],
@@ -49,65 +49,65 @@
         "square": {
             "type": "boolean",
             "default": false,
-            "does": "Drawn square at its size's height, for an icon alone; an icon button always is (sizes square-xs to square-lg)."
+            "does": "Drawn square at its size's height, for an icon alone. An icon button is always square (sizes square-xs to square-lg)."
         },
         "iconPlace": {
             "values": ["none", "start", "end"],
             "default": "none",
-            "does": "Where the icon stands; the padding on that side is smaller.",
+            "does": "Where the icon is. The padding on that side is smaller.",
             "context": "has-data-[icon=inline-start] / has-data-[icon=inline-end] on the icon element"
         },
         "busy": {
             "type": "boolean",
             "default": false,
-            "does": "Work a press started is under way: the spinner shows, presses are ignored, focus and look are kept."
+            "does": "The work that a press started is not complete. The spinner shows, presses are ignored, and the button keeps its focus and its look."
         },
         "href": {
             "type": "text",
-            "does": "Where it goes: the button is then a link drawn as a button, a real anchor that Enter follows, a middle click opens in a new tab and a screen reader names a link; Space does not follow it. With reason or busy it is drawn as the shut button, since a link cannot be shut."
+            "does": "The address that the button opens. The button is then a link drawn as a button. It is a real anchor: Enter follows it, a middle click opens it in a new tab, and a screen reader names it a link. Space does not follow it. With reason or busy it is drawn as the button that does not act, because a link cannot be disabled."
         },
         "reason": {
             "type": "text",
-            "does": "Why it cannot be pressed now. Disables it, keeps it in the tab order, and says the reason in a tooltip on hover and focus, and on a tap by touch or pen (parts/tooltip tap), held tip-hold or until the next press."
+            "does": "Why it cannot be pressed now. It disables the button and keeps it in the tab order. A tooltip shows the reason on hover and focus, and on a tap by touch or pen (parts/tooltip tap). After a tap it stays for tip-hold or until the next press."
         },
         "disabled": {
             "type": "boolean",
             "default": false,
-            "does": "Cannot be pressed and leaves the tab order. Prefer `reason`."
+            "does": "The button cannot be pressed and is not in the tab order. Prefer `reason`."
         },
         "destructiveHover": {
             "type": "boolean",
             "default": false,
-            "does": "Any variant takes the critical tint under the pointer, for a button that destroys but should not shout at rest.",
+            "does": "Any variant shows the critical tint while the pointer is over it. Use it for a button that destroys but must not be prominent at rest.",
             "sokkel-ui": "Button destructiveHover; IconButton destructive"
         },
         "opensMenu": {
             "type": "boolean",
             "default": false,
-            "does": "The button opens a menu: it does not sink when pressed, and draws the open state while its menu is open.",
+            "does": "The button opens a menu. It does not sink when pressed, and it draws the open state while its menu is open.",
             "context": "aria-haspopup, aria-expanded"
         },
         "inGroup": {
             "type": "boolean",
             "default": false,
-            "does": "Inside a button group: the small sizes take the full control radius and the group squares the inner corners.",
+            "does": "Inside a button group: the small sizes take the full control radius, and the group makes the inner corners square.",
             "context": "in-data-[slot=button-group]"
         },
         "label": {
             "type": "text",
-            "does": "Icon button only: its name and its tooltip, one string so the two never drift."
+            "does": "Icon button only: its name and its tooltip. It is one string, so that the two are always the same."
         },
         "tooltip": {
             "type": "text",
-            "does": "Icon button only: a longer sentence the tooltip says in place of the label."
+            "does": "Icon button only: a longer sentence that the tooltip shows in place of the label."
         },
         "shortcut": {
             "type": "text",
-            "does": "Icon button only: the key that does the same, drawn as a key in the tooltip."
+            "does": "Icon button only: the key that does the same action, drawn as a key in the tooltip."
         },
         "pressed": {
             "type": "boolean",
-            "does": "Icon button only: on or off, for a button that toggles; left out for one that acts."
+            "does": "Icon button only: on or off, for a button that toggles. Leave it out for a button that acts."
         }
     },
     "sizes": {
@@ -122,7 +122,7 @@
             "radiusMax": 10,
             "phoneMinHeight": null,
             "phoneHitArea": "spacing-finger",
-            "note": "Keeps its drawn size below md, unlike every other size, and takes a finger-square hit area centered on it instead (FINGER_HIT in lib/finger), unless it is placed by its own position (takesFinger)."
+            "note": "Below md, xs keeps its drawn size, unlike every other size. It takes a touch target that is a finger square, centered on it (FINGER_HIT in lib/finger). A button that is placed by its own position does not get one (takesFinger)."
         },
         "sm": {
             "height": "density.control-sm",
@@ -164,7 +164,7 @@
             "phoneMinHeight": null,
             "phoneMinWidth": null,
             "phoneHitArea": "spacing-finger",
-            "note": "Keeps its drawn size below md and takes a finger-square hit area, as xs does."
+            "note": "Below md, it keeps its drawn size and takes a touch target that is a finger square, as xs does."
         },
         "square-sm": {
             "height": "density.control-sm",
@@ -196,33 +196,36 @@
     "layout": {
         "phoneBelow": {
             "value": "breakpoint-md",
-            "note": "The md breakpoint: below it phoneMinHeight and phoneMinWidth apply."
+            "note": "The md breakpoint. Below it, phoneMinHeight and phoneMinWidth apply."
         },
-        "spinner": {"value": 16, "note": "At the icon size of the button's size: 12 for xs (square or not), 14 for sm."},
+        "spinner": {
+            "value": 16,
+            "note": "It has the icon size of the button's size: 12 for xs (square or not), 14 for sm."
+        },
         "linkUnderlineOffset": 4,
         "controlHeights": {
             "value": "density.control",
-            "note": "density control-xs, control-sm, control, control-lg: 24/28/32/36 regular, 20/24/28/32 compact. Button (its icon squares too), Input, the select triggers, the input group and the other controls read them, so controls side by side stand level at either density."
+            "note": "density control-xs, control-sm, control, control-lg: 24/28/32/36 regular, 20/24/28/32 compact. Button (its icon squares too), Input, the select triggers, the input group and the other controls read them. Thus controls side by side are level at either density."
         }
     },
     "cells": {
         "rows": 1,
         "padX": 1,
         "gap": 1,
-        "width": "Its label's width in cells, measured, plus padX at each end; with an icon, the icon and a gap before the label. An icon button is its icon with padX at each side: 3 columns.",
+        "width": "Its label's width in cells, measured, plus padX at each end. With an icon, the icon and a gap are before the label. An icon button is its icon with padX at each side: 3 columns.",
         "density": "Nothing changes: every control height is one row.",
         "sizes": {"xs": {"padX": 1}, "sm": {"padX": 1}, "md": {"padX": 1}, "lg": {"padX": 1}},
         "pieces": {
             "spinner": {
-                "width": "1 column, in the icon's place, or before the label when there is no icon; the label stays."
+                "width": "1 column, in the icon's place, or before the label when there is no icon. The label stays."
             },
             "tooltip": {
                 "rows": 0,
-                "note": "Said in the status line while the button has focus, the reason a disabled one cannot act included (principle 23)."
+                "note": "The status line shows it while the button has the focus. This includes the reason that a disabled button cannot act (principle 23)."
             }
         },
         "glyphs": ["spinner", "edge-start", "edge-end", "focus-ring-start", "focus-ring-end"],
-        "note": "One row leaves no room for an edge above and below: a variant with an edge (outline) draws it as edge-start and edge-end at its ends, inside padX, in the edge's flat color ([ and ] in ASCII); one whose edge is none draws neither (T3, decided). Keyboard focus is focus-ring-start and focus-ring-end in ring in the cell beside each end, outside its width, in the 1-column gap between buttons; without color, reverse video (T4, decided). In a section's head, a popover, a card or the rail, read the paints' flatOn for that surface (alsoStandsOn). With href: a link button is drawn as the button, cell for cell. Enter alone follows it, handing the address to the app (a terminal has no anchor, and an OSC 8 hyperlink would let the terminal open it past the app, so none is drawn); there is no new tab, so a link reads the main button alone, a middle click on it opening nothing, and target and rel have no counterpart (sokkel-tui's proposal c79). While it has focus and can be followed, the status line says its address, after an icon button's label; with reason or busy it is the shut button and never followed."
+        "note": "One row has no room for an edge above and below. A variant with an edge (outline) draws it as edge-start and edge-end at its ends, inside padX, in the edge's flat color ([ and ] in ASCII). A variant whose edge is none draws neither (T3, decided). Keyboard focus is focus-ring-start and focus-ring-end in ring. They are in the cell beside each end, outside the button's width, in the 1-column gap between buttons. Without color, it is reverse video (T4, decided). In a section's head, a popover, a card or the rail, read the paints' flatOn for that surface (alsoStandsOn). With href: a link button is drawn as the button, cell for cell. Only Enter follows it, and gives the address to the app. A terminal has no anchor, and an OSC 8 hyperlink would let the terminal open the address without the app, so none is drawn. There is no new tab. Thus a link reads the main button alone, a middle click on it opens nothing, and target and rel have no counterpart (sokkel-tui's proposal c79). While the link has the focus and can be followed, the status line shows its address, after an icon button's label. With reason or busy it is the button that does not act, and it is never followed."
     },
     "states": {
         "rest": {"means": "Nothing is happening to it."},
@@ -245,12 +248,12 @@
             "means": "Cannot be pressed now.",
             "reached": "reason or disabled",
             "effect": {"opacity": "disabled-opacity", "presses": false, "cursor": "not-allowed"},
-            "sokkel-ui": "With reason: focusable, tooltip on hover, on focus and on a tap by touch or pen (Tooltip tap). With disabled alone: out of the tab order."
+            "sokkel-ui": "With reason: it can get the focus, and the tooltip shows on hover, on focus and on a tap by touch or pen (Tooltip tap). With disabled alone: it is not in the tab order."
         },
         "invalid": {
-            "means": "Marked invalid by a form, as a control in a refused group.",
+            "means": "A form marked it invalid, as a control in a refused group.",
             "reached": "aria-invalid",
-            "sokkel-ui": "aria-invalid: the shared issue edge (INVALID_EDGE in lib/issue-edge.ts), critical/80 in both schemes, the edge alone at rest; no prop sets it"
+            "sokkel-ui": "aria-invalid: the shared issue edge (INVALID_EDGE in lib/issue-edge.ts), critical/80 in both schemes. At rest, only the edge shows. No prop sets it."
         },
         "invalid+focus": {
             "means": "An invalid button with keyboard focus: the focus outline and a 3px ring. The ring shows only with focus, never at rest.",
@@ -259,10 +262,10 @@
             "sokkel-ui": "aria-invalid:focus-visible: the invalid ring, ring-invalid and ring-invalid-ring (the shared issue edge)"
         },
         "busy": {
-            "means": "A press started work that is under way.",
+            "means": "A press started work that is not complete.",
             "reached": "busy",
             "effect": {"opacity": 1, "presses": false, "focusable": true, "cursor": "progress"},
-            "sokkel-ui": "aria-busy and aria-disabled; the look of rest kept (opacity-100), no hover"
+            "sokkel-ui": "aria-busy and aria-disabled. The button keeps its rest look (opacity-100), with no hover."
         }
     },
     "variants": {
@@ -270,7 +273,7 @@
             "rest": {"ground": "primary", "edge": "none", "ink": "primary-foreground"},
             "hover": {
                 "ground": "primary-hover",
-                "note": "The ground is replaced, so what is beneath shows through 20 percent."
+                "note": "The ground is replaced. primary-hover is the paired fill that keeps primary-foreground at 4.5:1."
             }
         },
         "outline": {
@@ -279,7 +282,7 @@
                 "edge": "border",
                 "ink": "inherit",
                 "dark": {"ground": "input/30", "edge": "input"},
-                "note": "The ink of what it stands on (inherit): foreground on the page, popover-foreground in a popup, sidebar-foreground on the rail."
+                "note": "The ink of the surface below it (inherit): foreground on the page, popover-foreground in a popup, sidebar-foreground on the rail."
             },
             "hover": {"ground": "hover", "ink": "foreground"},
             "open": {"ground": "hover", "ink": "foreground"}
@@ -294,7 +297,7 @@
                 "ground": "none",
                 "edge": "none",
                 "ink": "inherit",
-                "note": "The ink of what it stands on (inherit): foreground on the page, popover-foreground in a popup, sidebar-foreground on the rail."
+                "note": "The ink of the surface below it (inherit): foreground on the page, popover-foreground in a popup, sidebar-foreground on the rail."
             },
             "hover": {"ground": "hover", "ink": "foreground"},
             "open": {"ground": "hover", "ink": "foreground"}
@@ -315,7 +318,7 @@
                 "ground": "none",
                 "edge": "none",
                 "ink": "muted-foreground",
-                "note": "IconButton: ghost by default, its icon in the quiet ink until hovered."
+                "note": "IconButton: ghost by default. Its icon is in the quiet ink until the pointer is over it."
             },
             "hover": {"ground": "hover", "ink": "foreground"},
             "pressed": {
@@ -326,14 +329,14 @@
         },
         "destructive-hover": {
             "rest": {
-                "note": "An overlay the destructiveHover option lays over any variant: rest is the variant's own, only hover changes."
+                "note": "An overlay that the destructiveHover option lays over any variant. Its rest is the variant's own, and only hover changes."
             },
             "hover": {"ground": "critical/10", "ink": "critical-ink"}
         }
     },
     "pieces": {
         "container": {
-            "rest": {"radius": "radius-control", "note": "Over every variant: what is the same whatever the variant."},
+            "rest": {"radius": "radius-control", "note": "Over every variant: what is the same for all variants."},
             "invalid": {"edge": "critical/80"},
             "invalid+focus": {"ring": {"color": "invalid-ring", "width": "invalid-ring-width"}}
         }
@@ -341,7 +344,7 @@
     "keyboard": [
         {
             "keys": ["Tab"],
-            "does": "Reaches the button, also while busy and while disabled with a reason; not while disabled without one."
+            "does": "Reaches the button. It also reaches a busy button and one that is disabled with a reason. It does not reach a button that is disabled without a reason."
         },
         {"keys": ["Enter"], "does": "Presses it.", "when": "enabled and not busy"},
         {"keys": ["Space"], "does": "Presses it.", "when": "enabled and not busy"},
@@ -349,17 +352,17 @@
     ],
     "words": {},
     "appText": {
-        "label": "Required for an icon button: its name and its tooltip. A text button's words are its content.",
+        "label": "Required for an icon button: its name and its tooltip. The words of a text button are its content.",
         "reason": "Why it cannot be pressed now, in the app's words.",
         "tooltip": "A longer sentence than the label, for an icon button.",
         "shortcut": "The key, as the device writes it (shortcutLabel in sokkel-ui)."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Base UI's Button; focusableWhenDisabled keeps a reasoned or busy button in the tab order.",
-            "The tooltip is the library's (parts/tooltip) around the button; a reason wraps the button in one that takes a tap (tap), so a touch screen, which has no hover, shows it too, and is also the button's description: aria-describedby names a visually hidden copy of the reason, always in the page beside the button, so a screen reader says it with or without the tooltip open. An icon button's reason is described, and shown on a tap, the same way.",
-            "The busy spinner is aria-hidden; the button says aria-busy.",
-            "The hover expressions stay in its classes (hover:bg-primary/80); its parts test maps each paint expression to the class it expects."
+            "Base UI's Button. focusableWhenDisabled keeps a busy button, or one with a reason, in the tab order.",
+            "The tooltip is the library's (parts/tooltip), around the button. With a reason it opens on a tap (tap), so a touch screen, which has no hover, shows the reason too. The reason is also the button's description: aria-describedby names a visually hidden copy of it. The copy is always in the page beside the button. Thus a screen reader reads it, whether the tooltip is open or not. An icon button's reason is described, and shown on a tap, in the same way.",
+            "The busy spinner is aria-hidden. The button has aria-busy.",
+            "The hover expressions stay in its classes (hover:bg-primary-hover). Its parts test maps each paint expression to the class that it expects."
         ],
         "sokkel-egui": [
             "Reads paints (button.<variant>.<state>.container) and never mixes colors.",

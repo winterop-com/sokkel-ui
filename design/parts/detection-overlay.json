@@ -9,11 +9,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "31a6c59",
-            "note": "Drawn as its cells note says over the app's picture: box, brackets, marker, one-row tags, the selected in box.heavy with its wash where no picture is drawn, the rest in steppedBack; focus is the tag in reverse video. The trail is left out. A track color's stepped-back form and selected wash are primary's, as C10 decides."
+            "note": "Drawn as its cells note gives, over the app's picture: box, brackets, marker and one-row tags. The selected mark is in box.heavy, with its wash where no picture is drawn. The rest are in steppedBack, and focus is the tag in reverse video. The trail is left out. A track color's stepped-back form and selected wash are primary's, as C10 decides."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "What a finder sees in a video, drawn over the picture: each detection's box at the moment shown, with a tag saying what it is and how sure the finder was, in its affiliation's track color, moving with the video frame by frame. The app finds the detections and hands them in as samples; the overlay never looks at the picture.",
+    "summary": "What a finder sees in a video, drawn over the picture. Each detection has its box at the moment shown, with a tag that gives what it is and how sure the finder was. The box is in its affiliation's track color, and moves with the video frame by frame. The app finds the detections and gives them as samples; the overlay never looks at the picture.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/DetectionOverlay.tsx",
@@ -26,43 +26,47 @@
         ]
     },
     "anatomy": {
-        "container": "A layer over the area the picture is drawn in (inside any bars a picture of another shape leaves), taking no presses itself; inside a video player it is the player's picture layer and kept in full screen.",
-        "mark": "One per detection shown at the moment: its box in shares of the picture (x and w of its width, y and h of its height), drawn as its look says, in its color: track-<affiliation>, or primary without one.",
-        "box": "With look box: the whole outline 2 wide, rounded by radius-mini.",
-        "brackets": "With look brackets: only the four corners, each an L 12 long (no longer than half the box) and 2 wide, rounded by radius-mini at its corner.",
-        "marker": "With look marker: a dot 10 across at the box's center, ringed 2 wide in terminal; the box is not drawn.",
-        "tag": "At the box's top edge, outside above it (inside, at its top, when the box touches the picture's top): a dot 6 across in its color, then its label, its id with ids, and its confidence as a whole percent, 4 apart, at text.2xs 450 in terminal-foreground on terminal/80, padded 4 across, rounded by radius-mini. With look marker it stands centered under the dot.",
-        "trail": "With trail: a line 2 wide through the centers it passed in that many seconds, ending at where it is, in its color at 60 percent, its ends and joins round."
+        "container": "A layer over the area that the picture is drawn in, inside any bars that a picture of another shape leaves. It takes no presses itself. Inside a video player it is the player's picture layer, and stays in full screen.",
+        "mark": "One for each detection shown at the moment. Its box is in shares of the picture (x and w of its width, y and h of its height). It is drawn as its look gives, in its color: track-<affiliation>, or primary without one.",
+        "box": "With look box: the whole outline, 2 wide, rounded by radius-mini.",
+        "brackets": "With look brackets: only the four corners. Each is an L 12 long (no longer than half the box) and 2 wide, rounded by radius-mini at its corner.",
+        "marker": "With look marker: a dot 10 across at the box's center, with a ring 2 wide in terminal. The box is not drawn.",
+        "tag": "At the box's top edge, outside above it. When the box touches the picture's top, the tag is inside, at the top of the box. It is a dot 6 across in its color, then its label, its id with ids, and its confidence as a whole percent, 4 apart. It is at text.2xs 450 in terminal-foreground on terminal/80, padded 4 across, rounded by radius-mini. With look marker it is centered under the dot.",
+        "trail": "With trail: a line 2 wide through the centers that the detection passed in that many seconds. It ends at where the detection is. It is in its color at 60 percent, with round ends and joins."
     },
     "standsOn": {"default": "terminal"},
     "options": {
         "detections": {
             "type": "rows",
-            "does": "What was found: each with its id, label, affiliation and samples (a time in seconds, the box, a confidence)."
+            "does": "What was found. Each detection has its id, label, affiliation and samples (a time in seconds, the box, a confidence)."
         },
         "time": {
             "type": "number",
-            "does": "The moment drawn, in seconds of the video; inside a video player's picture it follows the video without it."
+            "does": "The moment drawn, in seconds of the video. Inside a video player's picture, the overlay follows the video without it."
         },
         "offset": {"type": "number", "default": 0, "does": "Seconds added to the time before the samples are read."},
         "hold": {"type": "number", "default": 0.5, "does": "How long a box stays after its last sample, in seconds."},
         "gap": {
             "type": "number",
             "default": 1,
-            "does": "The longest gap between two samples a box glides across, in seconds; across a longer one it holds and then goes."
+            "does": "The longest gap between two samples that a box glides across, in seconds. Across a longer gap, the box holds and then goes."
         },
-        "trail": {"type": "number", "default": 0, "does": "Seconds of each path drawn behind it; none at 0."},
+        "trail": {
+            "type": "number",
+            "default": 0,
+            "does": "How many seconds of each path are drawn behind its detection; none at 0."
+        },
         "look": {
             "values": ["box", "brackets", "marker"],
             "default": "box",
             "does": "The whole outline; only its corners, which hide less of what is inside; or a dot, for a crowd."
         },
-        "ids": {"type": "boolean", "default": false, "does": "Each tag also says the detection's id after its label."},
+        "ids": {"type": "boolean", "default": false, "does": "Each tag also shows the detection's id after its label."},
         "format": {"type": "callback", "does": "Writes a confidence; a whole percent by default."},
-        "selected": {"type": "text", "does": "The detection drawn as selected; the rest step back."},
+        "selected": {"type": "text", "does": "The detection drawn as selected. The rest step back."},
         "onSelect": {
             "type": "callback",
-            "does": "Makes each mark a button: a press selects it, and a press on the selected one lets it go."
+            "does": "Makes each mark a button. A press selects it, and a press on the selected one clears the selection."
         }
     },
     "sizes": {
@@ -72,18 +76,18 @@
         "tag": {"padX": 4, "gap": 4, "text": "text.2xs", "radius": "radius-mini"}
     },
     "states": {
-        "rest": {"means": "Each detection shown where it is at the moment."},
+        "rest": {"means": "Each detection is shown where it is at the moment."},
         "selected": {
-            "means": "The selected detection: its outline or corners 3 wide on a wash of its color at 15 percent, its dot 14 across ringed in its color at 50 percent; the rest step back to 45 percent, their trails to 25.",
+            "means": "The selected detection. Its outline or corners are 3 wide on a wash of its color at 15 percent. Its dot is 14 across, with a ring in its color at 50 percent. The rest step back to 45 percent, and their trails to 25.",
             "reached": "selected"
         },
         "steppedBack": {
-            "means": "A detection while another is selected: its mark at 45 percent, its trail at 25.",
+            "means": "A detection while another is selected: its mark is at 45 percent and its trail at 25.",
             "reached": "selected, naming another detection",
             "effect": {"piece": "mark", "opacity": 0.45}
         },
         "focus": {
-            "means": "Keyboard focus on a mark: the focus outline in ring, focus-ring-width wide, focus-ring-offset outside its box, so it covers nothing the box frames.",
+            "means": "Keyboard focus on a mark. The focus outline is in ring, focus-ring-width wide, focus-ring-offset outside its box. Thus it covers nothing that the box frames.",
             "reached": "Tab, with onSelect",
             "on": "keyboard"
         }
@@ -108,7 +112,7 @@
         {"keys": ["Tab"], "does": "Reaches each mark in turn when they are buttons."},
         {
             "keys": ["Enter"],
-            "does": "Selects the mark, or lets it go when it is the selected one.",
+            "does": "Selects the mark, or clears the selection when the mark is the selected one.",
             "when": "a mark has focus"
         }
     ],
@@ -120,18 +124,18 @@
     "appText": {"label": "What each detection is, such as person or vehicle.", "id": "Its track's id."},
     "rendererSpecific": {
         "sokkel-ui": [
-            "Inside VideoPlayer's picture it reads the video's time on every frame it shows, through requestVideoFrameCallback where the browser has it, else each animation frame, and on every seek while it stands.",
-            "A mark that is a button stops its own presses, so pressing it never plays or pauses the video under it."
+            "Inside VideoPlayer's picture, it reads the video's time on every frame that the video shows. It uses requestVideoFrameCallback where the browser has it, else each animation frame. While the video is paused, it reads the time on every seek.",
+            "A mark that is a button stops its own presses, so a press on it never plays or pauses the video under it."
         ]
     },
     "cells": {
         "width": "The picture's cells.",
         "pieces": {
             "mark": {
-                "note": "Its box in shares of the picture's cells, snapped outward to whole cells; a box narrower than 2 columns or shorter than 2 rows is drawn as the marker."
+                "note": "Its box is in shares of the picture's cells, moved outward to whole cells. A box narrower than 2 columns or shorter than 2 rows is drawn as the marker."
             },
             "box": {
-                "note": "The box glyphs' outline (rounded, as radius-mini draws) in the detection's color, over the picture's cells, keeping their grounds."
+                "note": "The outline in box glyphs (rounded, as radius-mini draws) in the detection's color, over the picture's cells, which keep their grounds."
             },
             "brackets": {"note": "Only the four corner glyphs and one cell of each arm, in its color."},
             "marker": {"note": "status-dot in its color at the box's center."},
@@ -139,14 +143,14 @@
                 "rows": 1,
                 "padX": 1,
                 "gap": 1,
-                "note": "One row on the row above the box (inside its top row when the box touches the picture's top): status-dot in its color, then its label, its id with ids, and its confidence, a column apart, in terminal-foreground on the tag's flat ground, padded a column. 450 is not bold in a cell. A tag wider than the room left is cut with an ellipsis; tags that would overlap keep the one drawn last (the selected, then the later in detections)."
+                "note": "One row, on the row above the box. When the box touches the picture's top, the tag is inside the box's top row. It is status-dot in its color, then its label, its id with ids, and its confidence, a column apart. It is in terminal-foreground on the tag's flat ground, padded a column. 450 is not bold in a cell. A tag wider than the room left is cut with an ellipsis. Where tags would overlap, only the one drawn last stays (the selected, then the later in detections)."
             },
             "trail": {
                 "rows": 0,
-                "note": "A renderer in cells may leave it out: a 2 px line through centers has no cell form short of braille dots, which few fonts draw evenly."
+                "note": "A renderer in cells can leave it out. A 2 px line through centers has no cell form except braille dots, which few fonts draw evenly."
             }
         },
         "glyphs": ["box", "status-dot", "ellipsis"],
-        "note": "Its picture is the app's (index.json's cell rules): the overlay draws over the picture's cells and leaves their grounds to the app. Selected: its outline in heavy box glyphs, its box's inner cells on its color's wash flattened over terminal (the selected mark's flat ground) where no picture is drawn in them; the rest step back to their color laid at 45 percent over terminal (the mark's faded steppedBack form), opaque. Keyboard focus is the tag in reverse video. The paints resolve these forms for primary, a detection without an affiliation, and in cells a track color's stepped-back form and selected wash are primary's (open questions, C10): a mark of any affiliation steps back to primary's faded steppedBack form, and a selected one's inner cells take primary's selected flat ground; its outline and a mark at rest keep its track color."
+        "note": "The picture is the app's (index.json's cell rules): the overlay draws over the picture's cells and leaves their grounds to the app. The selected detection has its outline in heavy box glyphs. Where no picture is drawn in its box's inner cells, they are on its color's wash flattened over terminal (the selected mark's flat ground). The rest step back to their color at 45 percent over terminal (the mark's faded steppedBack form), opaque. Keyboard focus is the tag in reverse video. The paints resolve these forms for primary, a detection without an affiliation. In cells, a track color's stepped-back form and selected wash are primary's (open questions, C10). Thus a mark of any affiliation steps back to primary's faded steppedBack form, and a selected one's inner cells take primary's selected flat ground. The outline of the selected mark, and a mark at rest, keep their track color."
     }
 }

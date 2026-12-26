@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "4b5ff68",
-            "note": "ComparisonSlide::new(before, after) with kicker, headline, revealed and words (ComparisonSlideWords, comparisonSlide.before and comparisonSlide.after from the catalog): the panels centered in the room under the header, equal shares 24 from a 48 ArrowRight in terminal-accent, each on comparison-slide.base.rest.panel rounded by radius-surface at the canvas's scale and padded 32, a kicker label (Before in terminal-muted, After in the accent) 16 over the words at text.stat at 500, balanced; the after panel's start edge a 4 bar in the accent. The after panel and the arrow fade in over motion-base from a two-step slide's second step, or as revealed says, at once with motion reduced (the app's or the system's). A screen reader reads the kicker and the headline (a heading at level 2), then each side as a section, its label a heading at level 3 over its words, the after side only once it shows, inside the stage's group; the arrow is drawn for the eye alone."
+            "note": "ComparisonSlide::new(before, after) has kicker, headline, revealed and words (ComparisonSlideWords, comparisonSlide.before and comparisonSlide.after from the catalog). The panels are centered in the room under the header, in equal shares, 24 from a 48 ArrowRight in terminal-accent. Each panel is on comparison-slide.base.rest.panel, rounded by radius-surface at the canvas's scale and padded 32. A kicker label (Before in terminal-muted, After in the accent) is 16 over the words, which are at text.stat at 500, balanced. The after panel's start edge is a 4 bar in the accent. The after panel and the arrow fade in over motion-base from a two-step slide's second step, or as revealed sets it. With reduced motion (the app's or the system's), they show at once. A screen reader reads the kicker and the headline (a heading at level 2), then each side as a section, inside the stage's group. The label of a section is a heading at level 3 over its words. The after side is read only when it shows. The arrow is drawn only for the eye."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "6c966a1",
-            "note": "As its cells note reads it (c110): ComparisonSlide, the header, then two equal panels on comparison-slide.base.rest.panel's flat ground padded 32 px, as tall as the taller one's words, each a kicker (Before in terminal-muted, After in the accent) over its words bold and balanced; the arrow between, 48 px of rule ending in arrow-right in comparison-slide.base.rest.arrow on the panels' middle row, 24 px from each; the after panel's bar a column of bar-levels' half block in comparison-slide.base.rest.bar; before it is revealed (revealed, else the deck slide's second step) the after panel and the arrow undrawn, their places kept; words before and after (ComparisonSlideWords)."
+            "note": "ComparisonSlide follows its cells note (c110). It draws the header, then two equal panels on comparison-slide.base.rest.panel's flat ground, padded 32 px. Both are as tall as the words of the taller one need. Each panel is a kicker (Before in terminal-muted, After in the accent) over its words, bold and balanced. The arrow is between them, 24 px from each: 48 px of rule that ends in arrow-right, in comparison-slide.base.rest.arrow on the panels' middle row. The after panel's bar is a column of bar-levels' half block in comparison-slide.base.rest.bar. Before the after panel is revealed (revealed, else the deck slide's second step), the panel and the arrow are not drawn, but keep their places. The words are before and after (ComparisonSlideWords)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "Before and after, side by side: two panels on a raised ground with an arrow in the accent between them, the after panel marked by an accent bar down its start edge. In a deck slide of two steps the before panel shows alone first and the after panel comes in at the second.",
+    "summary": "Before and after, side by side: two panels on a raised ground, with an arrow in the accent between them. An accent bar down its start edge marks the after panel. In a deck slide of two steps, the before panel shows alone first, and the after panel comes in at the second step.",
     "sources": {
         "sokkel-ui": [
             "packages/presentation/src/ComparisonSlide.tsx",
@@ -31,11 +31,11 @@
         ]
     },
     "anatomy": {
-        "container": "The slide, filling the stage, padded 48 on every side, on the terminal ground. A column: the header, then the panels centered in the rest, 32 apart.",
-        "kicker": "The small line over the headline, the app's: a kicker part, in the accent, in capitals.",
-        "headline": "The large line, the app's: text.display (48) at 600 in terminal-foreground, balanced.",
-        "panel": "Before or after: on terminal-foreground/10, rounded by radius-surface, padded 32; its label a kicker (Before muted, After in the accent) over the app's words at text.stat (32), 500. The two take equal shares, 24 from the arrow.",
-        "arrow": "Between them, drawn for the eye alone: an arrow 48 in terminal-accent, pointing to the after panel (mirrored right to left).",
+        "container": "The slide. It fills the stage, padded 48 on every side, on the terminal ground. It is a column: the header, then the panels centered in the rest, 32 apart.",
+        "kicker": "The small line over the headline, from the app: a kicker part, in the accent, in capitals.",
+        "headline": "The large line, from the app: text.display (48) at 600 in terminal-foreground, balanced.",
+        "panel": "Before or after: on terminal-foreground/10, rounded by radius-surface, padded 32. Its label is a kicker (Before muted, After in the accent) over the app's words at text.stat (32), 500. The two panels take equal shares, 24 from the arrow.",
+        "arrow": "Between them, only for the eye: an arrow 48 in terminal-accent that points to the after panel (mirrored right to left).",
         "bar": "The after panel's start edge: 4 wide in terminal-accent."
     },
     "standsOn": {"default": "terminal"},
@@ -46,7 +46,7 @@
         "headline": {"type": "node", "does": "The slide's large line."},
         "revealed": {
             "type": "boolean",
-            "does": "Whether the after panel shows; left out, from the deck slide's second step when it has two, else always."
+            "does": "Whether the after panel shows. If it is not given, the panel shows from the deck slide's second step when the slide has two steps, else always."
         }
     },
     "layout": {
@@ -56,13 +56,13 @@
         "bar": 4,
         "reveal": {
             "value": "motion-base",
-            "note": "The after panel and the arrow fade in, eased out; at once under reduced motion."
+            "note": "The after panel and the arrow fade in, eased out. With reduced motion, they show at once."
         }
     },
     "states": {
         "rest": {"means": "Both panels shown."},
         "before": {
-            "means": "The before panel alone: the after panel and the arrow hidden in their places, out of the reading order.",
+            "means": "The before panel shows alone. The after panel and the arrow keep their places, but are hidden and out of the reading order.",
             "reached": "revealed false, or the first step of a two-step deck slide",
             "effect": {"opacity": 0}
         }
@@ -87,20 +87,22 @@
     "appText": {"before": "How it was.", "after": "How it is."},
     "keyboard": [],
     "cells": {
-        "width": "The stage and its canvas as parts/slide's cells read them.",
+        "width": "The stage and its canvas, as the cells of parts/slide give them.",
         "pieces": {
-            "container": {"note": "The header, then the panels centered in the rest 32 px under it."},
+            "container": {
+                "note": "The header, then the panels, centered in the rest of the room, 32 px under the header."
+            },
             "panel": {
-                "note": "Two equal shares of the frame on comparison-slide.base.rest.panel's flat ground (terminal-foreground/10 over the stage), padded 32 px, as tall as the taller one's words. Its label is a kicker row (words.before in terminal-muted, words.after in the accent), its words bold (500) in the panel's ink, balanced, a row (16 px) under the label."
+                "note": "Two equal shares of the frame on comparison-slide.base.rest.panel's flat ground (terminal-foreground/10 over the stage), padded 32 px. Both are as tall as the words of the taller one need. The label is a kicker row (words.before in terminal-muted, words.after in the accent). The words are bold (500) in the panel's ink, balanced, a row (16 px) under the label."
             },
             "arrow": {
-                "note": "48 px of the light rule ending in arrow-right, in comparison-slide.base.rest.arrow's ink, on the panels' middle row, 24 px from each panel."
+                "note": "48 px of the light rule that ends in arrow-right, in comparison-slide.base.rest.arrow's ink, on the panels' middle row, 24 px from each panel."
             },
             "bar": {
-                "note": "A column of bar-levels' fourth glyph (▌, # in ASCII) in comparison-slide.base.rest.bar's mark down the after panel's start edge: 4 px is half a column, and the glyph keeps it without color."
+                "note": "A column of bar-levels' fourth glyph (▌, # in ASCII) in comparison-slide.base.rest.bar's mark, down the after panel's start edge. 4 px is half a column, and the glyph shows that width without color."
             }
         },
         "glyphs": ["rule", "arrow-right", "bar-levels"],
-        "note": "Before the after panel is revealed it and the arrow are not drawn and keep their places; the fade is motion a cell grid does not draw. From sokkel-tui's proposal, section c110."
+        "note": "Before the after panel is revealed, the panel and the arrow keep their places but are not drawn. The fade is motion, and a cell grid does not draw it. From sokkel-tui's proposal, section c110."
     }
 }

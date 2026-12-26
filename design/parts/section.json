@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "e996bdf",
-            "note": "Boxed and flat, the critical and graph tones, flush and fill. Compared side by side with sokkel-ui's section stories: the head wraps as the web's pane header does, the meta dropping under a title left less than 12 columns and the actions going under it at the head's end, wrapping, where it would keep less than 20."
+            "note": "Boxed and flat, the critical and graph tones, flush and fill. It was compared side by side with sokkel-ui's section stories. The head wraps as the web's pane header does. The meta goes under a title that has less than 12 columns left. The actions go under the title, at the head's end, and wrap, if the title would keep less than 20."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A titled part of a page. Boxed (the default): a bordered surface whose head is a bar of its own, its title set like a table's column heads. Flat: a heading over a rule with the content on the page's own ground. Either takes a count or fact beside the title, a description under it and actions at the head's end; a tone draws the body as a graph's dot grid or marks the section critical.",
+    "summary": "A titled part of a page. Boxed (the default) is a bordered surface with a head that is a bar of its own, its title set like a table's column heads. Flat is a heading over a rule with the content on the page's own ground. Each can have a count or fact beside the title, a description under it, and actions at the head's end. A tone draws the body as a graph's dot grid or marks the section critical.",
     "sources": {
         "sokkel-ui": ["packages/core/src/components/Section.tsx", "packages/core/src/components/PaneHeader.tsx"],
         "sokkel-egui": [
@@ -30,46 +30,49 @@
         ]
     },
     "anatomy": {
-        "box": "The boxed variant's surface: the card's ground inside a 1px edge, rounded as a surface, clipping its content to its corners.",
-        "head": "The boxed variant's head bar across the box's top, on the section heads' ground over their rule: the mark, the title with its meta, the description under them, and the actions at its end. At least as tall as a listing's head row; it grows to hold a description.",
-        "flatHead": "The flat variant's heading line over a rule, on the page's own ground, with no inset of its own: the same pieces as the boxed head.",
+        "box": "The boxed variant's surface: the card's ground in a 1px edge, with a surface's corners. It clips its content to its corners.",
+        "head": "The boxed variant's head bar across the box's top, on the section heads' ground over their rule. It has the mark, the title with its meta, the description under them, and the actions at its end. It is at least as tall as a listing's head row, and is taller if it has a description.",
+        "flatHead": "The flat variant's heading line over a rule, on the page's own ground, with no inset of its own. It has the same pieces as the boxed head.",
         "mark": "With tone critical: a warning mark before the title.",
-        "title": "The section's heading, an h2 cut short on one line. In the boxed head it is set like a table's column heads in the text color, but in its own case, so it can hold a name such as a job's; the section is labelled by it.",
+        "title": "The section's heading, an h2 cut with an ellipsis on one line. In the boxed head, it is set like a table's column heads in the text color. But it is in its own case, so it can have a name such as a job's. It is the label of the section.",
         "flatTitle": "The flat head's title, set as a section title.",
-        "meta": "A count or a short fact beside the title, 8 after it, quieter than it, drawn as a page header's count is (parts/page-header); it drops under the title when both do not fit, cut short past that.",
-        "description": "A sentence under the title saying what the section holds; the head grows to hold it.",
-        "actions": "Controls at the head's end. They go under the title when they would leave it less than its room, and wrap from the end when wider than the head.",
-        "body": "The section's content: padded in the box unless flush; on the page's ground under the flat head, a section gap below it. With fill the box takes the height it is given and the body scrolls within it."
+        "meta": "A count or a short fact beside the title, 8 after it and quieter than it, drawn as a page header's count (parts/page-header). If both do not fit, it goes under the title. If it is still too long, it is cut with an ellipsis.",
+        "description": "A sentence under the title that tells what is in the section. The head becomes taller for it.",
+        "actions": "Controls at the head's end. If they would leave the title less than its room, they go under it. If they are wider than the head, they wrap from the end.",
+        "body": "The section's content. It is padded in the box unless flush. Under the flat head, it is on the page's ground after a section gap. With fill, the box takes the height given, and the body scrolls inside it."
     },
     "standsOn": {"default": "card", "box": "background", "flatHead": "background", "flatTitle": "background"},
     "options": {
         "title": {"type": "node", "does": "The section's title."},
         "meta": {"type": "node", "does": "A count or a short fact beside the title, drawn quieter than it."},
-        "description": {"type": "node", "does": "A sentence under the title: what this part of the page holds."},
+        "description": {
+            "type": "node",
+            "does": "A sentence under the title that tells what is in this part of the page."
+        },
         "actions": {"type": "node", "does": "Controls at the head's end."},
         "variant": {
             "values": ["boxed", "flat"],
             "default": "boxed",
-            "does": "boxed: a bordered surface with a head bar of its own. flat: a heading over a rule with the content on the page's own ground, for the rare page that wants it."
+            "does": "boxed is a bordered surface with a head bar of its own. flat is a heading over a rule with the content on the page's own ground, for the rare page that wants it."
         },
         "tone": {
             "values": ["plain", "graph", "critical"],
             "default": "plain",
-            "does": "graph: the body on a graph canvas's dot grid, for a drawing with no ground of its own. critical: a rule in the critical tone (across the box's top, or under the flat head) and a warning mark before the title."
+            "does": "graph draws the body on a graph canvas's dot grid, for a drawing with no ground of its own. critical draws a rule in the critical tone (across the box's top, or under the flat head) and a warning mark before the title."
         },
         "headingId": {
             "type": "text",
-            "does": "The heading's id, for something else to point at; the section is labelled by its heading either way."
+            "does": "The heading's id, to which other elements can point. The section is labelled by its heading with or without it."
         },
         "flush": {
             "type": "boolean",
             "default": false,
-            "does": "The body takes no padding, for content that fills the box to its edges, such as a list or a graph."
+            "does": "The body has no padding, for content that fills the box to its edges, such as a list or a graph."
         },
         "fill": {
             "type": "boolean",
             "default": false,
-            "does": "The box takes the height its container gives it and its body scrolls within it, as an editor or a preview wants."
+            "does": "The box takes the height that its container gives it, and its body scrolls inside it, for an editor or a preview."
         }
     },
     "sizes": {
@@ -77,16 +80,16 @@
             "height": "density.panel-head",
             "padX": "density.panel-pad",
             "gap": 8,
-            "note": "At least this tall: the mark, the title's column and the actions centered in it. The same height as a listing's head row."
+            "note": "At least this tall, with the mark, the title's column and the actions centered in it. It is as tall as a listing's head row."
         },
         "describedHead": {
             "padY": 8,
-            "note": "With a description: the head grows to hold it, padded 8 down and up, its pieces set at the top."
+            "note": "With a description, the head is taller. It is padded 8 down and up, with its pieces set at the top."
         },
         "flatHead": {
             "height": "density.panel-head",
             "gap": 8,
-            "note": "At least this tall, with no inset: on the page's own edge."
+            "note": "At least this tall, with no inset, so it is on the page's own edge."
         },
         "titleLine": {"padY": 4, "note": "The title's column, padded 4 down and up when there is no description."},
         "mark": {"icon": 16},
@@ -98,55 +101,55 @@
         "titleMetaGap": {"value": 8, "note": "Between the title and its meta."},
         "titleBasis": {
             "value": 160,
-            "note": "The actions stay beside the title while it keeps this or its own width, and go under it otherwise."
+            "note": "The actions stay beside the title while it keeps this or its own width. If not, they go under it."
         },
         "metaBasis": {
             "value": 96,
-            "note": "The meta stays beside the title while the title keeps this or its own width, and drops under it otherwise."
+            "note": "The meta stays beside the title while the title keeps this or its own width. If not, it goes under it."
         },
         "criticalRule": {"value": 2, "note": "The critical rule across the box's top."},
-        "graphGrid": {"value": 18, "note": "The dot grid's step: a dot every 18 both ways, centered on the body."},
+        "graphGrid": {"value": 18, "note": "The step of the dot grid: a dot every 18 both ways, centered on the body."},
         "graphDot": {"value": 1, "note": "Each dot's radius."}
     },
     "cells": {
         "padX": {"regular": 2, "compact": 1},
         "width": "Fills its container.",
-        "density": "The body's blank row inside the box at the top and bottom, and the blank row after a flat head, are there at regular and gone at compact; the side padding drops from 2 to 1.",
+        "density": "At regular, there is a blank row at the top and bottom of the body inside the box, and one after a flat head. At compact, these are gone, and the side padding goes from 2 to 1.",
         "pieces": {
             "box": {
-                "note": "A box, its corners by radius-surface, in border. In the critical tone its top line is the heavy rule in critical (rule-heavy), standing for the web's 2px rule over the box."
+                "note": "A box in border, corners by radius-surface. In the critical tone, its top line is the heavy rule in critical (rule-heavy), in place of the web's 2px rule over the box."
             },
             "head": {
                 "rows": 1,
                 "padX": {"regular": 2, "compact": 1},
                 "gap": 1,
-                "note": "One row on section-head-ground whatever density.panel-head is, the rule under it a row of tees in section-head-line. A description makes it one row more per line."
+                "note": "One row on section-head-ground, whatever density.panel-head is. The rule under it is a row of tees in section-head-line. A description adds one row for each of its lines."
             },
             "flatHead": {"rows": 2, "note": "The title row, then a rule row in border."},
             "body": {
                 "padX": {"regular": 2, "compact": 1},
                 "padY": {"regular": 1, "compact": 0},
-                "note": "In the graph tone its ground carries the dot grid: grid-dot in the grid's ink, one every few cells."
+                "note": "In the graph tone, its ground has the dot grid: grid-dot in the grid's ink, one every few cells."
             }
         },
         "glyphs": ["box", "rule", "triangle-alert", "rule-heavy", "grid-dot"]
     },
     "states": {
-        "rest": {"means": "A titled part of the page, its body drawn."},
+        "rest": {"means": "A titled part of the page, with its body drawn."},
         "described": {
-            "means": "With a description: the head grows to hold it, its pieces set at the top.",
+            "means": "With a description, the head is taller, so that it has room for it. Its pieces are set at the top.",
             "reached": "description"
         },
         "toneCritical": {
-            "means": "Something here went wrong: a rule in the critical tone (2 wide across the box's top, or the flat head's own rule) and a warning mark before the title.",
+            "means": "Something in the section went wrong: there is a rule in the critical tone (2 wide across the box's top, or the flat head's own rule), and a warning mark before the title.",
             "reached": "tone critical"
         },
         "toneGraph": {
-            "means": "The body is a graph canvas's dot grid, for a drawing with no ground of its own; under a flat head it is rounded as a surface.",
+            "means": "The body is a graph canvas's dot grid, for a drawing with no ground of its own. Under a flat head, it has a surface's corners.",
             "reached": "tone graph"
         },
         "fill": {
-            "means": "The box takes the height its container gives it, and its body scrolls within it.",
+            "means": "The box takes the height that its container gives it, and its body scrolls inside it.",
             "reached": "fill, boxed"
         }
     },
@@ -155,7 +158,7 @@
             "rest": {"ground": "card", "edge": "border-strong", "radius": "radius-surface"},
             "toneCritical": {
                 "rule": "critical",
-                "note": "2 wide across the box's top only; the rest of the edge stays."
+                "note": "2 wide across the box's top only. The rest of the edge does not change."
             }
         },
         "head": {
@@ -174,7 +177,7 @@
             "rest": {
                 "ink": "section-head-ink",
                 "text": "text.head",
-                "note": "In typeface-heading; the compact head (13 / 20 at 500) with the table head's tracking, never its case (table-head-transform): the title keeps its own."
+                "note": "In typeface-heading: the compact head (13 / 20 at 500) with the table head's tracking, but never its case (table-head-transform). The title keeps its own case."
             }
         },
         "flatTitle": {"rest": {"ink": "section-head-ink", "text": "text.section-title", "note": "In typeface-heading."}},
@@ -187,11 +190,11 @@
         },
         "description": {"rest": {"ink": "muted-foreground", "text": "text.help"}},
         "body": {
-            "rest": {"note": "On the box's ground, or under a flat head on the page's."},
+            "rest": {"note": "On the box's ground, or under a flat head, on the page's."},
             "toneGraph": {
                 "ground": "canvas",
                 "mark": "panel-dot",
-                "note": "The dots: one every 18, 1 in radius. Under a flat head the grid is rounded radius-surface."
+                "note": "The dots are 1 in radius, one every 18. Under a flat head, the grid is rounded radius-surface."
             }
         }
     },
@@ -199,19 +202,19 @@
     "words": {},
     "appText": {
         "title": "Each section's title, its meta and its description.",
-        "actions": "The head's actions, which follow their context: in a Runs section, Retry failed rather than Retry failed runs."
+        "actions": "The head's actions, which follow their context: in a Runs section, use Retry failed, not Retry failed runs."
     },
     "rendererSpecific": {
         "sokkel-ui": [
             "A section element labelled by its heading (aria-labelledby), whose id is headingId or one of its own.",
             "The box clips its content to its corners (overflow-hidden).",
-            "The head is PaneHeader: variant panel in the box, plain with inset false under a flat section. Its pieces wrap by flex basis, with no width the part measures.",
+            "The head is PaneHeader: variant panel in the box, and plain with inset false over a flat section. Its pieces wrap by flex basis, and the part measures no width.",
             "className and bodyClassName lay the section and its body out in their container.",
-            "Surface, beside Section in the same module, is the bordered surface with no heading of its own, for content that is a surface under a flat heading."
+            "Surface is in the same module as Section. It is the bordered surface with no heading of its own, for content that is a surface under a flat heading."
         ],
         "sokkel-egui": [
             "Section::new(title) with flat, meta, description, actions, flush, fill and tone (SectionTone::Graph or Critical), drawn with show(ui, body).",
-            "The head's actions are measured on the frame before: when their size changes the frame is drawn again."
+            "The head's actions are measured on the frame before. If their size changes, the frame is drawn again."
         ]
     }
 }

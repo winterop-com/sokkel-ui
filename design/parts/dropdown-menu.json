@@ -8,16 +8,16 @@
         "sokkel-egui": {
             "state": "built",
             "as_of": "8bca380",
-            "note": "Drawn: action rows a control tall (a finger on a phone), 6 in, icon and label, the icon in the row's ink, keys tracked 0.1em or a hint at the end, labels, separators, destructive and disabled rows (destructive/20 under a destructive row in the dark), the accent highlight, the popup look, start, center or end alignment, side (MenuSide: top, bottom, left, right, inline-start, inline-end), as wide as its widest row (at least the trigger and 128, at most the window less 32; width sets a least), scrolling past the room on its side; check rows (MenuItem::check) and radio rows (MenuItem::checked) that leave the menu open unless close_on_click says otherwise, every row, label and submenu row past the 28 gutter while the menu holds one, inset on an action or a submenu row, and submenus at the row's end with the chosen value before the chevron (MenuItem::submenu). The keys: ArrowDown, ArrowUp, Enter and Space on the trigger open it on its first (last) row, the arrows stop at the ends, Home, End and typing move among the rows, ArrowRight and ArrowLeft go into and out of a submenu, and Escape gives the focus back to the trigger, each row one focus stop on egui's own menu focus (proposal f45). The trigger's finger hit area is the trigger's: every trigger the library draws takes one on a phone (its buttons, and finger_hit for the ones its parts draw by hand), and the menu stands by the trigger as drawn (proposal f46, decision 15). A label inset on its own (MenuItem::label(..).inset(true), MenuItem::InsetLabel), stepped in 28 as the gutter does (story Primitives/Menus/Dropdown menu/Inset)."
+            "note": "These are drawn: Action rows as tall as a control (a finger on a phone), 6 in, with icon and label. The icon is in the row's ink. At the end are the keys, tracked 0.1em, or a hint. Labels, separators, and destructive and disabled rows (destructive/20 under a destructive row in the dark), the accent highlight and the popup look. Start, center or end alignment, and side (MenuSide: top, bottom, left, right, inline-start, inline-end). The width of the widest row (at least the trigger and 128, at most the window less 32; width sets a minimum). The menu scrolls when it is taller than the room on its side. Check rows (MenuItem::check) and radio rows (MenuItem::checked), which leave the menu open unless close_on_click sets otherwise. While the menu has one, every row, label and submenu row is past the 28 gutter. inset on an action or a submenu row. Submenus at the row's end, with the selected value before the chevron (MenuItem::submenu). ArrowDown, ArrowUp, Enter and Space on the trigger open the menu on its first (last) row. The arrows stop at the ends. Home, End and typing move among the rows. ArrowRight and ArrowLeft go into and out of a submenu. Escape gives the focus back to the trigger. Each row is one focus stop on egui's own menu focus (proposal f45). The trigger's finger hit area belongs to the trigger. Every trigger that the library draws takes one on a phone (its buttons, and finger_hit for the triggers that its parts draw by hand). The menu is placed by the trigger as drawn (proposal f46, decision 15). A label can be inset on its own (MenuItem::label(..).inset(true), MenuItem::InsetLabel). It moves in 28, as the gutter does (story Primitives/Menus/Dropdown menu/Inset)."
         },
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "Radio rows by status-dot, inset rows and labels, align, scrolling past the window, one level of submenu opened by the pointer too (c14). side is not read: as its cells note says, a menu opens under its trigger, else over it."
+            "note": "Radio rows by status-dot, inset rows and labels, align, scrolling past the window. It has one level of submenu, which the pointer opens too (c14). side is not read: as its cells note says, a menu opens under its trigger, else over it."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "A menu of actions opened from a trigger: rows a control tall with an icon, a label and the keys that do the same, groups under labels, separators, check and radio rows with their marks in a gutter at the start, rows that open a submenu beside them, and destructive rows in the destructive ink. As wide as its widest row; every row a finger tall on a phone; the arrows stop at its first and last rows.",
+    "summary": "A menu of actions that opens from a trigger. Its rows are as tall as a control, and each has an icon, a label and the keys that do the same. It can have groups under labels, separators, and check and radio rows with their marks in a gutter at the start. It can also have rows that open a submenu beside them, and destructive rows in the destructive ink. The menu is as wide as its widest row. On a phone, every row is a finger tall. The arrows stop at the first and last rows.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ui/dropdown-menu.tsx",
@@ -40,17 +40,17 @@
         ]
     },
     "anatomy": {
-        "trigger": "The control that opens the menu, most often a button or an icon button. Below 768 it takes a finger's hit area, centered on it, and keeps its drawn size; the menu stands by the trigger as drawn. The hit area is the trigger's own, given by the part that draws it (parts/button and the other parts that draw a trigger), not something the menu adds (sokkel-egui's proposal f46). The web's DropdownMenuTrigger gives one to an element the app hands it; where a menu is shown for a trigger already drawn and sensed, as in immediate mode, it cannot, and a trigger the app draws itself takes its finger hit area as the library's own triggers do (open questions, decision 15).",
-        "popup": "The box under the trigger, 4 away, its start level with the trigger's (align start), padded 4, in every popup's look (popover ground, radius-surface, a 1px border-strong edge, elevation-pop): as wide as its widest row, at least the trigger and 128, at most the window less 32. A menu taller than the room scrolls.",
-        "item": "An action: its icon, its label, and at its end the keys that do the same.",
-        "checkItem": "A row that turns something on or off, or picks one of a group: its check in the gutter at its start while it is on.",
+        "trigger": "The control that opens the menu, most often a button or an icon button. Below 768, it has a finger's hit area, centered on it, and keeps its drawn size. The menu is placed by the trigger as drawn. The hit area is the trigger's own. The part that draws the trigger gives it (parts/button and the other parts that draw a trigger), and the menu does not add it (sokkel-egui's proposal f46). The web's DropdownMenuTrigger gives one to an element that the app gives it. In immediate mode, the menu is shown for a trigger that is already drawn and sensed, so it cannot do this. There, a trigger that the app draws itself takes a finger hit area as the library's own triggers do (open questions, decision 15).",
+        "popup": "The box under the trigger, 4 away, its start level with the trigger's (align start). It is padded 4, in every popup's look (popover ground, radius-surface, a 1px border-strong edge, elevation-pop). It is as wide as its widest row, at least the trigger and 128, at most the window less 32. It scrolls when it is taller than the room.",
+        "item": "An action: its icon, its label, and the keys that do the same at its end.",
+        "checkItem": "A row that turns something on or off, or chooses one of a group. While it is on, its check is in the gutter at its start.",
         "check": "The mark of a check row that is on or of the chosen radio row, 6 from the row's start.",
-        "gutter": "While a menu holds a check or radio row, every other row, label and submenu row steps in 28, so every row's words start at one edge.",
+        "gutter": "While the menu has a check or radio row, every other row, label and submenu row moves in 28, so all words start at one edge.",
         "label": "A group's name over its rows, small and muted.",
         "separator": "A rule between groups, across the menu's full width.",
-        "shortcut": "The keys that do the same at a row's end, small, spaced wide and muted.",
-        "subTrigger": "A row that opens a submenu: a chevron at its end; washed while its submenu is open.",
-        "submenu": "A popup beside its row, at the row's end, its first row level with it, in the menu's own look; at least 96 wide."
+        "shortcut": "The keys that do the same, at a row's end, small, tracked wide and muted.",
+        "subTrigger": "A row that opens a submenu. It has a chevron at its end, and the wash of a highlighted row while its submenu is open.",
+        "submenu": "A popup beside its row, at the row's end, its first row level with it, in the menu's own look, at least 96 wide."
     },
     "standsOn": {"default": "popover", "popup": "background"},
     "options": {
@@ -63,7 +63,7 @@
         "side": {
             "values": ["top", "bottom", "left", "right", "inline-start", "inline-end"],
             "default": "bottom",
-            "does": "Which side of the trigger the menu opens on; it moves to the other side when there is no room.",
+            "does": "The side of the trigger that the menu opens on. If there is no room, the menu moves to the other side.",
             "sokkel-ui": "DropdownMenuContent side"
         },
         "items": {
@@ -80,12 +80,12 @@
         "inset": {
             "type": "boolean",
             "default": false,
-            "does": "Steps a row or a label in 28, as the gutter does, for a menu that lines its words up by hand."
+            "does": "Moves a row or a label in 28, as the gutter does, for a menu whose app lines up the words itself."
         },
         "inGutter": {
             "type": "boolean",
             "default": false,
-            "does": "The menu holds a check or radio row: every plain row, label and submenu row steps in 28.",
+            "does": "The menu has a check or radio row: every plain row, label and submenu row moves in 28.",
             "context": "has-[[role=menuitemcheckbox],[role=menuitemradio]] on the popup, reaching every data-menu-row"
         },
         "open": {
@@ -107,7 +107,7 @@
             "text": "text.body",
             "radius": "radius-md",
             "phoneMinHeight": "spacing-finger",
-            "note": "A one-line row is density.control tall, 32 regular and 28 compact (at least, with 2 over and under its 22 line). A finger tall below 768."
+            "note": "A row on one line is density.control tall, 32 regular and 28 compact (at least, with 2 over and under its 22 line). It is a finger tall below 768."
         },
         "checkItem": {
             "height": "density.control",
@@ -117,7 +117,7 @@
             "text": "text.body",
             "radius": "radius-md",
             "phoneMinHeight": "spacing-finger",
-            "note": "Pads 28 at its start, where its check stands, and 6 at its end (layout); as tall as an item."
+            "note": "It pads 28 at its start, where its check is, and 6 at its end (layout). It is as tall as an item."
         },
         "subTrigger": {
             "height": "density.control",
@@ -128,7 +128,7 @@
             "text": "text.body",
             "radius": "radius-md",
             "phoneMinHeight": "spacing-finger",
-            "note": "Its chevron 16 at its end; as tall as an item."
+            "note": "Its chevron is 16, at its end. It is as tall as an item."
         },
         "check": {"height": 16, "width": 16},
         "label": {"padX": 6, "padY": 4, "text": "text.badge"},
@@ -141,50 +141,50 @@
         "windowRoom": {"value": 32, "note": "The menu is at most the window's width less this."},
         "gutter": {
             "value": 28,
-            "note": "A check or radio row's start pad, and every row's while the menu holds one (inGutter), or with inset."
+            "note": "The start pad of a check or radio row. It is also the start pad of every row while the menu has one (inGutter), or with inset."
         },
         "checkStart": 6,
         "checkItemPadEnd": 6,
         "separatorGap": {
             "value": 4,
-            "note": "Above and below a separator, which runs across the menu's pad to its edges."
+            "note": "Above and below a separator, which goes across the menu's pad to its edges."
         },
         "submenuMinWidth": 96,
         "submenuGap": {
             "value": 0,
-            "note": "A submenu stands right at its row's end, 3 above it so its first row is level."
+            "note": "A submenu is directly at its row's end, 3 above it, so that its first row is level."
         },
-        "openEase": {"value": "motion-fast", "note": "How long the menu fades and zooms in, as far as motion allows."}
+        "openEase": {"value": "motion-fast", "note": "How long the menu fades and zooms in, unless motion is reduced."}
     },
     "cells": {
         "padX": 1,
-        "width": "As wide as its widest row: the row's 6 px across is 1 column each side, a shortcut 2 columns after its label; at least the trigger's width where the menu says so, at most the window less 2.",
+        "width": "As wide as its widest row. The row's 6 px across is 1 column at each side, and a shortcut is 2 columns after its label. The menu is at least the trigger's width if it is set so, and at most the window less 2.",
         "density": "Nothing changes: every row is one row at both levels.",
         "pieces": {
             "popup": {
                 "padX": 0,
                 "padY": 0,
-                "note": "A box whose border is its edge (border-strong), corners by radius-surface; its 4 px padding is no cell. It opens under its trigger, over it when there is no room under."
+                "note": "A box whose border is its edge (border-strong), corners by radius-surface. Its 4 px padding is no cell. It opens under its trigger, or over it if there is no room under."
             },
             "item": {
                 "rows": 1,
                 "padX": 1,
-                "note": "One row; the highlighted row on accent in accent-foreground, as on the web. A disabled row that says why (parts/table's shut row action): its reason on a row of its own under the label, stepped in to the label, in the help role in muted-foreground; the two rows are one item, its quiet words no stop of their own (sokkel-tui's proposal, c57)."
+                "note": "One row. The highlighted row is on accent in accent-foreground, as on the web. A disabled row can say why (parts/table's shut row action). Its reason is on a row of its own under the label, moved in to the label, in the help role in muted-foreground. The two rows are one item, and the reason is not a stop of its own (sokkel-tui's proposal, c57)."
             },
             "gutter": {
-                "width": "2 columns at the row's start while the menu holds a check or radio row: the check glyph and a gap.",
-                "note": "Every row of such a menu keeps it, so labels line up."
+                "width": "2 columns at the row's start while the menu has a check or radio row: the check glyph and a gap.",
+                "note": "Every row of such a menu has it, so labels line up."
             },
             "label": {"rows": 1, "padX": 1, "note": "A group's label: a row in the help role."},
-            "separator": {"rows": 1, "note": "A row of the rule glyph in border, edge to edge inside the box."},
+            "separator": {"rows": 1, "note": "A row of the rule glyph in border, from edge to edge inside the box."},
             "shortcut": {"width": "Its keys' width, 2 columns after the label, at the row's end."},
             "subTrigger": {"rows": 1, "padX": 1, "note": "Its label, then chevron-right at the row's end."},
             "submenu": {
-                "note": "A box of its own at the row's end, its first row level with the row; over the menu where the window has no room after it."
+                "note": "A box of its own at the row's end, its first row level with the row. If the window has no room after the menu, it is over the menu."
             }
         },
         "glyphs": ["box", "check", "rule", "chevron-right", "status-dot"],
-        "note": "A radio row's mark is the status dot in the gutter, a check row's the check. What lies under it is drawn as it is: a popup has no scrim. From sokkel-tui's proposal, section c3."
+        "note": "A radio row's mark in the gutter is the status dot, and a check row's is the check. What is under the menu is drawn as it is, because a popup has no scrim. From sokkel-tui's proposal, section c3."
     },
     "states": {
         "rest": {"means": "A row with nothing over it."},
@@ -194,7 +194,7 @@
             "sokkel-ui": "data-popup-open on the trigger"
         },
         "highlighted": {
-            "means": "A row under the pointer, or reached by the arrows or by typing.",
+            "means": "A row under the pointer, or a row that the arrows or a typed character reached.",
             "reached": "pointer over a row, the arrows, Home, End, a character",
             "sokkel-ui": "focus: Base UI moves the focus to the highlighted row"
         },
@@ -214,7 +214,7 @@
             "sokkel-ui": "data-popup-open, data-open"
         },
         "disabled": {
-            "means": "A row shown that cannot be chosen.",
+            "means": "A row that is shown but cannot be chosen.",
             "reached": "disabled",
             "sokkel-ui": "data-disabled: no pointer events"
         }
@@ -226,7 +226,7 @@
                 "edge": "border-strong",
                 "ink": "popover-foreground",
                 "radius": "radius-surface",
-                "note": "Every popup's look, the menu's and every submenu's alike: a 1px border-strong edge, and elevation-pop under it."
+                "note": "Every popup's look, the same for the menu and every submenu: a 1px border-strong edge, and elevation-pop under it."
             }
         },
         "item": {
@@ -239,7 +239,7 @@
             "highlighted": {
                 "ground": "accent",
                 "ink": "accent-foreground",
-                "note": "Its icon and its keys in accent-foreground too."
+                "note": "Its icon and its keys are in accent-foreground too."
             },
             "destructive": {"ink": "destructive", "mark": "destructive"},
             "destructive+highlighted": {
@@ -259,7 +259,9 @@
             "highlighted": {"ground": "accent", "ink": "accent-foreground"},
             "subOpen": {"ground": "accent", "ink": "accent-foreground"}
         },
-        "check": {"rest": {"note": "Drawn only on a check row that is on or the chosen radio row, in the row's ink."}},
+        "check": {
+            "rest": {"note": "Drawn only on a check row that is on or on the chosen radio row, in the row's ink."}
+        },
         "label": {"rest": {"ink": "muted-foreground", "text": "text.badge"}},
         "separator": {"rest": {"ground": "border", "note": "1 tall."}},
         "shortcut": {
@@ -276,7 +278,7 @@
         },
         {
             "keys": ["ArrowDown", "ArrowUp"],
-            "does": "Moves the highlight a row; it stops at the first and the last.",
+            "does": "Moves the highlight one row. It stops at the first and the last row.",
             "when": "the menu is open"
         },
         {
@@ -286,35 +288,39 @@
         },
         {
             "keys": ["a character"],
-            "does": "Moves the highlight to the next row whose label starts with what was typed.",
+            "does": "Moves the highlight to the next row whose label starts with the typed characters.",
             "when": "the menu is open"
         },
         {
             "keys": ["Enter", "Space"],
-            "does": "Does the highlighted row's action and closes the menu; a check row turns over and a radio row is chosen, the menu staying open; a submenu row opens its submenu.",
+            "does": "Acts on the highlighted row. An action closes the menu. A check row toggles and a radio row is selected, and the menu stays open. A submenu row opens its submenu.",
             "when": "a row is highlighted"
         },
         {
             "keys": ["ArrowRight"],
-            "does": "Opens the submenu, its first row highlighted.",
+            "does": "Opens the submenu with its first row highlighted.",
             "when": "a submenu row is highlighted"
         },
-        {"keys": ["ArrowLeft"], "does": "Closes the submenu, the highlight back on its row.", "when": "in a submenu"},
-        {"keys": ["Escape"], "does": "Closes the menu, focus back on the trigger.", "when": "the menu is open"}
+        {
+            "keys": ["ArrowLeft"],
+            "does": "Closes the submenu, and the highlight goes back to its row.",
+            "when": "in a submenu"
+        },
+        {"keys": ["Escape"], "does": "Closes the menu, and focus goes back to the trigger.", "when": "the menu is open"}
     ],
     "words": {},
     "appText": {
-        "rows": "Every row's label, the keys a shortcut shows, every group's label, and the trigger's name (an icon trigger's aria-label)."
+        "rows": "Every row's label, the keys that a shortcut shows, every group's label, and the trigger's name (an icon trigger's aria-label)."
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Base UI's Menu, fetched after the page is drawn (deferred-menu, menu-engine): until it is here the trigger is a stand-in that looks and reads the same, and a press, ArrowDown or ArrowUp on it opens the menu once it arrives.",
+            "Base UI's Menu, which is fetched after the page is drawn (deferred-menu, menu-engine). Until it arrives, the trigger is a stand-in that looks and reads the same. A press, ArrowDown or ArrowUp on the stand-in opens the menu when the menu arrives.",
             "The menu and its submenus stop at their ends (Base UI's loopFocus off), as every list of choices does.",
-            "The menu is a portal on layer-popover, and moves to the other side of the trigger when there is no room.",
-            "A submenu also opens under a resting pointer.",
-            "Focus goes back to the trigger after a keyboard close and nowhere after a pointer close (returnFocusOnKeyboard).",
-            "Check and radio rows keep the menu open (Base UI's closeOnClick is off for them); an action closes it.",
-            "AccountMenu and NavBar draw their menus with Base UI's Menu at once, in the same popup look (lib/popup), their rows density.control tall in the same highlight, stopping at the ends.",
+            "The menu is a portal on layer-popover. If there is no room, it moves to the other side of the trigger.",
+            "A submenu also opens when the pointer rests on its row.",
+            "After a keyboard close, focus goes back to the trigger. After a pointer close, it goes nowhere (returnFocusOnKeyboard).",
+            "Check and radio rows keep the menu open (Base UI's closeOnClick is off for them). An action closes it.",
+            "AccountMenu and NavBar draw their menus with Base UI's Menu at once, in the same popup look (lib/popup). Their rows are density.control tall in the same highlight, and the arrows stop at the ends.",
             "The trigger takes the finger hit area (FINGER_HIT) unless its render element places itself or draws its own ::after (takesFinger)."
         ],
         "sokkel-egui": [

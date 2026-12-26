@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "f137bfe",
-            "note": "Section actions, wide facts and termWidth on the detail-pane paints (c14); no ground of its own, so it stands on the side panel's or a dialog's (c8); code and numeric change nothing in a cell."
+            "note": "Section actions, wide facts and termWidth are on the detail-pane paints (c14). The pane has no ground of its own, so it is on the side panel's or a dialog's (c8). code and numeric change nothing in a cell."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "One thing's detail as a side panel's tab holds it, such as the run, the file or the event chosen in the page beside it: titled sections one under the other, each with an optional sentence, its facts as terms beside their values, and whatever else it shows after them (a preview, the steps of a run, a change), then the thing's verbs on a line at the end. Every section takes the panel's width with a rule under it, the last excepted, and each section's terms line up in one column.",
+    "summary": "The detail of one thing in a side panel's tab. The thing is, for example, the run, the file or the event that is selected in the page beside it. It draws titled sections, one under the other. Each section has an optional sentence, then its facts as terms beside their values. After the facts comes any other content (a preview, the steps of a run, a change). The thing's verbs follow on a line at the end. Every section takes the panel's width, with a rule under it, except under the last. The terms of each section line up in one column.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/DetailPane.tsx",
@@ -31,15 +31,15 @@
         ]
     },
     "anatomy": {
-        "section": "One section (PanelSection): padded 16 across and 12 down and up, its pieces 8 apart, a 1px rule in border under it, none under the last.",
-        "heading": "The section's title, an h3 in the small group heading's look every group shares: uppercase, a little tracked, in faint.",
-        "headingRow": "With the section's actions: the heading and the actions on one row at least 28 tall, the actions at its end, 4 apart.",
-        "summary": "A sentence over the facts, such as who did what, wrapping evenly.",
-        "facts": "The facts (a DescriptionList beside its terms): each term in a column as wide as termWidth, its value after it, 12 between, the pairs 8 apart. A value not given is a dash in faint. parts/description-list in its side layout.",
+        "section": "One section (PanelSection): padded 16 across and 12 down and up, its pieces 8 apart. A 1px rule in border is under it, and none is under the last.",
+        "heading": "The section's title, an h3. Every group uses this small heading: uppercase, tracked a little, in muted-foreground.",
+        "headingRow": "With the section's actions: the heading and the actions on one row, at least 28 tall. The actions are at its end, 4 apart.",
+        "summary": "A sentence over the facts, such as who did what. It wraps evenly.",
+        "facts": "The facts (a DescriptionList beside its terms). Each term is in a column as wide as termWidth, with its value after it, 12 between, the pairs 8 apart. A missing value is a dash in muted-foreground. It is parts/description-list in its side layout.",
         "term": "A fact's term.",
-        "value": "A fact's value; in the code face where the fact says code, in tabular figures where it says numeric.",
-        "content": "What follows the facts, given by the app: a preview, the steps of a run, a change.",
-        "actions": "The thing's verbs on a line after the sections, padded 16 across and 12 down and up, 8 apart, wrapping."
+        "value": "A fact's value. It is in the code face where the fact has code, and in tabular figures where it has numeric.",
+        "content": "The app's own content after the facts: a preview, the steps of a run, a change.",
+        "actions": "The thing's verbs on a line after the sections. The line wraps, and is padded 16 across and 12 down and up, 8 apart."
     },
     "standsOn": {"default": "sidebar"},
     "options": {
@@ -49,24 +49,24 @@
         },
         "actions": {
             "type": "node",
-            "does": "The verbs for the thing on a line after the sections, such as Download and Rename."
+            "does": "The verbs for the thing, on a line after the sections, such as Download and Rename."
         },
         "termWidth": {
             "type": "text",
             "default": "auto",
-            "does": "How wide each section's term column is: a CSS length, or auto for its longest term, at most 40 percent of the section."
+            "does": "How wide each section's term column is: a CSS length, or auto. With auto, it is as wide as the longest term, at most 40 percent of the section."
         }
     },
     "sizes": {
         "section": {"padX": 16, "padY": 12, "gap": 8},
-        "heading": {"note": "text.xs at weight 450, as its paint says; uppercase, tracked wide."},
+        "heading": {"note": "text.xs at weight 450, as its paint says, uppercase and tracked wide."},
         "headingRow": {"height": 28, "gap": 8, "note": "At least this tall, only with the section's actions."},
         "sectionActions": {"gap": 4},
         "summary": {"text": "text.sm"},
         "facts": {
             "gap": 12,
             "text": "text.sm",
-            "note": "gap: between a term and its value; the pairs stand layout.factsRowGap apart. Lines 20 tall."
+            "note": "gap is between a term and its value. The pairs are layout.factsRowGap apart. Lines are 20 tall."
         },
         "term": {"text": "text.xs"},
         "actions": {"padX": 16, "padY": 12, "gap": 8}
@@ -78,16 +78,19 @@
             "note": "With termWidth auto, the term column is as wide as the longest term, at most this share of the section."
         }
     },
-    "states": {"rest": {"means": "The sections drawn one under the other, then the verbs."}},
+    "states": {"rest": {"means": "The sections are drawn one under the other, then the verbs."}},
     "pieces": {
         "section": {"rest": {"rule": "border", "note": "1 wide under each section but the last."}},
         "heading": {
             "rest": {"ink": "muted-foreground", "text": "text.xs", "weight": 450, "note": "Uppercase, tracking wide."}
         },
-        "summary": {"rest": {"text": "text.sm", "note": "In the ink of what it stands on."}},
+        "summary": {"rest": {"text": "text.sm", "note": "In the ink of the ground under it."}},
         "term": {"rest": {"ink": "muted-foreground", "text": "text.xs"}},
         "value": {
-            "rest": {"text": "text.sm", "note": "In the ink of what it stands on; a missing value is a dash in faint."}
+            "rest": {
+                "text": "text.sm",
+                "note": "In the ink of the ground under it. A missing value is a dash in muted-foreground."
+            }
         }
     },
     "keyboard": [],
@@ -98,7 +101,7 @@
     },
     "rendererSpecific": {
         "sokkel-ui": [
-            "Each section is SidePanel's PanelSection and its facts a DescriptionList in the side layout, whose pairs are subgrids so every term shares the column."
+            "Each section is SidePanel's PanelSection. Its facts are a DescriptionList in the side layout, whose pairs are subgrids, so every term shares the column."
         ]
     }
 }

@@ -13,11 +13,11 @@
         "sokkel-tui": {
             "state": "built",
             "as_of": "248f24e",
-            "note": "The end words: endsCount, endsUntil, lastDay and withEnd. The phrases in repeatField.*'s en-US words: Every year on December 3, March 3, 2027, and weekdays listed with a comma before and (Monday, Wednesday, and Friday)."
+            "note": "It has the end words: endsCount, endsUntil, lastDay and withEnd. The phrases are the en-US words of repeatField.*: Every year on December 3, March 3, 2027. Weekdays are listed with a comma before and (Monday, Wednesday, and Friday)."
         },
         "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
     },
-    "summary": "How an event repeats, as an event's form asks it: a choice named from the event's first day (does not repeat, every day, every weekday, every week on its weekday, every month on its date, every year on its day, or custom); a custom rule's every so many days, weeks, months or years and, weekly, the weekdays toggled; then when it ends (never, on a last day, or after a number of times), and the rule said in a line under it. Its value is a rule, which the calendar's repeat module turns into the times it falls on.",
+    "summary": "How an event repeats, as the form of an event asks it. The reader first selects a rule, which is named from the first day of the event. The rules are: does not repeat, every day, every weekday, every week on its weekday, every month on its date, every year on its day, and custom. A custom rule repeats after a number of days, weeks, months or years. For weeks, the reader also toggles the weekdays. Then the reader selects when the rule ends: never, on a last day, or after a number of times. A line under the fields gives the rule in words. The value of the field is a rule. The repeat module of the calendar makes the times of the event from it.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/calendar/RepeatField.tsx",
@@ -29,39 +29,39 @@
         ]
     },
     "anatomy": {
-        "choice": "A select field (parts/select) under the label, its options the ready rules named from the first day, and Custom.",
-        "every": "With Custom: a number field (parts/text-field) of how many, 1 to 99, with its stepper, beside a select of the period (days, weeks, months, years, said in the count chosen), two columns from the small width and one under it.",
-        "weekdays": "With Custom and weeks: On, then a toggle for each weekday from the week's first, round, 32 across, 6 apart, its short name in it; a toggle pressed is filled in primary, one not pressed is a field with its edge. The last weekday pressed stays pressed.",
-        "ends": "Once it repeats: a select of how it ends beside, for On a day, a date field of the last day, no earlier than the first day, or, for After, a number field of the times, 1 to 999.",
-        "summary": "Once it repeats: the rule in one line in muted-foreground (words.describe), its end after it in words.withEnd (words.endsCount, or words.endsUntil over words.lastDay), said again to a screen reader as it changes."
+        "choice": "A select field (parts/select) under the label. Its options are the ready rules, named from the first day, and Custom.",
+        "every": "With Custom: a number field (parts/text-field) for the number, 1 to 99, with its stepper. Beside it is a select of the period (days, weeks, months, years, in the word form for the selected number). There are two columns from the small width, and one below it.",
+        "weekdays": "With Custom and weeks: On, then a toggle for each weekday, from the first day of the week. A toggle is round, 32 across, 6 apart, with its short name in it. A pressed toggle is filled in primary. A toggle that is not pressed is a field with its edge. The last pressed weekday stays pressed.",
+        "ends": "When the event repeats: a select of how it ends. For On a day, a date field of the last day is beside it, no earlier than the first day. For After, a number field of the times, 1 to 999, is beside it.",
+        "summary": "When the event repeats: the rule in one line in muted-foreground (words.describe). Its end comes after it in words.withEnd (words.endsCount, or words.endsUntil over words.lastDay). A screen reader reads the line again when it changes."
     },
     "standsOn": {"default": "background"},
     "options": {
         "value": {
             "type": "rows",
-            "does": "The rule (its frequency, interval, weekdays, last day or count), or null for an event that does not repeat; held from outside with onValueChange. A renderer holds the rule in its platform's own types (its last day and the first as days, the interval a whole number, 1 for every one), and its repeat module may give the days a rule falls on, the app putting the first start's time of day on them: the field a reader sees and what it can choose are the same (open questions, decision 15)."
+            "does": "The rule (its frequency, interval, weekdays, last day or count), or null for an event that does not repeat. The app keeps the value and changes it with onValueChange. A renderer keeps the rule in the types of its platform. Its last day and the first day are days, and the interval is a whole number, 1 for every one. Its repeat module may give the days that a rule falls on, and the app then puts the time of day of the first start on them. The field that a reader sees and its choices are the same (open questions, decision 15)."
         },
-        "first": {"type": "text", "does": "The event's first start, which the ready rules are named from."},
+        "first": {"type": "text", "does": "The first start of the event. The ready rules are named from it."},
         "weekStartsOn": {
             "values": ["0", "1"],
             "default": "1",
-            "does": "The weekday the toggles and the last day's calendar start on: 1 for Monday, 0 for Sunday."
+            "does": "The weekday that the toggles and the calendar of the last day start on: 1 for Monday, 0 for Sunday."
         },
-        "today": {"type": "text", "does": "The day the last day's calendar marks as today."},
+        "today": {"type": "text", "does": "The day that the calendar of the last day marks as today."},
         "disabled": {"type": "boolean", "default": false, "does": "Turns every field and toggle off."}
     },
     "layout": {"gap": 12, "toggle": 32, "toggleGap": 6},
     "states": {
-        "rest": {"means": "The choice alone: it does not repeat."},
+        "rest": {"means": "There is only the choice: the event does not repeat."},
         "repeating": {
-            "means": "A ready rule chosen: the ends and the summary under the choice.",
-            "reached": "a ready rule chosen, or value"
+            "means": "A ready rule is selected. The ends and the summary are under the choice.",
+            "reached": "a selected ready rule, or value"
         },
         "custom": {
-            "means": "Custom chosen: every and the period, and the weekdays for weeks.",
-            "reached": "Custom chosen, or a value no ready rule is"
+            "means": "Custom is selected. The part shows every and the period, and the weekdays for weeks.",
+            "reached": "a selection of Custom, or a value that is no ready rule"
         },
-        "pressed": {"means": "A weekday toggled on: filled in primary.", "reached": "pressing a weekday"},
+        "pressed": {"means": "A weekday is toggled on. It is filled in primary.", "reached": "pressing a weekday"},
         "disabled": {"means": "Turned off.", "reached": "disabled"}
     },
     "pieces": {
@@ -72,7 +72,7 @@
         "summary": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the choice, then each field and weekday toggle in turn."},
+        {"keys": ["Tab"], "does": "Moves to the choice, then to each field and weekday toggle in sequence."},
         {"keys": ["Enter", "Space"], "does": "Toggles the weekday.", "when": "a weekday toggle has focus"}
     ],
     "words": {
@@ -207,10 +207,12 @@
         "sokkel-egui": [
             "RepeatRule holds until as a Day and interval as a u32 (1 for every one), and first is a Day; repeat_days gives the days a rule falls on from a first Day, and an app puts its time of day on them, where sokkel-ui's repeatDates gives Dates at the first start's time."
         ],
-        "sokkel-gpui": ["The weekdays in the rule are joined with an English \"and\", as no message holds a list."]
+        "sokkel-gpui": [
+            "The weekdays in the line of the rule are joined with an English \"and\", because no message contains a list."
+        ]
     },
     "drift": [],
     "cells": {
-        "note": "Its select, number and date fields are those parts' cells. The number field's stepper has no cell form: Up and Down step it. A weekday toggle is a one-row control 4 columns wide between edge glyphs, a column apart; round has no cell form. Two columns of fields from the small width."
+        "note": "Its select, number and date fields use the cells of those parts. The stepper of the number field has no cell form: Up and Down step the field. A weekday toggle is a one-row control 4 columns wide between edge glyphs, with a column between toggles. The round shape has no cell form. There are two columns of fields from the small width."
     }
 }
