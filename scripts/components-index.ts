@@ -102,7 +102,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/drag-parts':
             'what `RailDrops` and `RepeatedDrag` hand the rail and a `RepeatedGroup` to drag with, so neither part loads the drag engine itself',
         'components/settings-parts':
-            'the search, the sections, the rows and the reset `SettingsDialog` draws with; their types are exported by it',
+            'the search, the sections, the rows and the reset `SettingsDialog` and `SettingsPage` draw with; their types are exported by each',
         'components/settings-parts.shared': SHARED,
         'components/shell-context': 'the contexts `Shell` hands the parts drawn inside it',
         'components/table-cell':
@@ -416,6 +416,7 @@ const CORE_AREAS: Record<string, string> = {
     SelectField: 'Forms and inputs',
     ChipBar: 'Forms and inputs',
     SettingRow: 'Forms and inputs',
+    SettingCard: 'Forms and inputs',
     SliderField: 'Forms and inputs',
     VectorField: 'Forms and inputs',
     SwitchField: 'Forms and inputs',
@@ -516,7 +517,9 @@ const CORE_AREAS: Record<string, string> = {
     PointMenu: 'Actions, dialogs and feedback',
     Problem: 'Actions, dialogs and feedback',
     PromptDialog: 'Actions, dialogs and feedback',
+    KeyCaps: 'Actions, dialogs and feedback',
     SettingsDialog: 'Actions, dialogs and feedback',
+    SettingsPage: 'Actions, dialogs and feedback',
     ShortcutsDialog: 'Actions, dialogs and feedback',
     StarButton: 'Actions, dialogs and feedback',
     TypedConfirmDialog: 'Actions, dialogs and feedback',

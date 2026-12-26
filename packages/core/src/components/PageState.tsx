@@ -34,15 +34,15 @@ export interface PageStateWords {
 /**
  * The frame the three states share: a box that keeps its height inside a flex column, or, unframed,
  * the same row with no edge or ground of its own in any tone and a panel's padding, for a state
- * inside a panel.
+ * inside a panel; or a `line`, with no padding either.
  */
-function Frame({ children, framed, className }: { children: ReactNode; framed: boolean; className?: string }) {
+function Frame({ children, framed, line, className }: { children: ReactNode; framed: boolean; line: boolean; className?: string }) {
     return (
         <div
             data-slot="page-state"
             className={cn(
                 'flex shrink-0 items-start gap-3 text-sm',
-                framed ? 'rounded-surface border border-border-strong bg-card px-4 py-6' : 'px-(--density-panel-pad) py-3',
+                line ? 'p-0' : framed ? 'rounded-surface border border-border-strong bg-card px-4 py-6' : 'px-(--density-panel-pad) py-3',
                 className,
             )}
         >
@@ -81,6 +81,11 @@ export interface PageStateProps {
      * any tone, for a state that sits in a panel already: a table's `empty`, a section's body.
      */
     frame?: boolean
+    /**
+     * Drops the box and the padding too: one quiet line where a section's rows would be, under a
+     * heading that is there already, such as a side panel's list of links with none.
+     */
+    line?: boolean
     words?: Partial<PageStateWords>
     children: ReactNode
 }
@@ -113,14 +118,16 @@ export function PageState({
     onRetry,
     tone = 'critical',
     headingLevel: Heading = 'p',
-    frame = true,
+    frame: boxed = true,
+    line = false,
     words: given,
     children,
 }: PageStateProps) {
     const words = useWords(PAGE_STATE_PART, given)
+    const frame = boxed && !line
     if (loading) {
         return (
-            <Frame framed={frame} className="items-center text-muted-foreground">
+            <Frame framed={frame} line={line} className="items-center text-muted-foreground">
                 <Spinner aria-hidden role={undefined} aria-label={undefined} />
                 <span role="status">{words.loading}</span>
             </Frame>
@@ -129,7 +136,7 @@ export function PageState({
     if (error !== undefined && error !== null && error !== false) {
         const warning = tone === 'warning'
         return (
-            <Frame framed={frame} className={cn(warning && frame && 'border-warning/35 bg-warning/8')}>
+            <Frame framed={frame} line={line} className={cn(warning && frame && 'border-warning/35 bg-warning/8')}>
                 {warning ? (
                     <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden />
                 ) : (
@@ -162,7 +169,7 @@ export function PageState({
     if (empty) {
         if (emptyRender !== undefined) return <>{emptyRender}</>
         return (
-            <Frame framed={frame} className="text-muted-foreground">
+            <Frame framed={frame} line={line} className="text-muted-foreground">
                 {emptyMessage}
             </Frame>
         )

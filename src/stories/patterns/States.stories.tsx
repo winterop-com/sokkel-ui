@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { DataTable } from '@winterop-com/sokkel-ui/DataTable'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
 import { LogView, type LogLine } from '@winterop-com/sokkel-ui/LogView'
+import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 import { PageState } from '@winterop-com/sokkel-ui/PageState'
 import { ProseText } from '@winterop-com/sokkel-ui/ProseText'
 import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
@@ -263,6 +264,35 @@ export const Secondary: StoryObj = { name: 'Secondary read', render: () => <Seco
  * edge, and `problems` lists each failure the refusal named.
  */
 export const InATable: StoryObj = { name: 'In a table', render: () => <InTable /> }
+/**
+ * One quiet line where a section's rows would be (`line`): no box and no padding, under a heading
+ * that is there already, for a list that holds nothing, loads or could not be read.
+ */
+export const Line: StoryObj = {
+    name: 'Quiet line',
+    render: () => (
+        <Stack gap="lg" className="max-w-xs">
+            <Stack gap="xs">
+                <GroupLabel>Linked jobs</GroupLabel>
+                <PageState loading={false} empty emptyMessage="No other job links here." line>
+                    {null}
+                </PageState>
+            </Stack>
+            <Stack gap="xs">
+                <GroupLabel>Artifacts</GroupLabel>
+                <PageState loading line>
+                    {null}
+                </PageState>
+            </Stack>
+            <Stack gap="xs">
+                <GroupLabel>Schedules</GroupLabel>
+                <PageState loading={false} tone="warning" status={503} error="The scheduler for `harbor` is restarting." line>
+                    {null}
+                </PageState>
+            </Stack>
+        </Stack>
+    ),
+}
 /** Sections that unfold, one open from the start, each with a note beside its heading, and one held open while a filter is typed. */
 export const Unfold: StoryObj = { name: 'Unfoldable', render: () => <Unfolding /> }
 /**

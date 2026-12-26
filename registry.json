@@ -3253,6 +3253,27 @@
             }
         },
         {
+            "name": "key-caps",
+            "type": "registry:component",
+            "title": "KeyCaps",
+            "description": "The keys to press, each as a small cap: the keys of one press side by side, and the two presses of a sequence with the word `sequence` (then) between them.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.46.5"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { KeyCaps } from '@winterop-com/sokkel-ui/KeyCaps'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Actions, dialogs and feedback"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/KeyCaps",
+                "exports": [
+                    "KeyCaps"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/primitives-actions-kbd--variants"
+            }
+        },
+        {
             "name": "kiosk",
             "type": "registry:component",
             "title": "Kiosk",
@@ -8060,6 +8081,27 @@
             }
         },
         {
+            "name": "setting-card",
+            "type": "registry:component",
+            "title": "SettingCard",
+            "description": "Dense settings on one quiet card, ruled apart: the rows a `SettingsPage` gathers a section in, for any page.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.46.5"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { SettingCard } from '@winterop-com/sokkel-ui/SettingCard'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Forms and inputs"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/SettingCard",
+                "exports": [
+                    "SettingCard"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/apps-settings--with-nav-bar"
+            }
+        },
+        {
             "name": "setting-row",
             "type": "registry:component",
             "title": "SettingRow",
@@ -8097,6 +8139,27 @@
                 "import": "@winterop-com/sokkel-ui/SettingsDialog",
                 "exports": [
                     "SettingsDialog"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/apps-settings--with-nav-bar"
+            }
+        },
+        {
+            "name": "settings-page",
+            "type": "registry:component",
+            "title": "SettingsPage",
+            "description": "An app's settings filling the room they are given, such as a window of their own: a settings dialog's sections, search, rows and reset with no box and no backdrop, as a dialog that fills a small window is a box in a box.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.46.5"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { SettingsPage } from '@winterop-com/sokkel-ui/SettingsPage'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Actions, dialogs and feedback"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui",
+                "import": "@winterop-com/sokkel-ui/SettingsPage",
+                "exports": [
+                    "SettingsPage"
                 ],
                 "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/apps-settings--with-nav-bar"
             }

@@ -13,7 +13,9 @@ import { NavBar } from '@winterop-com/sokkel-ui/NavBar'
 import { SortableList } from '@winterop-com/sokkel-ui/Sortable'
 import { Section } from '@winterop-com/sokkel-ui/Section'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
+import { SettingCard } from '@winterop-com/sokkel-ui/SettingCard'
 import { SettingsDialog, type SettingsGroup } from '@winterop-com/sokkel-ui/SettingsDialog'
+import { SettingsPage, type SettingsPageProps } from '@winterop-com/sokkel-ui/SettingsPage'
 import { SwitchField } from '@winterop-com/sokkel-ui/SwitchField'
 import { SchemeToggle } from '@winterop-com/sokkel-ui/SchemeToggle'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
@@ -622,3 +624,102 @@ export const Synced: StoryObj = {
  * section): its footer leaves Reset to defaults out and keeps the note and Done.
  */
 export const NoReset: StoryObj = { name: 'No reset', render: () => <SettingsApp opening={{ active: 'account', phoneStart: 'section' }} /> }
+
+/** The preferences filling a window of their own, whose head moves it; `folder` gives a setting an error. */
+function SettingsWindow({ opening, folder = false, ...page }: { opening?: string; folder?: boolean } & Partial<SettingsPageProps>) {
+    const preferences = usePreferences()
+    const [active, setActive] = useState(opening ?? 'general')
+    const [search, setSearch] = useState('')
+    const groups = folder ? preferences.groups.map((group, index) => (index === 0 ? withFolder(group) : group)) : preferences.groups
+    return (
+        <TooltipProvider>
+            <div className="h-svh">
+                <SettingsPage
+                    head
+                    groups={groups}
+                    active={active}
+                    onActiveChange={setActive}
+                    search={search}
+                    onSearchChange={setSearch}
+                    onReset={preferences.reset}
+                    onDone={() => undefined}
+                    phoneStart="section"
+                    {...page}
+                />
+            </div>
+        </TooltipProvider>
+    )
+}
+
+/** A group with a folder that is gone among its first section's settings. */
+function withFolder(group: SettingsGroup): SettingsGroup {
+    const [first, ...rest] = group.sections
+    return {
+        ...group,
+        sections: [
+            {
+                ...first,
+                settings: [
+                    {
+                        id: 'exports',
+                        title: 'Exports folder',
+                        description: 'Where a run saves the files it makes.',
+                        error: 'The folder /data/exports is gone.',
+                        layout: 'trailing',
+                        control: (
+                            <Button size="sm" variant="outline">
+                                Choose a folder
+                            </Button>
+                        ),
+                    },
+                    ...first.settings,
+                ],
+            },
+            ...rest,
+        ],
+    }
+}
+
+/**
+ * The preferences as the whole of a window of their own (`SettingsPage`): the same sections, search
+ * and reset with no box and no backdrop, a head with the title that moves the window, and the rows
+ * dense on a quiet card. Under 560 pixels of its own width it shows the list or one section.
+ */
+export const Window: StoryObj = { render: () => <SettingsWindow /> }
+
+/** The settings window opened on a narrow page's list of sections; a wide one shows both. */
+export const WindowList: StoryObj = { name: 'Window list', render: () => <SettingsWindow phoneStart="list" /> }
+
+/** What stands in a setting's way under its words, and in the foot that the settings could not be kept. */
+export const WindowErrors: StoryObj = {
+    name: 'Window errors',
+    render: () => <SettingsWindow folder footError="The settings could not be saved: the disk is full." />,
+}
+
+/** The settings window with a settings dialog's rows, ruled on the page itself (`rows="ruled"`). */
+export const WindowRuled: StoryObj = { name: 'Ruled rows', render: () => <SettingsWindow rows="ruled" /> }
+
+/** The settings window under a Mac window's own buttons, which its head leaves room for. */
+export const WindowLights: StoryObj = {
+    name: 'Window buttons',
+    render: () => <SettingsWindow desktop={{ trafficLights: true }} />,
+}
+
+/** Two settings on a card of their own (`SettingCard`), on a page that is not the settings. */
+export const Card: StoryObj = {
+    parameters: { frame: 'column' },
+    render: () => (
+        <SettingCard
+            settings={[
+                {
+                    id: 'failures',
+                    title: 'Email me when a job fails',
+                    description: 'One email per failed run.',
+                    layout: 'trailing',
+                    control: <Switch aria-label="Email me when a job fails" defaultChecked />,
+                },
+                { id: 'digest', title: 'Weekly digest', layout: 'trailing', control: <Switch aria-label="Weekly digest" /> },
+            ]}
+        />
+    ),
+}

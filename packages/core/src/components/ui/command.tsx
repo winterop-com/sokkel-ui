@@ -53,9 +53,12 @@ function CommandDialog({ title, description, children, className, showCloseButto
     )
 }
 
-export type CommandInputProps = React.ComponentProps<typeof CommandPrimitive.CommandInput>
+export type CommandInputProps = React.ComponentProps<typeof CommandPrimitive.CommandInput> & {
+    /** In the search icon's place at its start. */
+    icon?: React.ReactNode
+}
 
-function CommandInput({ className, ...props }: CommandInputProps) {
+function CommandInput({ className, icon, ...props }: CommandInputProps) {
     return (
         <div data-slot="command-input-wrapper" className="p-1 pb-0">
             <InputGroup className="rounded-control! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!">
@@ -64,9 +67,7 @@ function CommandInput({ className, ...props }: CommandInputProps) {
                     className={cn('w-full self-stretch text-sm outline-hidden max-md:min-h-finger', className)}
                     {...props}
                 />
-                <InputGroupAddon>
-                    <SearchIcon className="size-4 shrink-0 opacity-50" />
-                </InputGroupAddon>
+                <InputGroupAddon>{icon ?? <SearchIcon className="size-4 shrink-0 opacity-50" />}</InputGroupAddon>
             </InputGroup>
         </div>
     )

@@ -7,6 +7,7 @@ import { Field, type FieldWords, type IssuePlacement, type RequiredMark } from '
 import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
 import { worst } from './IssueMark.shared'
+import { composing, touchTyping } from '../lib/keys'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
 
@@ -68,6 +69,18 @@ export interface TextFieldProps {
     onValueChange?: (value: string) => void
     /** Enter pressed in a one-line input, unless it is busy. */
     onEnter?: () => void
+    /**
+     * Told a text area's text when `submitKey` sends it, for the app to send and empty. Not while the
+     * field is busy, read only or shut, nor by the Enter that ends a word an input method composes.
+     */
+    onSubmit?: (value: string) => void
+    /**
+     * What sends a text area's text to `onSubmit`: `enter`, with or without ⌘ or Ctrl, where
+     * Shift+Enter starts a line, and so does Enter on a touch screen, which has no Shift to hold, so
+     * a button beside the field sends it there; or `modEnter`, ⌘+Enter or Ctrl+Enter alone, Enter
+     * starting a line, for a text that runs to paragraphs.
+     */
+    submitKey?: 'enter' | 'modEnter'
     /** Escape pressed in a one-line input, such as to drop an edit, unless it is busy. */
     onEscape?: () => void
     onBlur?: () => void
@@ -82,7 +95,8 @@ export interface TextFieldProps {
  * states each of these once. `multiline` makes it a text area that grows with its text, up to
  * `maxRows` lines and then scrolling; `mono` sets the value in the code face for keys and
  * addresses, `monoLabel` the label too, and `numeric` sets it in figures that line up. `busy` holds
- * the value read only with a spinner at the control's end while the app adds or saves it.
+ * the value read only with a spinner at the control's end while the app adds or saves it. A text area with
+ * `onSubmit` is sent by Enter, or by ⌘+Enter alone with `submitKey` `modEnter`.
  */
 export function TextField({
     id,
@@ -118,6 +132,8 @@ export function TextField({
     disabled,
     onValueChange,
     onEnter,
+    onSubmit,
+    submitKey = 'enter',
     onEscape,
     onBlur,
     className,
@@ -175,6 +191,14 @@ export function TextField({
                     className={cn(face, maxRows !== undefined && 'overflow-y-auto')}
                     style={maxRows === undefined ? undefined : linesTall(rows, maxRows)}
                     onChange={(event) => onValueChange?.(event.target.value)}
+                    onKeyDown={(event) => {
+                        if (onSubmit === undefined || busy || readOnly === true) return
+                        if (event.key !== 'Enter' || event.shiftKey || event.altKey || composing(event)) return
+                        const held = event.metaKey || event.ctrlKey
+                        if (!held && (submitKey === 'modEnter' || touchTyping())) return
+                        event.preventDefault()
+                        if (!event.repeat) onSubmit(event.currentTarget.value)
+                    }}
                 />
             ) : (
                 <Input

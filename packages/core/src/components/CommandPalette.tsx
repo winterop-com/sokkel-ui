@@ -1,7 +1,7 @@
 'use client'
 
-import { ArrowRight, SearchIcon, type LucideIcon } from 'lucide-react'
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight, ChevronRight, SearchIcon, type LucideIcon } from 'lucide-react'
+import { type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { useBusyRelease } from '../hooks/use-busy-release'
 import { letsGo } from '../hooks/use-busy-release.shared'
@@ -9,15 +9,16 @@ import { useSearch } from '../hooks/use-search'
 import { useShortcuts } from '../hooks/use-shortcuts'
 import { activeRow, filterCommands, mergeCommands, runCommand, termScore } from '../lib/commands'
 import { BUSY_RELEASE } from '../lib/durations'
-import { keyLabels } from '../lib/keys'
+import { composing, keyLabels } from '../lib/keys'
 import { cn } from '../lib/utils'
 import { searchWait, type SearchGroup, type SearchResult, type SearchSource } from '../lib/search'
 import { useWords } from '../lib/words'
+import { KeyCaps } from './KeyCaps'
 import { ProblemLine } from './ProseText'
 import { SearchResultBody, type SearchDetailTone } from './Search'
 import { Button } from './ui/button'
+import { CommandInput as SearchInput } from './ui/cmdk'
 import { commandScore } from './ui/cmdk.shared'
-import { Kbd, KbdGroup } from './ui/kbd'
 import { Spinner } from './ui/spinner'
 
 export { usePaletteShortcut } from '../hooks/use-palette-shortcut'
@@ -107,6 +108,24 @@ export interface PaletteCommand {
      * command itself may leave it out.
      */
     onSelect: (run?: PaletteRun) => void | Promise<unknown>
+    /**
+     * A second action beside Enter's, run by Tab while the row is active, such as going on with what
+     * was found: the palette stays open, and its foot says the verb beside Tab. On a row without one
+     * Tab moves the focus.
+     */
+    tab?: PaletteTab
+}
+
+/** What Tab does on a palette's active row. */
+export interface PaletteTab {
+    verb: string
+    run: () => void
+}
+
+/** One step of a palette's trail: what was chosen before this list. */
+export interface PaletteStep {
+    label: string
+    icon?: LucideIcon
 }
 
 /** What a palette command is handed when it runs. */
@@ -180,9 +199,10 @@ export interface PaletteSearchWords {
  * keywords, hint, code, second line or group title, and lists a label starting with what is typed
  * first, then a label holding it, then a label holding every word, then the rest. A function scores
  * a command itself: 0 leaves it out, higher comes first. Whichever way, each group lists its best
- * first, and the groups go by their best command, ties in the order given.
+ * first, and the groups go by their best command, ties in the order given. `given` neither matches
+ * nor sorts: the app has done both, by habit or by a search of its own.
  */
-export type PaletteFilter = 'fuzzy' | 'terms' | ((command: PaletteCommand, query: string, group: string) => number)
+export type PaletteFilter = 'fuzzy' | 'terms' | 'given' | ((command: PaletteCommand, query: string, group: string) => number)
 
 /** The words the command palette says. */
 export interface CommandPaletteWords {
@@ -212,8 +232,19 @@ export interface PaletteFoot {
     mark?: ReactNode
     /** The app's name beside its mark. */
     name?: string
-    /** The keys that open the palette, as `keyLabels` writes them; ⌘K or Ctrl K when not given. */
+    /**
+     * The keys that open the palette, as `keyLabels` writes them; ⌘K or Ctrl K when not given, and
+     * none with `inPage`, which nothing opens unless the app says what does.
+     */
     keys?: readonly string[]
+    /** The app's own keys and what they do, said before the active row's verb. */
+    hints?: readonly PaletteHint[]
+}
+
+/** A key of the app's own that the palette's foot says: what it does, and the key as `keyLabels` writes it. */
+export interface PaletteHint {
+    label: string
+    keys: readonly string[]
 }
 
 /** A group's title, inset as its rows are, from the palette's row tokens. */
@@ -236,8 +267,47 @@ export interface CommandPaletteProps {
     groups: readonly PaletteGroup[]
     /** The app's search, whose results are listed under the commands. */
     search?: PaletteSearch
+    /** What the search holds, held by the app, which hears each change through `onQueryChange`. */
+    query?: string
     /** What the search holds each time the palette opens. */
     defaultQuery?: string
+    /** Hears the words in the search as they change, Escape's emptying included. */
+    onQueryChange?: (query: string) => void
+    /** The command, by its id, that is active until the reader moves, in place of the first. */
+    defaultActive?: string
+    /**
+     * Hears which command is active, by its id, at first and as it moves by key, pointer or query,
+     * or which of the app's results, by its own; nothing where neither is: to try a theme on, or to
+     * show what a row holds.
+     */
+    onActiveChange?: (id: string | undefined) => void
+    /**
+     * Draws the palette in the page, filling the room it is given, with no box, shade or edge: a
+     * launcher's window. The search is the page's head. Choosing a row closes nothing, as the command
+     * says itself what happens to the window. Escape empties the search, then goes a step back in the
+     * `trail` (`onBack`), then asks to close (`onOpenChange`). Ctrl+N and Ctrl+P move the active row
+     * too, and Mod+K, with every other key the palette has no use for, is the app's.
+     */
+    inPage?: boolean
+    /** What was chosen before this list, first to last, a chip a step over it. */
+    trail?: readonly PaletteStep[]
+    /** What the trail has come to, under it: a line of text, a picture. */
+    trailDetail?: ReactNode
+    /** Backspace in an empty search, and with `inPage` Escape there while a trail stands: the app takes a step off. */
+    onBack?: () => void
+    /**
+     * With `inPage`, hears how tall in px the palette would stand with every row in sight, for a window
+     * that grows and shrinks with what it holds.
+     */
+    onHeight?: (height: number) => void
+    /** With `inPage`, draws the search alone: a launcher that shows no row before it is asked for one. */
+    folded?: boolean
+    /** While `folded`, an arrow, Enter or Tab asks for the rest (`false`) and does nothing else. */
+    onFoldedChange?: (folded: boolean) => void
+    /** The app's mark in the search icon's place, drawn at the size of an icon. */
+    mark?: ReactNode
+    /** The app is at work on what was asked: a spinner stands in the mark's place. */
+    working?: boolean
     /** How the commands are matched to what is typed; `fuzzy` when not given. */
     filter?: PaletteFilter
     /**
@@ -300,13 +370,31 @@ export interface CommandPaletteProps {
  * As a standalone chooser it takes a `width`, a `description` over the search, and `wrap` for rows
  * whose words must be read whole; a row's `mono` sets a label that is a code in the code face. On
  * one line the hint gives way first, then the code, and the label last.
+ *
+ * With `inPage` it is the page itself, as the whole of a launcher's window: the app sorts what it
+ * lists (`filter` `given`), a row's `tab` goes on with what was found where Enter ends there, `trail`
+ * shows what was chosen before, `folded` leaves the search alone, and `onHeight` tells the window how
+ * tall to stand.
  */
 export function CommandPalette({
     open,
     onOpenChange,
     groups,
     search,
+    query: held,
     defaultQuery = '',
+    onQueryChange,
+    defaultActive,
+    onActiveChange,
+    inPage = false,
+    trail = NO_STEPS,
+    trailDetail,
+    onBack,
+    onHeight,
+    folded: folds = false,
+    onFoldedChange,
+    mark,
+    working = false,
     filter = 'fuzzy',
     foot,
     width = 'sm',
@@ -318,11 +406,18 @@ export function CommandPalette({
 }: CommandPaletteProps) {
     const words = useWords(COMMAND_PALETTE_PART, given)
     const merged = useMemo(() => mergeCommands(groups), [groups])
-    const [query, setQuery] = useState(defaultQuery)
+    const folded = inPage && folds
+    const [typed, setTyped] = useState(defaultQuery)
+    const query = held ?? typed
+    // The row the app has active until the reader moves.
+    const start = useMemo(() => {
+        const command = merged.flatMap((group) => group.commands).find((one) => one.id === defaultActive)
+        return command === undefined ? undefined : rowValue(command)
+    }, [merged, defaultActive])
     // Each opening starts from `defaultQuery`, not from what was typed the last time it was open.
     const [shown, setShown] = useState(open)
-    // The chosen row, held so the foot can say its verb; each opening starts at the first row.
-    const [chosen, setChosen] = useState('')
+    // The chosen row, held so the foot can say its verb; each opening starts at the first row, or the app's.
+    const [chosen, setChosen] = useState(start ?? '')
     // The row whose command is running, and why the last one was refused; each opening starts with neither.
     const [busy, setBusy] = useState<string | undefined>(undefined)
     const [refusal, setRefusal] = useState<string | undefined>(undefined)
@@ -333,12 +428,17 @@ export function CommandPalette({
         setBusy(undefined)
         setRefusal(undefined)
         if (open) {
-            setQuery(defaultQuery)
-            setChosen('')
+            setTyped(defaultQuery)
+            setChosen(start ?? '')
         }
     }
+    // Whether the reader has moved since the palette opened or the query changed, and the active row last told.
+    const moved = useRef(false)
+    const told = useRef<{ id: string | undefined } | undefined>(undefined)
     useLayoutEffect(() => {
         opening.current += 1
+        moved.current = false
+        told.current = undefined
     }, [open])
     // A command the palette lets go of before it settles is told so through the signal it was handed.
     const letGo = useRef<(() => void) | undefined>(undefined)
@@ -354,7 +454,13 @@ export function CommandPalette({
         onOpenChange(next)
     }
     // Closing lets a running command go: nothing is cancelled, and its answer is not heard (`current`).
-    const stopWaiting = () => onOpenChange(false)
+    const stopWaiting = () => {
+        if (!inPage) return onOpenChange(false)
+        // The page stays, so the command is let go of here.
+        opening.current += 1
+        letGo.current?.()
+        setBusy(undefined)
+    }
     useShortcuts(
         [
             {
@@ -364,30 +470,36 @@ export function CommandPalette({
                 alsoCtrl: true,
                 inFields: true,
                 inDialogs: true,
-                disabled: !open,
+                disabled: !open || inPage,
                 run: () => close(false),
             },
         ],
-        [open, busy, released, onOpenChange],
+        [open, inPage, busy, released, onOpenChange],
     )
+    // In the page nothing closes: what was chosen says itself whether the window goes.
+    const done = () => {
+        if (!inPage) onOpenChange(false)
+    }
     /** Runs a command: the palette closes at once, or once the promise it returns is fulfilled. */
     const run = (command: PaletteCommand) => {
         if (busy !== undefined) return
         setRefusal(undefined)
         const at = opening.current
         letGo.current = runCommand(command.onSelect, {
-            done: () => onOpenChange(false),
+            done,
             busy: (pending) => setBusy(pending ? rowValue(command) : undefined),
             refused: (reason) => setRefusal(reason ?? words.refused),
             current: () => opening.current === at,
         })
     }
     const ask = (next: string) => {
-        setQuery(next)
+        setTyped(next)
         setRefusal(undefined)
+        moved.current = false
+        if (next !== query) onQueryChange?.(next)
     }
     const score = filter === 'fuzzy' ? fuzzyScore : filter === 'terms' ? termScore : filter
-    const listed = useMemo(() => filterCommands(merged, query, score), [merged, query, score])
+    const listed = useMemo(() => (score === 'given' ? [...merged] : filterCommands(merged, query, score)), [merged, query, score])
     const answer = useSearch(search?.search, query, { enabled: open, minQuery: search?.minQuery, debounce: search?.debounce })
     const found = answer.groups.filter((group) => group.results.length > 0)
     // An earlier query's results stay while the next answer comes, out of reach at once, and dimmed and passed
@@ -397,45 +509,163 @@ export function CommandPalette({
     const trimmed = query.trim()
     // The row to the full results page stays in sight under the scrolling rows.
     const seeAll = search?.onSeeAll !== undefined && trimmed !== ''
-    const verbs = useMemo(() => {
-        const byValue = new Map<string, string>()
-        for (const group of merged)
-            for (const command of group.commands) {
-                const verb = command.verb ?? group.verb
-                if (verb !== undefined) byValue.set(rowValue(command), verb)
-            }
-        return byValue
-    }, [merged])
-    const verb = verbs.get(chosen) ?? words.open
+    const active = useMemo(
+        () =>
+            merged
+                .flatMap((group) => group.commands.map((command) => ({ ...command, verb: command.verb ?? group.verb })))
+                .find((command) => rowValue(command) === chosen),
+        [merged, chosen],
+    )
+    const verb = active?.verb ?? words.open
     // cmdk leaves rows it does not filter (the search's results) out of its own choosing, so a list of
     // results alone would have no active row for Enter: the first row drawn is chosen whenever the
     // chosen one is not drawn.
     const list = useRef<HTMLDivElement>(null)
     useLayoutEffect(() => {
+        if (list.current === null) return
         const rows = Array.from(list.current?.querySelectorAll('[cmdk-item]:not([aria-disabled="true"])') ?? [], (row) =>
             row.getAttribute('data-value'),
         ).filter((value): value is string => value !== null)
-        const next = activeRow(chosen, rows)
+        const next = !moved.current && start !== undefined && rows.includes(start) ? start : activeRow(chosen, rows)
         if (next !== chosen) setChosen(next)
+        const id =
+            merged.flatMap((group) => group.commands).find((command) => rowValue(command) === next)?.id ??
+            found
+                .flatMap((group) => group.results.map((result) => ({ id: result.id, value: resultValue(group, result) })))
+                .find((one) => one.value === next)?.id
+        if (told.current !== undefined && told.current.id === id) return
+        told.current = { id }
+        onActiveChange?.(id)
     })
-    return (
-        <CommandDialog
-            open={open}
-            onOpenChange={close}
-            title={words.title}
-            description={description ?? words.placeholder}
-            className={cn(WIDTH[width], className)}
+    const page = useRef<HTMLDivElement>(null)
+    const height = useRef<number | undefined>(undefined)
+    const measure = () => {
+        if (page.current === null || onHeight === undefined) return
+        const next = standing(page.current)
+        if (next === height.current) return
+        height.current = next
+        onHeight(next)
+    }
+    const measured = useRef(measure)
+    useLayoutEffect(() => {
+        measured.current = measure
+        if (inPage) measure()
+    })
+    useEffect(() => {
+        if (!inPage || page.current === null) return
+        // What the rows hold can grow without a new drawing, such as a picture that arrives.
+        const observer = new ResizeObserver(() => measured.current())
+        for (const part of page.current.children) observer.observe(part.querySelector('[cmdk-list-sizer]') ?? part)
+        return () => observer.disconnect()
+    }, [inPage, open, folded])
+    /** The keys the palette takes before its list does; one it has no use for goes on. */
+    const pressed = (event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.defaultPrevented || composing(event)) return
+        const plain = !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey
+        const moves =
+            event.key === 'ArrowDown' || event.key === 'ArrowUp' || (inPage && event.ctrlKey && (event.key === 'n' || event.key === 'p'))
+        if (folded && (moves || event.key === 'Enter' || (plain && event.key === 'Tab'))) {
+            event.preventDefault()
+            onFoldedChange?.(false)
+        } else if (moves || event.key === 'Home' || event.key === 'End') {
+            moved.current = true
+        } else if (plain && event.key === 'Tab' && active?.tab !== undefined) {
+            event.preventDefault()
+            if (busy === undefined) active.tab.run()
+        } else if (plain && event.key === 'Backspace' && query === '' && onBack !== undefined) {
+            event.preventDefault()
+            // Held down to empty the search, it stops there.
+            if (!event.repeat) onBack()
+        } else if (plain && event.key === 'Escape' && inPage) {
+            event.preventDefault()
+            event.stopPropagation()
+            if (busy !== undefined) {
+                if (released) stopWaiting()
+            } else if (query !== '') ask('')
+            else if (trail.length > 0 && onBack !== undefined) onBack()
+            else onOpenChange(false)
+        }
+    }
+    // A launcher's window is narrow with no phone about it: its rows are a finger tall under a finger only.
+    const row = cn(ROW, inPage && 'rounded-lg max-md:min-h-0 max-md:pointer-coarse:min-h-finger')
+    const rows = cn(GROUP, inPage && 'px-0')
+    const lead = working ? <Spinner className={inPage ? 'size-5' : undefined} /> : mark
+    // The search, the trail, the rows and the foot start on one line.
+    const inset = inPage
+        ? 'px-[calc(var(--palette-inset)+var(--palette-row-inset-x))]'
+        : 'px-[calc(var(--palette-inset)+--spacing(1)+var(--palette-row-inset-x))]'
+    // On a touch screen, which has no Escape.
+    const shut = (
+        <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy !== undefined && !released}
+            onClick={() => close(false, { reason: 'close-press' })}
         >
-            <Command shouldFilter={false} className="p-(--palette-inset)" value={chosen} onValueChange={setChosen}>
-                {description !== undefined && (
-                    <p aria-hidden className="px-(--palette-row-inset-x) pt-1 pb-2 text-sm text-pretty text-muted-foreground">
-                        {description}
-                    </p>
-                )}
-                <CommandInput placeholder={words.placeholder} value={query} onValueChange={ask} />
-                <CommandList ref={list} className={cn('max-h-[min(24rem,60svh)]', seeAll ? 'scroll-pb-12' : 'scroll-fade-b pb-1.5')}>
+            {words.close}
+        </Button>
+    )
+    const palette = (
+        <Command
+            ref={page}
+            shouldFilter={false}
+            vimBindings={inPage ? 'np' : false}
+            className={inPage ? 'rounded-none! p-0 [--palette-inset:--spacing(2)]' : 'p-(--palette-inset)'}
+            value={chosen}
+            onValueChange={setChosen}
+            onKeyDown={pressed}
+        >
+            {description !== undefined && (
+                <p
+                    aria-hidden
+                    className={cn(
+                        'shrink-0 text-sm text-pretty text-muted-foreground',
+                        inPage ? ['pt-3', inset] : 'px-(--palette-row-inset-x) pt-1 pb-2',
+                    )}
+                >
+                    {description}
+                </p>
+            )}
+            {inPage ? (
+                <div className={cn('flex h-15 shrink-0 items-center gap-3', inset)}>
+                    <span className="flex size-5 shrink-0 items-center justify-center text-muted-foreground *:[svg]:size-5">
+                        {lead ?? <SearchIcon className="opacity-50" aria-hidden />}
+                    </span>
+                    <SearchInput
+                        autoFocus
+                        data-slot="command-input"
+                        aria-expanded={!folded}
+                        placeholder={words.placeholder}
+                        value={query}
+                        onValueChange={ask}
+                        className="min-w-0 flex-1 self-stretch bg-transparent text-title font-normal outline-hidden placeholder:text-muted-foreground"
+                    />
+                </div>
+            ) : (
+                <CommandInput
+                    icon={lead === undefined ? undefined : <span className="flex size-4 shrink-0 items-center justify-center">{lead}</span>}
+                    placeholder={words.placeholder}
+                    value={query}
+                    onValueChange={ask}
+                />
+            )}
+            {inPage && !folded && <div className="h-px shrink-0 bg-border" />}
+            {!folded && (trail.length > 0 || (trailDetail !== undefined && trailDetail !== null)) && (
+                <Trail steps={trail} detail={trailDetail} className={cn(inset, !inPage && '-mx-(--palette-inset)')} />
+            )}
+            {!folded && (
+                <CommandList
+                    ref={list}
+                    onPointerMove={() => {
+                        moved.current = true
+                    }}
+                    className={cn(
+                        inPage ? 'max-h-none min-h-0 flex-1 px-(--palette-inset) py-1' : 'max-h-[min(24rem,60svh)]',
+                        seeAll ? 'scroll-pb-12' : ['scroll-fade-b', !inPage && 'pb-1.5'],
+                    )}
+                >
                     {released && (
-                        <CommandItem className={ROW} value="stop-waiting" forceMount onSelect={stopWaiting}>
+                        <CommandItem className={row} value="stop-waiting" forceMount onSelect={stopWaiting}>
                             <span className={cn('min-w-0 flex-1 truncate', QUIET)}>{words.stopWaiting}</span>
                         </CommandItem>
                     )}
@@ -443,7 +673,7 @@ export function CommandPalette({
                     {listed.map((group, index) => (
                         <div key={group.title}>
                             {index > 0 && <CommandSeparator className="-mx-(--palette-inset)" />}
-                            <CommandGroup heading={group.title} className={GROUP}>
+                            <CommandGroup heading={group.title === '' ? undefined : group.title} className={rows}>
                                 {group.commands.map((command) => {
                                     const Icon = command.icon
                                     const hint = hintOf(command)
@@ -483,7 +713,7 @@ export function CommandPalette({
                                     return (
                                         <CommandItem
                                             key={command.id}
-                                            className={ROW}
+                                            className={row}
                                             value={rowValue(command)}
                                             keywords={findBy(command)}
                                             disabled={Boolean(command.disabled)}
@@ -534,15 +764,12 @@ export function CommandPalette({
                                                             </span>
                                                         )}
                                                         {command.keys !== undefined && (
-                                                            <span className="flex items-center gap-1.5">
-                                                                <Keys keys={command.keys} />
-                                                                {command.next !== undefined && (
-                                                                    <>
-                                                                        {words.sequence}
-                                                                        <Keys keys={command.next} />
-                                                                    </>
-                                                                )}
-                                                            </span>
+                                                            <KeyCaps
+                                                                names={command.keys}
+                                                                next={command.next}
+                                                                words={{ sequence: words.sequence }}
+                                                                className="text-inherit"
+                                                            />
                                                         )}
                                                     </CommandShortcut>
                                                 )
@@ -556,17 +783,17 @@ export function CommandPalette({
                     {search !== undefined &&
                         found.map((group) => (
                             <div key={`search-${group.kind}`}>
-                                <CommandGroup heading={group.title} forceMount className={GROUP}>
+                                <CommandGroup heading={group.title} forceMount className={rows}>
                                     {group.results.map((result) => (
                                         <CommandItem
                                             key={result.id}
-                                            className={ROW}
-                                            value={`search ${group.kind} ${result.id}`}
+                                            className={row}
+                                            value={resultValue(group, result)}
                                             forceMount
                                             disabled={dimmed}
                                             onSelect={() => {
                                                 if (busy !== undefined || stale) return
-                                                onOpenChange(false)
+                                                done()
                                                 search.onOpen(result, group)
                                             }}
                                         >
@@ -589,7 +816,7 @@ export function CommandPalette({
                         </div>
                     )}
                     {answer.state === 'failed' && (
-                        <CommandItem className={ROW} value="search retry" forceMount onSelect={answer.retry}>
+                        <CommandItem className={row} value="search retry" forceMount onSelect={answer.retry}>
                             <SearchIcon className="text-muted-foreground" aria-hidden />
                             {said.retry}
                         </CommandItem>
@@ -597,14 +824,14 @@ export function CommandPalette({
                     {seeAll && (
                         <CommandItem
                             className={cn(
-                                ROW,
+                                row,
                                 'sticky bottom-0 mt-1.5 bg-popover before:absolute before:inset-x-0 before:-top-1.5 before:h-1.5 before:border-b before:border-border before:bg-popover',
                             )}
                             value="search see-all"
                             forceMount
                             onSelect={() => {
                                 if (busy !== undefined) return
-                                onOpenChange(false)
+                                done()
                                 search.onSeeAll?.(trimmed)
                             }}
                         >
@@ -613,63 +840,131 @@ export function CommandPalette({
                         </CommandItem>
                     )}
                 </CommandList>
-                {refusal !== undefined && (
-                    // Across the palette as the foot is, its words inset as the rows' are.
-                    <ProblemLine className="-mx-(--palette-inset) border-t border-border px-[calc(var(--palette-inset)+var(--palette-row-inset-x))] py-2">
-                        {refusal}
-                    </ProblemLine>
-                )}
-                {foot === undefined ? (
-                    <div className="hidden justify-end border-t border-border p-1.5 pointer-coarse:flex">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={busy !== undefined && !released}
-                            onClick={() => close(false, { reason: 'close-press' })}
-                        >
-                            {words.close}
-                        </Button>
-                    </div>
-                ) : (
-                    <div className="-mx-(--palette-inset) flex items-center gap-3 border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
-                        {foot.mark !== undefined && <span className="flex size-4 shrink-0 items-center justify-center">{foot.mark}</span>}
-                        {foot.name !== undefined && <span className="min-w-0 truncate">{foot.name}</span>}
-                        <span className="ml-auto flex shrink-0 items-center gap-1.5 pointer-coarse:hidden">
-                            {verb}
-                            <Kbd>{keyLabels({ key: 'Enter' })[0]}</Kbd>
-                        </span>
-                        <span className="flex shrink-0 items-center gap-1.5 max-sm:hidden pointer-coarse:hidden">
-                            {words.palette}
-                            <Keys keys={foot.keys ?? keyLabels({ key: 'k', mod: true })} />
-                        </span>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="ml-auto hidden pointer-coarse:flex"
-                            disabled={busy !== undefined && !released}
-                            onClick={() => close(false, { reason: 'close-press' })}
-                        >
-                            {words.close}
-                        </Button>
-                    </div>
-                )}
-            </Command>
+            )}
+            {!folded && refusal !== undefined && (
+                // Across the palette as the foot is, its words inset as the rows' are.
+                <ProblemLine
+                    className={cn(
+                        'shrink-0 border-t border-border px-[calc(var(--palette-inset)+var(--palette-row-inset-x))] py-2',
+                        !inPage && '-mx-(--palette-inset)',
+                    )}
+                >
+                    {refusal}
+                </ProblemLine>
+            )}
+            {foot === undefined ? (
+                !inPage && <div className="hidden justify-end border-t border-border p-1.5 pointer-coarse:flex">{shut}</div>
+            ) : folded ? null : (
+                <div
+                    className={cn(
+                        'flex shrink-0 items-center gap-3 border-t border-border text-xs text-muted-foreground',
+                        inPage ? ['h-10', inset] : '-mx-(--palette-inset) px-3 py-1.5',
+                    )}
+                >
+                    {foot.mark !== undefined && <span className="flex size-4 shrink-0 items-center justify-center">{foot.mark}</span>}
+                    {foot.name !== undefined && <span className="min-w-0 truncate">{foot.name}</span>}
+                    <span className="ml-auto flex shrink-0 items-center gap-3 pointer-coarse:hidden">
+                        {foot.hints?.map((hint) => (
+                            <FootKeys key={hint.label} label={hint.label} keys={hint.keys} className="max-sm:hidden" />
+                        ))}
+                        {active?.tab !== undefined && <FootKeys label={active.tab.verb} keys={keyLabels({ key: 'Tab' })} />}
+                        {(!inPage || chosen !== '') && <FootKeys label={verb} keys={keyLabels({ key: 'Enter' })} />}
+                        {(!inPage || foot.keys !== undefined) && (
+                            <FootKeys
+                                label={words.palette}
+                                keys={foot.keys ?? keyLabels({ key: 'k', mod: true })}
+                                className="max-sm:hidden"
+                            />
+                        )}
+                    </span>
+                    {!inPage && <span className="ml-auto hidden pointer-coarse:flex">{shut}</span>}
+                </div>
+            )}
+        </Command>
+    )
+    if (inPage) {
+        return open ? (
+            <div
+                data-slot="command-palette"
+                role="search"
+                aria-label={words.title}
+                className={cn('flex size-full min-h-0 flex-col', className)}
+            >
+                {palette}
+            </div>
+        ) : null
+    }
+    return (
+        <CommandDialog
+            open={open}
+            onOpenChange={close}
+            title={words.title}
+            description={description ?? words.placeholder}
+            className={cn(WIDTH[width], className)}
+        >
+            {palette}
         </CommandDialog>
     )
 }
 
-/** The keys of one press, held together. */
-function Keys({ keys }: { keys: readonly string[] }) {
+const NO_STEPS: readonly PaletteStep[] = []
+
+/** What was chosen before a palette's list, a chip a step, and what it has come to, over a rule. */
+function Trail({ steps, detail, className }: { steps: readonly PaletteStep[]; detail: ReactNode; className: string }) {
     return (
-        <KbdGroup>
-            {keys.map((key) => (
-                <Kbd key={key}>{key}</Kbd>
-            ))}
-        </KbdGroup>
+        <div
+            data-slot="palette-trail"
+            className={cn('flex shrink-0 flex-col gap-2 border-b border-border py-2.5 text-xs', className)}
+            // Enter on a link or a button in the detail presses it, not the active row.
+            onKeyDown={(event) => {
+                if (event.key === 'Enter') event.stopPropagation()
+            }}
+        >
+            {steps.length > 0 && (
+                <ol className="flex flex-wrap items-center gap-1 text-muted-foreground">
+                    {steps.map((step, index) => (
+                        <li key={`${String(index)}-${step.label}`} className="flex min-w-0 items-center gap-1">
+                            {index > 0 && <ChevronRight className="size-3.5 shrink-0" aria-hidden />}
+                            <span className="flex h-6 max-w-55 min-w-0 items-center gap-1.5 rounded-control bg-muted px-2">
+                                {step.icon !== undefined && <step.icon className="size-3.5 shrink-0" aria-hidden />}
+                                <span className="truncate">{step.label}</span>
+                            </span>
+                        </li>
+                    ))}
+                </ol>
+            )}
+            {detail !== undefined && detail !== null && <div className="min-w-0 overflow-hidden">{detail}</div>}
+        </div>
     )
 }
 
-/** The value cmdk holds a command's row by, which the chosen row is known by. */
+/** What a key does, said in a palette's foot. */
+function FootKeys({ label, keys, className }: { label: string; keys: readonly string[]; className?: string }) {
+    return (
+        <span className={cn('flex shrink-0 items-center gap-1.5', className)}>
+            {label}
+            <KeyCaps names={keys} />
+        </span>
+    )
+}
+
+/** How tall a palette in the page would stand with every row in sight: its parts, the list by what it holds. */
+function standing(page: HTMLElement): number {
+    let height = 0
+    for (const part of page.children) {
+        const rows = part.querySelector(':scope > [cmdk-list-sizer]')
+        // The list's own name, for a screen reader, takes no room.
+        if (part.tagName === 'LABEL') continue
+        if (rows === null) {
+            height += part.getBoundingClientRect().height
+            continue
+        }
+        const { paddingTop, paddingBottom } = getComputedStyle(part)
+        height += rows.getBoundingClientRect().height + (parseFloat(paddingTop) || 0) + (parseFloat(paddingBottom) || 0)
+    }
+    return Math.ceil(height)
+}
+
 /** The fuzzy score of a command: its label and id, then its keywords and second line, by `commandScore`. */
 function fuzzyScore(command: PaletteCommand, query: string): number {
     return commandScore(
@@ -679,8 +974,14 @@ function fuzzyScore(command: PaletteCommand, query: string): number {
     )
 }
 
+/** The value cmdk holds a command's row by, which the chosen row is known by. */
 function rowValue(command: PaletteCommand): string {
     return `${command.label} ${command.id}`
+}
+
+/** The value a result of the app's search is held by. */
+function resultValue(group: SearchGroup, result: SearchResult): string {
+    return `search ${group.kind} ${result.id}`
 }
 
 /** Whether a command is drawn as a two-line row. */

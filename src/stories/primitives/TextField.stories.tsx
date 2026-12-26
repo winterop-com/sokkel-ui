@@ -246,3 +246,50 @@ export const Growing: StoryObj = {
         )
     },
 }
+
+/**
+ * A text area that is sent (`onSubmit`): Enter sends the note and Shift+Enter starts a line, or with
+ * `submitKey` `modEnter` ⌘+Enter alone sends it. The app empties the field and lists what was sent.
+ */
+export const Sent: StoryObj = {
+    render: function Render() {
+        const [notes, setNotes] = useState(['Held for grace until the bucket is back.'])
+        const [note, setNote] = useState('Try the upload once more at 06:00.')
+        const [report, setReport] = useState('')
+        const send = (text: string, empty: (text: string) => void) => {
+            if (text.trim() === '') return
+            setNotes((now) => [...now, text.trim()])
+            empty('')
+        }
+        return (
+            <Stack className="max-w-lg">
+                <TextField
+                    id="sent-note"
+                    label="Note"
+                    help="Enter sends, Shift+Enter starts a line."
+                    multiline
+                    rows={2}
+                    value={note}
+                    onValueChange={setNote}
+                    onSubmit={(text) => send(text, setNote)}
+                />
+                <TextField
+                    id="sent-report"
+                    label="Report"
+                    help="⌘ or Ctrl with Enter sends, Enter starts a line."
+                    multiline
+                    rows={4}
+                    submitKey="modEnter"
+                    value={report}
+                    onValueChange={setReport}
+                    onSubmit={(text) => send(text, setReport)}
+                />
+                <Stack as="ul" gap="xs" className="text-sm whitespace-pre-wrap">
+                    {notes.map((one, index) => (
+                        <li key={index}>{one}</li>
+                    ))}
+                </Stack>
+            </Stack>
+        )
+    },
+}

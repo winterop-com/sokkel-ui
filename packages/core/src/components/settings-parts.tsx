@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { ConfirmDialog } from './DialogShell'
+import { SettingCard } from './SettingCard'
 import { SettingRow, type SettingRowLayout } from './SettingRow'
 import { Button } from './ui/button'
 
@@ -17,6 +18,8 @@ export interface Setting {
     description?: string
     /** A line under the description: what the setting needs, or what it changes elsewhere. */
     note?: ReactNode
+    /** What stands in the setting's way, such as a folder that is gone, under its words. */
+    error?: ReactNode
     control: ReactNode
     /** Where the control sits: `trailing` for a switch or a small button, `below` for a wide control; by the row's width when absent. */
     layout?: SettingRowLayout
@@ -90,16 +93,18 @@ export interface SettingsNavListProps {
     /** The id of the section shown. */
     shown: string | undefined
     onSelect: (id: string) => void
-    ground: 'dialog' | 'sidebar'
+    ground: 'dialog' | 'sidebar' | 'page'
 }
 
 /**
  * The sections under their group titles, the shown one marked. `ground` is what they stand on: a
  * dialog's own, where a phone draws them as a list to go into, each a finger tall with a chevron;
- * or the rail's, beside a page, where the shown one wears the rail's accent.
+ * the rail's, beside a page, where the shown one wears the rail's accent; or a settings page's own,
+ * which draws the list to go into where the page (its `@container/settings`) has no room for both.
  */
 export function SettingsNavList({ groups, shown, onSelect, ground }: SettingsNavListProps) {
     const dialog = ground === 'dialog'
+    const page = ground === 'page'
     return groups.map((group) => (
         <div key={group.id} className="flex flex-col gap-0.5">
             {group.title !== undefined && <div className="px-2 pb-1 text-xs font-medium text-muted-foreground">{group.title}</div>}
@@ -113,25 +118,37 @@ export function SettingsNavList({ groups, shown, onSelect, ground }: SettingsNav
                         aria-current={chosen ? 'page' : undefined}
                         className={cn(
                             'flex items-center gap-2.5 rounded-md px-2 text-left text-sm transition-colors outline-none focus-visible:outline-focus focus-visible:outline-ring focus-visible:outline-solid',
-                            dialog
+                            page
                                 ? [
-                                      'text-popover-foreground max-md:min-h-finger md:py-1.5',
+                                      'py-1.5 text-foreground @max-[35rem]/settings:max-md:min-h-finger @min-[35rem]/settings:text-muted-foreground',
                                       chosen
-                                          ? 'md:bg-secondary md:font-medium md:text-foreground'
-                                          : 'md:text-muted-foreground md:hover:bg-hover md:hover:text-foreground',
+                                          ? '@min-[35rem]/settings:bg-secondary @min-[35rem]/settings:font-medium @min-[35rem]/settings:text-foreground'
+                                          : 'hover:bg-hover @min-[35rem]/settings:hover:text-foreground',
                                   ]
-                                : [
-                                      'py-1.5',
-                                      chosen
-                                          ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
-                                          : 'text-muted-foreground hover:bg-hover hover:text-foreground',
-                                  ],
+                                : dialog
+                                  ? [
+                                        'text-popover-foreground max-md:min-h-finger md:py-1.5',
+                                        chosen
+                                            ? 'md:bg-secondary md:font-medium md:text-foreground'
+                                            : 'md:text-muted-foreground md:hover:bg-hover md:hover:text-foreground',
+                                    ]
+                                  : [
+                                        'py-1.5',
+                                        chosen
+                                            ? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+                                            : 'text-muted-foreground hover:bg-hover hover:text-foreground',
+                                    ],
                         )}
                         onClick={() => onSelect(section.id)}
                     >
                         {Icon !== undefined && <Icon className="size-4 shrink-0" aria-hidden />}
                         <span className="min-w-0 flex-1 truncate">{section.label}</span>
-                        {dialog && <ChevronRight className="size-4 shrink-0 text-faint md:hidden" aria-hidden />}
+                        {(dialog || page) && (
+                            <ChevronRight
+                                className={cn('size-4 shrink-0 text-faint', page ? '@min-[35rem]/settings:hidden' : 'md:hidden')}
+                                aria-hidden
+                            />
+                        )}
                     </button>
                 )
             })}
@@ -141,11 +158,15 @@ export function SettingsNavList({ groups, shown, onSelect, ground }: SettingsNav
 
 export interface SettingRowsProps {
     section: SettingsSection
+    /** Dense rows gathered on one card, in place of the rows on the ground they stand on. */
+    card?: boolean
 }
 
 /** A section's settings, one row each, ruled apart, with the section's own lead above and foot under them. */
-export function SettingRows({ section }: SettingRowsProps) {
-    const rows = (
+export function SettingRows({ section, card = false }: SettingRowsProps) {
+    const rows = card ? (
+        <SettingCard settings={section.settings} />
+    ) : (
         <div className="flex flex-col divide-y divide-border">
             {section.settings.map((setting) => (
                 <SettingRow
@@ -153,6 +174,7 @@ export function SettingRows({ section }: SettingRowsProps) {
                     title={setting.title}
                     description={setting.description}
                     note={setting.note}
+                    error={setting.error}
                     control={setting.control}
                     layout={setting.layout}
                 />
@@ -161,7 +183,7 @@ export function SettingRows({ section }: SettingRowsProps) {
     )
     if (section.lead === undefined && section.foot === undefined) return rows
     return (
-        <div className="flex flex-col gap-3">
+        <div className={cn('flex flex-col', card ? 'gap-2' : 'gap-3')}>
             {section.lead !== undefined && <div className="text-sm text-muted-foreground">{section.lead}</div>}
             {rows}
             {section.foot !== undefined && <div className="text-sm">{section.foot}</div>}
