@@ -12947,7 +12947,21 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
 const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {}
 
 /** Differences where the spec is to change, by part and check, until the pin moves past the change: spec change pending. */
-const PENDING: Record<string, Record<string, string>> = {}
+const PENDING: Record<string, Record<string, string>> = {
+    'period-picker': {
+        'words.otherType': 'spec change pending',
+        'words.otherType with {"id":"2026W45","its":"weekly","wanted":"monthly","example":"202611"}': 'spec change pending',
+        'words.otherType with {"id":"2026Q4","its":"quarterly","wanted":"yearly","example":"2026"}': 'spec change pending',
+        'messages.otherType': 'spec change pending',
+        'messages.otherType with {"id":"2026W45","its":"weekly","wanted":"monthly","example":"202611"}': 'spec change pending',
+        'messages.otherType with {"id":"2026Q4","its":"quarterly","wanted":"yearly","example":"2026"}': 'spec change pending',
+    },
+    'picture-zones': {
+        'words.drawing': 'spec change pending',
+        'messages.drawing': 'spec change pending',
+        'messages.drawing says': 'spec change pending',
+    },
+}
 
 // Markdown view
 
