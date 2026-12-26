@@ -312,6 +312,8 @@ export function ChartFrame({
                                   : tools !== null
                                     ? 'grow basis-24'
                                     : 'flex-1',
+                            // 16 between them, so that the subtitle and the figure do not read as one phrase
+                            figure !== undefined && subtitle !== undefined && 'mr-3',
                         )}
                     >
                         {/* The title keeps its whole width while the subtitle gives up room, and truncates only past the head's. */}

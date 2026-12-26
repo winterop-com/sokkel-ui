@@ -310,6 +310,35 @@ export const Counts: StoryObj = {
     ),
 }
 
+/**
+ * A main figure in the head of a panel. It is 16 after a subtitle and 8 after a title, so that the
+ * subtitle and the figure do not read as one phrase. In a narrow panel, it goes below the title.
+ */
+export const HeadFigures: StoryObj = {
+    name: 'Head figures',
+    render: () => (
+        <Ground title="Head figures">
+            <DashboardGrid dense>
+                <DashboardPanel title="Runs" subtitle="today" figure={{ value: 81, unit: 'runs', change: '+40%', good: true }}>
+                    <p className="text-sm text-muted-foreground">nightly-export ran the most.</p>
+                </DashboardPanel>
+                <DashboardPanel title="Failures" figure={{ value: 3, change: '-2', good: true }}>
+                    <p className="text-sm text-muted-foreground">All in sync-inventory.</p>
+                </DashboardPanel>
+                <TimeSeriesPanel
+                    title="Retries"
+                    subtitle="per day"
+                    figure={{ value: 7, unit: 'retries' }}
+                    x={WEEK}
+                    series={RETRY_SERIES}
+                    decimals={0}
+                    fill="none"
+                />
+            </DashboardGrid>
+        </Ground>
+    ),
+}
+
 const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const FIRST_MONTH: PanelSeries[] = [{ name: 'nightly-export', values: [null, null, null, null, 42, null] }]
 const BROKEN_RUNS: PanelSeries[] = [
