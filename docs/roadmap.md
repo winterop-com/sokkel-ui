@@ -6,7 +6,10 @@ to `plan.md` when it ships.
 
 ## Where it stands
 
-- **0.46.5** is the latest release (2026-12-23), a patch on the 0.46 train: charts and
+- **0.46.6** is the latest release (2026-12-26), a patch on the 0.46 train: `SettingsPage`,
+  `SettingCard` and `KeyCaps` are new, `CommandPalette` can fill a launcher's window, a text area is
+  sent by Enter, and what `Rail` holds stands still as it folds. Contract 0.46.1.
+- **0.46.5** (2026-12-23), a patch on the 0.46 train: charts and
   `TimeSeriesPanel` show a figure with none before or after it as a dot. Contract 0.46.1.
 - **0.46.4** (2026-12-23), a patch on the 0.46 train: `Rail` has no classic
   scroll bars in a collapsed rail or a strip, `NoAccess` gives a full-width action the card's width,
