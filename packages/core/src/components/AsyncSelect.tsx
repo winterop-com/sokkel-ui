@@ -265,15 +265,18 @@ export function AsyncSelect<T>(props: AsyncSelectProps<T>) {
                 more.current?.abort()
                 asked.current = query.trim()
                 setAnswer((last) => ({ ...last, loading: 'first', failed: null }))
-                run(query.trim(), controller.signal).then(
-                    (page) => {
-                        if (!controller.signal.aborted) setAnswer((last) => withPage(last, pageOf(page), 'first', itemKey))
-                    },
-                    (reason: unknown) => {
-                        if (controller.signal.aborted) return
-                        setAnswer((last) => ({ ...last, loading: null, failed: { at: 'first', reason: said(reason) } }))
-                    },
-                )
+                // A load that throws at once fails like one that rejects later.
+                Promise.resolve()
+                    .then(() => run(query.trim(), controller.signal))
+                    .then(
+                        (page) => {
+                            if (!controller.signal.aborted) setAnswer((last) => withPage(last, pageOf(page), 'first', itemKey))
+                        },
+                        (reason: unknown) => {
+                            if (controller.signal.aborted) return
+                            setAnswer((last) => ({ ...last, loading: null, failed: { at: 'first', reason: said(reason) } }))
+                        },
+                    )
             },
             attempt === 0 ? debounce : 0,
         )
@@ -293,15 +296,18 @@ export function AsyncSelect<T>(props: AsyncSelectProps<T>) {
         more.current = controller
         const cursor = now.next
         setAnswer((last) => ({ ...last, loading: 'more', failed: null }))
-        run(asked.current, controller.signal, cursor).then(
-            (page) => {
-                if (!controller.signal.aborted) setAnswer((last) => withPage(last, pageOf(page), 'more', itemKey))
-            },
-            (reason: unknown) => {
-                if (controller.signal.aborted) return
-                setAnswer((last) => ({ ...last, loading: null, failed: { at: 'more', reason: said(reason) } }))
-            },
-        )
+        // A load that throws at once fails like one that rejects later.
+        Promise.resolve()
+            .then(() => run(asked.current, controller.signal, cursor))
+            .then(
+                (page) => {
+                    if (!controller.signal.aborted) setAnswer((last) => withPage(last, pageOf(page), 'more', itemKey))
+                },
+                (reason: unknown) => {
+                    if (controller.signal.aborted) return
+                    setAnswer((last) => ({ ...last, loading: null, failed: { at: 'more', reason: said(reason) } }))
+                },
+            )
     }
 
     // A page too short to scroll asks for the next at once, so a long list is never stuck at its first page.

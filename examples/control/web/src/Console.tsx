@@ -42,7 +42,7 @@ export function Console({ frame }: { frame: Frame }) {
     const [first, second] = overlay.route
     const place: Place = PLACES.includes(first as Place) ? (first as Place) : 'operator'
     const missing = first !== undefined && first !== '' && !PLACES.includes(first as Place)
-    const opened = place === 'sources' && second !== undefined ? decodeURIComponent(second) : null
+    const opened = place === 'sources' && second !== undefined ? second : null
     const { state, shared, open, options } = watch
 
     const settings = overlay.open && (

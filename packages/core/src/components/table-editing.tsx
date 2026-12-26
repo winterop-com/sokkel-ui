@@ -176,7 +176,7 @@ function openEdit<T>(
     const before = table.edits.get(id)
     if (before?.saving === true) return
     setEdit(table, id, {
-        draft: how.draft ?? before?.draft ?? draftOf(column.edit.value(entry.row)),
+        draft: how.draft ?? before?.draft ?? draftOf(column.edit.value(entry.row), column.edit.editor, table.locale),
         saving: false,
         error: how.draft === undefined ? (before?.error ?? null) : null,
         attempt: before?.attempt ?? 0,
@@ -209,13 +209,13 @@ function saveEdit<T>(table: TableEditingContext<T>, leaving: boolean, chosen?: s
     if (held === undefined || held.saving || column?.edit === undefined || entry === undefined) return true
     const edit = chosen === undefined ? held : { ...held, draft: chosen, error: null }
     const spec = column.edit
-    if (edit.draft === draftOf(spec.value(entry.row))) {
+    if (edit.draft === draftOf(spec.value(entry.row), spec.editor, table.locale)) {
         setEdit(table, id, undefined)
         return true
     }
     if (leaving && edit.error !== null) return true
     const words = wordsOf(table)
-    const read = readDraft(edit.draft, spec.editor, words)
+    const read = readDraft(edit.draft, spec.editor, words, table.locale)
     // One kind's value is the editor's value as the cycle handles it.
     const validate = spec.validate as ((value: EditValue, row: T) => string | null | undefined) | undefined
     const refusal = 'error' in read ? read.error : (validate?.(read.value, entry.row) ?? null)
@@ -341,7 +341,7 @@ function contentOf<T>(table: TableEditingContext<T>, entry: FlatRow<T>, column: 
             />
         )
     }
-    const read = readDraft(edit.draft, spec.editor, words)
+    const read = readDraft(edit.draft, spec.editor, words, table.locale)
     const display = spec.display as ((value: EditValue, row: T) => ReactNode) | undefined
     const drawn =
         'error' in read

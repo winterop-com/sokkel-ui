@@ -53,12 +53,15 @@ export function useAutoReload({
         if (!enabled || read.current === undefined) return undefined
         let gone = false
         const check = () => {
-            read.current?.().then(
-                (next) => {
-                    if (!gone && next !== undefined) setDeployed(next)
-                },
-                () => undefined,
-            )
+            // A read that throws at once is passed over like one that rejects later.
+            Promise.resolve()
+                .then(() => read.current?.())
+                .then(
+                    (next) => {
+                        if (!gone && next !== undefined) setDeployed(next)
+                    },
+                    () => undefined,
+                )
         }
         check()
         const timer = setInterval(check, checkEvery)

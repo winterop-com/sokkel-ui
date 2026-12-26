@@ -368,8 +368,7 @@ export function App() {
     else if (first === 'responses') page = <Responses state={second === 'in' ? third : undefined} />
     else if (first === 'people' && second !== undefined) page = <Household id={second} />
     else if (first === 'people') page = <Households />
-    else if (first === 'places')
-        page = <Places selected={second === undefined ? undefined : decodeURIComponent(route.slice(1).join('/'))} />
+    else if (first === 'places') page = <Places selected={second === undefined ? undefined : route.slice(1).join('/')} />
     else if (first === 'playground') page = <Playground />
     else if (first === 'server') page = <Server />
     else if (first === 'health') page = <Health />

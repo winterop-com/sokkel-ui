@@ -9,6 +9,15 @@ export interface HashLocation {
 /** Params to write after a path: a value left out, or undefined, is not written. */
 export type HashParams = Record<string, string | number | boolean | undefined>
 
+/** A part of a path decoded. A part with a percent escape that cannot be read stays as written. */
+function decoded(part: string): string {
+    try {
+        return decodeURIComponent(part)
+    } catch {
+        return part
+    }
+}
+
 /** A hash read as a route; given no hash, the location's own, or none on a server. */
 export function readHash(hash: string = typeof window === 'undefined' ? '' : window.location.hash): HashLocation {
     const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?', 2)
@@ -16,7 +25,7 @@ export function readHash(hash: string = typeof window === 'undefined' ? '' : win
         path: path
             .split('/')
             .filter((part) => part !== '')
-            .map((part) => decodeURIComponent(part)),
+            .map(decoded),
         params: Object.fromEntries(new URLSearchParams(query)),
     }
 }

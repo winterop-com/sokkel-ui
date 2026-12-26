@@ -5,8 +5,9 @@
  */
 
 import type { IssueWords } from '../components/IssueMark'
+import { readDate, readTime } from './dates'
 import { composing, type ComposingPress } from './keys'
-import { readNumber } from './numbers'
+import { localeNumber, type NumberFormat } from './numbers'
 import type { WordsPart } from './words'
 
 /** Which control edits a value: a line of text, several lines, a number, a date, a time of day, or one of a list. */
@@ -55,31 +56,36 @@ export const EDIT_WORDS: EditWords = {
 /** Where a catalog holds an editor's words. */
 export const EDIT_PART: WordsPart<EditWords> = { id: 'edit', words: EDIT_WORDS }
 
-/** The text an editor starts from for a value. */
-export function draftOf(value: EditValue | undefined): string {
-    return value === null || value === undefined ? '' : String(value)
+/**
+ * How a number editor writes a number and reads it back: as the locale writes it, with no digit
+ * groups written. The editor's field and its save read with this one reader, so they agree on what
+ * is a number.
+ */
+export function editNumber(locale = 'en-US'): NumberFormat {
+    return localeNumber(locale, { useGrouping: false })
+}
+
+/** The text an editor starts from for a value: a number as a number editor writes it in the locale. */
+export function draftOf(value: EditValue | undefined, kind?: EditorKind, locale?: string): string {
+    if (value === null || value === undefined) return ''
+    return kind === 'number' && typeof value === 'number' && Number.isFinite(value) ? editNumber(locale).format(value) : String(value)
 }
 
 /**
- * A number typed in figures, the thousands commas, spaces and underscores dropped: null when
- * nothing is typed, undefined when the text is not a number.
+ * The value a draft stands for, or why it cannot be one. An empty draft is no value. A number is read
+ * as its editor reads it in the locale, and a date or a time as its field reads it. Text that is not
+ * one, such as a lone sign or decimal mark, is an error and never no value.
  */
-export function parseNumber(text: string): number | null | undefined {
-    const plain = text.trim().replaceAll(',', '')
-    if (plain === '') return null
-    return readNumber(plain) ?? undefined
-}
-
-/** The value a draft stands for, or why it cannot be one. A date's or a time's draft is what its field read, or empty. */
 export function readDraft(
     draft: string,
     kind: EditorKind,
-    words: Pick<EditWords, 'notNumber'> = EDIT_WORDS,
+    words: Pick<EditWords, 'notNumber' | 'failed'> = EDIT_WORDS,
+    locale?: string,
 ): { value: EditValue } | { error: string } {
-    if (kind === 'date' || kind === 'time') return { value: draft === '' ? null : draft }
-    if (kind !== 'number') return { value: draft }
-    const value = parseNumber(draft)
-    return value === undefined ? { error: words.notNumber } : { value }
+    if (kind !== 'number' && kind !== 'date' && kind !== 'time') return { value: draft }
+    if (draft.trim() === '') return { value: null }
+    const value = kind === 'number' ? editNumber(locale).parse(draft) : kind === 'date' ? readDate(draft) : readTime(draft)
+    return value === null ? { error: kind === 'number' ? words.notNumber : words.failed } : { value }
 }
 
 /** A value as an editor draws it at rest: a number in figures in the locale, a choice by its label, text as typed. */

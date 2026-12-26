@@ -367,7 +367,7 @@ export function Music({ frame }: { frame: Frame }) {
               : playlist !== undefined
                 ? [up, { label: playlist.name }]
                 : place === 'search'
-                  ? [{ label: LABELS.search }, { label: `“${decodeURIComponent(second)}”` }]
+                  ? [{ label: LABELS.search }, { label: `“${second}”` }]
                   : [up]
 
     const page = missing ? (
@@ -399,7 +399,7 @@ export function Music({ frame }: { frame: Frame }) {
             <PlaylistPage id={second} />
         )
     ) : (
-        <Results query={decodeURIComponent(second ?? '')} />
+        <Results query={second ?? ''} />
     )
 
     const openSearch = (kind: string, id: string) => {

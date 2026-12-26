@@ -191,14 +191,17 @@ export function useMentions({
             return
         }
         const controller = new AbortController()
-        search(query.query, { signal: controller.signal }).then(
-            (found) => {
-                if (!controller.signal.aborted) setAnswer({ query: query.query, people: found })
-            },
-            () => {
-                if (!controller.signal.aborted) setAnswer({ query: query.query, people: [] })
-            },
-        )
+        // A search that throws at once finds no one, like one that rejects later.
+        Promise.resolve()
+            .then(() => search(query.query, { signal: controller.signal }))
+            .then(
+                (found) => {
+                    if (!controller.signal.aborted) setAnswer({ query: query.query, people: found })
+                },
+                () => {
+                    if (!controller.signal.aborted) setAnswer({ query: query.query, people: [] })
+                },
+            )
         return () => controller.abort()
     }, [search, query])
 

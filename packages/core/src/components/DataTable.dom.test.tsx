@@ -73,6 +73,28 @@ const buttonNamed = (at: HTMLElement, name: string) =>
     [...at.querySelectorAll('button')].find((button) => button.textContent?.trim() === name || button.getAttribute('aria-label') === name)
 
 describe('a branch whose children do not load', () => {
+    it('stays drawn with the line that says so when the load throws at once', async () => {
+        // Not an async function: it throws in the call, before it gives a promise.
+        const loadChildren = vi.fn((): Promise<Job[]> => {
+            throw new Error('No token')
+        })
+        const at = await mount(
+            <div style={{ height: 400, overflow: 'auto' }}>
+                <DataTable
+                    columns={columns}
+                    rows={jobs}
+                    rowKey={(job) => job.id}
+                    hasChildren={(job) => job.lazy === true}
+                    loadChildren={loadChildren}
+                    defaultExpanded={new Set(['nightly-export'])}
+                />
+            </div>,
+        )
+        expect(loadChildren).toHaveBeenCalledTimes(1)
+        expect(at.querySelector('[data-row="sync-inventory"]')).not.toBeNull()
+        expect(at.querySelector('[data-refused="nightly-export"]')?.textContent).toContain('The server refused this read')
+    })
+
     it('stays open with a line that says so and tries again, as Tree does', async () => {
         let answer: 'fail' | 'load' = 'fail'
         const loadChildren = vi.fn(async (job: Job): Promise<Job[]> => {

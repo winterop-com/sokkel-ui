@@ -6,6 +6,7 @@ import { useContext, useEffect, useRef, useState, type HTMLAttributes, type Keyb
 import { useScrub } from '../hooks/use-scrub'
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
+import { EditorDraft, type EditorDraftLink } from './editor-draft'
 import { Field, type FieldWords, type IssuePlacement, type RequiredMark } from './Field'
 import { describedBy, shutBy } from './Field.shared'
 import { type Issue } from './IssueMark'
@@ -39,7 +40,8 @@ export interface Entry<V> {
  * was instead). An app that holds the value and keeps the last one rather than take null leaves the
  * text as typed. A problem (text that does not read, or a value `wrong` refuses) is said once the
  * field is left, at once for a value given from outside, and goes the moment it is put right; a new
- * one waits until the field is left again.
+ * one waits until the field is left again. An editor that draws the field (`draft`) can start it on
+ * text that is not a value. The editor hears each text with the value that it reads as.
  */
 export function useEntry<V extends string | number>({
     value,
@@ -49,6 +51,7 @@ export function useEntry<V extends string | number>({
     write,
     wrong,
     keep = false,
+    draft = null,
 }: {
     value: V | null | undefined
     defaultValue: V | null | undefined
@@ -60,11 +63,13 @@ export function useEntry<V extends string | number>({
     wrong?: (value: V) => boolean
     /** Text that does not read leaves the value as it was rather than make it null. */
     keep?: boolean
+    /** The editor that draws the field, which holds its text. */
+    draft?: EditorDraftLink | null
 }): Entry<V> {
     const controlled = value !== undefined
     const [own, setOwn] = useState<V | null>(defaultValue ?? null)
     const current = controlled ? value : own
-    const [text, setText] = useState(() => (current === null ? '' : write(current)))
+    const [text, setText] = useState(() => draft?.text ?? (current === null ? '' : write(current)))
     const [basis, setBasis] = useState<V | null>(current)
     const [told, setTold] = useState(true)
     /** The value held before text that does not read made it null, while the app has not answered. */
@@ -97,6 +102,7 @@ export function useEntry<V extends string | number>({
             setText(next)
             const trimmed = next.trim()
             const read_ = trimmed === '' ? null : read(trimmed)
+            draft?.onChange(next, read_)
             if (trimmed === '' || read_ !== null) return commit(read_)
             if (keep || current === null) return
             commit(null)
@@ -104,12 +110,17 @@ export function useEntry<V extends string | number>({
         },
         leave: () => {
             setTold(true)
-            if (typed === '') return setText('')
-            const read_ = read(typed)
-            if (read_ !== null) setText(write(read_))
+            const read_ = typed === '' ? null : read(typed)
+            // Text that does not read stays as typed.
+            const written = typed === '' ? '' : read_ === null ? text : write(read_)
+            setText(written)
+            // An editor hears only a text that changed, so leaving the field alone changes nothing.
+            if (written !== text) draft?.onChange(written, read_)
         },
         set: (next) => {
-            setText(next === null ? '' : write(next))
+            const written = next === null ? '' : write(next)
+            setText(written)
+            draft?.onChange(written, next)
             commit(next)
             setTold(true)
         },
@@ -278,7 +289,8 @@ export function TypedField<V extends string | number>({
     const disabled = off === true || shutBy(reason) || undefined
     const under = (at: V) => min !== undefined && before(at, min)
     const over = (at: V) => max !== undefined && before(max, at)
-    const entry = useEntry({ value, defaultValue, onValueChange, read, write, wrong: (at) => under(at) || over(at) })
+    const draft = useContext(EditorDraft)
+    const entry = useEntry({ value, defaultValue, onValueChange, read, write, wrong: (at) => under(at) || over(at), draft })
     const bound = entry.value === null ? undefined : under(entry.value) ? min : over(entry.value) ? max : undefined
     const own: Issue | null = entry.unreadable
         ? unreadable(entry.text.trim())

@@ -103,7 +103,7 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
     const place = first === undefined || first === '' ? 'cases' : first
     const view = place === 'cases' && second !== undefined ? caseView(desk, second) : undefined
     const section = (third ?? '') as Section
-    const item = fourth === undefined ? undefined : decodeURIComponent(fourth)
+    const item = fourth
     const missing =
         !['cases', 'search'].includes(place) ||
         (place === 'cases' && second !== undefined && desk.ready && view === undefined) ||
@@ -187,7 +187,7 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
         page = <NotFound />
         label = 'Not found'
     } else if (place === 'search') {
-        page = <Search key={second ?? ''} query={second === undefined ? '' : decodeURIComponent(second)} />
+        page = <Search key={second ?? ''} query={second ?? ''} />
         label = 'Search'
     } else if (second !== undefined && view === undefined) {
         page = <PageState loading>{null}</PageState>

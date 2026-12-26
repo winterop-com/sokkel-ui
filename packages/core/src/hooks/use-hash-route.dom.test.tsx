@@ -49,6 +49,10 @@ describe('readHash', () => {
     it('decodes the parts and the params', () => {
         expect(readHash('#/people/ada%20berg?q=a%26b')).toEqual({ path: ['people', 'ada berg'], params: { q: 'a&b' } })
     })
+    it('keeps a part with a percent sign that is not an escape as written', () => {
+        expect(readHash('#/reports/100%')).toEqual({ path: ['reports', '100%'], params: {} })
+        expect(readHash('#/a%20b/%E0%A4%A')).toEqual({ path: ['a b', '%E0%A4%A'], params: {} })
+    })
 })
 
 describe('hashHref', () => {
@@ -73,6 +77,12 @@ describe('useHashRoute', () => {
         expect(route?.path).toEqual(['tasks', 'today'])
         expect(route?.params).toEqual({ state: 'open' })
         expect(route?.href('/tasks')).toBe('#/tasks')
+    })
+    it('draws a hash with a percent sign that is not an escape', () => {
+        mount()
+        act(() => route?.navigate('/reports/100%'))
+        act(() => window.dispatchEvent(new HashChangeEvent('hashchange')))
+        expect(route?.path).toEqual(['reports', '100%'])
     })
     it('takes the entry with replace, and still says the change', () => {
         mount()

@@ -269,7 +269,7 @@ export function Notes({ frame }: { frame: Frame }) {
     const trail: Crumb[] = [{ label: 'Notes', href: '#/notes' }]
     if (page === 'note' && note !== undefined && note.folder !== null)
         trail.push({ label: vault.path(note.folder), href: `#/folder/${note.folder}` })
-    if (page === 'tags' && second !== undefined) trail.push({ label: 'Tags', href: '#/tags' }, { label: `#${decodeURIComponent(second)}` })
+    if (page === 'tags' && second !== undefined) trail.push({ label: 'Tags', href: '#/tags' }, { label: `#${second}` })
     else trail.push({ label })
 
     const words = note === undefined ? undefined : wordCount(note.body)
@@ -297,9 +297,9 @@ export function Notes({ frame }: { frame: Frame }) {
     else if (page === 'folder')
         content = folderId !== undefined && vault.folderById.has(folderId) ? <AllNotes folder={folderId} /> : <Gone what="folder" />
     else if (page === 'daily') content = <Daily />
-    else if (page === 'tags') content = <Tags tag={second === undefined ? undefined : decodeURIComponent(second)} />
+    else if (page === 'tags') content = <Tags tag={second} />
     else if (page === 'graph') content = <GraphPage />
-    else if (page === 'search') content = <SearchPage key={second ?? ''} query={second === undefined ? '' : decodeURIComponent(second)} />
+    else if (page === 'search') content = <SearchPage key={second ?? ''} query={second ?? ''} />
     else content = <Gone what="page" />
 
     // A note fills the content edge to edge, and the graph lays out its own page.

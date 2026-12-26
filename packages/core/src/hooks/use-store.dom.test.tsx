@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
-import { act } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { act, type ReactElement } from 'react'
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
-import { createStore, useStore, useStoreValue } from './use-store'
+import { createStore, useStore, useStoreValue, type Store } from './use-store'
 import { useStored } from './use-stored'
 
 declare global {
@@ -39,6 +40,56 @@ interface Player {
     position: number
     track: string
 }
+
+/** Draws a server's page again in the browser. Gives the errors that React recovered from, and the page after. */
+async function hydrate(html: string, element: ReactElement) {
+    const host = document.createElement('div')
+    host.innerHTML = html
+    const recovered: unknown[] = []
+    let root: Root | undefined
+    await act(async () => {
+        root = hydrateRoot(host, element, { onRecoverableError: (error) => void recovered.push(error) })
+    })
+    if (root !== undefined) roots.push(root)
+    return { recovered, html: host.innerHTML }
+}
+
+describe('a kept store over a page that a server drew', () => {
+    interface Rail {
+        folded: boolean
+    }
+    const folded = (rail: Rail) => rail.folded
+
+    function RailOf({ store }: { store: Store<Rail> }) {
+        const rail = useStore(store)
+        return <aside data-folded={String(rail.folded)}>{rail.folded ? 'folded' : 'open'}</aside>
+    }
+    function FactOf({ store }: { store: Store<Rail> }) {
+        const now = useStoreValue(store, folded)
+        return <aside data-folded={String(now)}>{now ? 'folded' : 'open'}</aside>
+    }
+
+    for (const [name, Part] of [
+        ['useStore', RailOf],
+        ['useStoreValue', FactOf],
+    ] as const) {
+        it(`${name} draws the initial value first, as the server did, then the kept one`, async () => {
+            // The server has no storage.
+            const page = renderToString(<Part store={createStore<Rail>({ folded: false }, { key: 'rail' })} />)
+            expect(page).toBe('<aside data-folded="false">open</aside>')
+            // The browser holds the value that an earlier visit kept.
+            localStorage.setItem('rail', JSON.stringify({ folded: true }))
+            const after = await hydrate(page, <Part store={createStore<Rail>({ folded: false }, { key: 'rail' })} />)
+            expect(after.recovered).toEqual([])
+            expect(after.html).toBe('<aside data-folded="true">folded</aside>')
+        })
+    }
+
+    it('gives the initial value to a server only when it has a key', () => {
+        expect(createStore(3, { key: 'count' }).getServer?.()).toBe(3)
+        expect(createStore(3).getServer).toBeUndefined()
+    })
+})
 
 describe('useStore', () => {
     it('draws again whenever the store changes, and keeps the store’s own value', () => {

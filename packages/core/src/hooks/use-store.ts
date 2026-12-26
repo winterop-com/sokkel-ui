@@ -10,7 +10,7 @@ export { type Store } from '../lib/stored'
 
 /** A store's value in a component, drawn again whenever it changes. */
 export function useStore<V>(store: Store<V>): V {
-    return useSyncExternalStore(store.subscribe, store.get, store.get)
+    return useSyncExternalStore(store.subscribe, store.get, store.getServer ?? store.get)
 }
 
 /**
@@ -21,13 +21,17 @@ export function useStore<V>(store: Store<V>): V {
  */
 export function useStoreValue<V, S>(store: Store<V>, select: (value: V) => S): S {
     const held = useRef<{ from: V; value: S } | null>(null)
-    const snapshot = useCallback(() => {
-        const value = store.get()
-        if (held.current !== null && Object.is(held.current.from, value)) return held.current.value
-        const fact = select(value)
-        const kept = held.current !== null && Object.is(held.current.value, fact) ? held.current.value : fact
-        held.current = { from: value, value: kept }
-        return kept
-    }, [select, store])
-    return useSyncExternalStore(store.subscribe, snapshot, snapshot)
+    const factOf = useCallback(
+        (value: V) => {
+            if (held.current !== null && Object.is(held.current.from, value)) return held.current.value
+            const fact = select(value)
+            const kept = held.current !== null && Object.is(held.current.value, fact) ? held.current.value : fact
+            held.current = { from: value, value: kept }
+            return kept
+        },
+        [select],
+    )
+    const snapshot = useCallback(() => factOf(store.get()), [factOf, store])
+    const server = useCallback(() => factOf((store.getServer ?? store.get)()), [factOf, store])
+    return useSyncExternalStore(store.subscribe, snapshot, server)
 }
