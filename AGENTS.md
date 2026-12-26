@@ -312,8 +312,8 @@ ask before you act.
     - a member added to an exported union that apps may key a `Record` by or switch over exhaustively;
     - a prop or parameter made required;
     - a type narrowed.
-- There is one release train: sokkel-design and every renderer (sokkel-ui, sokkel-tui, sokkel-egui) share
-  the minor version.
+- There is one release train: sokkel-design and every renderer (sokkel-ui, sokkel-tui, sokkel-gpui) share
+  the minor version. sokkel-egui is archived and has no more releases.
     - sokkel-design tags `x.y.0` first. Then sokkel-ui releases `x.y.0` against it the same day, with its
       `design/` pinned at that contract.
     - Patch versions are each repository's own. A sokkel-ui patch release no longer forces a contract
