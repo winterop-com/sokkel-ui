@@ -287,7 +287,7 @@ export interface PeriodIssueWords {
 
 export const PERIOD_ISSUE_WORDS: PeriodIssueWords = {
     empty: 'Type a period id.',
-    otherType: (id, its, wanted, example) => `${id} is a ${its} period; this one is ${wanted}, such as ${example}.`,
+    otherType: (id, its, wanted, example) => `${id} is a ${its} period. This one is ${wanted}, such as ${example}.`,
     notPeriod: (text, wanted, example) => `${text} is not a period id. A ${wanted} period is written like ${example}.`,
 }
 
@@ -300,7 +300,7 @@ export const PERIOD_ISSUE_PART: WordsPart<PeriodIssueWords> = {
 
 /** A period issue's phrases as ICU messages in English, for the catalog. */
 export const PERIOD_ISSUE_MESSAGES: WordMessages<PeriodIssueWords> = {
-    otherType: '{id} is a {its} period; this one is {wanted}, such as {example}.',
+    otherType: '{id} is a {its} period. This one is {wanted}, such as {example}.',
     notPeriod: '{text} is not a period id. A {wanted} period is written like {example}.',
 }
 

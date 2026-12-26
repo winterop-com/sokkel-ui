@@ -6,7 +6,7 @@ export const FILE_PREVIEW_WORDS: FilePreviewWords = {
     rows: (shown, total, all) =>
         all ? `${writeCount(total)} ${total === 1 ? 'row' : 'rows'}` : `First ${writeCount(shown)} of ${writeCount(total)} rows`,
     firstRows: (shown) => `First ${writeCount(shown)} rows`,
-    unreadable: 'This JSON does not parse; its text is shown.',
+    unreadable: 'This JSON does not parse. Its text is shown.',
     none: 'No preview for this kind of file.',
     cut: 'Only the start of this file is shown.',
     open: 'Open the PDF',

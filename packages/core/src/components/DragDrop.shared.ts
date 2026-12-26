@@ -23,7 +23,7 @@ export const DRAG_DROP_WORDS: DragDropWords = {
     dropped: (item, target) => `${item} was dropped on ${target}.`,
     placed: (item, place, count) => `${item} was dropped at ${place.toLocaleString('en-US')} of ${count.toLocaleString('en-US')}.`,
     putBack: (item) => `${item} was put back.`,
-    cancelled: (item) => `Moving ${item} was cancelled; it is back where it was.`,
+    cancelled: (item) => `Moving ${item} was cancelled. It is back where it was.`,
 }
 
 /** Where a catalog holds what drag and drop says, and the arguments its phrases name. */
@@ -49,7 +49,7 @@ export const DRAG_DROP_MESSAGES: WordMessages<DragDropWords> = {
     dropped: '{item} was dropped on {target}.',
     placed: '{item} was dropped at {place} of {count}.',
     putBack: '{item} was put back.',
-    cancelled: 'Moving {item} was cancelled; it is back where it was.',
+    cancelled: 'Moving {item} was cancelled. It is back where it was.',
 }
 
 /** The data a thing or a target carries, or undefined for one that carries none of the library's. */

@@ -18,7 +18,7 @@ export function lookKey(className: string, theme: string | null, style: string |
 export const MERMAID_DIAGRAM_WORDS: MermaidDiagramWords = {
     source: 'Source',
     diagram: 'Diagram',
-    failed: 'This diagram does not parse; its source is shown.',
+    failed: 'This diagram does not parse. Its source is shown.',
     expand: 'Expand',
     close: 'Close',
     away: 'Shown in a window.',
