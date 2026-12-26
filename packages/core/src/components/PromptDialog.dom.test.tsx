@@ -135,6 +135,16 @@ describe('PromptDialog', () => {
         expect(props.onSubmit).toHaveBeenCalledWith('tdv_live_9f3c2a71e4')
     })
 
+    it('gives Submit the destructive look if the answer cannot be undone', () => {
+        show({ defaultValue: 'sync-inventory replaces it', destructive: true })
+        expect(submitButton()?.className).toContain('text-destructive')
+    })
+
+    it('gives Submit the usual look if not', () => {
+        show({ defaultValue: 'reports' })
+        expect(submitButton()?.className).not.toContain('text-destructive')
+    })
+
     it('says an error given from outside above the verbs', () => {
         show({ error: 'The api service refused the token.' })
         expect(document.querySelector('[role=alert]')?.textContent).toContain('The api service refused the token.')
