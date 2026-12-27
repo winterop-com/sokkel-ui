@@ -6,7 +6,10 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.46.7** is the latest release (2026-12-26), a patch on the 0.46 train. A key opens the menu of a table
+- **0.46.8** is the latest release (2026-12-27), a patch on the 0.46 train. The size of a file has the
+  decimal mark of the app's locale, `PromptDialog` has `destructive`, and a figure in a panel's head stands
+  apart from the subtitle. Contract 0.46.1.
+- **0.46.7** (2026-12-26), a patch on the 0.46 train. A key opens the menu of a table
   row, and a screen reader reads the active row. The number editors read and write a number as the locale
   does. Contract 0.46.1.
 - **0.46.6** (2026-12-26), a patch on the 0.46 train. `SettingsPage`, `SettingCard`
