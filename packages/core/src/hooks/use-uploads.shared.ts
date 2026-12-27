@@ -7,14 +7,14 @@ export { accepts, UPLOAD_WORDS } from '../lib/uploads'
 
 /**
  * An upload in the form that `AttachmentList` draws: in upload with its progress, complete with its
- * size, or failed.
+ * size, or failed. `locale` gives the decimal mark of the size.
  */
-export function attachmentOf(upload: Upload, failed: string): AttachmentFile {
+export function attachmentOf(upload: Upload, failed: string, locale?: string): AttachmentFile {
     const uploading = upload.state === 'uploading'
     return {
         id: upload.id,
         name: upload.file.name,
-        detail: upload.state === 'failed' ? failed : formatSize(upload.file.size),
+        detail: upload.state === 'failed' ? failed : formatSize(upload.file.size, locale),
         uploading,
         progress: uploading ? upload.progress : undefined,
     }

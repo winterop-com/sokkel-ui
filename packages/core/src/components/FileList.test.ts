@@ -33,6 +33,17 @@ describe('formatSize', () => {
         expect(formatSize(9_960)).toBe('10 KB')
         expect(formatSize(9_940)).toBe('9.9 KB')
     })
+
+    it('writes the decimal mark of the locale', () => {
+        expect(formatSize(3_140_000, 'nb-NO')).toBe('3,1 MB')
+        expect(formatSize(999_600, 'de-DE')).toBe('1,0 MB')
+        expect(formatSize(14_200, 'nb-NO')).toBe('14 KB')
+        expect(formatSize(812, 'nb-NO')).toBe('812 B')
+    })
+
+    it('does not group the digits of the largest unit', () => {
+        expect(formatSize(1_234_000_000_000_000)).toBe('1234 TB')
+    })
 })
 
 describe('parseCsv', () => {

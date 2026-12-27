@@ -304,7 +304,7 @@ export function FileField({
     const many = maxFiles !== 1
     const names = typeNames(accept, words)
     const limits: FileLimits = { types: givenTypes ?? (names.length === 0 ? undefined : words.either(names)), maxSize, maxFiles }
-    const note = limitsText(limits, words)
+    const note = limitsText(limits, words, locale)
     const photos = camera === false ? undefined : cameraAccept(accept)
     const shownIssues = issues.length > 0 || (error !== undefined && error !== null)
 
@@ -313,7 +313,7 @@ export function FileField({
         const checked = checkFiles(list, { accept, maxSize, maxFiles }, many ? value.length + stored.length : 0)
         setRefused(checked.refused)
         if (checked.refused.length > 0) {
-            onRefuse?.(checked.refused.map((one) => ({ ...one, message: refusalText(one.reason, one.file, limits, words) })))
+            onRefuse?.(checked.refused.map((one) => ({ ...one, message: refusalText(one.reason, one.file, limits, words, locale) })))
         }
         if (checked.taken.length === 0) return
         if (!many) for (const held of stored) onRemoveStored?.(held.id)
@@ -335,7 +335,7 @@ export function FileField({
         ...stored.map((held) => ({
             id: `${STORED}${held.id}`,
             name: held.name,
-            detail: held.size === undefined ? undefined : formatSize(held.size),
+            detail: held.size === undefined ? undefined : formatSize(held.size, locale),
             image: held.image,
         })),
         ...value.map((file) => {
@@ -344,7 +344,7 @@ export function FileField({
             return {
                 id: idOf(file),
                 name: file.name,
-                detail: failed?.(file) ?? formatSize(file.size),
+                detail: failed?.(file) ?? formatSize(file.size, locale),
                 image: previews.get(file),
                 uploading,
                 progress: uploading ? share : undefined,
@@ -373,7 +373,7 @@ export function FileField({
                     <CircleAlert aria-hidden className="mt-0.75 size-3.5 shrink-0 text-critical-ink" />
                     <span className="min-w-0 flex-1 text-pretty">
                         <span className="font-medium break-all text-foreground">{one.file.name}</span>{' '}
-                        <span className="text-critical-ink">{one.message ?? refusalText(one.reason, one.file, limits, words)}</span>
+                        <span className="text-critical-ink">{one.message ?? refusalText(one.reason, one.file, limits, words, locale)}</span>
                     </span>
                     <button
                         type="button"

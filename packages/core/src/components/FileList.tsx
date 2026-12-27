@@ -25,7 +25,7 @@ import type { DragData } from './DragDrop'
 import { DragSource, DragSourceGrip, type DragSourceState } from './DragSource'
 import { DRAG_GROUP, GRIP_ON_HOVER } from './DragSource.shared'
 import { Checkbox } from './ui/checkbox'
-import { useWords } from '../lib/words'
+import { useLocale, useWords } from '../lib/words'
 import { FILE_LIST_PART, formatSize } from './FileList.shared'
 
 export { FILE_LIST_MESSAGES, FILE_LIST_PART, FILE_LIST_WORDS, formatSize, sortFiles } from './FileList.shared'
@@ -308,6 +308,7 @@ export function FileList<T extends FileEntry = FileEntry>({
     tableWords,
 }: FileListProps<T>) {
     const words = useWords<FileListWords>(FILE_LIST_PART, given)
+    const locale = useLocale()
     // A column sorts from its head only when the app hears it; the app orders the entries, folders first.
     const sortable = (value: (entry: T) => string | number) => (onSortChange === undefined ? {} : { sortValue: value })
     const listing: DataColumn<T>[] = [
@@ -332,7 +333,8 @@ export function FileList<T extends FileEntry = FileEntry>({
             width: '5.5rem',
             align: 'end',
             stack: 'secondary',
-            cell: (entry) => (entry.size === undefined ? null : <span className="text-muted-foreground">{formatSize(entry.size)}</span>),
+            cell: (entry) =>
+                entry.size === undefined ? null : <span className="text-muted-foreground">{formatSize(entry.size, locale)}</span>,
         },
         {
             ...sortable((entry) => entry.modifiedAt ?? entry.modified),
@@ -458,6 +460,7 @@ function TileFace({
     words,
 }: Required<Pick<FileTileProps, 'entry' | 'selected' | 'selecting' | 'active'>> &
     Pick<FileTileProps, 'onSelectedChange' | 'onOpen'> & { source: DragSourceState; words: FileListWords }) {
+    const locale = useLocale()
     return (
         <div
             ref={source.ref}
@@ -489,7 +492,7 @@ function TileFace({
                 <FileMarks marks={entry.marks} />
             </div>
             <div className="-mt-1.5 truncate px-2.5 pb-2 text-xs text-muted-foreground tabular-nums">
-                {[entry.size === undefined ? '' : formatSize(entry.size), entry.modified].filter((part) => part !== '').join(' · ')}
+                {[entry.size === undefined ? '' : formatSize(entry.size, locale), entry.modified].filter((part) => part !== '').join(' · ')}
             </div>
             {onSelectedChange !== undefined && (
                 <span

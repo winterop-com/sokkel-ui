@@ -7,7 +7,7 @@ import { useFileDrop } from '../hooks/use-file-drop'
 import { cn } from '../lib/cn'
 import { checkFiles, type CheckedRefusal, type UploadOptions } from '../lib/uploads'
 import { formatSize } from './FileList.shared'
-import { useWords } from '../lib/words'
+import { useLocale, useWords } from '../lib/words'
 import { DROP_ZONE_PART, UPLOAD_TRAY_PART } from './UploadTray.shared'
 
 export { DROP_ZONE_PART, DROP_ZONE_WORDS, UPLOAD_TRAY_MESSAGES, UPLOAD_TRAY_PART, UPLOAD_TRAY_WORDS } from './UploadTray.shared'
@@ -47,6 +47,7 @@ function Row({
     onCancel?: (id: string) => void
     words: UploadTrayWords
 }) {
+    const locale = useLocale()
     const percent = Math.round((upload.progress ?? 0) * 100)
     return (
         <li className="flex flex-col gap-1.5 px-3 py-2.5">
@@ -104,8 +105,8 @@ function Row({
                     {upload.state === 'failed' && upload.error !== undefined
                         ? upload.error
                         : upload.state === 'uploading'
-                          ? `${formatSize(Math.round(upload.size * (upload.progress ?? 0)))} / ${formatSize(upload.size)}`
-                          : formatSize(upload.size)}
+                          ? `${formatSize(Math.round(upload.size * (upload.progress ?? 0)), locale)} / ${formatSize(upload.size, locale)}`
+                          : formatSize(upload.size, locale)}
                 </span>
             </div>
         </li>
