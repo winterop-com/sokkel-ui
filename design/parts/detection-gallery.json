@@ -89,8 +89,8 @@
         "place": {"rest": {"ink": "muted-foreground", "text": "text.2xs"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each tile in turn if a press on a tile picks it (onSelect)."},
-        {"keys": ["Enter"], "does": "Picks the tile's sighting.", "when": "a tile has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches each tile in turn if a press on a tile picks it (onSelect)."},
+        {"id": "enter", "keys": ["Enter"], "does": "Picks the tile's sighting.", "when": "a tile has focus"}
     ],
     "words": {"open": "Go to {name} at {when}"},
     "messages": {"open": {"id": "detectionGallery.open", "en": "Go to {name} at {when}"}},

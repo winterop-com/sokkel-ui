@@ -72,13 +72,20 @@
         }
     },
     "keyboard": [
-        {"keys": ["ArrowDown", "ArrowUp"], "does": "Moves through the listed places.", "when": "the field has focus"},
         {
+            "id": "down-up",
+            "keys": ["ArrowDown", "ArrowUp"],
+            "does": "Moves through the listed places.",
+            "when": "the field has focus"
+        },
+        {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Chooses the highlighted place, and the map flies there.",
             "when": "the field has focus and places are listed"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the list; a second Escape clears the field.",
             "when": "the field has focus"

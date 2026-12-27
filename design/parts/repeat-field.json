@@ -72,8 +72,17 @@
         "summary": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Moves to the choice, then to each field and weekday toggle in sequence."},
-        {"keys": ["Enter", "Space"], "does": "Toggles the weekday.", "when": "a weekday toggle has focus"}
+        {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Moves to the choice, then to each field and weekday toggle in sequence."
+        },
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Toggles the weekday.",
+            "when": "a weekday toggle has focus"
+        }
     ],
     "words": {
         "label": "Repeats",

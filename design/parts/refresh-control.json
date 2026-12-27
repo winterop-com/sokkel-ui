@@ -104,14 +104,21 @@
         "chevron": {"rest": {"ink": "muted-foreground"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches refresh, then the pause if it is shown, then the interval."},
-        {"keys": ["Enter", "Space"], "does": "Refreshes now.", "when": "refresh has focus"},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches refresh, then the pause if it is shown, then the interval."},
         {
+            "id": "enter-space-refresh-focus",
+            "keys": ["Enter", "Space"],
+            "does": "Refreshes now.",
+            "when": "refresh has focus"
+        },
+        {
+            "id": "enter-space-pause-focus",
             "keys": ["Enter", "Space"],
             "does": "Pauses automatic refreshes, or resumes them.",
             "when": "the pause has focus"
         },
         {
+            "id": "enter-space-down",
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the interval menu, which has the keys of parts/dropdown-menu. A choice sets the interval and closes the menu.",
             "when": "the interval has focus"

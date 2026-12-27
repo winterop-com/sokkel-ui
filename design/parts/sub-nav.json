@@ -153,20 +153,24 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the column's own controls (the search, the actions, the content), then the edge. While the column is folded, it reaches only the closed edge."
         },
         {
+            "id": "left-right-home",
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End", "Enter"],
             "does": "The arrows move the edge 16 a press, narrower or wider. Home and End go to the narrowest and the widest. Enter (or a double click) puts back defaultSize.",
             "when": "the edge has focus"
         },
         {
+            "id": "left",
             "keys": ["ArrowLeft"],
             "does": "Folds the column, one step past the narrowest. The focus stays on the edge, which is now the closed edge, and a screen reader reads words.folded. The repeats of a held key stop at the narrowest, but a new press folds the column.",
             "when": "the edge has focus at the narrowest, with onOpenChange"
         },
         {
+            "id": "enter-space-right",
             "keys": ["Enter", "Space", "ArrowRight"],
             "does": "Opens the column at its last width. The focus stays on the edge, and a screen reader reads words.unfolded.",
             "when": "the closed edge has focus"

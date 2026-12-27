@@ -246,20 +246,24 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the face when it is a button, a link or a menu's trigger, then the remove button. A plain chip does not get the focus."
         },
         {
+            "id": "enter-space-face-focus",
             "keys": ["Enter", "Space"],
             "does": "Presses the face (selects, toggles, follows the link or opens the menu). It does not press a row or a card around the chip.",
             "when": "the face has focus"
         },
         {
+            "id": "enter-space-remove-button",
             "keys": ["Enter", "Space"],
             "does": "Removes the chip. It does not press a row or a card around it.",
             "when": "the remove button has focus"
         },
         {
+            "id": "down",
             "keys": ["ArrowDown"],
             "does": "Opens the menu, as parts/dropdown-menu's trigger does.",
             "when": "the face is a menu's trigger"

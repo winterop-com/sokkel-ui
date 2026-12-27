@@ -296,20 +296,24 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the tile's cover, then info, the menu's button and an arranged grid's tools."
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Follows the tile's link, or presses its button (Space too).",
             "when": "the cover has focus"
         },
         {
+            "id": "enter-space-down",
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the tile menu, which then takes the keys of parts/dropdown-menu.",
             "when": "the menu's button has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the menu, and its button gets the focus again.",
             "when": "the menu is open"

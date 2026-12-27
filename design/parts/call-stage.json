@@ -81,14 +81,30 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the stage, before the controls of its tiles and of the bar.", "when": "fill"},
-        {"keys": ["ArrowUp", "ArrowDown"], "does": "Scrolls the tiles a line.", "when": "the filled stage has focus"},
         {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Reaches the stage, before the controls of its tiles and of the bar.",
+            "when": "fill"
+        },
+        {
+            "id": "up-down",
+            "keys": ["ArrowUp", "ArrowDown"],
+            "does": "Scrolls the tiles a line.",
+            "when": "the filled stage has focus"
+        },
+        {
+            "id": "page-up-page-down-space",
             "keys": ["PageUp", "PageDown", "Space"],
             "does": "Scrolls the tiles by the height of the view.",
             "when": "the filled stage has focus"
         },
-        {"keys": ["Home", "End"], "does": "Scrolls to the first or the last row.", "when": "the filled stage has focus"}
+        {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Scrolls to the first or the last row.",
+            "when": "the filled stage has focus"
+        }
     ],
     "words": {"label": "People on the call"},
     "messages": {"label": {"id": "callStage.label", "en": "People on the call"}},

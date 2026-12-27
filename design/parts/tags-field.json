@@ -109,23 +109,36 @@
     },
     "keyboard": [
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Adds what is typed, or the marked suggestion. Not while an input method composes.",
             "when": "the input has focus"
         },
         {
+            "id": "comma",
             "keys": [","],
             "does": "Adds what is typed. Not while an input method composes. Text pasted with commas adds each part before the last comma in one change. Each part is checked against the ones before it.",
             "when": "the input has focus"
         },
-        {"keys": ["Backspace"], "does": "Removes the last tag.", "when": "the input is empty"},
+        {"id": "backspace", "keys": ["Backspace"], "does": "Removes the last tag.", "when": "the input is empty"},
         {
+            "id": "down-up",
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Marks the next or the previous suggestion, and stops at the first and the last, as every list of choices does. With none marked, ArrowUp marks the last.",
             "when": "suggestions are open"
         },
-        {"keys": ["Home", "End"], "does": "Marks the first or the last suggestion.", "when": "suggestions are open"},
-        {"keys": ["Escape"], "does": "Clears what is typed and closes the suggestions.", "when": "suggestions are open"}
+        {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Marks the first or the last suggestion.",
+            "when": "suggestions are open"
+        },
+        {
+            "id": "escape",
+            "keys": ["Escape"],
+            "does": "Clears what is typed and closes the suggestions.",
+            "when": "suggestions are open"
+        }
     ],
     "words": {
         "remove": "Remove {tag}",

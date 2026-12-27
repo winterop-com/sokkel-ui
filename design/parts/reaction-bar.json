@@ -200,21 +200,25 @@
     },
     "keyboard": [
         {
+            "id": "left-right",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Moves to the bar's button before or after, and the more button is one of them. It stops at the first and the last, as every list of choices does.",
             "when": "a button of the bar has focus"
         },
         {
+            "id": "enter-space-button-bar",
             "keys": ["Enter", "Space"],
             "does": "Gives the reaction, or opens the full list from the more button.",
             "when": "a button of the bar has focus"
         },
         {
+            "id": "enter-space-chip-add",
             "keys": ["Enter", "Space"],
             "does": "Adds the person's reaction or takes it back, or opens the bar from the add button.",
             "when": "a chip or the add button has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the full list or ReactionPopover, and the button that opened it gets the focus back. If the list's search has a query, it clears the query first.",
             "when": "a popover of the bar is open"

@@ -254,26 +254,31 @@
     },
     "keyboard": [
         {
+            "id": "left-right",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Moves to the control before or after, with each devices chevron included. It stops at the first and the last, as every list of choices does. The bar ignores a key from the reaction bar in the tray, or from a menu over the bar.",
             "when": "a control of the bar has focus"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Presses the control: turns a toggle, opens a devices menu, the tray or more, or leaves the call.",
             "when": "a control of the bar has focus"
         },
         {
+            "id": "mod-d",
             "keys": ["Mod+D"],
             "does": "Mutes or unmutes the microphone. It also works in a text input.",
             "when": "shortcuts, with onMutedChange"
         },
         {
+            "id": "mod-e",
             "keys": ["Mod+E"],
             "does": "Turns the camera off or on. It also works in a text input.",
             "when": "shortcuts, with onCameraOffChange"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the open menu or the tray of the reactions. The control that opened it gets the focus again.",
             "when": "a menu or the tray of the bar is open"

@@ -215,25 +215,34 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches Add, the issue mark, then each row's grip, Move up, Move down, Remove and fields. It reaches a shut Move too, which shows why it is shut."
         },
         {
+            "id": "enter-space-add-move",
             "keys": ["Enter", "Space"],
             "does": "Adds a row, moves the row a place, or removes it.",
             "when": "Add, a Move or a Remove has focus"
         },
         {
+            "id": "up-down",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "Moves the row a place up or down, and the focus follows it.",
             "when": "a grip has focus, inside a RepeatedDrag"
         },
         {
+            "id": "enter-space-grip-focus",
             "keys": ["Enter", "Space"],
             "does": "Picks the row up, so that the arrows move it, and puts it down.",
             "when": "a grip has focus, inside a RepeatedDrag"
         },
-        {"keys": ["Escape"], "does": "Puts a dragged row back where it was.", "when": "a row is picked up"}
+        {
+            "id": "escape",
+            "keys": ["Escape"],
+            "does": "Puts a dragged row back where it was.",
+            "when": "a row is picked up"
+        }
     ],
     "words": {
         "add": "Add",

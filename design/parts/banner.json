@@ -159,11 +159,13 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches each action, then the dismiss, in the order of the row.",
             "when": "with actions or onOpenChange"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Dismisses the banner (onOpenChange with false).",
             "when": "the dismiss has focus"

@@ -256,29 +256,44 @@
     },
     "keyboard": [
         {
+            "id": "enter-text-focus-no",
             "keys": ["Enter"],
             "does": "Sends when the text is not empty. If it is empty, Enter does nothing. It does not send while an input method composes.",
             "when": "the text has focus, no suggestion list is open, and the screen is not a touch screen"
         },
-        {"keys": ["Shift+Enter"], "does": "Breaks the line.", "when": "the text has focus"},
-        {"keys": ["Enter"], "does": "Breaks the line; only Send sends.", "when": "the text has focus on a touch screen"},
+        {"id": "shift-enter", "keys": ["Shift+Enter"], "does": "Breaks the line.", "when": "the text has focus"},
         {
+            "id": "enter-text-focus-touch",
+            "keys": ["Enter"],
+            "does": "Breaks the line; only Send sends.",
+            "when": "the text has focus on a touch screen"
+        },
+        {
+            "id": "down-up",
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Moves through the people suggested, and stops at the first and the last.",
             "when": "the suggestion list is open"
         },
         {
+            "id": "home-end",
             "keys": ["Home", "End"],
             "does": "Goes to the first and the last person suggested, as in every list of choices. The caret does not move.",
             "when": "the suggestion list is open"
         },
         {
+            "id": "enter-tab",
             "keys": ["Enter", "Tab"],
             "does": "Puts the chosen person in as @handle. Enter does not send. While the app's search has not answered, it waits.",
             "when": "the suggestion list is open"
         },
-        {"keys": ["Escape"], "does": "Closes the suggestions, until the next @.", "when": "the suggestion list is open"},
         {
+            "id": "escape",
+            "keys": ["Escape"],
+            "does": "Closes the suggestions, until the next @.",
+            "when": "the suggestion list is open"
+        },
+        {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Presses the action: it wraps the selection, or opens its menu or the emoji picker.",
             "when": "an action has focus"

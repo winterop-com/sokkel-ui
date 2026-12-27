@@ -449,7 +449,7 @@ interface Spec {
     states: Record<string, { status?: 'today' | 'proposed'; effect?: Effect }>
     variants?: Record<string, Record<string, Paint>>
     pieces?: Record<string, Record<string, Paint>>
-    keyboard: { keys: string[]; does: string; when?: string }[]
+    keyboard: { id: string; keys: string[]; does: string; when?: string }[]
     words: Record<string, string | { one: string; other: string }>
     /** Each word's message id and its English in the catalogs, or null where the catalogs hold none. */
     messages?: Record<string, { id: string; en: string; with?: Record<string, unknown> } | null>
@@ -1085,15 +1085,13 @@ interface Adapter {
     /** Where a state's effect is drawn. */
     effect: (state: string, piece: string | undefined) => Where | Skip | undefined
     /**
-     * For each binding (its keys, then `when`), whether the part handles it: true, or what is found
+     * For each binding, by its `id`, whether the part handles it: true, or what is found
      * instead. A probe that waits on the page (a menu's parts loading, an effect) answers in a promise.
      */
     keys: Record<string, (() => true | string | Promise<true | string>) | Skip>
     /** Other checks a spec asks of this part, by key. */
     more?: () => Check[] | Promise<Check[]>
 }
-
-const keyName = (binding: Spec['keyboard'][number]) => `${binding.keys.join(', ')}${binding.when === undefined ? '' : ` (${binding.when})`}`
 
 /** The keys of a `cva` variant group, read from its source. */
 function variantKeys(text: string, group: string): string[] {
@@ -1208,7 +1206,7 @@ const BUTTON_ADAPTER: Adapter = {
         return buttonWhere(button(), state)
     },
     keys: {
-        Tab: () => {
+        tab: () => {
             const busy = focusable(firstButton(button({ busy: true })))
             const reasoned = focusable(firstButton(button({ reason: 'Nothing to save' })))
             const disabled = focusable(firstButton(button({ disabled: true })))
@@ -1216,9 +1214,9 @@ const BUTTON_ADAPTER: Adapter = {
                 ? true
                 : `focusable busy ${String(busy)}, with a reason ${String(reasoned)}, disabled ${String(disabled)}`
         },
-        'Enter (enabled and not busy)': () => (firstButton(button()) !== undefined ? true : 'not a native button'),
-        'Space (enabled and not busy)': () => (firstButton(button()) !== undefined ? true : 'not a native button'),
-        Focus: skip('the tooltip opens on focus in a browser; nothing on the server shows it'),
+        enter: () => (firstButton(button()) !== undefined ? true : 'not a native button'),
+        space: () => (firstButton(button()) !== undefined ? true : 'not a native button'),
+        focus: skip('the tooltip opens on focus in a browser; nothing on the server shows it'),
     },
 }
 
@@ -1372,24 +1370,23 @@ const TEXT_FIELD_ADAPTER: Adapter = {
     },
     effect: (state) => controlWhere(state),
     keys: {
-        Tab: () => {
+        tab: () => {
             const elements = field(REFUSED)
             const control = elements.find((element) => element.tag === 'input')
             const mark = elements.find((element) => element.attrs['aria-haspopup'] === 'dialog')
             return focusable(control) && focusable(mark) ? true : 'the control or the mark is out of the tab order'
         },
-        'Enter (a one-line input with onEnter)': () => (fieldHears('Enter') === 'enter' ? true : 'no Enter handled for onEnter'),
-        'Enter, Mod+Enter (a text area with onSubmit, submitKey enter)': () =>
-            areaSends() === 'sent sent line' ? true : `Enter, Mod+Enter and Shift+Enter: ${areaSends()}`,
-        'Mod+Enter (a text area with onSubmit, submitKey modEnter)': () =>
+        enter: () => (fieldHears('Enter') === 'enter' ? true : 'no Enter handled for onEnter'),
+        'enter-mod-enter': () => (areaSends() === 'sent sent line' ? true : `Enter, Mod+Enter and Shift+Enter: ${areaSends()}`),
+        'mod-enter': () =>
             areaSends('modEnter') === 'line sent line' ? true : `Enter, Mod+Enter and Shift+Enter: ${areaSends('modEnter')}`,
-        'Escape (a one-line input with onEscape)': () => (fieldHears('Escape') === 'escape' ? true : 'no Escape handled for onEscape'),
-        'Enter, Space (the mark has focus)': () =>
+        'escape-one-line': () => (fieldHears('Escape') === 'escape' ? true : 'no Escape handled for onEscape'),
+        'enter-space': () =>
             field(REFUSED).find((element) => element.attrs['aria-haspopup'] === 'dialog')?.tag === 'button'
                 ? true
                 : 'the mark is not a native button',
-        'Escape (the popover is open)': skip("Base UI's popover closes on Escape in a browser; the server draws it closed"),
-        'Click label': () => (labelFocuses() ? true : 'no press on the label focuses the control'),
+        'escape-popover-open': skip("Base UI's popover closes on Escape in a browser; the server draws it closed"),
+        'click-label': () => (labelFocuses() ? true : 'no press on the label focuses the control'),
     },
 }
 
@@ -1618,16 +1615,16 @@ const TABLE_ADAPTER: Adapter = {
     },
     effect: () => skip('the table states no effects'),
     keys: {
-        Tab: () =>
+        tab: () =>
             table().find((element) => element.attrs.role === 'grid')?.attrs.tabindex === '0' ? true : 'the grid is not one tab stop',
-        'ArrowDown, ArrowUp': () => moves(['ArrowDown', 'ArrowUp']),
-        'PageDown, PageUp': () => moves(['PageDown', 'PageUp']),
-        'Home, End': () => moves(['Home', 'End']),
-        'Space (selectable, or onOpen)': () => moves(["' '"]),
-        Enter: () => moves(['Enter']),
+        'down-up': () => moves(['ArrowDown', 'ArrowUp']),
+        'page-down-page-up': () => moves(['PageDown', 'PageUp']),
+        'home-end': () => moves(['Home', 'End']),
+        space: () => moves(["' '"]),
+        enter: () => moves(['Enter']),
         // A row menu opened in the page fetches Base UI's context menu, and its parts then draw in the server drawings with
         // no root around them. Thus the keys are read here, and `DataTable.row-menu.dom.test.tsx` checks the open menu.
-        'Shift+F10, ContextMenu (rowActions)': () => {
+        'shift-f10-contextmenu': () => {
             const none = { shiftKey: false, altKey: false, ctrlKey: false, metaKey: false }
             const keys =
                 opensRowMenu({ ...none, key: 'F10', shiftKey: true }) &&
@@ -1637,50 +1634,49 @@ const TABLE_ADAPTER: Adapter = {
                 ? true
                 : 'the grid does not ask for the menu of the active row on Shift+F10 and on the menu key'
         },
-        ArrowRight: () => moves(['ArrowRight']),
-        ArrowLeft: () => moves(['ArrowLeft']),
-        'Alt+ArrowUp, Alt+ArrowDown (onReorder, rows drawn as given)': () =>
-            tableReorders() === '0>1 1>0' ? true : 'no Alt with the arrows',
-        'Shift+Click (selectable)': () =>
+        right: () => moves(['ArrowRight']),
+        left: () => moves(['ArrowLeft']),
+        'alt-up-alt-down': () => (tableReorders() === '0>1 1>0' ? true : 'no Alt with the arrows'),
+        'shift-click': () =>
             tableChooses({ metaKey: true }, { shiftKey: true }) === 'nightly-export | nightly-export sync-inventory rebuild-index'
                 ? true
                 : 'no range on Shift and a press',
-        'Mod+Click (selectable)': () =>
+        'mod-click': () =>
             tableChooses({ metaKey: true }, { ctrlKey: true }) === 'nightly-export | nightly-export rebuild-index'
                 ? true
                 : 'no row on Ctrl or Cmd and a press',
-        'ArrowLeft, ArrowRight, Enter (a handle has focus)': () =>
+        'left-right-enter': () =>
             handleHears('ArrowRight') === '216' && handleHears('ArrowLeft') === '184' && handleHears('Enter') === 'reset'
                 ? true
                 : 'the handle misses a key',
-        'ArrowUp (the table view, with a sortable head drawn)': () =>
+        up: () =>
             headEntered(['name', 'state'], 'state') === 'state' &&
             headEntered(['name', 'state'], undefined) === 'name' &&
             inHeads(undefined, ['ArrowUp']).focus === 'name' &&
             inHeads('state', ['ArrowUp']).focus === 'state'
                 ? true
                 : 'Up from the first row does not enter the head row on the sorted head, else the first',
-        'ArrowLeft, ArrowRight (in the head row)': () => {
+        'left-right': () => {
             const left = headStep(['name', 'state', 'took'], 'state', 'ArrowLeft')
             const right = headStep(['name', 'state', 'took'], 'took', 'ArrowRight')
             return JSON.stringify([left, right]) === JSON.stringify([{ head: 'name' }, { head: 'took' }])
                 ? true
                 : `the arrows choose ${JSON.stringify([left, right])}`
         },
-        'Enter, Space (in the head row)': () =>
+        'enter-space': () =>
             JSON.stringify(['Enter', ' '].map((key) => headStep(['name', 'state'], 'state', key))) ===
                 JSON.stringify([{ sort: 'state' }, { sort: 'state' }]) &&
             inHeads(undefined, ['ArrowUp', 'ArrowRight', 'Enter']).sorted === 'state asc' &&
             inHeads('state', ['ArrowUp', ' ']).sorted === 'state desc'
                 ? true
                 : "Enter or Space in the head row does not turn the head's order",
-        'ArrowDown (in the head row)': () =>
+        down: () =>
             headStep(['name', 'state'], 'state', 'ArrowDown') === 'rows' &&
             JSON.stringify(inHeads(undefined, ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowDown'])) ===
                 JSON.stringify({ focus: 'grid', active: 'nightly-export' })
                 ? true
                 : 'Down in the head row does not go back to the first row',
-        'Enter, F2, a character (editing)': () => {
+        'enter-f2-a-character': () => {
             const editing = source('components/table-editing.tsx')
             // A typed character opening the editor is a press a browser makes; Enter and F2 are read here.
             return /\bF2: /.test(editing) && /Enter/.test(editing) ? true : 'the editor misses Enter or F2'
@@ -2275,7 +2271,7 @@ const RAIL_ADAPTER: Adapter = {
     },
     effect: () => skip('the rail states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const elements = RAILS().expanded
             const home = elements.find((element) => element.tag === 'a' && element.parent === railHead(elements))
             const entry = railRow(elements, 'Schedules')
@@ -2284,7 +2280,7 @@ const RAIL_ADAPTER: Adapter = {
                 ? true
                 : 'the home link, the collapse control, an entry or the edge is out of the tab order'
         },
-        Enter: () => {
+        enter: () => {
             const { expanded: elements, collapsed } = RAILS()
             const parent = elements.find((element) => element.tag === 'button' && element.text.startsWith('Projects'))
             const flyout = iconEntry(collapsed, 'Projects')
@@ -2292,14 +2288,14 @@ const RAIL_ADAPTER: Adapter = {
                 ? true
                 : 'an entry is not a link, or a parent not a button'
         },
-        'ArrowRight (a folded parent in the expanded rail)': () =>
+        right: () =>
             liveRail({}, (box) => {
                 press(railParent(box), 'ArrowRight')
                 return railParent(box)?.getAttribute('aria-expanded') === 'true'
             })
                 ? true
                 : 'no ArrowRight unfolds a parent',
-        'ArrowLeft (an unfolded parent in the expanded rail, or one of its entries)': () =>
+        left: () =>
             liveRail({ defaultExpanded: ['projects'] }, (box) => {
                 press(railParent(box), 'ArrowLeft')
                 const folded = railParent(box)?.getAttribute('aria-expanded') === 'false'
@@ -2310,7 +2306,7 @@ const RAIL_ADAPTER: Adapter = {
             })
                 ? true
                 : 'no ArrowLeft folds a parent and goes back to its row',
-        'Enter, Space, ArrowRight (collapsed, with onCollapsedChange)': () => {
+        'enter-space-right': () => {
             const expands = (key: string) => {
                 const said: boolean[] = []
                 liveRail({ collapsed: true, onCollapsedChange: (next) => said.push(next) }, (box) =>
@@ -2325,18 +2321,17 @@ const RAIL_ADAPTER: Adapter = {
                 ? true
                 : "the collapsed rail's edge does not expand on Enter, Space and the arrow"
         },
-        "ArrowLeft, ArrowRight, Home, End, Enter (the expanded rail's edge has focus)": () =>
+        'left-right-home': () =>
             liveRail({}, (box) => box.querySelector('[role="separator"]') !== null) && handleKeys()
                 ? true
                 : "the rail's edge misses an arrow, Home, End or Enter",
-        'Alt+ArrowUp, Alt+ArrowDown (a group with onReorder, inside RailDrops)': () =>
-            railReorders() === '0>1 1>0' ? true : 'no Alt with the arrows moves an entry',
-        "Enter, Space, ArrowDown (an entry's more button has focus)": () =>
+        'alt-up-alt-down': () => (railReorders() === '0>1 1>0' ? true : 'no Alt with the arrows moves an entry'),
+        'enter-space-down': () =>
             focusable(actionsButton(rail({ actions: railMenu }), 'Schedules')) &&
             actionsButton(rail({ actions: railMenu }), 'Schedules')?.attrs['aria-haspopup'] === 'menu'
                 ? true
                 : "an entry's more button is not a menu's button in the tab order",
-        Escape: skip(
+        escape: skip(
             "a flyout is Base UI's popover, an entry's menu Base UI's menu and the drawer the shell's overlay, each closing on Escape in a browser",
         ),
     },
@@ -2590,7 +2585,7 @@ const TOP_BAR_ADAPTER: Adapter = {
     },
     effect: () => skip('the top bar states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const elements = framedBar({ search: FIELD_GIVEN, actions: NEW })
             const order = [
                 menuButton(elements),
@@ -2603,14 +2598,14 @@ const TOP_BAR_ADAPTER: Adapter = {
                 ? true
                 : `drawn in another order: ${order.join(', ')}`
         },
-        '/ (a search field that binds it, with the focus outside a field)': () =>
+        slash: () =>
             live(createElement(SearchField, { value: '', onValueChange: noop }), (box) => {
                 press(document.body, '/')
                 return document.activeElement === box.querySelector('input')
             })
                 ? true
                 : 'the search field is not focused by /',
-        "Enter, Space (the palette's button has focus)": () =>
+        'enter-space': () =>
             paletteButton(topBar(), TOP_BAR_WORDS.search)?.attrs.type === 'button' ? true : "the palette's button is not a native button",
     },
     more: () => {
@@ -2794,7 +2789,7 @@ const PAGE_HEADER_ADAPTER: Adapter = {
     },
     effect: () => skip('the page header states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const elements = header()
             const order = [backButton(elements), crumbLink(elements), byText(elements, 'button', 'Run')]
             const places = order.map((element) => (element === undefined ? -1 : elements.indexOf(element)))
@@ -2802,8 +2797,7 @@ const PAGE_HEADER_ADAPTER: Adapter = {
                 order.every(focusable) && places.every((place, index) => place >= 0 && (index === 0 || place > places[index - 1]))
             return reached ? true : `drawn in another order, or out of the tab order: ${places.join(', ')}`
         },
-        'Enter, Space (the back button has focus)': () =>
-            backButton(header())?.attrs.type === 'button' ? true : 'the back button is not a native button',
+        'enter-space': () => (backButton(header())?.attrs.type === 'button' ? true : 'the back button is not a native button'),
     },
     more: () => {
         const { full } = HEADERS()
@@ -3017,9 +3011,8 @@ const PAGE_STATE_ADAPTER: Adapter = {
     },
     effect: () => skip('the page state states no effects'),
     keys: {
-        'Tab (failed, with onRetry)': () => (focusable(retryButton(stateDrawn('failed'))) ? true : 'Try again is out of the tab order'),
-        'Enter, Space (Try again has focus)': () =>
-            retryButton(stateDrawn('failed'))?.attrs.type === 'button' ? true : 'Try again is not a native button',
+        tab: () => (focusable(retryButton(stateDrawn('failed'))) ? true : 'Try again is out of the tab order'),
+        'enter-space': () => (retryButton(stateDrawn('failed'))?.attrs.type === 'button' ? true : 'Try again is not a native button'),
     },
     more: () => {
         const failed = stateDrawn('failed')
@@ -3218,22 +3211,22 @@ const SELECT_ADAPTER: Adapter = {
               }
     },
     keys: {
-        Tab: () =>
+        tab: () =>
             focusable(selectTrigger(select())) && !focusable(selectTrigger(select({}, { disabled: true })))
                 ? true
                 : 'the trigger is out of the tab order, or a disabled one in it',
-        'Enter, Space, ArrowDown, ArrowUp (the trigger has focus)': () => {
+        'enter-space-down': () => {
             const trigger = selectTrigger(select())
             return trigger?.tag === 'button' && trigger.attrs.role === 'combobox' && trigger.attrs['aria-haspopup'] === 'listbox'
                 ? true
                 : "the trigger is not Base UI's combobox button"
         },
-        'a character (the trigger has focus and the list is closed)': BASE_UI('select', 'chooses by typing on its closed trigger'),
-        'ArrowDown, ArrowUp (the list is open)': BASE_UI('select', 'moves the highlight'),
-        'Home, End (the list is open)': BASE_UI('select', 'moves the highlight to the ends'),
-        'a character (the list is open)': BASE_UI('select', 'moves the highlight by typing'),
-        'Enter, Space (a row is highlighted)': () => focusBack(SELECT),
-        'Escape (the list is open)': () => focusBack(SELECT),
+        'a-character-trigger-focus': BASE_UI('select', 'chooses by typing on its closed trigger'),
+        'down-up': BASE_UI('select', 'moves the highlight'),
+        'home-end': BASE_UI('select', 'moves the highlight to the ends'),
+        'a-character-list-open': BASE_UI('select', 'moves the highlight by typing'),
+        'enter-space': () => focusBack(SELECT),
+        escape: () => focusBack(SELECT),
     },
     more: () => {
         const trigger = selectTrigger(select())
@@ -3371,13 +3364,11 @@ const TOAST_ADAPTER: Adapter = {
     },
     effect: () => skip('the toast states no effects'),
     keys: {
-        'F6 (a toast is shown)': () =>
+        f6: () =>
             toastPieces().region?.attrs['aria-label'] === TOAST_WORDS.region ? true : "the region is not named by the toast's words",
-        'Tab (focus is in the toasts)': () => (focusable(toastPieces().toast) ? true : 'a toast takes no focus'),
-        'Escape (focus is in a toast)': skip(
-            "Base UI's toast closes on Escape it hears in a browser; happy-dom's focus is not followed here",
-        ),
-        'Enter, Space (the action or the close has focus)': () =>
+        tab: () => (focusable(toastPieces().toast) ? true : 'a toast takes no focus'),
+        escape: skip("Base UI's toast closes on Escape it hears in a browser; happy-dom's focus is not followed here"),
+        'enter-space': () =>
             toastPieces().close?.tag === 'button' && toastPieces().action?.tag === 'button'
                 ? true
                 : 'the action or the close is not a button',
@@ -3443,8 +3434,8 @@ const TOOLTIP_ADAPTER: Adapter = {
     },
     effect: () => skip('the tooltip states no effects'),
     keys: {
-        'Tab (focus reaches the trigger)': skip("Base UI's tooltip opens on focus-visible in a browser; nothing on the server shows it"),
-        'Escape (the box is shown)': skip("Base UI's tooltip closes on Escape in a browser; the server draws it closed"),
+        tab: skip("Base UI's tooltip opens on focus-visible in a browser; nothing on the server shows it"),
+        escape: skip("Base UI's tooltip closes on Escape in a browser; the server draws it closed"),
     },
     more: () => {
         const containers = readFileSync(join(ROOT, 'node_modules', 'tailwindcss', 'theme.css'), 'utf8')
@@ -3537,25 +3528,25 @@ const DROPDOWN_MENU_ADAPTER: Adapter = {
     },
     effect: () => skip('the menu states no effects'),
     keys: {
-        Tab: () => (focusable(menuTrigger()) ? true : 'the trigger is out of the tab order'),
-        'ArrowDown, ArrowUp, Enter, Space (the trigger has focus)': () =>
+        tab: () => (focusable(menuTrigger()) ? true : 'the trigger is out of the tab order'),
+        'down-up-enter': () =>
             menuTrigger()?.tag === 'button' &&
             standInOpens('ArrowDown', true) &&
             standInOpens('ArrowUp', true) &&
             !standInOpens('Enter', true)
                 ? true
                 : 'the trigger is not a native button, or the stand-in does not open on the arrows',
-        'ArrowDown, ArrowUp (the menu is open)': () =>
+        'down-up': () =>
             /function DropdownMenu\(\{ loopFocus = false,/.test(DROPDOWN) &&
             /function DropdownMenuSub\(\{ loopFocus = false,/.test(DROPDOWN)
                 ? true
                 : 'the menu or its submenu wraps at its ends (loopFocus)',
-        'Home, End (the menu is open)': BASE_UI('menu', 'moves the highlight to the ends'),
-        'a character (the menu is open)': BASE_UI('menu', 'moves the highlight by typing'),
-        'Enter, Space (a row is highlighted)': BASE_UI('menu', 'does the highlighted row'),
-        'ArrowRight (a submenu row is highlighted)': BASE_UI('menu', 'opens a submenu'),
-        'ArrowLeft (in a submenu)': BASE_UI('menu', 'closes a submenu'),
-        'Escape (the menu is open)': () => focusBack(DROPDOWN),
+        'home-end': BASE_UI('menu', 'moves the highlight to the ends'),
+        'a-character': BASE_UI('menu', 'moves the highlight by typing'),
+        'enter-space': BASE_UI('menu', 'does the highlighted row'),
+        right: BASE_UI('menu', 'opens a submenu'),
+        left: BASE_UI('menu', 'closes a submenu'),
+        escape: () => focusBack(DROPDOWN),
     },
     more: () => {
         const on = (classes: string, read: Reader) => resolve([classes], [], read)
@@ -3754,8 +3745,8 @@ const DIALOG_ADAPTER: Adapter = {
         return skip(`no effect of ${state} on the confirm`)
     },
     keys: {
-        Tab: BASE_UI('dialog', 'holds focus inside'),
-        'Escape (dismissible, and not busy or busy past busy-release)': async () =>
+        tab: BASE_UI('dialog', 'holds focus inside'),
+        escape: async () =>
             (await dialogEscapes({})) === 'closes' &&
             (await dialogEscapes({ dismissible: false })) === 'held' &&
             (await dialogEscapes({
@@ -3763,21 +3754,20 @@ const DIALOG_ADAPTER: Adapter = {
             })) === 'held, then closes'
                 ? true
                 : 'Escape is not held while the dialog cannot be dismissed, or while busy before the wait',
-        'Enter (the confirm has focus (with initialFocus confirm, the dialog opens with the focus on it), and is not shut or busy)':
-            async () =>
-                firstButton(button())?.tag === 'button' &&
-                (await liveWaiting(
-                    createElement(DialogShell, {
-                        open: true,
-                        onOpenChange: noop,
-                        title: 'Rename',
-                        initialFocus: 'confirm',
-                        confirm: { label: 'Save', onConfirm: noop },
-                    }),
-                    () => until(() => document.activeElement?.textContent === 'Save'),
-                ))
-                    ? true
-                    : 'the confirm is not a native button, or initialFocus confirm does not focus it',
+        enter: async () =>
+            firstButton(button())?.tag === 'button' &&
+            (await liveWaiting(
+                createElement(DialogShell, {
+                    open: true,
+                    onOpenChange: noop,
+                    title: 'Rename',
+                    initialFocus: 'confirm',
+                    confirm: { label: 'Save', onConfirm: noop },
+                }),
+                () => until(() => document.activeElement?.textContent === 'Save'),
+            ))
+                ? true
+                : 'the confirm is not a native button, or initialFocus confirm does not focus it',
     },
     more: () => {
         const close = cornerClose().layers[1]
@@ -4026,8 +4016,8 @@ const SETTINGS_DIALOG_ADAPTER: Adapter = {
     },
     effect: () => skip('the settings dialog states no effects'),
     keys: {
-        Tab: BASE_UI('dialog', 'holds focus inside'),
-        'Enter, Space (an entry has focus)': () =>
+        tab: BASE_UI('dialog', 'holds focus inside'),
+        'enter-space': () =>
             liveSettings('appearance', (said, button) => {
                 const entry = button('Notifications')
                 act(() => entry?.click())
@@ -4035,7 +4025,7 @@ const SETTINGS_DIALOG_ADAPTER: Adapter = {
             })
                 ? true
                 : 'an entry is not a native button that chooses its section',
-        'Escape (no layer is open over it)': BASE_UI('dialog', 'closes on Escape'),
+        escape: BASE_UI('dialog', 'closes on Escape'),
     },
     more: () => {
         const setting = SETTING()
@@ -4124,7 +4114,7 @@ const SETTINGS_PAGE_ADAPTER: Adapter = {
     paint: () => skip('a preview part: its paints may still move'),
     effect: () => skip('the settings page states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const elements = draw(SettingsPage, { ...SETTINGS_PAGE_PROPS, onDone: noop })
             const search = elements.find((element) => element.tag === 'input')
             const buttons = elements.filter((element) => element.tag === 'button')
@@ -4132,7 +4122,7 @@ const SETTINGS_PAGE_ADAPTER: Adapter = {
                 ? true
                 : 'the search or a button is out of the tab order'
         },
-        'Enter, Space (an entry has focus)': () => {
+        'enter-space': () => {
             let chosen = ''
             live(createElement(SettingsPage, { ...SETTINGS_PAGE_PROPS, onActiveChange: (id) => (chosen = id) }), (box) => {
                 const entry = [...box.querySelectorAll('nav button')].find((one) => one.textContent === 'Account')
@@ -4140,7 +4130,7 @@ const SETTINGS_PAGE_ADAPTER: Adapter = {
             })
             return chosen === 'account' ? true : 'an entry is not a native button that chooses its section'
         },
-        'Escape (the search has focus)': () => {
+        escape: () => {
             const said: string[] = []
             const onSearchChange = (next: string) => said.push(next)
             const pressed = (search: string) =>
@@ -4585,7 +4575,7 @@ const COMMAND_PALETTE_ADAPTER: Adapter = {
         return row === undefined ? undefined : { layers: [classesOf(row)], on: PALETTE_ON.disabled }
     },
     keys: {
-        'Mod+K': async () => {
+        'mod-k': async () => {
             const opens =
                 shortcutOpensPalette({ ctrlKey: true }) &&
                 onApple(() => shortcutOpensPalette({ metaKey: true }) && shortcutOpensPalette({ ctrlKey: true }))
@@ -4602,9 +4592,8 @@ const COMMAND_PALETTE_ADAPTER: Adapter = {
                 }))
             return opens && closes ? true : `usePaletteShortcut opens ${String(opens)}, the open palette closes ${String(closes)}`
         },
-        'a character (the palette is open)': () =>
-            bySlot(PALETTES().full, 'command-input')?.tag === 'input' ? true : "the search is not cmdk's input",
-        'ArrowDown, ArrowUp (the palette is open)': () =>
+        'a-character': () => (bySlot(PALETTES().full, 'command-input')?.tag === 'input' ? true : "the search is not cmdk's input"),
+        'down-up': () =>
             livePalette((page) => {
                 const steps = ['ArrowUp', 'ArrowDown', 'ArrowDown'].map((key) => {
                     page.key(key)
@@ -4618,8 +4607,8 @@ const COMMAND_PALETTE_ADAPTER: Adapter = {
                 })
                 return vim.every((one) => one === 'sync-inventory') ? true : "cmdk's own Ctrl keys move the active row"
             }),
-        'Home, End (the palette is open)': skip('cmdk moves the active row to the ends in a browser; the server draws none active'),
-        'Enter (a row is active and no command is running, or Stop waiting is active)': async () =>
+        'home-end': skip('cmdk moves the active row to the ends in a browser; the server draws none active'),
+        enter: async () =>
             (await livePalette(async (page) => {
                 page.key('Enter')
                 page.key('ArrowDown')
@@ -4630,7 +4619,7 @@ const COMMAND_PALETTE_ADAPTER: Adapter = {
             })) === 'run nightly-export open false'
                 ? true
                 : 'a choice made while a command runs is not ignored, or Stop waiting does not close',
-        'Escape (the palette is open, and no command is running or it has run for busy-release)': async () =>
+        'escape-palette-open': async () =>
             (await livePalette((page) => {
                 page.key('Escape')
                 return page.said.join(' ')
@@ -4645,21 +4634,21 @@ const COMMAND_PALETTE_ADAPTER: Adapter = {
             })) === 'run nightly-export | run nightly-export open false'
                 ? true
                 : 'a running command does not hold the palette open until the wait',
-        'Tab (the active command has one (tab))': async () =>
+        tab: async () =>
             (await launcherHears([['Tab'], ['ArrowDown'], ['Tab']])) === 'one tab two' ? true : "Tab does not run the active row's own tab",
-        'Ctrl+N, Ctrl+P (inPage)': async () =>
+        'ctrl-n-ctrl-p': async () =>
             (await launcherHears([
                 ['n', { ctrlKey: true }],
                 ['p', { ctrlKey: true }],
             ])) === 'one two one'
                 ? true
                 : 'Ctrl+N and Ctrl+P do not move the active row',
-        'Backspace (the search is empty)': async () =>
+        backspace: async () =>
             (await launcherHears([['Backspace']])) === 'one back' &&
             (await launcherHears([['Backspace']], { inPage: false })) === 'one back'
                 ? true
                 : 'Backspace in an empty search does not go back',
-        'Escape (inPage)': async () => {
+        'escape-inpage': async () => {
             const said = [
                 await launcherHears([['Escape'], ['Escape']], { defaultQuery: 'one' }),
                 await launcherHears([['Escape']], { trail: [] }),
@@ -4793,20 +4782,20 @@ const SHELL_ADAPTER: Adapter = {
     },
     effect: () => skip('the shell states no effects'),
     keys: {
-        "Mod+K (nothing is over the page, except the top bar's search results)": () =>
+        'mod-k': () =>
             shellHears('k', { ctrlKey: true }) === 'palette' &&
             onApple(() => shellHears('k', { metaKey: true }) === 'palette' && shellHears('k', { ctrlKey: true }) === 'palette')
                 ? true
                 : 'the palette is not bound to Mod+K and Ctrl+K',
-        '?': () => (shellHears('?', { shiftKey: true }) === 'shortcuts' ? true : 'the shortcuts dialog is not bound to ?'),
-        Escape: skip("each layer is Base UI's (dialog, popover, menu, drawer), which closes on Escape in a browser"),
-        'G then a letter': () => {
+        question: () => (shellHears('?', { shiftKey: true }) === 'shortcuts' ? true : 'the shortcuts dialog is not bound to ?'),
+        escape: skip("each layer is Base UI's (dialog, popover, menu, drawer), which closes on Escape in a browser"),
+        'g-then-a-letter': () => {
             const shortcuts = source('lib/shortcuts.ts')
             return /\bnext\?: string/.test(shortcuts) && /SEQUENCE_TIMEOUT = 1000\b/.test(shortcuts)
                 ? true
                 : 'no sequence of two keys within a second'
         },
-        Back: () => (typeof useOverlayRoute === 'function' ? true : 'no useOverlayRoute'),
+        back: () => (typeof useOverlayRoute === 'function' ? true : 'no useOverlayRoute'),
     },
     more: () => {
         const route = SHELL_SPEC_ROUTE()
@@ -5026,7 +5015,7 @@ const RUN_TIMELINE_ADAPTER: Adapter = {
     },
     effect: () => skip('the run timeline states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const drawn = RUN_TIMELINES()
             const order = [laneButton(drawn, 'nightly-export'), laneButton(drawn, 'sync-inventory'), shiftHandle(drawn)]
             const places = order.map((element) => (element === undefined ? -1 : drawn.indexOf(element)))
@@ -5035,15 +5024,15 @@ const RUN_TIMELINE_ADAPTER: Adapter = {
                 places.every((place, index) => place >= 0 && (index === 0 || place > places[index - 1]))
             return reached ? true : `drawn in another order, or out of the tab order: ${places.join(', ')}`
         },
-        "Enter, Space (a lane's name has focus)": () =>
+        'enter-space': () =>
             laneButton(RUN_TIMELINES(), 'nightly-export')?.attrs.type === 'button' ? true : 'the name is not a native button',
-        'ArrowLeft, ArrowRight (the handle has focus)': () =>
+        'left-right': () =>
             runShifts('ArrowRight', HOURS) === String(HOURS) &&
             runShifts('ArrowLeft', HOURS) === String(-HOURS) &&
             runShifts('ArrowLeft', 6 * HOURS) === ''
                 ? true
                 : 'the handle does not shift by the arrows, held to now',
-        'Shift+ArrowLeft, Shift+ArrowRight (the handle has focus)': () => {
+        'shift-left-shift-right': () => {
             const tick = timelineTicks(NOON - 12 * HOURS, NOON + 12 * HOURS, 640, 'UTC').step
             return tick !== HOURS &&
                 runShifts('ArrowRight', HOURS, { shiftKey: true }) === String(tick) &&
@@ -5051,8 +5040,7 @@ const RUN_TIMELINE_ADAPTER: Adapter = {
                 ? true
                 : 'Shift does not shift by a tick'
         },
-        'Escape (a pointer drags the handle)': () =>
-            /onDragCancel=\{onCancel\}/.test(RUN_TIMELINE_DRAG) ? true : "the drag engine's cancel does not put the runs back",
+        escape: () => (/onDragCancel=\{onCancel\}/.test(RUN_TIMELINE_DRAG) ? true : "the drag engine's cancel does not put the runs back"),
     },
     more: () => {
         const drawn = RUN_TIMELINES()
@@ -5352,7 +5340,7 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'faded' ? pieceWhere(clipOf(CLIP_TIMELINES(), 'crane')) : undefined),
     keys: {
-        Tab: () => {
+        tab: () => {
             const drawn = CLIP_TIMELINES()
             const order = [
                 drawn.find((element) => element.tag === 'button' && element.attrs['aria-label'] === CLIP_TIMELINE_WORDS.hide),
@@ -5366,24 +5354,24 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
                 places.every((place, index) => place >= 0 && (index === 0 || place > places[index - 1]))
             return reached ? true : `drawn in another order, or out of the tab order: ${places.join(', ')}`
         },
-        'Enter, Space (a clip has focus)': () =>
+        'enter-space': () =>
             clipHears('Enter') === 'chosen:pan' && clipHears(' ', { shiftKey: true }) === 'chosen:wide,pan'
                 ? true
                 : 'Enter and Space do not choose a clip',
-        'ArrowLeft, ArrowRight (focus is inside the timeline)': () =>
+        'left-right': () =>
             clipHears('ArrowRight') === 'playhead:2.04' &&
             clipHears('ArrowLeft') === 'playhead:1.96' &&
             clipHears('ArrowRight', { shiftKey: true }) === 'playhead:3'
                 ? true
                 : 'the arrows do not move the playhead a frame, a second with Shift',
-        'Home, End (focus is inside the timeline)': () =>
+        'home-end': () =>
             clipHears('Home') === 'playhead:0' && clipHears('End') === 'playhead:12' ? true : 'Home and End do not reach the ends',
-        'Alt+ArrowLeft, Alt+ArrowRight (focus is inside the timeline and onClipsChange is given)': () =>
+        'alt-left-alt-right': () =>
             clipHears('ArrowRight', { altKey: true }, { selected: ['pan'] }) === 'moved:pan@6.04' &&
             clipHears('ArrowRight', { altKey: true }, { selected: ['pan'], onClipsChange: undefined }) === ''
                 ? true
                 : 'Alt and the arrows do not move the chosen clips a frame',
-        'S (focus is inside the timeline and onSplit is given)': () =>
+        s: () =>
             clipHears('s') === 'split:wide@2' &&
             clipHears('S') === 'split:wide@2' &&
             clipHears('s', { ctrlKey: true }) === '' &&
@@ -5391,7 +5379,7 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
             clipHears('s', {}, { onSplit: undefined }) === ''
                 ? true
                 : 'S does not split',
-        'I (focus is inside the timeline and onClipsChange is given)': () =>
+        i: () =>
             clipTrims('i') === JSON.stringify([{ id: 'wide', start: 2, duration: 4, inPoint: 2 }]) &&
             clipTrims('I') === JSON.stringify([{ id: 'wide', start: 2, duration: 4, inPoint: 2 }]) &&
             clipTrims('i', {}, { playhead: 4, selected: ['crane'] }) === '[]' &&
@@ -5399,21 +5387,21 @@ const CLIP_TIMELINE_ADAPTER: Adapter = {
             clipTrims('i', { altKey: true }) === '[]'
                 ? true
                 : "I does not trim the chosen clips' start to the playhead",
-        'O (focus is inside the timeline and onClipsChange is given)': () =>
+        o: () =>
             clipTrims('o') === JSON.stringify([{ id: 'wide', duration: 2 }]) &&
             clipTrims('O', {}, { playhead: 11 }) === '[]' &&
             clipTrims('o', {}, { playhead: 11, selected: ['pan'] }) === JSON.stringify([{ id: 'pan', duration: 5 }]) &&
             clipTrims('o', {}, { playhead: 4, selected: ['crane'] }) === '[]'
                 ? true
                 : "O does not trim the chosen clips' end to the playhead",
-        'Delete, Backspace (focus is inside the timeline, onDelete is given and a clip is chosen)': () =>
+        'delete-backspace': () =>
             clipHears('Delete') === 'deleted:wide' &&
             clipHears('Backspace') === 'deleted:wide' &&
             clipHears('Delete', { shiftKey: true }) === 'deleted:wide rippled' &&
             clipHears('Delete', {}, { selected: [] }) === ''
                 ? true
                 : 'Delete and Backspace do not delete, Shift rippling',
-        'Escape (a pointer drags a clip or a grip)': () =>
+        escape: () =>
             /onDragCancel=\{\(\) => \{\s+onCancel\(\)/.test(CLIP_TIMELINE_DRAG)
                 ? true
                 : "the drag engine's cancel does not put the clip back",
@@ -5577,19 +5565,19 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'disabled' ? pieceWhere(emojiTab(emojiPicker(), false), ['disabled']) : skip(`no effect of ${state}`)),
     keys: {
-        'ArrowDown (the search has focus and the grid has emoji)': () =>
+        down: () =>
             livePicker({}, (box) => {
                 press(box.querySelector('input'), 'ArrowDown')
                 return document.activeElement === emojiCell(box, 0)
             }).then((entered) => (entered ? true : 'Down from the search does not enter the grid')),
-        'Enter (the search has focus and has a query that found any)': () => {
+        enter: () => {
             const picked: string[] = []
             return livePicker({ defaultQuery: 'thumbs', onSelect: (_, name) => picked.push(name) }, (box) => {
                 press(box.querySelector('input'), 'Enter')
                 return picked.join() === 'thumbs up'
             }).then((picks) => (picks ? true : 'Enter in the search does not pick the first found'))
         },
-        'ArrowLeft, ArrowRight (a cell has focus)': () =>
+        'left-right-cell-focus': () =>
             livePicker({}, (box) => {
                 press(emojiCell(box, 0), 'ArrowRight')
                 const right = document.activeElement === emojiCell(box, 1)
@@ -5597,7 +5585,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
                 press(emojiCell(box, 0), 'ArrowLeft')
                 return right && document.activeElement === emojiCell(box, 0)
             }).then((moves) => (moves ? true : 'the arrows do not move across the cells, stopping at the ends')),
-        'ArrowUp, ArrowDown (a cell has focus)': () =>
+        'up-down': () =>
             livePicker({}, (box) => {
                 press(emojiCell(box, 0), 'ArrowDown')
                 const down = document.activeElement === emojiCell(box, 8)
@@ -5606,7 +5594,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
                 press(emojiCell(box, 0), 'ArrowUp')
                 return down && up && document.activeElement === box.querySelector('input')
             }).then((moves) => (moves ? true : 'Up and Down do not move by rows, Up from the first back to the search')),
-        'Home, End (a cell has focus)': () =>
+        'home-end': () =>
             livePicker({}, (box) => {
                 const cells = box.querySelectorAll('[data-index]')
                 press(emojiCell(box, 0), 'End')
@@ -5614,7 +5602,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
                 press(cells[cells.length - 1], 'Home')
                 return end && document.activeElement === emojiCell(box, 0)
             }).then((moves) => (moves ? true : 'Home and End do not reach the ends')),
-        'Enter, Space (a cell has focus)': () => {
+        'enter-space-cell-focus': () => {
             const picked: string[] = []
             return livePicker({ onSelect: (emoji, name) => picked.push(`${emoji} ${name}`) }, (box) => {
                 const cell = emojiCell(box, 3)
@@ -5627,18 +5615,18 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
                 )
             }).then((picks) => (picks ? true : 'a cell is not a native button that picks'))
         },
-        'ArrowLeft, ArrowRight (a tab has focus)': () =>
+        'left-right-tab-focus': () =>
             livePicker({}, (box) => stopsAtEnds([...box.querySelectorAll<HTMLElement>('[role="toolbar"] button')])).then((stops) =>
                 stops ? true : 'the arrows do not move between the tabs, stopping at the ends',
             ),
-        'Enter, Space (a tab has focus)': () =>
+        'enter-space-tab-focus': () =>
             livePicker({ defaultQuery: 'cat' }, (box) => {
                 const tab = box.querySelectorAll<HTMLButtonElement>('[role="toolbar"] button')[2]
                 const searched = box.querySelector('input')?.value === 'cat'
                 act(() => tab.click())
                 return emojiTab(emojiPicker(), false)?.attrs.type === 'button' && searched && box.querySelector('input')?.value === ''
             }).then((clears) => (clears ? true : 'a tab is not a native button that clears the search')),
-        'Escape (focus is in the picker and the tone choice is not open)': () => {
+        'escape-focus-picker': () => {
             let closed = 0
             return livePicker({ defaultQuery: 'cat', onOpenChange: () => closed++ }, (box) => {
                 const input = box.querySelector('input')
@@ -5648,7 +5636,7 @@ const EMOJI_PICKER_ADAPTER: Adapter = {
                 return !first && cleared && closed === 1
             }).then((holds) => (holds ? true : 'Escape does not clear the search, then call onClose'))
         },
-        'Escape (the tone choice is open)': () => {
+        'escape-tone-choice': () => {
             let closed = 0
             return livePicker({ onOpenChange: () => closed++ }, async (box) => {
                 const toneButton = () => box.querySelector(`button[aria-label="${EMOJI_PICKER_WORDS.skinTone}"][aria-expanded]`)
@@ -5760,17 +5748,17 @@ const REACTION_BAR_ADAPTER: Adapter = {
     },
     effect: () => skip('the reaction bar states no effects'),
     keys: {
-        'ArrowLeft, ArrowRight (a button of the bar has focus)': () =>
+        'left-right': () =>
             live(createElement(ReactionBar, { onReact: noop, selected: ['❤️'] }), (box) =>
                 stopsAtEnds([...box.querySelectorAll<HTMLElement>('button')]),
             ) && byLabel(REACTION_BARS().md, REACTION_BAR_WORDS.more)?.attrs['data-reaction'] !== undefined
                 ? true
                 : "the arrows do not move between the bar's buttons, the more button included, stopping at the ends",
-        'Enter, Space (a button of the bar has focus)': () =>
+        'enter-space-button-bar': () =>
             byLabel(REACTION_BARS().md, 'thumbs up')?.attrs.type === 'button' ? true : 'a reaction is not a native button',
-        'Enter, Space (a chip or the add button has focus)': () =>
+        'enter-space-chip-add': () =>
             chipOf(reactionChips(), 'party popper')?.attrs.type === 'button' ? true : 'a chip is not a native button',
-        'Escape (a popover of the bar is open)': BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
+        escape: BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
     },
     more: () =>
         layoutChecks('reaction-bar', {
@@ -5824,25 +5812,24 @@ function mentionsHear(keys: string[], people: ComposerMentions['people'] = MENTI
     })
 }
 const MENTION_PROBES: Adapter['keys'] = {
-    'ArrowDown, ArrowUp (the suggestion list is open)': () =>
+    'down-up': () =>
         mentionsHear(['ArrowUp', 'Enter']) === 'kept change:Ask @ada  shut' &&
         mentionsHear(['ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter']) === 'kept kept kept change:Ask @linus  shut' &&
         mentionsHear(['ArrowDown', 'ArrowDown', 'ArrowUp', 'Enter']) === 'kept kept kept change:Ask @grace  shut'
             ? true
             : 'the arrows do not move through the people, stopping at the ends',
-    'Home, End (the suggestion list is open)': () =>
+    'home-end': () =>
         mentionsHear(['End', 'Enter']) === 'kept change:Ask @linus  shut' &&
         mentionsHear(['End', 'Home', 'Enter']) === 'kept kept change:Ask @ada  shut'
             ? true
             : 'Home and End do not reach the first and the last person',
-    'Enter, Tab (the suggestion list is open)': () =>
+    'enter-tab': () =>
         mentionsHear(['Enter']) === 'change:Ask @ada  shut' &&
         mentionsHear(['ArrowDown', 'Tab']) === 'kept change:Ask @grace  shut' &&
         mentionsHear(['Enter', 'Tab'], () => new Promise(() => undefined)) === 'kept kept open'
             ? true
             : 'Enter and Tab do not put the person in, waiting on a search',
-    'Escape (the suggestion list is open)': () =>
-        mentionsHear(['Escape']) === 'kept shut' ? true : 'Escape does not close the suggestions',
+    escape: () => (mentionsHear(['Escape']) === 'kept shut' ? true : 'Escape does not close the suggestions'),
 }
 /** A composer that takes the text, the send and the change of text, and the props each draws with. */
 type TextComposer = ComponentType<{
@@ -5990,18 +5977,19 @@ const COMPOSER_ADAPTER: Adapter = {
         return skip(`no effect of ${state}`)
     },
     keys: {
-        'Enter (the text has focus, no suggestion list is open, and the screen is not a touch screen)': () =>
+        'enter-text-focus-no': () =>
             entersAsSend(Composer, { onAttach: noop }, { value: '', attachments: [] })
                 ? true
                 : 'Enter does not send when ready, past the suggestions, a touch screen and an input method',
-        'Shift+Enter (the text has focus)': () =>
+        'shift-enter': () =>
             composerHears(Composer, {}, 'Enter', { shiftKey: true }) === 'line'
                 ? true
                 : 'Shift+Enter does not leave the line break to the text',
-        'Enter (the text has focus on a touch screen)': () =>
+        'enter-text-focus-touch': () =>
             readsTouchOnce(COMPOSER) && touchScreen() ? true : 'a touch screen is not read once from a coarse pointer with no hover',
         ...MENTION_PROBES,
-        'Escape (a dictation listens, transcribes or has failed)': () => {
+        'escape-suggestion-list': MENTION_PROBES.escape,
+        'escape-dictation-listens': () => {
             const cancels = (state: 'idle' | 'recording' | 'transcribing' | 'error') => {
                 const props = {
                     value: '',
@@ -6144,20 +6132,20 @@ const MESSAGE_COMPOSER_ADAPTER: Adapter = {
             ? pieceWhere(byLabel(MESSAGE_COMPOSERS().full, MESSAGE_COMPOSER_WORDS.format.bold), ['disabled'])
             : skip(`no effect of ${state}`),
     keys: {
-        'Enter (the text has focus, no suggestion list is open, and the screen is not a touch screen)': () =>
+        'enter-text-focus-no': () =>
             entersAsSend(MessageComposer, {}, { value: '  ' })
                 ? true
                 : 'Enter does not send a text that holds something, past the suggestions, a touch screen and an input method',
-        'Shift+Enter (the text has focus)': () =>
+        'shift-enter': () =>
             composerHears(MessageComposer, {}, 'Enter', { shiftKey: true }) === 'line'
                 ? true
                 : 'Shift+Enter does not leave the line break to the text',
-        'Enter (the text has focus on a touch screen)': () =>
+        'enter-text-focus-touch': () =>
             readsTouchOnce(MESSAGE_COMPOSER) && touchScreen()
                 ? true
                 : 'a touch screen is not read once from a coarse pointer with no hover',
         ...MENTION_PROBES,
-        'Enter, Space (an action has focus)': () =>
+        'enter-space': () =>
             byLabel(MESSAGE_COMPOSERS().full, MESSAGE_COMPOSER_WORDS.format.bold)?.attrs.type === 'button'
                 ? true
                 : 'an action is not a native button',
@@ -6278,23 +6266,23 @@ const CALL_BAR_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'focus' ? pieceWhere(byLabel(CALL_BARS().plain, CALL_BAR_WORDS.share), ['focus-visible']) : undefined),
     keys: {
-        'ArrowLeft, ArrowRight (a control of the bar has focus)': () =>
+        'left-right': () =>
             liveCallBar((box) => stopsAtEnds([...box.querySelectorAll<HTMLElement>('[data-call-control]')]))
                 ? true
                 : "the arrows do not move between the bar's controls, stopping at the ends",
-        'Enter, Space (a control of the bar has focus)': () =>
+        'enter-space': () =>
             byLabel(CALL_BARS().plain, CALL_BAR_WORDS.share)?.attrs.type === 'button' ? true : 'a control is not a native button',
-        'Mod+D (shortcuts, with onMutedChange)': () =>
+        'mod-d': () =>
             CALL_BAR_SHORTCUTS.microphone !== false &&
             CALL_BAR_SHORTCUTS.microphone.key === 'd' &&
             CALL_BAR_SHORTCUTS.microphone.mod === true
                 ? true
                 : `the microphone's key is ${JSON.stringify(CALL_BAR_SHORTCUTS.microphone)}`,
-        'Mod+E (shortcuts, with onCameraOffChange)': () =>
+        'mod-e': () =>
             CALL_BAR_SHORTCUTS.camera !== false && CALL_BAR_SHORTCUTS.camera.key === 'e' && CALL_BAR_SHORTCUTS.camera.mod === true
                 ? true
                 : `the camera's key is ${JSON.stringify(CALL_BAR_SHORTCUTS.camera)}`,
-        'Escape (a menu or the tray of the bar is open)': () =>
+        escape: () =>
             live(createElement(TooltipProvider, {}, callBarOf({ defaultOpenMenu: 'reactions' })), (box) => {
                 const tray = box.querySelector<HTMLElement>('[data-slot="call-bar-tray"]')
                 if (tray === null) return 'the reactions do not open in the bar'
@@ -6441,7 +6429,7 @@ const LETTER_ADAPTER: Adapter = {
     paint: (_, name, state) => pieceWhere(letterPieces(LETTERS().open)[name], state === 'focus' ? ['focus-visible'] : []),
     effect: () => skip('the letter states no effects'),
     keys: {
-        'Enter, Space (a foldable head has focus)': () =>
+        'enter-space': () =>
             letterHead(LETTERS().folded)?.attrs.type === 'button' ? true : "a foldable letter's head is not a native button",
     },
     more: () => {
@@ -6498,10 +6486,8 @@ const BANNER_ADAPTER: Adapter = {
         group === 'variants' ? pieceWhere(bannerPieces(banner(name as BannerTone)).container) : pieceWhere(bannerPieces(banner())[name]),
     effect: () => skip('the banner states no effects'),
     keys: {
-        'Tab (with actions or onOpenChange)': () =>
-            focusable(bannerPieces(banner()).dismiss) ? true : 'the dismiss is out of the tab order',
-        'Enter, Space (the dismiss has focus)': () =>
-            bannerPieces(banner()).dismiss?.attrs.type === 'button' ? true : 'the dismiss is not a native button',
+        tab: () => (focusable(bannerPieces(banner()).dismiss) ? true : 'the dismiss is out of the tab order'),
+        'enter-space': () => (bannerPieces(banner()).dismiss?.attrs.type === 'button' ? true : 'the dismiss is not a native button'),
     },
     more: () => {
         const { container, message } = bannerPieces(banner())
@@ -6671,19 +6657,16 @@ const BOARD_ADAPTER: Adapter = {
     },
     effect: () => skip('the board states no effects'),
     keys: {
-        Tab: () =>
+        tab: () =>
             focusable(boardPartPieces().control) && focusable(boardPartPieces().grip)
                 ? true
                 : "a card's control or grip is out of the tab order",
-        "Enter, Space (a card's control has focus)": () =>
-            boardPartPieces().control?.tag === 'button' ? true : "the card's control is not a button",
-        "Space, Enter (a card's grip has focus)": () => (boardPartPieces().grip?.tag === 'button' ? true : "the card's grip is not drawn"),
-        'ArrowUp, ArrowDown, ArrowLeft, ArrowRight (a card is picked up)': skip("dnd-kit's keyboard sensor carries the card in a browser"),
-        'Escape (a card or a column is carried)': skip("dnd-kit's keyboard sensor cancels in a browser"),
-        "Space, Enter (a column's grip has focus, on a board with onColumnMove)": () =>
-            boardPartPieces().columnGrip?.tag === 'button' ? true : "the column's grip is not drawn",
-        "Enter, Space (a lane's fold button has focus)": () =>
-            boardPartPieces().laneToggle?.tag === 'button' ? true : "the lane's fold is not a button",
+        'enter-space-card-control': () => (boardPartPieces().control?.tag === 'button' ? true : "the card's control is not a button"),
+        'space-enter-card-grip': () => (boardPartPieces().grip?.tag === 'button' ? true : "the card's grip is not drawn"),
+        arrows: skip("dnd-kit's keyboard sensor carries the card in a browser"),
+        escape: skip("dnd-kit's keyboard sensor cancels in a browser"),
+        'space-enter-column-grip': () => (boardPartPieces().columnGrip?.tag === 'button' ? true : "the column's grip is not drawn"),
+        'enter-space-lane-fold': () => (boardPartPieces().laneToggle?.tag === 'button' ? true : "the lane's fold is not a button"),
     },
     more: () => [
         check('sizes.column.width', '288', /columnWidth = '([\d.]+)rem'/.exec(BOARD)?.[1] === '18' ? '288' : undefined),
@@ -6767,9 +6750,8 @@ const PROBLEM_ADAPTER: Adapter = {
     },
     effect: () => skip('the problem states no effects'),
     keys: {
-        'Tab (with technical or actions)': () =>
-            focusable(problemPieces(problem()).row) ? true : "the technical details' row is out of the tab order",
-        "Enter, Space (the technical details' row has focus)": () => {
+        tab: () => (focusable(problemPieces(problem()).row) ? true : "the technical details' row is out of the tab order"),
+        'enter-space': () => {
             const row = problemPieces(problem()).row
             return row?.attrs.type === 'button' && 'aria-expanded' in row.attrs
                 ? true
@@ -6942,9 +6924,8 @@ const BOARD_ITEM_PANEL_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'readOnly' ? pieceWhere(stepRow(BOARD_ITEMS().readOnly, false), ['has-disabled']) : undefined),
     keys: {
-        'Tab (the checklist is not read only)': () => (focusable(boxOf(BOARD_ITEMS().panel, false)) ? true : "a step's box takes no focus"),
-        "Space, Enter (a step's box has focus)": () =>
-            boxOf(BOARD_ITEMS().panel, false)?.attrs.role === 'checkbox' ? true : "a step's box is not a checkbox",
+        tab: () => (focusable(boxOf(BOARD_ITEMS().panel, false)) ? true : "a step's box takes no focus"),
+        'space-enter': () => (boxOf(BOARD_ITEMS().panel, false)?.attrs.role === 'checkbox' ? true : "a step's box is not a checkbox"),
     },
     more: () =>
         layoutChecks('board-item-panel', {
@@ -7135,8 +7116,8 @@ const CHART_ADAPTER: Adapter = {
         return drawnAs(opacity === undefined ? '' : `opacity-${String(Math.round(Number(opacity) * 100))}`)
     },
     keys: {
-        'Tab (a legend is drawn)': () => (focusable(legendButton(LEGENDS().shown, 'Runs')) ? true : 'a legend entry takes no focus'),
-        'Enter, Space (a legend entry has focus)': () =>
+        tab: () => (focusable(legendButton(LEGENDS().shown, 'Runs')) ? true : 'a legend entry takes no focus'),
+        'enter-space': () =>
             legendButton(LEGENDS().shown, 'Runs')?.attrs['aria-pressed'] !== undefined ? true : 'a legend entry is not a toggle button',
     },
     more: () =>
@@ -7261,24 +7242,21 @@ const DASHBOARD_PANEL_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'loading' ? { layers: [DIMMED], on: [] } : undefined),
     keys: {
-        Tab: () => (focusable(panelPieces(DASHBOARD_PANELS().plain).tool) ? true : "the panel's tools take no focus"),
-        'Enter, Space (expand has focus)': () =>
+        tab: () => (focusable(panelPieces(DASHBOARD_PANELS().plain).tool) ? true : "the panel's tools take no focus"),
+        'enter-space-expand-focus': () =>
             panelPieces(DASHBOARD_PANELS().plain).tool?.attrs.type === 'button' ? true : 'expand is not a native button',
-        "Enter, Space, ArrowDown (the menu's button has focus)": BASE_UI('Menu', 'opens from its trigger on these keys'),
-        'Escape (the menu or the expanded content is open)': BASE_UI(
-            'Menu and Dialog',
-            'close on Escape and put focus back on their trigger',
-        ),
-        "ArrowLeft, ArrowUp, ArrowRight, ArrowDown (an arranged grid's grip has focus)": () => {
+        'enter-space-down-menu-button': BASE_UI('Menu', 'opens from its trigger on these keys'),
+        escape: BASE_UI('Menu and Dialog', 'close on Escape and put focus back on their trigger'),
+        arrows: () => {
             // The first panel moves later on Right and Down; Left and Up from the first place keep it.
             const heard = arrangedGripHears(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'])
             return heard === 'failures,runs failures,runs kept kept' ? true : `the arrows on the grip did ${heard}`
         },
-        "Enter, Space (an arranged grid's grip has focus)": () =>
+        'enter-space-arranged-grid': () =>
             /useSensor\(KeyboardSensor/.test(DRAG_DROP) && /<DragGrip\b/.test(DASHBOARD_ARRANGE)
                 ? true
                 : 'no keyboard sensor picks a panel up by its grip',
-        "Enter, Space, ArrowDown (an arranged grid's size tool has focus)": BASE_UI('Menu', 'opens from its trigger on these keys'),
+        'enter-space-down-arranged-grid': BASE_UI('Menu', 'opens from its trigger on these keys'),
     },
     more: () =>
         layoutChecks('dashboard-panel', {
@@ -7410,11 +7388,10 @@ const STAT_PANEL_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'loading' ? { layers: [DIMMED], on: [] } : undefined),
     keys: {
-        Tab: () => (focusable(statPieces(STAT_PANELS().plain).cover) ? true : 'the tile takes no focus'),
-        'Enter (the cover has focus)': () =>
-            statPieces(STAT_PANELS().plain).cover?.attrs.type === 'button' ? true : "the tile's cover is not a native button",
-        "Enter, Space, ArrowDown (the menu's button has focus)": BASE_UI('Menu', 'opens from its trigger on these keys'),
-        'Escape (the menu is open)': BASE_UI('Menu', 'closes on Escape and puts focus back on its trigger'),
+        tab: () => (focusable(statPieces(STAT_PANELS().plain).cover) ? true : 'the tile takes no focus'),
+        enter: () => (statPieces(STAT_PANELS().plain).cover?.attrs.type === 'button' ? true : "the tile's cover is not a native button"),
+        'enter-space-down': BASE_UI('Menu', 'opens from its trigger on these keys'),
+        escape: BASE_UI('Menu', 'closes on Escape and puts focus back on its trigger'),
     },
     more: () =>
         layoutChecks('stat-panel', {
@@ -7498,7 +7475,7 @@ const TIME_SERIES_PANEL_ADAPTER: Adapter = {
     },
     effect: () => skip('the time series panel states no effects'),
     keys: {
-        'Enter, Space (a legend entry has focus)': () =>
+        'enter-space': () =>
             legendButton(LEGENDS().shown, 'Runs')?.attrs['aria-pressed'] !== undefined ? true : 'a legend entry is not a toggle button',
     },
     more: () =>
@@ -7524,7 +7501,7 @@ const DASHBOARD_GRID_ADAPTER: Adapter = {
     paint: () => skip('the grid paints nothing of its own'),
     effect: () => skip('the grid states no effects'),
     keys: {
-        Tab: () => (dashboardGrid(false)[0]?.attrs.tabindex === undefined ? true : 'the grid takes focus of its own'),
+        tab: () => (dashboardGrid(false)[0]?.attrs.tabindex === undefined ? true : 'the grid takes focus of its own'),
     },
     more: () =>
         layoutChecks('dashboard-grid', {
@@ -7565,8 +7542,8 @@ const DASHBOARD_ROW_ADAPTER: Adapter = {
     paint: (_, name, state) => pieceWhere(rowPieces(dashboardRow())[name], DASHBOARD_ROW_ON[state] ?? []),
     effect: () => skip('the row states no effects'),
     keys: {
-        Tab: () => (focusable(rowPieces(dashboardRow()).toggle) ? true : 'the toggle takes no focus'),
-        'Enter, Space (the toggle has focus)': () =>
+        tab: () => (focusable(rowPieces(dashboardRow()).toggle) ? true : 'the toggle takes no focus'),
+        'enter-space': () =>
             rowPieces(dashboardRow()).toggle?.attrs['aria-expanded'] === 'true' ? true : 'the toggle is no expanding button',
     },
     more: () =>
@@ -7695,28 +7672,28 @@ const DASHBOARD_ARRANGE_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'dragging' ? drawnAs(classesOf(arrangePieces(ARRANGED()).place), ARRANGE_AIMED.dragged) : undefined),
     keys: {
-        Tab: () => {
+        tab: () => {
             const pieces = arrangePieces(ARRANGED())
             return focusable(pieces.widget) && focusable(pieces.grip) ? true : 'a widget or a grip takes no focus'
         },
-        'ArrowLeft, ArrowUp, ArrowRight, ArrowDown (a grip has focus)': () => {
+        arrows: () => {
             const heard = arrangedGripHears(['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'])
             return heard === 'failures,runs failures,runs kept kept' ? true : `the arrows on the grip did ${heard}`
         },
-        'Enter, Space (a grip has focus)': () =>
+        'enter-space': () =>
             /useSensor\(KeyboardSensor/.test(DRAG_DROP) && /<DragGrip\b/.test(DASHBOARD_ARRANGE)
                 ? true
                 : 'no keyboard sensor picks a panel up by its grip',
-        'Escape (a panel or a widget is carried)': () =>
+        escape: () =>
             /useSensor\(KeyboardSensor/.test(DRAG_DROP) && /onDragCancel=\{done\}/.test(DASHBOARD_ARRANGE)
                 ? true
                 : 'nothing puts a carried panel back',
-        'Enter (a widget has focus)': widgetEnterAdds,
-        'Space (a widget has focus)': () =>
+        enter: widgetEnterAdds,
+        space: () =>
             /if \(event\.key !== 'Enter'\) return/.test(DASHBOARD_ARRANGE) && /useSensor\(KeyboardSensor/.test(DRAG_DROP)
                 ? true
                 : 'Space on a widget does not reach the keyboard sensor',
-        'Enter, Space, ArrowDown (the size tool has focus)': BASE_UI('Menu', 'opens from its trigger on these keys'),
+        'enter-space-down': BASE_UI('Menu', 'opens from its trigger on these keys'),
     },
     more: () =>
         layoutChecks('dashboard-arrange', {
@@ -7770,13 +7747,13 @@ const VARIABLES_BAR_ADAPTER: Adapter = {
     },
     effect: () => skip('the bar states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const pieces = variablePieces(variablesBar())
             const toggle = variablesBar().find((element) => element.attrs.role === 'switch')
             return focusable(pieces.select) && focusable(toggle) ? true : 'a select or a switch takes no focus'
         },
-        'Enter, Space, ArrowDown (a select has focus)': BASE_UI('Select', 'opens from its trigger on these keys'),
-        'Space (a switch has focus)': BASE_UI('Switch', 'turns on Space'),
+        'enter-space-down': BASE_UI('Select', 'opens from its trigger on these keys'),
+        space: BASE_UI('Switch', 'turns on Space'),
     },
     more: () =>
         layoutChecks('variables-bar', {
@@ -7863,26 +7840,24 @@ const TIME_RANGE_PICKER_ADAPTER: Adapter = {
         return undefined
     },
     keys: {
-        'Enter, Space (the trigger has focus)': BASE_UI('Popover', 'opens from its trigger on Enter and Space'),
-        Tab: () => {
+        'enter-space-trigger-focus': BASE_UI('Popover', 'opens from its trigger on Enter and Space'),
+        tab: () => {
             const pieces = rangePieces(TIME_RANGES())
             return focusable(pieces.preset) && focusable(pieces.off) && focusable(pieces.apply)
                 ? true
                 : 'a preset, one turned off, or Apply takes no focus'
         },
-        'Enter, Space (a preset has focus)': () =>
+        'enter-space-preset-focus': () =>
             rangePieces(TIME_RANGES()).preset?.attrs.type === 'button' &&
             /if \(off\) return\s+onValueChange\(\{ preset: preset\.id \}\)\s+setOpen\(false\)/.test(TIME_RANGE)
                 ? true
                 : 'a preset is no button that applies and closes',
-        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a day has focus)': skip(
-            'react-day-picker moves its focused day in a browser, and the calendar loads only there',
-        ),
-        'Enter, Space (Apply has focus)': () =>
+        arrows: skip('react-day-picker moves its focused day in a browser, and the calendar loads only there'),
+        'enter-space-apply-focus': () =>
             rangePieces(TIME_RANGES()).apply?.attrs.type === 'button' && /if \(picked === null \|\| !ready\) return/.test(TIME_RANGE)
                 ? true
                 : 'Apply is no button that waits for a ready span',
-        'Escape (the popover is open)': BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
+        escape: BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
     },
     more: () =>
         layoutChecks('time-range-picker', {
@@ -7942,15 +7917,15 @@ const REFRESH_ADAPTER: Adapter = {
     },
     effect: () => skip('the refresh control states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const pieces = refreshPieces(REFRESH_CONTROLS().running)
             return focusable(pieces.button) && focusable(pieces.pause) && focusable(pieces.interval) ? true : 'a button takes no focus'
         },
-        'Enter, Space (refresh has focus)': () =>
+        'enter-space-refresh-focus': () =>
             refreshPieces(REFRESH_CONTROLS().running).button?.tag === 'button' ? true : 'refresh is not a native button',
-        'Enter, Space (the pause has focus)': () =>
+        'enter-space-pause-focus': () =>
             refreshPieces(REFRESH_CONTROLS().paused).pause?.attrs['aria-pressed'] === 'true' ? true : 'the pause is no toggle button',
-        'Enter, Space, ArrowDown (the interval has focus)': BASE_UI('Menu', 'opens from its trigger on these keys'),
+        'enter-space-down': BASE_UI('Menu', 'opens from its trigger on these keys'),
     },
     more: () =>
         layoutChecks('refresh-control', {
@@ -8622,7 +8597,7 @@ const CODE_EDITOR_ADAPTER: Adapter = {
     paint: (_, name, state) => editorPiece(name, state),
     effect: () => skip('the code editor states no effects'),
     keys: {
-        'Mod+Enter (onRun)': () => {
+        'mod-enter': () => {
             const ran: string[] = []
             const onRun = (value: string) => void ran.push(`run:${value}`)
             // CodeMirror reads Mod (Ctrl here, not a Mac) when it loads; without onRun the key is its own, a new line.
@@ -8630,7 +8605,7 @@ const CODE_EDITOR_ADAPTER: Adapter = {
             const free = editorHears({}, [['Enter', { ctrlKey: true }]], (said) => said.length === 1)
             return kept && free && ran.join(' ') === 'run:job: nightly-export' ? true : 'Mod-Enter is not bound with onRun'
         },
-        'Enter (variant line, with onRun)': () => {
+        'enter-variant-line': () => {
             const ran: string[] = []
             const onRun = (value: string) => void ran.push(`run:${value}`)
             // A line runs on Enter and never breaks; a field breaks its line and runs nothing.
@@ -8645,7 +8620,7 @@ const CODE_EDITOR_ADAPTER: Adapter = {
                 ? true
                 : 'Enter does not run in the line variant'
         },
-        'Tab, Shift+Tab (variant line)': () => {
+        'tab-shift-tab-variant-line': () => {
             const line = editorHears(
                 { variant: 'line' },
                 [['Tab'], ['Tab', { shiftKey: true }]],
@@ -8656,7 +8631,7 @@ const CODE_EDITOR_ADAPTER: Adapter = {
             )
             return line ? true : 'Tab is held, or a leave hint said, in the line variant'
         },
-        'Tab, Shift+Tab (the editor has focus, is not read only, and is not variant line)': () => {
+        'tab-shift-tab-editor-focus': () => {
             const indents = editorHears({}, [['Tab'], ['Tab', { shiftKey: true }]], (said) => said)
             const readOnly = editorHears(
                 { readOnly: true },
@@ -8667,7 +8642,7 @@ const CODE_EDITOR_ADAPTER: Adapter = {
                 ? true
                 : 'indentWithTab is not installed as the spec says'
         },
-        'Mod+Z, Mod+Y, Mod+Shift+Z (the editor has focus)': () => {
+        'mod-z-mod-y-mod-shift-z': () => {
             const undo: [string, KeyboardEventInit] = ['z', { ctrlKey: true }]
             // CodeMirror binds Mod+Shift+Z on a Mac and on Linux only, by the platform it reads when it loads, which here is neither.
             const steps = editorHears({}, [['Tab'], undo, ['y', { ctrlKey: true }], undo], (said) =>
@@ -8675,48 +8650,47 @@ const CODE_EDITOR_ADAPTER: Adapter = {
             )
             return steps === 'on back on back' ? true : 'historyKeymap is not installed as the spec says'
         },
-        'Ctrl+Space (the editor has focus)': async () =>
+        'ctrl-space': async () =>
             (await completes([])) === 'open nightly-export' ? true : 'completionKeymap is not installed as the spec says',
-        'ArrowDown, ArrowUp, PageDown, PageUp (the completion list is open)': async () =>
+        'down-up-page-down': async () =>
             // A page is as many rows as the list's height holds, which happy-dom does not lay out: the arrows are pressed.
             (await completes([['ArrowDown'], ['ArrowDown'], ['ArrowUp']])) === 'open nightly-export send-digest sync-inventory send-digest'
                 ? true
                 : 'completionKeymap is not installed as the spec says',
-        'Enter (the completion list is open)': async () =>
+        'enter-completion-list': async () =>
             (await completes([['ArrowDown'], ['Enter']])) === 'open nightly-export send-digest shut change:send-digest'
                 ? true
                 : 'completionKeymap is not installed as the spec says',
-        'Escape (the completion list is open)': async () =>
+        'escape-completion-list': async () =>
             (await completes([['Escape']])) === 'open nightly-export shut' ? true : 'completionKeymap is not installed as the spec says',
-        "Tab, Shift+Tab (a snippet's fields are active)": () =>
+        'tab-shift-tab-snippet-fields': () =>
             /import \{[^}]*\bsnippet\b[^}]*\} from '@codemirror\/autocomplete'/.test(source('components/code/schema.ts'))
                 ? true
                 : 'no snippet put in by the schema completion',
-        'Shift+ArrowLeft, Shift+ArrowRight, Shift+ArrowUp, Shift+ArrowDown, Shift+Home, Shift+End, Shift+PageUp, Shift+PageDown, Mod+Shift+Home, Mod+Shift+End (the editor has focus)':
-            () => {
-                const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', 'Mod-Home', 'Mod-End']
-                // Two characters taken on Shift and the right arrow, then to the end on Mod+Shift+End and one back.
-                const steps = editorHears(
-                    {},
-                    [
-                        ['ArrowRight', { shiftKey: true }],
-                        ['ArrowRight', { shiftKey: true }],
-                    ],
-                    (_, box) => {
-                        const two = selectionIn(box)
-                        press(box.querySelector('.cm-content'), 'End', { ctrlKey: true, shiftKey: true })
-                        const end = selectionIn(box)
-                        press(box.querySelector('.cm-content'), 'ArrowLeft', { shiftKey: true })
-                        return `${two} ${end} ${selectionIn(box)}`
-                    },
-                )
-                return shiftSelects(keys) && steps === '0-2 0-19 0-18' ? true : `Shift with the keys selected ${steps}`
-            },
-        'Mod+A (the editor has focus)': () => {
+        'shift-left-shift-right-shift-up': () => {
+            const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown', 'Mod-Home', 'Mod-End']
+            // Two characters taken on Shift and the right arrow, then to the end on Mod+Shift+End and one back.
+            const steps = editorHears(
+                {},
+                [
+                    ['ArrowRight', { shiftKey: true }],
+                    ['ArrowRight', { shiftKey: true }],
+                ],
+                (_, box) => {
+                    const two = selectionIn(box)
+                    press(box.querySelector('.cm-content'), 'End', { ctrlKey: true, shiftKey: true })
+                    const end = selectionIn(box)
+                    press(box.querySelector('.cm-content'), 'ArrowLeft', { shiftKey: true })
+                    return `${two} ${end} ${selectionIn(box)}`
+                },
+            )
+            return shiftSelects(keys) && steps === '0-2 0-19 0-18' ? true : `Shift with the keys selected ${steps}`
+        },
+        'mod-a': () => {
             const selected = editorHears({}, [['a', { ctrlKey: true }]], (_, box) => selectionIn(box))
             return selected === '0-19' ? true : `Mod+A selected ${selected}`
         },
-        'Alt+L (the editor has focus)': () => {
+        'alt-l': () => {
             const selected = editorHears({ value: 'job: nightly-export\nstep: fetch' }, [['l', { altKey: true }]], (_, box) =>
                 selectionIn(box),
             )
@@ -8725,10 +8699,10 @@ const CODE_EDITOR_ADAPTER: Adapter = {
                 ? true
                 : `Alt+L selected ${selected}`
         },
-        'Mod+C, Mod+X, Mod+V (the editor has focus (cut and paste: not read only))': () =>
+        'mod-c-mod-x-mod-v': () =>
             // The browser's own copy, cut and paste events, which CodeMirror's view takes; a read-only document takes no cut or paste.
             /EditorState\.readOnly\.of\(readOnly\)/.test(CODE_EDITOR) ? true : 'a read-only editor still takes cut and paste',
-        "Enter, Shift+Enter (the find bar's query field has focus)": () => {
+        'enter-shift-enter': () => {
             const steps = findBarHears([
                 ['search', 'Enter'],
                 ['search', 'Enter'],
@@ -8736,7 +8710,7 @@ const CODE_EDITOR_ADAPTER: Adapter = {
             ])
             return steps === '12-13 25-26 12-13' ? true : `Enter and Shift+Enter in the query went to ${steps}`
         },
-        "Enter (the find bar's replace field has focus)": () => {
+        'enter-find-bar': () => {
             // The first match found from the query, then replaced from the replace field, which goes on to the next.
             const steps = findBarHears(
                 [
@@ -8747,7 +8721,7 @@ const CODE_EDITOR_ADAPTER: Adapter = {
             )
             return steps === '12-13 25-26 change:job: nightly_export, sync-inventory' ? true : `Enter in the replace field did ${steps}`
         },
-        'Tab, Shift+Tab (the find bar has focus)': () =>
+        'tab-shift-tab-find-bar': () =>
             editorHears({ search: true }, [['f', { ctrlKey: true }]], (_, box) => {
                 const bar = box.querySelector('.cm-search')
                 const scroller = box.querySelector('.cm-scroller')
@@ -8759,27 +8733,27 @@ const CODE_EDITOR_ADAPTER: Adapter = {
                     ? true
                     : 'the find bar is out of the tab order, or follows the text'
             }),
-        'Mod+F (search)': installs('searchKeymap', /searchPanel\(/),
-        'F3, Mod+G, Shift+F3, Mod+Shift+G (search)': installs('searchKeymap', /searchPanel\(/),
-        'Escape (the find bar has focus)': installs('searchKeymap', /searchPanel\(/),
-        'Mod+D, Mod+Shift+L, Mod+Alt+G (search)': installs('searchKeymap', /searchPanel\(/),
-        'Ctrl+Shift+[, Ctrl+Shift+] (folding)': foldsOn([
+        'mod-f': installs('searchKeymap', /searchPanel\(/),
+        'f3-mod-g-shift-f3': installs('searchKeymap', /searchPanel\(/),
+        'escape-find-bar': installs('searchKeymap', /searchPanel\(/),
+        'mod-d-mod-shift-l-mod-alt-g': installs('searchKeymap', /searchPanel\(/),
+        'ctrl-shift-ctrl-shift': foldsOn([
             ['{', { ctrlKey: true, shiftKey: true, keyCode: 219 }],
             ['}', { ctrlKey: true, shiftKey: true, keyCode: 221 }],
         ]),
-        'Ctrl+Alt+[, Ctrl+Alt+] (folding)': foldsOn([
+        'ctrl-alt-ctrl-alt': foldsOn([
             ['[', { ctrlKey: true, altKey: true, keyCode: 219 }],
             [']', { ctrlKey: true, altKey: true, keyCode: 221 }],
         ]),
-        'Mod+., Mod+Shift+. (folding)': foldsOn([
+        'mod-mod-shift': foldsOn([
             ['.', { ctrlKey: true }],
             ['>', { ctrlKey: true, shiftKey: true, keyCode: 190 }],
         ]),
-        'Mod+Alt+., Mod+Alt+Shift+. (folding)': foldsOn([
+        'mod-alt-mod-alt-shift': foldsOn([
             ['.', { ctrlKey: true, altKey: true, keyCode: 190 }],
             ['>', { ctrlKey: true, altKey: true, shiftKey: true, keyCode: 190 }],
         ]),
-        'Mod+Click (markdown with onFollowLink)': () =>
+        'mod-click': () =>
             editorHears({ language: 'markdown', value: 'See [[harbor]]', onFollowLink: noop }, [], (_, box) => {
                 const editor = box.querySelector('.cm-editor')
                 const held = () => editor?.classList.contains('cm-follow-held') === true
@@ -8956,7 +8930,7 @@ const DATE_FIELD_ADAPTER: Adapter = {
         return undefined
     },
     keys: {
-        Tab: () => {
+        tab: () => {
             const { plain } = DATE_FIELDS()
             const input = plain.find((element) => element.tag === 'input')
             const clear = byLabel(plain, DATE_FIELD_WORDS.clear)
@@ -8965,28 +8939,26 @@ const DATE_FIELD_ADAPTER: Adapter = {
                 ? true
                 : 'the input, the clear or the pick button is out of the tab order'
         },
-        'Alt+ArrowDown (the input has focus and the user can change the field)': () =>
+        'alt-down': () =>
             opensOnAltDown(DateField, { id: 'first-run', label: 'First run', value: '2026-11-09', onValueChange: noop })
                 ? true
                 : 'Alt+ArrowDown does not open the calendar',
-        'Enter, Space (the pick or the clear button has focus)': () => {
+        'enter-space-pick-clear': () => {
             const { plain } = DATE_FIELDS()
             return byLabel(plain, DATE_FIELD_WORDS.clear)?.tag === 'button' && byLabel(plain, DATE_FIELD_WORDS.pick)?.tag === 'button'
                 ? true
                 : 'the clear or the pick button is not a native button'
         },
-        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (the calendar is open)': skip(
-            "react-day-picker's grid moves by these keys in a browser; the server draws the calendar closed",
-        ),
-        'PageUp, PageDown (the calendar is open)': skip("react-day-picker's grid moves by these keys in a browser"),
-        'Home, End (the calendar is open)': skip("react-day-picker's grid moves by these keys in a browser"),
-        'Enter, Space (the calendar is open)': async () =>
+        arrows: skip("react-day-picker's grid moves by these keys in a browser; the server draws the calendar closed"),
+        'page-up-page-down': skip("react-day-picker's grid moves by these keys in a browser"),
+        'home-end': skip("react-day-picker's grid moves by these keys in a browser"),
+        'enter-space-calendar-open': async () =>
             (await pickedFrom(DateField, { id: 'first-run', label: 'First run', value: '2026-11-09', today: '2026-11-09' }, () =>
                 document.querySelector<HTMLElement>('button[data-day][aria-label*="November 12th"]'),
             )) === 'value 2026-11-12 open false'
                 ? true
                 : 'picking a day does not close the calendar',
-        'Escape (the calendar is open)': BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
+        escape: BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
     },
     more: () =>
         layoutChecks('date-field', {
@@ -9083,17 +9055,17 @@ const SIDE_PANEL_ADAPTER: Adapter = {
     },
     effect: () => skip('the side panel states no effects'),
     keys: {
-        'ArrowLeft, ArrowRight, Home, End (a tab has focus)': async () =>
+        'left-right-home-tab-focus': async () =>
             (await tabsReached(['ArrowRight', 'End', 'ArrowRight', 'ArrowLeft', 'Home', 'ArrowRight'])) ===
             'Log Outputs Details Outputs Details Log, Details shown'
                 ? true
                 : "the tabs are not Base UI's tablist, which moves focus without showing a tab and wraps",
-        'Enter, Space (a tab has focus)': () => (sidePanelPieces().tab?.tag === 'button' ? true : 'a tab is not a native button'),
-        'Delete, Backspace (a closable tab has focus)': () =>
+        'enter-space': () => (sidePanelPieces().tab?.tag === 'button' ? true : 'a tab is not a native button'),
+        'delete-backspace': () =>
             /<PaneTabs[\s\S]*?onRemove=\{onRemove\}/.test(SIDE_PANEL) && /closable/.test(SIDE_PANEL)
                 ? true
                 : "the panel's tabs do not hand their closable tabs and onRemove to PaneTabs, which closes on Delete and Backspace",
-        'ArrowLeft, ArrowRight, Home, End, Enter (the edge has focus)': () =>
+        'left-right-home-edge-focus': () =>
             /<ResizeHandle[\s\S]*?onReset=\{held\.reset\}[\s\S]*?grows=\{left \? 1 : -1\}/.test(SIDE_PANEL) &&
             handleKeys() &&
             handleHears('ArrowLeft', { grows: -1 }) === '216'
@@ -9228,16 +9200,16 @@ const PANE_TABS_ADAPTER: Adapter = {
         ]
     },
     keys: {
-        'ArrowLeft, ArrowRight, Home, End (a tab has focus)': async () =>
+        'left-right-home': async () =>
             (await paneTabsReached(['ArrowRight', 'End', 'ArrowRight', 'ArrowLeft', 'Home', 'ArrowRight'])) ===
             'Hierarchy Tweaks Chat Tweaks Chat Hierarchy, Chat shown'
                 ? true
                 : "the tabs are not Base UI's tablist, which moves focus without showing a tab and wraps",
-        'Enter, Space (a tab has focus)': () =>
+        'enter-space': () =>
             draw(PaneTabs, { tabs: PANE_TAB_LIST }).find((element) => element.attrs.role === 'tab')?.tag === 'button'
                 ? true
                 : 'a tab is not a native button',
-        'Delete, Backspace (a closable tab has focus)': async () => {
+        'delete-backspace': async () => {
             const said = await paneTabsReached(['End', 'Delete', 'Home', 'Delete'])
             return said === 'Tweaks Tweaks Chat Chat, Chat shown, tweaks closed' ? true : `Delete on the tabs gave ${said}`
         },
@@ -9366,31 +9338,31 @@ const DOCK_LAYOUT_ADAPTER: Adapter = {
     },
     effect: () => skip('it states no effects'),
     keys: {
-        'Escape (a pane is maximized)': async () => {
+        'escape-pane-maximized': async () => {
             const said = await dockRestores()
             return said === 'bottom then none' ? true : `Escape on a maximized layout gave ${said}`
         },
-        'Escape (a side pane is open over the documents)': () =>
+        'escape-side-pane': () =>
             /escape\.current = \(\) => \{\s*if \(overlaid !== null\) setOver\(null\)/.test(DOCK_LAYOUT)
                 ? true
                 : 'Escape does not fold a side pane open over the documents first',
-        'Space, Enter (the shown tab has focus)': () =>
+        'space-enter-shown-tab': () =>
             /onKeyDownCapture=\{\(event\) => \{\s*if \(!shown && \(event\.key === 'Enter' \|\| event\.key === ' '\)\) return\s*onKeyDown\?\.\(event\)/.test(
                 DOCK_LAYOUT,
             )
                 ? true
                 : "the shown tab does not hand Space and Enter to the drag engine's keyboard sensor before its tablist",
-        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a tab is picked up)': () =>
+        arrows: () =>
             /if \(fromKeyboard\(event\)\) root\.current\?\.focus\(/.test(DOCK_LAYOUT) && /useDragItem\(/.test(DOCK_LAYOUT)
                 ? true
                 : 'a tab carried from the keyboard leaves the focus in its tablist, which takes the arrows',
-        'Space, Enter (a tab is picked up)': () =>
+        'space-enter-tab-picked': () =>
             /dispatch\(\{ type: 'move', panel, to: to\.side, at: to\.at \}\)/.test(DOCK_LAYOUT) && /refocus\(event\)/.test(DOCK_LAYOUT)
                 ? true
                 : 'a dropped tab does not move to the place it is over, or does not take the focus back',
-        'Escape (a tab is picked up)': () =>
+        'escape-tab-picked': () =>
             /onDragCancel=\{\(event\) => \{\s*setDragging\(false\)/.test(DOCK_LAYOUT) ? true : 'a cancelled drag is not heard',
-        "ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, End, Enter (a pane's edge has focus)": () =>
+        'arrows-home-end': () =>
             /<ResizeHandle[\s\S]*?reset=\{DOCK_PANE_SIZE\[side\]\}[\s\S]*?axis=\{side === 'bottom' \? 'y' : 'x'\}/.test(DOCK_LAYOUT) &&
             handleKeys()
                 ? true
@@ -9507,42 +9479,41 @@ const SCENE_CANVAS_ADAPTER: Adapter = {
             flyDuration: () => numberIn(SCENE_ENGINE, /prefers-reduced-motion: reduce\)'\)\.matches \? 0 : (\d+)/),
         }),
     keys: {
-        'Q (the viewport has focus)': () => sceneToolKey('Q', 'select'),
-        'W (the viewport has focus)': () => sceneToolKey('W', 'move'),
-        'E (the viewport has focus)': () => sceneToolKey('E', 'rotate'),
-        'R (the viewport has focus)': () => sceneToolKey('R', 'scale'),
-        'F (the viewport has focus)': () =>
+        q: () => sceneToolKey('Q', 'select'),
+        w: () => sceneToolKey('W', 'move'),
+        e: () => sceneToolKey('E', 'rotate'),
+        r: () => sceneToolKey('R', 'scale'),
+        f: () =>
             /event\.key === 'f' \|\| event\.key === 'F'\) scene\?\.frame\(\)/.test(SCENE_CANVAS) ? true : 'F does not frame the selection',
-        'Escape (the viewport has focus)': () =>
-            /event\.key === 'Escape'\) setSelected\(null\)/.test(SCENE_CANVAS) ? true : 'Escape does not drop the selection',
-        Tab: () =>
+        escape: () => (/event\.key === 'Escape'\) setSelected\(null\)/.test(SCENE_CANVAS) ? true : 'Escape does not drop the selection'),
+        tab: () =>
             draw(SceneCanvas, { objects: SCENE_PICKS }).some(
                 (element) => element.attrs.role === 'application' && element.attrs.tabindex === '0',
             )
                 ? true
                 : 'the viewport is not one stop in the tab order',
-        'ArrowRight, ArrowDown (the viewport has focus)': () =>
+        'right-down': () =>
             sceneHears('ArrowRight') === 'picked:lighthouse said:Lighthouse' &&
             sceneHears('ArrowDown', {}, { selected: 'pier' }) === 'picked:buoy said:Buoy' &&
             sceneHears('ArrowRight', {}, { selected: 'buoy' }) === 'picked:lighthouse said:Lighthouse' &&
             sceneHears('ArrowRight', { altKey: true }) === ''
                 ? true
                 : 'the arrows do not pick the next object, wrapping, and say it',
-        'ArrowLeft, ArrowUp (the viewport has focus)': () =>
+        'left-up': () =>
             sceneHears('ArrowLeft') === 'picked:buoy said:Buoy' &&
             sceneHears('ArrowUp', {}, { selected: 'pier' }) === 'picked:lighthouse said:Lighthouse' &&
             sceneHears('ArrowLeft', {}, { selected: 'lighthouse' }) === 'picked:buoy said:Buoy'
                 ? true
                 : 'the arrows do not pick the object before, wrapping, and say it',
-        'Enter (the viewport has focus and an object is selected)': () =>
+        enter: () =>
             sceneHears('Enter', {}, { selected: 'pier' }) === 'inspect:pier' && sceneHears('Enter') === ''
                 ? true
                 : 'Enter does not hand the selected object to onInspect',
-        Click: () =>
+        click: () =>
             /events\.select\(hit === null \? null : idOf\(hit\)\)/.test(SCENE_ENGINE)
                 ? true
                 : 'a click does not pick the object under it, or clear on nothing',
-        Drag: () =>
+        drag: () =>
             /new TransformControls\(/.test(SCENE_ENGINE) && /new OrbitControls\(/.test(SCENE_ENGINE)
                 ? true
                 : "a drag does not move the handles or orbit the camera on three.js's controls",
@@ -9581,7 +9552,7 @@ const VIEWPORT_OVERLAY_ADAPTER: Adapter = {
         })
     },
     keys: {
-        Tab: () =>
+        tab: () =>
             draw(ViewportOverlay, { label: 'Tools', children: createElement('button', { type: 'button' }, 'Frame') }).some(
                 (element) => element.tag === 'button' && focusable(element),
             )
@@ -9661,15 +9632,15 @@ const AXIS_GIZMO_ADAPTER: Adapter = {
         })
     },
     keys: {
-        Tab: () =>
+        tab: () =>
             draw(AxisGizmo, {}).filter((element) => element.attrs['data-view'] !== undefined && element.attrs.tabindex === '0').length === 6
                 ? true
                 : 'the six ends are not each in the tab order',
-        'Enter, Space (an end has focus)': async () => {
+        'enter-space': async () => {
             const said = `${await gizmoPressed('top', 'Enter')} ${await gizmoPressed('front', ' ')}`
             return said === 'top front' ? true : `Enter and Space on the ends gave ${said}`
         },
-        Click: () =>
+        click: () =>
             /onClick: \(\) => look\(end\.view\)/.test(SCENE_SOURCE('AxisGizmo.tsx')) ? true : 'a press on an end does not look down it',
     },
 }
@@ -9705,15 +9676,15 @@ const TRANSFORM_TOOLS_ADAPTER: Adapter = {
                     : undefined,
         }),
     keys: {
-        Tab: BASE_UI('toggle group', 'keeps one tool in the tab order'),
-        'ArrowDown, ArrowRight (a tool has focus)': BASE_UI('toggle group', 'moves the focus to the next tool'),
-        'ArrowUp, ArrowLeft (a tool has focus)': BASE_UI('toggle group', 'moves the focus to the tool before'),
-        'Enter, Space (a tool has focus)': () =>
+        tab: BASE_UI('toggle group', 'keeps one tool in the tab order'),
+        'down-right': BASE_UI('toggle group', 'moves the focus to the next tool'),
+        'up-left': BASE_UI('toggle group', 'moves the focus to the tool before'),
+        'enter-space': () =>
             draw(TransformTools, {}).filter((element) => element.tag === 'button' && element.attrs['aria-pressed'] !== undefined).length ===
             5
                 ? true
                 : 'the tools are not native toggle buttons',
-        Click: () =>
+        click: () =>
             /if \(tool !== undefined\) pick\(tool\)/.test(SCENE_SOURCE('TransformTools.tsx')) ? true : 'a press does not pick the tool',
     },
 }
@@ -9756,11 +9727,11 @@ const TRANSFORM_SPACE_ADAPTER: Adapter = {
     },
     effect: () => skip('it states no effects'),
     keys: {
-        'Enter, Space (it has focus)': () =>
+        'enter-space': () =>
             draw(TransformSpace, {}).find((element) => element.tag === 'button')?.attrs['aria-pressed'] === 'false'
                 ? true
                 : 'the switch is not a native toggle button',
-        Click: () => (/onPressedChange=\{toggle\}/.test(SCENE_SOURCE('TransformSpace.tsx')) ? true : 'a press does not switch the space'),
+        click: () => (/onPressedChange=\{toggle\}/.test(SCENE_SOURCE('TransformSpace.tsx')) ? true : 'a press does not switch the space'),
     },
 }
 
@@ -9909,7 +9880,7 @@ const SEGMENTED_ADAPTER: Adapter = {
         return undefined
     },
     keys: {
-        Tab: () => {
+        tab: () => {
             const buttons = draw(
                 TooltipProvider,
                 {},
@@ -9920,7 +9891,7 @@ const SEGMENTED_ADAPTER: Adapter = {
                 ? true
                 : 'not every option, an off one included, is a tab stop'
         },
-        'Enter, Space (an option has focus)': () => {
+        'enter-space': () => {
             const told = segmentedTold()
             return told === 'list board' ? true : `pressing each option told ${told}`
         },
@@ -9994,17 +9965,17 @@ const JSON_TREE_ADAPTER: Adapter = {
     paint: (_, name, state) => pieceWhere(jsonTreePieces()[name], JSON_TREE_ON[state] ?? []),
     effect: () => skip('the JSON tree states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const { node, step } = jsonTreePieces()
             return focusable(node) && focusable(step) ? true : 'a node or a step is out of the tab order'
         },
-        'Enter, Space (a node has focus)': () => {
+        'enter-space-node-focus': () => {
             const { node } = jsonTreePieces()
             return node?.tag === 'button' && node.attrs['aria-expanded'] !== undefined
                 ? true
                 : 'a node is not a native button with aria-expanded'
         },
-        'Enter, Space (a step has focus)': () => (jsonTreePieces().step?.tag === 'button' ? true : 'the step is not a native button'),
+        'enter-space-step-focus': () => (jsonTreePieces().step?.tag === 'button' ? true : 'the step is not a native button'),
     },
     more: () => {
         const { tree, guide, leaf } = jsonTreePieces()
@@ -10125,7 +10096,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'disabled' || state.endsWith('focus') ? secretControl(state) : undefined),
     keys: {
-        Tab: () => {
+        tab: () => {
             const { open, sealed, replacing, invalid } = SECRET_FIELDS()
             const stops = [
                 open.find((element) => element.tag === 'input'),
@@ -10136,7 +10107,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
             ]
             return stops.every(focusable) ? true : 'the input, the reveal, Cancel, Replace or the issue mark is out of the tab order'
         },
-        'Enter, Space (the reveal has focus)': () => {
+        'enter-space-reveal-focus': () => {
             const reveal = byLabel(SECRET_FIELDS().open, SECRET_FIELD_WORDS.show)
             const toggles = liveSecret({ value: 'harbor-key' }, (box) => {
                 const kinds = () =>
@@ -10152,7 +10123,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
                 ? true
                 : 'the reveal is not a native toggle button'
         },
-        'Enter, Space (Replace has focus)': () =>
+        'enter-space-replace-focus': () =>
             byLabel(SECRET_FIELDS().sealed, SECRET_REPLACE)?.tag === 'button' &&
             liveSecret({ sealed: true }, (box) => {
                 act(() => box.querySelector<HTMLButtonElement>(`button[aria-label="${SECRET_REPLACE}"]`)?.click())
@@ -10161,7 +10132,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
             })
                 ? true
                 : 'Replace does not open the input and move focus into it',
-        'Escape (the input of a sealed field that a user can change has focus)': () => {
+        escape: () => {
             // What Escape in the input does: the values the field hears, then `sealed` once Replace is back with the focus.
             const escape = (props: Partial<SecretFieldProps>) => {
                 const said: string[] = []
@@ -10179,7 +10150,7 @@ const SECRET_FIELD_ADAPTER: Adapter = {
                 ? true
                 : 'Escape does not seal the field again'
         },
-        'Enter, Space (Cancel has focus)': () =>
+        'enter-space-cancel-focus': () =>
             byText(SECRET_FIELDS().replacing, 'button', SECRET_FIELD_WORDS.cancel)?.tag === 'button' &&
             liveSecret({ sealed: true, defaultReplacing: true }, (box, said) => {
                 const cancel = [...box.querySelectorAll('button')].find((one) => one.textContent === SECRET_FIELD_WORDS.cancel)
@@ -10297,7 +10268,7 @@ const YES_NO_FIELD_ADAPTER: Adapter = {
               }
     },
     keys: {
-        Tab: () => {
+        tab: () => {
             const { unanswered, answered, invalid } = YES_NO_FIELDS()
             const stops = [
                 optionOf(unanswered, YES_NO_FIELD_WORDS.yes),
@@ -10307,14 +10278,14 @@ const YES_NO_FIELD_ADAPTER: Adapter = {
             ]
             return stops.every(focusable) ? true : 'an option, Clear or the issue mark is out of the tab order'
         },
-        'Enter, Space (an option has focus)': () =>
+        'enter-space-option-focus': () =>
             optionOf(YES_NO_FIELDS().unanswered, YES_NO_FIELD_WORDS.yes)?.tag === 'button' &&
             answers(null, YES_NO_FIELD_WORDS.yes) === 'true' &&
             answers(null, YES_NO_FIELD_WORDS.no) === 'false' &&
             answers(true, YES_NO_FIELD_WORDS.no) === 'false'
                 ? true
                 : 'an option is not a native button that answers with it',
-        'Enter, Space (Clear has focus)': () =>
+        'enter-space-clear-focus': () =>
             byText(YES_NO_FIELDS().answered, 'button', YES_NO_FIELD_WORDS.clear)?.tag === 'button' &&
             answers(true, YES_NO_FIELD_WORDS.clear) === 'null' &&
             answers(false, YES_NO_FIELD_WORDS.clear) === 'null'
@@ -10442,7 +10413,7 @@ const TIME_FIELD_ADAPTER: Adapter = {
         return undefined
     },
     keys: {
-        Tab: () => {
+        tab: () => {
             const { plain } = TIME_FIELDS()
             const input = plain.find((element) => element.tag === 'input')
             const clear = byLabel(plain, TIME_FIELD_WORDS.clear)
@@ -10451,24 +10422,24 @@ const TIME_FIELD_ADAPTER: Adapter = {
                 ? true
                 : 'the input, the clear or the pick button is out of the tab order'
         },
-        'Alt+ArrowDown (the input has focus and the user can change the field)': () =>
+        'alt-down': () =>
             opensOnAltDown(TimeField, { id: 'starts', label: 'Starts', value: '14:30', onValueChange: noop })
                 ? true
                 : 'Alt+ArrowDown does not open the list',
-        'Enter, Space (the pick or the clear button has focus)': () => {
+        'enter-space-pick-clear': () => {
             const { plain } = TIME_FIELDS()
             return byLabel(plain, TIME_FIELD_WORDS.clear)?.tag === 'button' && byLabel(plain, TIME_FIELD_WORDS.pick)?.tag === 'button'
                 ? true
                 : 'the clear or the pick button is not a native button'
         },
-        'ArrowUp, ArrowDown (the list is open)': () =>
+        'up-down': () =>
             timesReached(['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown']) ===
             '09:00 09:00 09:30 10:00 10:30 10:30'
                 ? true
                 : 'the arrows do not move between the times, stopping at the ends',
-        'Home, End (the list is open)': () =>
+        'home-end': () =>
             timesReached(['End', 'Home']) === '10:30 09:00' ? true : 'Home and End do not go to the first and the last time',
-        'Enter, Space (the list is open)': async () =>
+        'enter-space-list-open': async () =>
             (await pickedFrom(TimeField, TIMES_OFFERED, () => [...document.querySelectorAll<HTMLElement>('[role="option"]')][2])) ===
                 'value 10:00 open false' &&
             (await pickedFrom(TimeField, { ...TIMES_OFFERED, value: '09:30:00', seconds: true }, () =>
@@ -10476,7 +10447,7 @@ const TIME_FIELD_ADAPTER: Adapter = {
             )) === 'value 10:30:00 open false'
                 ? true
                 : 'picking a time does not close the list',
-        'Escape (the list is open)': BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
+        escape: BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
     },
     more: () =>
         layoutChecks('time-field', {
@@ -10528,7 +10499,7 @@ const COMPUTED_FIELD_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'focus' ? pieceWhere(computedInput(COMPUTED_FIELDS().valued), ['focus-visible']) : undefined),
     keys: {
-        Tab: () => (focusable(computedInput(COMPUTED_FIELDS().valued)) ? 'the value is in the tab order' : true),
+        tab: () => (focusable(computedInput(COMPUTED_FIELDS().valued)) ? 'the value is in the tab order' : true),
     },
 }
 
@@ -10666,7 +10637,7 @@ const REPEATED_GROUP_ADAPTER: Adapter = {
               }
     },
     keys: {
-        Tab: () => {
+        tab: () => {
             const { plain } = REPEATED_GROUPS()
             const { moveUp, moveDown, item, itemAction } = REPEATED_GROUP_WORDS
             return focusable(byText(plain, 'button', REPEATED_GROUP_WORDS.add)) &&
@@ -10675,20 +10646,19 @@ const REPEATED_GROUP_ADAPTER: Adapter = {
                 ? true
                 : 'Add or a Move, a shut one included, is out of the tab order'
         },
-        'Enter, Space (Add, a Move or a Remove has focus)': () =>
+        'enter-space-add-move': () =>
             byText(REPEATED_GROUPS().plain, 'button', REPEATED_GROUP_WORDS.add) !== undefined &&
             byLabel(REPEATED_GROUPS().plain, REPEATED_GROUP_WORDS.itemAction(REPEATED_GROUP_WORDS.moveDown, REPEATED_GROUP_WORDS.item(1)))
                 ?.tag === 'button'
                 ? true
                 : 'Add or a Move is not a native button',
-        'ArrowUp, ArrowDown (a grip has focus, inside a RepeatedDrag)': () =>
+        'up-down': () =>
             /<SortableGrip/.test(REPEATED_DRAG) && sortableStep('ArrowUp', 'list') === -1 && sortableStep('ArrowDown', 'list') === 1
                 ? true
                 : 'the grip does not move its row with the arrows',
-        'Enter, Space (a grip has focus, inside a RepeatedDrag)': () =>
+        'enter-space-grip-focus': () =>
             /useSensor\(KeyboardSensor/.test(DRAG_DROP) ? true : 'no keyboard sensor picks a row up in the drag scope',
-        'Escape (a row is picked up)': () =>
-            /useSensor\(KeyboardSensor/.test(DRAG_DROP) ? true : 'no keyboard sensor puts a row back in the drag scope',
+        escape: () => (/useSensor\(KeyboardSensor/.test(DRAG_DROP) ? true : 'no keyboard sensor puts a row back in the drag scope'),
     },
     more: () =>
         layoutChecks('repeated-group', {
@@ -10872,20 +10842,19 @@ const PERIOD_PICKER_ADAPTER: Adapter = {
         return undefined
     },
     keys: {
-        Tab: () => {
+        tab: () => {
             const { plain, typed, disabled } = PERIOD_PICKERS()
             return focusable(periodTrigger(plain)) && focusable(periodTyped(typed)) && !focusable(periodTrigger(disabled))
                 ? true
                 : 'the trigger or the typed input is out of the tab order, or a disabled one in it'
         },
-        'Enter, Space, ArrowDown, ArrowUp (the trigger has focus)': () => {
+        'enter-space-down': () => {
             const trigger = periodTrigger(PERIOD_PICKERS().plain)
             return trigger?.tag === 'button' && trigger.attrs.role === 'combobox' ? true : "the trigger is not Base UI's combobox button"
         },
-        'ArrowDown, ArrowUp (the list is open)': BASE_UI('select', 'moves the highlight'),
-        'Enter, Space (a row is highlighted)': async () =>
-            (await otherOpensTyping()) ? true : 'Other period does not open the typed input',
-        'Escape (the list is open)': () => focusBack(SELECT),
+        'down-up': BASE_UI('select', 'moves the highlight'),
+        'enter-space': async () => ((await otherOpensTyping()) ? true : 'Other period does not open the typed input'),
+        escape: () => focusBack(SELECT),
     },
     more: () =>
         layoutChecks('period-picker', {
@@ -11149,10 +11118,10 @@ const TREE_SELECT_ADAPTER: Adapter = {
         return undefined
     },
     keys: {
-        Tab: () => (focusable(treeTrigger(TREE_SELECTS().plain)) ? true : 'the trigger is out of the tab order'),
-        'Enter, Space (the trigger has focus)': () =>
+        tab: () => (focusable(treeTrigger(TREE_SELECTS().plain)) ? true : 'the trigger is out of the tab order'),
+        'enter-space-trigger-focus': () =>
             treeTrigger(TREE_SELECTS().plain)?.tag === 'button' ? true : "the trigger is not Base UI's popover button",
-        'ArrowDown, ArrowUp (a row has focus)': () =>
+        'down-up': () =>
             liveTree({}, (row) => {
                 press(row('europe'), 'ArrowDown')
                 const down = document.activeElement === row('asia')
@@ -11161,7 +11130,7 @@ const TREE_SELECT_ADAPTER: Adapter = {
             })
                 ? true
                 : 'the tree does not move by ArrowDown and ArrowUp',
-        'Home, End (a row has focus)': () =>
+        'home-end': () =>
             liveTree({}, (row) => {
                 press(row('europe'), 'End')
                 const end = document.activeElement === row('asia')
@@ -11170,7 +11139,7 @@ const TREE_SELECT_ADAPTER: Adapter = {
             })
                 ? true
                 : 'the tree does not move by Home and End',
-        'Shift+ArrowDown, Shift+ArrowUp (a row has focus)': () => {
+        'shift-down-shift-up': () => {
             const chosen: string[] = []
             const down = liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
                 act(() => row('europe')?.focus())
@@ -11186,7 +11155,7 @@ const TREE_SELECT_ADAPTER: Adapter = {
                 ? true
                 : `Shift with the arrows chose ${chosen.join(' | ')}`
         },
-        'Shift+Click (a row has focus)': () => {
+        'shift-click': () => {
             const chosen: string[] = []
             liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
                 act(() => row('europe')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
@@ -11194,28 +11163,28 @@ const TREE_SELECT_ADAPTER: Adapter = {
             })
             return chosen.join(' | ') === 'europe | europe,asia' ? true : `a press, then Shift with a press, chose ${chosen.join(' | ')}`
         },
-        'ArrowRight (a row has focus)': () =>
+        right: () =>
             liveTree({}, (row) => {
                 press(row('europe'), 'ArrowRight')
                 return row('europe')?.getAttribute('aria-expanded') === 'true' && row('norway') !== null
             })
                 ? true
                 : 'ArrowRight does not open a branch',
-        'ArrowLeft (a row has focus)': () =>
+        left: () =>
             liveTree({ defaultExpanded: ['europe'] }, (row) => {
                 press(row('europe'), 'ArrowLeft')
                 return row('europe')?.getAttribute('aria-expanded') === 'false' && row('norway') === null
             })
                 ? true
                 : 'ArrowLeft does not close a branch',
-        'Enter, Space (a row has focus)': () =>
+        'enter-space-row-focus': () =>
             treeChooses('Enter') &&
             treeChooses(' ') &&
             treeSelectChooses(false) === 'value europe, open false' &&
             treeSelectChooses(true) === 'value europe'
                 ? true
                 : 'a row is not chosen by Enter or Space, or a single choice does not close the popup',
-        'Escape (the popup is open)': () => focusBack(POPOVER),
+        escape: () => focusBack(POPOVER),
     },
     more: () =>
         layoutChecks('tree-select', {
@@ -11397,11 +11366,11 @@ const TREE_ADAPTER: Adapter = {
     },
     effect: () => skip('it states no effects'),
     keys: {
-        'Tab (a row has focus)': () =>
+        tab: () =>
             liveTree({}, (row) => row('europe')?.tabIndex === 0 && row('asia')?.tabIndex === -1)
                 ? true
                 : 'the tree is not one tab stop on its first row',
-        'ArrowDown, ArrowUp (a row has focus)': () =>
+        'down-up': () =>
             liveTree({}, (row) => {
                 press(row('europe'), 'ArrowDown')
                 const down = document.activeElement === row('asia')
@@ -11410,7 +11379,7 @@ const TREE_ADAPTER: Adapter = {
             })
                 ? true
                 : 'the tree does not move by ArrowDown and ArrowUp',
-        'Home, End (a row has focus)': () =>
+        'home-end': () =>
             liveTree({}, (row) => {
                 press(row('europe'), 'End')
                 const end = document.activeElement === row('asia')
@@ -11419,7 +11388,7 @@ const TREE_ADAPTER: Adapter = {
             })
                 ? true
                 : 'the tree does not move by Home and End',
-        'ArrowRight (a row has focus)': () =>
+        right: () =>
             liveTree({}, (row) => {
                 press(row('europe'), 'ArrowRight')
                 const opened = row('europe')?.getAttribute('aria-expanded') === 'true' && row('norway') !== null
@@ -11428,7 +11397,7 @@ const TREE_ADAPTER: Adapter = {
             })
                 ? true
                 : 'ArrowRight does not open a branch, then move to its first child',
-        'ArrowLeft (a row has focus)': () =>
+        left: () =>
             liveTree({ defaultExpanded: ['europe'] }, (row) => {
                 act(() => row('norway')?.focus())
                 press(row('norway'), 'ArrowLeft')
@@ -11438,8 +11407,8 @@ const TREE_ADAPTER: Adapter = {
             })
                 ? true
                 : 'ArrowLeft does not move to the parent, then close it',
-        'Enter, Space (a row has focus)': () => (treeChooses('Enter') && treeChooses(' ') ? true : 'a row is not chosen by Enter or Space'),
-        'Shift+ArrowDown, Shift+ArrowUp (a row has focus)': () => {
+        'enter-space': () => (treeChooses('Enter') && treeChooses(' ') ? true : 'a row is not chosen by Enter or Space'),
+        'shift-down-shift-up': () => {
             const chosen: string[] = []
             liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
                 act(() => row('europe')?.focus())
@@ -11447,7 +11416,7 @@ const TREE_ADAPTER: Adapter = {
             })
             return chosen.join(' | ') === 'europe,asia' ? true : `Shift with ArrowDown chose ${chosen.join(' | ')}`
         },
-        'Shift+Click (a row has focus)': () => {
+        'shift-click': () => {
             const chosen: string[] = []
             liveTree({ selectionMode: 'multiple', onSelectedChange: (ids) => chosen.push(ids.join()) }, (row) => {
                 act(() => row('europe')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
@@ -11455,7 +11424,7 @@ const TREE_ADAPTER: Adapter = {
             })
             return chosen.join(' | ') === 'europe | europe,asia' ? true : `a press, then Shift with a press, chose ${chosen.join(' | ')}`
         },
-        'Mod+Click (a row has focus)': () => {
+        'mod-click': () => {
             const chosen: string[] = []
             liveTree(
                 {
@@ -11473,18 +11442,18 @@ const TREE_ADAPTER: Adapter = {
                 ? true
                 : `Ctrl with a press on Asia, then Cmd with one on Europe, chose ${chosen.join(' | ')}`
         },
-        'F2 (a row has focus, with onRename, and the node not renamable false)': () =>
+        f2: () =>
             liveTree({ onRename: () => undefined }, (row) => {
                 press(row('europe'), 'F2')
                 return row('europe')?.querySelector('input') !== null
             })
                 ? true
                 : 'F2 does not open the rename field',
-        'Enter (the rename field has focus)': async () => {
+        enter: async () => {
             const said = await treeRenames(['Asia', 'Nordics'])
             return said === 'refused A site is called Asia already, kept' ? true : `renaming to Asia, then Nordics, said ${said}`
         },
-        'Escape (the rename field has focus)': () => {
+        escape: () => {
             const heard: string[] = []
             return liveTree({ onRename: (id, name) => void heard.push(`${id} ${name}`) }, (row) => {
                 press(row('europe'), 'F2')
@@ -11496,15 +11465,15 @@ const TREE_ADAPTER: Adapter = {
                 ? true
                 : 'Escape does not drop the name and close the field'
         },
-        'Alt+ArrowUp, Alt+ArrowDown (a row has focus, with onMove, no query)': () => {
+        'alt-up-alt-down': () => {
             const said = `${treeKeyMoves('asia', 'ArrowUp')}; ${treeKeyMoves('europe', 'ArrowDown')}`
             return said === 'asia into null at 0; europe into null at 1' ? true : `Alt with the arrows moved ${said}`
         },
-        'Alt+ArrowRight, Alt+ArrowLeft (a row has focus, with onMove, no query)': () => {
+        'alt-right-alt-left': () => {
             const said = `${treeKeyMoves('asia', 'ArrowRight')}; ${treeKeyMoves('norway', 'ArrowLeft')}`
             return said === 'asia into europe at 1; norway into null at 1' ? true : `Alt with the arrows moved ${said}`
         },
-        'Space, Enter (a row toggle has focus)': () =>
+        'space-enter': () =>
             liveTree(
                 { rowToggles: [{ id: 'show', icon: Eye, label: 'Show', value: () => true, onValueChange: () => undefined }] },
                 (row) => row('europe')?.querySelector('[data-slot="tree-toggle"]')?.tagName === 'BUTTON',
@@ -11558,16 +11527,16 @@ const PROMPT_ADAPTER: Adapter = {
     paint: () => undefined,
     effect: () => undefined,
     keys: {
-        'Enter (the field has focus, and Submit is not disabled or busy)': () =>
+        enter: () =>
             promptSubmits({ defaultValue: 'harbor' }) === 'harbor' &&
             promptSubmits({}) === '' &&
             promptSubmits({ defaultValue: 'harbor', busy: true }) === '' &&
             promptSubmits({ defaultValue: 'harbor' }, { isComposing: true }) === ''
                 ? true
                 : 'Enter in the field does not submit, or submits while shut or busy',
-        'Escape (not busy, or busy past busy-release)': () =>
+        escape: () =>
             /<DialogShell/.test(PROMPT) && !/dismissible=\{false\}/.test(PROMPT) ? true : 'the prompt is not a dismissible DialogShell',
-        Tab: () => (/<DialogShell/.test(PROMPT) ? true : 'the prompt is not drawn in DialogShell, which holds focus inside'),
+        tab: () => (/<DialogShell/.test(PROMPT) ? true : 'the prompt is not drawn in DialogShell, which holds focus inside'),
     },
     more: () => {
         const wanted = SPECS.get('prompt')?.layout?.width
@@ -11675,15 +11644,15 @@ const SUB_NAV_ADAPTER: Adapter = {
             : { layers: [classesOf(column)], on: ['group-data-folding/sub-nav'], around: ancestors(column) }
     },
     keys: {
-        Tab: () => {
+        tab: () => {
             const { shown, folded } = SUB_NAVS()
             return focusable(subNavEdge(shown)) && focusable(subNavEdge(folded))
                 ? true
                 : 'the edge, or the folded edge, is out of the tab order'
         },
-        'ArrowLeft, ArrowRight, Home, End, Enter (the edge has focus)': () =>
+        'left-right-home': () =>
             focusable(subNavEdge(SUB_NAVS().shown)) && handleKeys() ? true : "the column's edge misses an arrow, Home, End or Enter",
-        'ArrowLeft (the edge has focus at the narrowest, with onOpenChange)': () =>
+        left: () =>
             liveSubNav(true, (edge, heard, box) => {
                 press(edge(), 'Home')
                 press(edge(), 'ArrowLeft', { repeat: true })
@@ -11699,7 +11668,7 @@ const SUB_NAV_ADAPTER: Adapter = {
             })
                 ? true
                 : 'no new press of ArrowLeft at the narrowest folds the column, keeping its edge and saying so',
-        'Enter, Space, ArrowRight (the closed edge has focus)': () =>
+        'enter-space-right': () =>
             ['Enter', ' ', 'ArrowRight'].every((key) =>
                 liveSubNav(false, (edge, heard, box) => {
                     press(edge(), key)
@@ -11784,8 +11753,8 @@ const UNFOLDABLE_ADAPTER: Adapter = {
     paint: (_, name, state) => pieceWhere(unfoldablePieces(state)[name], UNFOLDABLE_ON[state] ?? []),
     effect: () => skip('the unfoldable states no effects'),
     keys: {
-        'Tab (it unfolds and is not forced)': () => (focusable(unfoldablePieces().row) ? true : 'the row is out of the tab order'),
-        'Enter, Space (the row has focus)': () => {
+        tab: () => (focusable(unfoldablePieces().row) ? true : 'the row is out of the tab order'),
+        'enter-space': () => {
             const row = unfoldablePieces().row
             return row?.tag === 'button' && 'aria-expanded' in row.attrs ? true : 'the row is not a native button with aria-expanded'
         },
@@ -11856,11 +11825,11 @@ const CHOICE_LIST_ADAPTER: Adapter = {
     effect: () => skip('the choice list states no effects'),
     keys: {
         // Base UI's roving focus makes the active radio the tab stop once hydrated; the server marks it.
-        Tab: () =>
+        tab: () =>
             'data-composite-item-active' in (choicePieces(true).radio?.attrs ?? {}) ? true : 'the chosen radio is not the tab stop',
-        'ArrowDown, ArrowRight (a choice has focus)': () => choiceArrows(),
-        'ArrowUp, ArrowLeft (a choice has focus)': () => choiceArrows(),
-        'Space (a choice has focus)': () =>
+        'down-right': () => choiceArrows(),
+        'up-left': () => choiceArrows(),
+        space: () =>
             choicePieces(false).radio?.attrs.role !== 'radio'
                 ? "a choice is not Base UI's radio"
                 : choiceReadOnly() || 'readOnly does not reach the radio group, which keeps Space from choosing',
@@ -11956,7 +11925,7 @@ const CHECKBOX_FIELD_ADAPTER: Adapter = {
         return where === undefined ? undefined : { ...where, focusable: focusable(pieces.box) }
     },
     keys: {
-        Tab: () =>
+        tab: () =>
             !focusable(checkPieces(CHECKS().plain).box)
                 ? 'the box takes no focus'
                 : !focusable(checkPieces(CHECKS().shut).box)
@@ -11964,13 +11933,13 @@ const CHECKBOX_FIELD_ADAPTER: Adapter = {
                   : focusable(checkPieces(CHECKS().disabled).box)
                     ? 'a disabled box stays in the tab order'
                     : true,
-        'Space, Enter (the box has focus)': () => {
+        'space-enter': () => {
             const box = checkPieces(CHECKS().plain).box
             if (box?.tag !== 'button' || box.attrs.role !== 'checkbox')
                 return 'the box is not a button with role checkbox, which Space and Enter press'
             return /if \(!shut\) onCheckedChange/.test(CHECKBOX_LOOK) ? true : 'a press on a shut box is not let go'
         },
-        Click: () => {
+        click: () => {
             const ticks = checkRowPress()
             if (ticks !== 'true') return `a press on the row says ${ticks || 'nothing'}`
             const shut = checkRowPress('Logs are kept on this plan.')
@@ -12081,7 +12050,7 @@ const SWITCH_FIELD_ADAPTER: Adapter = {
         return where === undefined ? undefined : { ...where, focusable: focusable(held) }
     },
     keys: {
-        Tab: () =>
+        tab: () =>
             !focusable(switchPieces(SWITCHES().off).help)
                 ? 'the help mark takes no focus'
                 : !focusable(switchPieces(SWITCHES().off).switch)
@@ -12089,12 +12058,12 @@ const SWITCH_FIELD_ADAPTER: Adapter = {
                   : focusable(switchPieces(SWITCHES().held).switch)
                     ? 'a disabled switch stays in the tab order'
                     : true,
-        'Space, Enter (the switch has focus)': () => {
+        'space-enter': () => {
             const space = switchKeyed(' ')
             const enter = switchKeyed('Enter')
             return space === 'true' && enter === 'true' ? true : `Space says ${space || 'nothing'}, Enter ${enter || 'nothing'}`
         },
-        Click: () => {
+        click: () => {
             const turns = switchRowPress()
             if (turns !== 'true') return `a press on the row says ${turns || 'nothing'}`
             const held = switchRowPress('Only an owner can change this.')
@@ -12136,7 +12105,7 @@ const BADGE_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'focus' ? badgeWhere({}, ['focus-visible']) : undefined),
     keys: {
-        Tab: () => (/useRender\(/.test(BADGE) ? true : 'a badge cannot be drawn as another element, such as a link'),
+        tab: () => (/useRender\(/.test(BADGE) ? true : 'a badge cannot be drawn as another element, such as a link'),
     },
 }
 
@@ -12213,7 +12182,7 @@ const CHIP_ADAPTER: Adapter = {
     effect: (state) =>
         state === 'focus' ? pieceWhere(chipPieces(drawChip({ onSelect: () => undefined })).face, ['focus-visible']) : undefined,
     keys: {
-        Tab: () => {
+        tab: () => {
             const pressable = chipPieces(drawChip({ onSelect: () => undefined, onRemove: () => undefined }))
             const plain = drawChip({})
             if (pressable.face?.tag !== 'button' || !focusable(pressable.face))
@@ -12222,7 +12191,7 @@ const CHIP_ADAPTER: Adapter = {
             if (chipPieces(drawChip({ href: '#/projects/harbor' })).face?.tag !== 'a') return 'the face of a chip with href is not a link'
             return plain.some((element) => element.tag === 'button' || element.tag === 'a') ? 'a plain chip takes focus' : true
         },
-        'Enter, Space (the face has focus)': () => {
+        'enter-space-face-focus': () => {
             let selected = 0
             return liveChip({ onSelect: () => (selected += 1) }, (box, reached) => {
                 const face = box.querySelector<HTMLElement>('[data-slot="chip-select"]')
@@ -12233,7 +12202,7 @@ const CHIP_ADAPTER: Adapter = {
                 return selected === 1 && reached() === 0 ? true : 'a press of the face reaches the row around the chip'
             })
         },
-        'Enter, Space (the remove button has focus)': () => {
+        'enter-space-remove-button': () => {
             let removed = 0
             return liveChip({ onRemove: () => (removed += 1) }, (box, reached) => {
                 const button = box.querySelector<HTMLElement>('[data-slot="chip-remove"]')
@@ -12244,7 +12213,7 @@ const CHIP_ADAPTER: Adapter = {
                 return removed === 1 && reached() === 0 ? true : 'a press of the remove button reaches the row around the chip'
             })
         },
-        "ArrowDown (the face is a menu's trigger)": () => {
+        down: () => {
             const face = chipPieces(drawChip({ menu: [{ label: 'Filter', onSelect: () => undefined }] })).face
             return face?.attrs['data-slot'] === 'chip-select' && standInOpens('ArrowDown', true)
                 ? true
@@ -12326,13 +12295,13 @@ const FILTER_CHIP_ADAPTER: Adapter = {
             ? pieceWhere(filterChipPieces(drawFilterChip(SET_CHIP)).container, ['has-[>:first-child:focus-visible]'])
             : undefined,
     keys: {
-        Tab: () => {
+        tab: () => {
             const { face, remove } = filterChipPieces(drawFilterChip(SET_CHIP))
             return face?.tag === 'button' && focusable(face) && remove?.tag === 'button' && focusable(remove)
                 ? true
                 : 'the face and the remove are not buttons in the tab order'
         },
-        'Enter, Space (the face has focus)': () => {
+        'enter-space-face-focus': () => {
             let opened = 0
             return liveFilterChip({ onOpen: () => (opened += 1) }, (face) => {
                 // A native button: a browser presses it on Enter and Space, and the press is a click.
@@ -12341,13 +12310,13 @@ const FILTER_CHIP_ADAPTER: Adapter = {
                 return opened === 1 ? true : 'a press of the face does not call onOpen'
             })
         },
-        'ArrowDown (the face opens a menu (options with no search))': () => {
+        down: () => {
             const { face } = filterChipPieces(drawFilterChip({ options: HARBOR_OPTIONS }))
             return face?.attrs['aria-haspopup'] === 'menu' && standInOpens('ArrowDown', true)
                 ? true
                 : "the face is not parts/dropdown-menu's trigger"
         },
-        'Enter, Space (the remove button has focus)': () => {
+        'enter-space-remove-button': () => {
             let cleared = 0
             return liveFilterChip({ ...SET_CHIP, onClear: () => (cleared += 1) }, (_, remove) => {
                 if (remove?.tagName !== 'BUTTON') return 'the remove button is not a native button'
@@ -12355,10 +12324,10 @@ const FILTER_CHIP_ADAPTER: Adapter = {
                 return cleared === 1 ? true : 'a press of the remove does not clear the chip'
             })
         },
-        'ArrowUp, ArrowDown, Enter (the popover with a search is open)': skip(
+        'up-down-enter': skip(
             "the library's OptionList is Base UI's Combobox, which moves its highlight and picks on these keys in a browser",
         ),
-        'Escape (open)': BASE_UI('Menu and Popover', 'close on Escape and put focus back on their trigger'),
+        escape: BASE_UI('Menu and Popover', 'close on Escape and put focus back on their trigger'),
     },
     more: () =>
         layoutChecks('filter-chip', {
@@ -12445,7 +12414,7 @@ const FILTER_BAR_ADAPTER: Adapter = {
     },
     effect: (state, piece) => (state === 'focus' && piece === 'add' ? pieceWhere(filterBarButtons().add, ['focus-visible']) : undefined),
     keys: {
-        Tab: () => {
+        tab: () => {
             const { drawn, add, clear } = filterBarButtons(SET_BAR)
             const chip = filterChipPieces(drawn)
             const order = [chip.face, chip.remove, add, clear]
@@ -12455,26 +12424,25 @@ const FILTER_BAR_ADAPTER: Adapter = {
                 ? true
                 : `drawn in another order, or out of the tab order: ${places.join(', ')}`
         },
-        'Enter, Space (Add has focus)': () =>
+        'enter-space-add-focus': () =>
             filterBarButtons().add?.tag === 'button' && /<PopoverTrigger\b/.test(FILTER_BAR)
                 ? true
                 : 'Add is not a native button opening the fields menu',
-        'ArrowUp, ArrowDown (the fields menu is open)': skip(
+        'up-down': skip(
             "the fields menu is the library's OptionList, Base UI's Combobox, which moves its highlight on these keys in a browser",
         ),
         // Base UI's Combobox picks the highlighted field on Enter in a browser; the bar adds its filter and opens its editor.
-        'Enter (the fields menu is open)': () =>
+        'enter-fields-menu': () =>
             /onValueChange=\{\(\[id\]\) => \{\s*if \(id !== undefined\) pick\(id\)/.test(FILTER_BAR)
                 ? true
                 : 'a pick in the fields menu adds no filter',
-        "Enter, Space (a chip's face has focus)": () =>
+        'enter-space-chip-face': () =>
             filterChipPieces(drawFilterBar(SET_BAR)).face?.tag === 'button' ? true : "a chip's face is not a native button",
-        "ArrowLeft, ArrowRight (the editor's Compare has focus)": () =>
-            /<Segmented\b/.test(FILTER_BAR) ? true : "the editor's Compare is not parts/segmented",
-        "ArrowUp, ArrowDown, Enter (a set's editor is open)": skip(
+        'left-right': () => (/<Segmented\b/.test(FILTER_BAR) ? true : "the editor's Compare is not parts/segmented"),
+        'up-down-enter': skip(
             "a set's values are the library's OptionList, Base UI's Combobox, which moves its highlight and ticks on these keys in a browser",
         ),
-        "Enter (a value's field has focus)": () => {
+        'enter-value-field': () => {
             const heard: string[] = []
             const filters: Filter[] = [{ field: 'job', operator: 'contains', values: [''] }]
             return live(
@@ -12492,8 +12460,8 @@ const FILTER_BAR_ADAPTER: Adapter = {
                 },
             )
         },
-        'Escape (open)': BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
-        "Enter, Space (a chip's remove has focus)": () => {
+        escape: BASE_UI('Popover', 'closes on Escape and puts focus back on its trigger'),
+        'enter-space-chip-remove': () => {
             const heard: string[] = []
             return live(
                 createElement(FilterBar, {
@@ -12509,7 +12477,7 @@ const FILTER_BAR_ADAPTER: Adapter = {
                 },
             )
         },
-        'Enter, Space (Clear all has focus)': () => {
+        'enter-space-clear-all': () => {
             const heard: string[] = []
             return live(
                 createElement(FilterBar, {
@@ -12605,9 +12573,8 @@ const STAT_ADAPTER: Adapter = {
     },
     effect: () => skip('the stat states no effects'),
     keys: {
-        Tab: () => (focusable(statTilePieces(STATS().tile).cover) ? true : 'the tile is out of the tab order'),
-        'Enter (the tile has focus)': () =>
-            statTilePieces(STATS().tile).cover?.tag === 'button' ? true : 'the tile is not a native button',
+        tab: () => (focusable(statTilePieces(STATS().tile).cover) ? true : 'the tile is out of the tab order'),
+        enter: () => (statTilePieces(STATS().tile).cover?.tag === 'button' ? true : 'the tile is not a native button'),
     },
 }
 
@@ -12698,18 +12665,18 @@ const API_LINK_ADAPTER: Adapter = {
     },
     effect: () => skip('the API link states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const { linked } = API_LINKS()
             const link = linked.find((element) => element.tag === 'a')
             const copy = linked.find((element) => element.tag === 'button')
             return focusable(link) && focusable(copy) ? true : 'the path or the copy button is out of the tab order'
         },
-        'Enter (the path or the chip (open) has focus)': () =>
+        enter: () =>
             API_LINKS().open[0]?.tag === 'a' &&
             API_LINKS().linked.some((element) => element.tag === 'a' && element.attrs.href !== undefined)
                 ? true
                 : 'the path or the open chip is not a link',
-        'Enter, Space (the copy button has focus)': () =>
+        'enter-space': () =>
             API_LINKS().plain.some((element) => element.tag === 'button') ? true : 'the copy button is not a native button',
     },
     more: () =>
@@ -12769,12 +12736,12 @@ const ISSUE_COUNT_ADAPTER: Adapter = {
     },
     effect: () => skip('the issue count states no effects'),
     keys: {
-        Tab: () => (focusable(issueCountPieces(ISSUE_COUNTS().critical).face) ? true : 'the face is out of the tab order'),
-        'Enter, Space (the face has focus)': () =>
+        tab: () => (focusable(issueCountPieces(ISSUE_COUNTS().critical).face) ? true : 'the face is out of the tab order'),
+        'enter-space-face-focus': () =>
             issueCountPieces(ISSUE_COUNTS().critical).face?.tag === 'button' ? true : 'the face is not a native button',
-        'Enter, Space (an entry has focus)': () =>
+        'enter-space-entry-focus': () =>
             /<button\s+key=\{index\}\s+type="button"/.test(ISSUE_COUNT_SOURCE) ? true : 'an entry is not a native button',
-        'Escape (the list is open)': () => (/<Popover\b/.test(ISSUE_COUNT_SOURCE) ? true : "the list is not Base UI's popover"),
+        escape: () => (/<Popover\b/.test(ISSUE_COUNT_SOURCE) ? true : "the list is not Base UI's popover"),
     },
 }
 
@@ -12833,10 +12800,10 @@ const SERVER_MENU_ADAPTER: Adapter = {
     paint: (_, name) => serverMenuWhere(name),
     effect: () => skip('the server menu states no effects'),
     keys: {
-        Tab: () => (focusable(SERVER_MENUS().find((element) => element.tag === 'button')) ? true : 'the face is out of the tab order'),
-        'Enter, Space, ArrowDown (the face has focus)': () =>
+        tab: () => (focusable(SERVER_MENUS().find((element) => element.tag === 'button')) ? true : 'the face is out of the tab order'),
+        'enter-space-down': () =>
             /<DropdownMenuTrigger render=\{button\}/.test(SERVER_MENU) ? true : "the face does not open parts/dropdown-menu's menu",
-        'Escape (the menu is open)': () => (/<DropdownMenu\b/.test(SERVER_MENU) ? true : "the menu is not parts/dropdown-menu's"),
+        escape: () => (/<DropdownMenu\b/.test(SERVER_MENU) ? true : "the menu is not parts/dropdown-menu's"),
     },
 }
 
@@ -12892,14 +12859,12 @@ const ITEM_CARD_ADAPTER: Adapter = {
     },
     effect: () => skip('the item card states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const { cover, menu } = itemCardPieces(ITEM_CARDS().full)
             return focusable(cover) && focusable(menu) ? true : 'the card or its menu is out of the tab order'
         },
-        'Enter (the card has focus)': () =>
-            itemCardPieces(ITEM_CARDS().plain).cover?.tag === 'button' ? true : 'the card is not a native button',
-        'Enter, Space, ArrowDown (the menu button has focus)': () =>
-            /<DropdownMenuTrigger\b/.test(ITEM_CARD) ? true : "the menu is not parts/dropdown-menu's",
+        enter: () => (itemCardPieces(ITEM_CARDS().plain).cover?.tag === 'button' ? true : 'the card is not a native button'),
+        'enter-space-down': () => (/<DropdownMenuTrigger\b/.test(ITEM_CARD) ? true : "the menu is not parts/dropdown-menu's"),
     },
     more: () =>
         layoutChecks('item-card', {
@@ -12936,16 +12901,15 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
         name === 'item' ? pieceWhere(byTag(SORTABLE_GRIDS(), 'li'), state === 'focus' ? ['focus-visible'] : []) : undefined,
     effect: (state) => (state === 'dragging' ? { layers: [literalAfter(SORTABLE, 'sortable.isDragging &&')], on: [] } : undefined),
     keys: {
-        Tab: () => (focusable(byTag(SORTABLE_GRIDS(), 'li')) ? true : 'a card is out of the tab order'),
-        'ArrowUp, ArrowLeft (a card has focus)': () =>
+        tab: () => (focusable(byTag(SORTABLE_GRIDS(), 'li')) ? true : 'a card is out of the tab order'),
+        'up-left': () =>
             sortableStep('ArrowUp', 'grid') === -1 && sortableStep('ArrowLeft', 'grid') === -1
                 ? true
                 : 'the arrows back do not move a card',
-        'ArrowDown, ArrowRight (a card has focus)': () =>
+        'down-right': () =>
             sortableStep('ArrowDown', 'grid') === 1 && sortableStep('ArrowRight', 'grid') === 1 ? true : 'the arrows on do not move a card',
-        'Space, Enter (a card has focus)': () =>
-            /KeyboardSensor/.test(DRAG_DROP) ? true : "the drag engine's keyboard sensor is not used",
-        'Escape (a card is being moved)': () => (/KeyboardSensor/.test(DRAG_DROP) ? true : "the drag engine's keyboard sensor is not used"),
+        'space-enter': () => (/KeyboardSensor/.test(DRAG_DROP) ? true : "the drag engine's keyboard sensor is not used"),
+        escape: () => (/KeyboardSensor/.test(DRAG_DROP) ? true : "the drag engine's keyboard sensor is not used"),
     },
     more: () =>
         layoutChecks('sortable-grid', {
@@ -13075,12 +13039,12 @@ const MARKDOWN_VIEW_ADAPTER: Adapter = {
     },
     effect: () => skip('the markdown view states no effects'),
     keys: {
-        Tab: () => (focusable(markdownView().message.find((element) => element.tag === 'a')) ? true : 'no link takes focus'),
-        Enter: () =>
+        tab: () => (focusable(markdownView().message.find((element) => element.tag === 'a')) ? true : 'no link takes focus'),
+        enter: () =>
             markdownView().message.some((element) => element.tag === 'a' && element.attrs.href !== undefined)
                 ? true
                 : 'no link has an address',
-        "Enter, Space (a folding callout's title has focus)": () =>
+        'enter-space': () =>
             markdownView().message.some((element) => element.tag === 'summary') ? true : 'a folding callout has no summary',
     },
     more: () => {
@@ -13538,7 +13502,7 @@ const MAP_RULER_ADAPTER: Adapter = {
     },
     effect: () => skip('a ruler states no effects'),
     keys: {
-        'Escape (the ruler is on and the map has focus)': () => {
+        escape: () => {
             const measured: unknown[] = []
             return liveMap(
                 createElement(MapRuler, { defaultActive: true, defaultPoints: RULER_POINTS, onMeasure: (one) => measured.push(one) }),
@@ -13694,7 +13658,7 @@ const MAP_GO_TO_ADAPTER: Adapter = {
     paint: (_, name) => pieceWhere(name === 'issue' ? goToPieces(GO_TOS().invalid).issue : goToPieces(GO_TOS().rest).container),
     effect: () => skip('a go-to field states no effects'),
     keys: {
-        'Enter (the field has focus)': () => {
+        enter: () => {
             const went = goTo('60.39, 5.32')
             if (went !== '[5.32,60.39] [5.32,60.39]') return `Enter on a position does ${went}`
             const refused = goTo('harbor')
@@ -13747,12 +13711,10 @@ const MAP_AREA_ADAPTER: Adapter = {
     },
     effect: () => skip('a map area states no effects'),
     keys: {
-        "Enter (drawing, and the map has focus, or nothing has where the map takes none (sokkel-egui's proposal f10))": () =>
-            areaHandles(/event\.key !== 'Enter'/, 'no Enter handled while drawing'),
-        'Escape (drawing)': () => areaHandles(/event\.key === 'Escape'/, 'no Escape handled while drawing'),
-        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a handle has focus)': () =>
-            areaHandles(/ARROWS\[event\.key\]/, 'no arrows handled on a handle'),
-        'Delete, Backspace (a handle has focus)': () =>
+        enter: () => areaHandles(/event\.key !== 'Enter'/, 'no Enter handled while drawing'),
+        escape: () => areaHandles(/event\.key === 'Escape'/, 'no Escape handled while drawing'),
+        arrows: () => areaHandles(/ARROWS\[event\.key\]/, 'no arrows handled on a handle'),
+        'delete-backspace': () =>
             areaHandles(/event\.key === 'Delete' \|\| event\.key === 'Backspace'/, 'no Delete or Backspace handled on a handle'),
     },
     more: () => {
@@ -13804,9 +13766,9 @@ const MAP_SEARCH_ADAPTER: Adapter = {
     paint: (_, name) => (name === 'container' ? pieceWhere(mapSearchCard()) : undefined),
     effect: () => skip('a map search states no effects'),
     keys: {
-        'ArrowDown, ArrowUp (the field has focus)': onSearch,
-        'Enter (the field has focus and places are listed)': onSearch,
-        'Escape (the field has focus)': onSearch,
+        'down-up': onSearch,
+        enter: onSearch,
+        escape: onSearch,
     },
     more: () => [
         check(
@@ -13900,7 +13862,7 @@ const MAP_LAYER_TOGGLE_ADAPTER: Adapter = {
     },
     effect: () => skip('a layer toggle states no effects'),
     keys: {
-        'Enter, Space (the button has focus)': () => {
+        'enter-space': () => {
             const asked: boolean[] = []
             return liveMap(
                 createElement(MapLayerToggle, {
@@ -13974,7 +13936,7 @@ const MAP_COMPASS_ADAPTER: Adapter = {
     },
     effect: () => skip('a compass states no effects'),
     keys: {
-        'Enter, Space (the button has focus)': () =>
+        'enter-space': () =>
             liveMap(createElement(MapCompass, {}), (box, fake) => {
                 const button = box.querySelector('button')
                 // A native button: a browser presses it on Enter and Space, and the press is a click.
@@ -14610,7 +14572,7 @@ const TRACK_CARD_ADAPTER: Adapter = {
     },
     effect: () => skip('the track card states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const { cover } = trackCardPieces(TRACK_CARDS().pressable)
             const menu = TRACK_CARDS().pressable.find((element) => element.attrs['data-slot'] === 'chip-select')
             if (cover?.tag !== 'button' || !focusable(cover)) return 'the card is not a button in the tab order'
@@ -14621,7 +14583,7 @@ const TRACK_CARD_ADAPTER: Adapter = {
                 ? true
                 : "the affiliation chip's menu comes before the card"
         },
-        'Enter (the card has focus)': () =>
+        enter: () =>
             liveTrackCard((box, selected) => {
                 const cover = box.querySelector<HTMLElement>('[data-slot="track-card-cover"]')
                 // A native button: a browser presses it on Enter, and the press is a click.
@@ -14748,11 +14710,11 @@ const TASK_CARD_ADAPTER: Adapter = {
     },
     effect: () => skip('the task card states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const buttons = TASK_CARDS().full.filter((element) => element.tag === 'button')
             return buttons.length === 3 && buttons.every(focusable) ? true : 'an action is not a button in the tab order'
         },
-        'Enter, Space (an action has focus)': () => {
+        'enter-space': () => {
             // A native button: a browser presses it on Enter and Space, and the press is a click.
             const button = (label: string) => (box: HTMLElement) =>
                 act(() => [...box.querySelectorAll('button')].find((one) => one.textContent.trim() === label)?.click())
@@ -14869,7 +14831,7 @@ const TRACK_ROSTER_ADAPTER: Adapter = {
     paint: () => skip("the roster states no paints: its rows are track cards and its frame the table's"),
     effect: () => skip('the roster states no effects'),
     keys: {
-        '/': () =>
+        slash: () =>
             liveWaiting(createElement(TrackRoster, { tracks: ROSTER_TRACKS, now: NOON }), async (box) => {
                 // The table's search arrives once its parts are fetched.
                 if (!(await until(() => box.querySelector('input') !== null))) return 'no search drawn'
@@ -14878,7 +14840,7 @@ const TRACK_ROSTER_ADAPTER: Adapter = {
             }),
         // Focus starts on the first track: Down, Down, Up, Down moves the active row over the rows alone,
         // past the group heads, to the third track, which Enter picks.
-        'ArrowUp, ArrowDown': () =>
+        'up-down': () =>
             liveRoster((box, picked) => {
                 const grid = box.querySelector<HTMLElement>('[role="grid"]')
                 act(() => grid?.focus())
@@ -14887,7 +14849,7 @@ const TRACK_ROSTER_ADAPTER: Adapter = {
                     ? true
                     : `Down, Down, Up, Down and Enter pick ${picked.join(' ') || 'nothing'}, not the third track`
             }),
-        'Enter (the list has focus)': () =>
+        enter: () =>
             liveRoster((box, picked) => {
                 const grid = box.querySelector<HTMLElement>('[role="grid"]')
                 act(() => grid?.focus())
@@ -14988,13 +14950,13 @@ const DETECTION_OVERLAY_ADAPTER: Adapter = {
     },
     effect: () => skip('the detection overlay states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const marks = detectionMarks(detectionOverlay({ onSelect: noop }))
             if (marks.length !== 2 || !marks.every((mark) => mark.tag === 'button' && focusable(mark)))
                 return 'each mark is not a button in the tab order with onSelect'
             return detectionMarks(detectionOverlay()).every((mark) => mark.tag === 'span') ? true : 'a mark with no onSelect takes focus'
         },
-        'Enter (a mark has focus)': () => {
+        enter: () => {
             const chosen: (string | undefined)[] = []
             return live(
                 createElement(DetectionOverlay, { ...DETECTION_PROPS, selected: 'v-2', onSelect: (id) => chosen.push(id) }),
@@ -15077,11 +15039,11 @@ const VIDEO_FOLLOW_ADAPTER: Adapter = {
     },
     effect: () => skip('video follow states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const button = videoFollow().find((element) => element.tag === 'button')
             return button !== undefined && focusable(button) ? true : 'the release button is not in the tab order'
         },
-        'Enter (the release button has focus)': () => {
+        enter: () => {
             let released = 0
             return live(createElement(VideoFollow, { ...VIDEO_FOLLOW_PROPS, onRelease: () => (released += 1) }), (box) => {
                 const button = box.querySelector<HTMLElement>('button')
@@ -15184,13 +15146,13 @@ const CAMERA_WALL_ADAPTER: Adapter = {
     },
     effect: () => skip('the camera wall states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const presses = cameraPresses(cameraWall({ onFocusChange: noop }))
             if (presses.length !== 3 || !presses.every((press) => press.tag === 'button' && focusable(press)))
                 return 'each tile is not a button in the tab order with onFocusChange'
             return cameraPresses(cameraWall()).length === 0 ? true : 'a tile takes focus with no onFocusChange'
         },
-        "Enter (a tile's button has focus)": () => {
+        'enter-tile-button': () => {
             const chosen: (string | undefined)[] = []
             return live(
                 createElement(CameraWall, { ...CAMERA_WALL_PROPS, focused: 'quay', onFocusChange: (id) => chosen.push(id) }),
@@ -15207,7 +15169,7 @@ const CAMERA_WALL_ADAPTER: Adapter = {
                 },
             )
         },
-        "Enter (an asleep tile's wake has focus)": () => {
+        'enter-asleep-tile': () => {
             const woken: string[] = []
             const cameras = [...CAMERA_WALL_PROPS.cameras, { id: 'yard', name: 'Larkspur yard', state: 'asleep' as const }]
             return live(createElement(CameraWall, { ...CAMERA_WALL_PROPS, cameras, onWake: (id) => woken.push(id) }), (box) => {
@@ -15320,7 +15282,7 @@ const DETECTION_TIMELINE_ADAPTER: Adapter = {
     },
     effect: () => skip('the detection timeline states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const drawn = detectionTimeline({ onSeek: noop })
             const stops = drawn
                 .filter((element) => element.attrs.tabindex === '0' || element.tag === 'button')
@@ -15334,28 +15296,28 @@ const DETECTION_TIMELINE_ADAPTER: Adapter = {
             return timelineSpans(still).every((span) => span.tag === 'span') ? true : 'a span takes focus with no onSeek'
         },
         // The tick of a 12 second video is 2 seconds; the time is 4.
-        'ArrowLeft, ArrowDown (the playhead has focus)': () => {
+        'left-down': () => {
             const heard = timelineHeadKeys([['ArrowLeft'], ['ArrowDown'], ['ArrowLeft', { shiftKey: true }]])
             return heard === '3 3 2' ? true : `back a step, a step and a tick sought ${heard}`
         },
-        'ArrowRight, ArrowUp (the playhead has focus)': () => {
+        'right-up': () => {
             const heard = timelineHeadKeys([['ArrowRight'], ['ArrowUp'], ['ArrowRight', { shiftKey: true }]])
             const atEnd = timelineHeadKeys([['ArrowRight']], 11.5)
             return heard === '5 5 6' && atEnd === '12' ? true : `on a step, a step and a tick sought ${heard}; near the end ${atEnd}`
         },
-        'PageDown, PageUp (the playhead has focus)': () => {
+        'page-down-page-up': () => {
             const heard = timelineHeadKeys([['PageDown'], ['PageUp']], 6)
             return heard === '0 12' ? true : `ten steps back and on, held at the ends, sought ${heard}`
         },
-        'Home (the playhead has focus)': () => {
+        home: () => {
             const heard = timelineHeadKeys([['Home']])
             return heard === '0' ? true : `Home sought ${heard}`
         },
-        'End (the playhead has focus)': () => {
+        end: () => {
             const heard = timelineHeadKeys([['End']])
             return heard === '12' ? true : `End sought ${heard}`
         },
-        'Enter (a span has focus)': () => {
+        enter: () => {
             const sought: number[] = []
             return live(
                 createElement(DetectionTimeline, { ...DETECTION_TIMELINE_PROPS, onSeek: (seconds) => sought.push(seconds) }),
@@ -15431,13 +15393,13 @@ const DETECTION_GALLERY_ADAPTER: Adapter = {
     },
     effect: () => skip('the detection gallery states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const tiles = sightingTiles(detectionGallery({ onSelect: noop }))
             if (tiles.length !== 2 || !tiles.every((tile) => tile.tag === 'button' && focusable(tile)))
                 return 'each tile is not a button in the tab order with onSelect'
             return sightingTiles(detectionGallery()).every((tile) => tile.tag === 'div') ? true : 'a tile takes focus with no onSelect'
         },
-        'Enter (a tile has focus)': () => {
+        enter: () => {
             const picked: string[] = []
             return live(createElement(DetectionGallery, { ...DETECTION_GALLERY_PROPS, onSelect: (id) => picked.push(id) }), (box) => {
                 const tiles = [...box.querySelectorAll<HTMLElement>('[data-slot="sighting"]')]
@@ -15572,7 +15534,7 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
     },
     effect: () => skip('picture zones state no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const handles = zoneHandles(pictureZones({ selected: 'quay', onZonesChange: noop }))
             if (handles.length !== 3 || !handles.every((handle) => handle.tag === 'button' && focusable(handle)))
                 return "the picked zone's corners are not buttons in the tab order"
@@ -15585,15 +15547,15 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
                 ? 'a name takes focus with no onSelect'
                 : true
         },
-        "ArrowDown, ArrowRight, ArrowUp, ArrowLeft (the zones' list has focus)": () => {
+        'arrows-zones-list': () => {
             const reached = zoneListKeys(['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowLeft'])
             return reached === 'Gate line, Gate line, Quay, Quay, Quay' ? true : `the arrows reached ${reached}`
         },
-        "Home, End (the zones' list has focus)": () => {
+        'home-end': () => {
             const reached = zoneListKeys(['End', 'Home'])
             return reached === 'Gate line, Quay' ? true : `End and Home reached ${reached}`
         },
-        "Enter, Space (the zones' list has focus)": () => {
+        'enter-space': () => {
             const picked: (string | undefined)[] = []
             return live(
                 createElement(PictureZones, { ...PICTURE_ZONES_PROPS, selected: 'quay', onSelect: (id) => picked.push(id) }),
@@ -15612,7 +15574,7 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
                 },
             )
         },
-        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (a handle has focus)': () => {
+        'arrows-handle-focus': () => {
             let changed: PictureZone[] = []
             return live(
                 createElement(PictureZones, { ...PICTURE_ZONES_PROPS, selected: 'quay', onZonesChange: (zones) => (changed = zones) }),
@@ -15629,17 +15591,17 @@ const PICTURE_ZONES_ADAPTER: Adapter = {
                 },
             )
         },
-        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (drawing)': () => {
+        'arrows-drawing': () => {
             const { said } = drawKeys([['ArrowRight'], ['ArrowDown', { shiftKey: true }], ['ArrowLeft'], ['ArrowUp']])
             return said === 'Cursor at 50% across, 54% down' ? true : `the arrows from the middle left the cursor saying ${said}`
         },
-        'Enter (drawing)': () => {
+        enter: () => {
             const { drawn, said } = drawKeys([['Enter'], ['ArrowRight', { shiftKey: true }], ['Enter'], ['Enter']])
             return drawn === '0.5,0.5 0.55,0.5' && said === 'Point 2 placed'
                 ? true
                 : `Enter, Shift with ArrowRight, Enter and Enter drew ${drawn}, saying ${said}`
         },
-        'Escape (drawing)': () => {
+        escape: () => {
             let cancelled = 0
             return live(
                 createElement(PictureZones, { ...PICTURE_ZONES_PROPS, draw: 'region', onDrawCancel: () => (cancelled += 1) }),
@@ -15710,7 +15672,7 @@ const CAMERA_CONTROL_ADAPTER: Adapter = {
     },
     effect: () => skip('the camera control states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const drawn = draw(CameraControl, CAMERA_CONTROL_PROPS)
             const pad = drawn.find((element) => element.attrs['data-slot'] === 'camera-pad')
             if (pad?.attrs.tabindex !== '0') return 'the pad is not a stop'
@@ -15721,7 +15683,7 @@ const CAMERA_CONTROL_ADAPTER: Adapter = {
                 ? true
                 : `the buttons in the tab order are ${stops.join(', ')}`
         },
-        'ArrowUp, ArrowDown, ArrowLeft, ArrowRight (the pad has focus)': () => {
+        arrows: () => {
             const told: (CameraMove | null)[] = []
             return live(createElement(CameraControl, { ...CAMERA_CONTROL_PROPS, onMove: (move) => told.push(move) }), (box) => {
                 const pad = box.querySelector<HTMLElement>('[data-slot="camera-pad"]')
@@ -15746,7 +15708,7 @@ const CAMERA_CONTROL_ADAPTER: Adapter = {
                 return pair === '0 -1, -1 -1, -1 0, stop' ? true : `holding ArrowUp with ArrowLeft and letting them go told ${pair}`
             })
         },
-        'Home (the pad has focus, with onHome)': () => {
+        home: () => {
             let homed = 0
             return live(createElement(CameraControl, { ...CAMERA_CONTROL_PROPS, onHome: () => (homed += 1) }), (box) => {
                 const pad = box.querySelector<HTMLElement>('[data-slot="camera-pad"]')
@@ -15755,7 +15717,7 @@ const CAMERA_CONTROL_ADAPTER: Adapter = {
                 return homed === 1 ? true : `Home on the pad called onHome ${String(homed)} times`
             })
         },
-        'Enter, Space (a zoom button has focus)': () => {
+        'enter-space': () => {
             const told: number[] = []
             return live(createElement(CameraControl, { ...CAMERA_CONTROL_PROPS, onZoom: (step) => told.push(step) }), (box) => {
                 const zoom = (label: string) => box.querySelector<HTMLElement>(`button[aria-label="${label}"]`)
@@ -15816,7 +15778,7 @@ const COLOR_FIELD_ADAPTER: Adapter = {
             : undefined,
     effect: () => skip('the color field states no effects'),
     keys: {
-        'Alt, ArrowDown (the input has focus)': () =>
+        'alt-down': () =>
             live(createElement(ColorField, { id: 'c', label: 'Color', defaultValue: '#1e90ff' }), (box) => {
                 const input = box.querySelector<HTMLInputElement>('input')
                 if (input === null) return 'there is no input'
@@ -15826,7 +15788,7 @@ const COLOR_FIELD_ADAPTER: Adapter = {
                 const trigger = box.querySelector<HTMLElement>('[aria-label="Choose a color"]')
                 return trigger?.getAttribute('aria-expanded') === 'true' ? true : 'Alt and the down arrow did not open the picker'
             }),
-        'ArrowLeft, ArrowRight (the area has focus)': () => {
+        'left-right': () => {
             const told: string[] = []
             return live(createElement(ColorPicker, { value: '#808080', onValueChange: (value) => told.push(value) }), (box) => {
                 const area = box.querySelector<HTMLElement>('[data-slot="color-area"]')
@@ -15837,7 +15799,7 @@ const COLOR_FIELD_ADAPTER: Adapter = {
                 return told.length === 1 && told[0] !== '#808080' ? true : `ArrowRight with Shift told ${told.join(', ')}`
             })
         },
-        'ArrowUp, ArrowDown (the area has focus)': () => {
+        'up-down-area-focus': () => {
             const told: string[] = []
             return live(createElement(ColorPicker, { value: '#808080', onValueChange: (value) => told.push(value) }), (box) => {
                 const area = box.querySelector<HTMLElement>('[data-slot="color-area"]')
@@ -15848,7 +15810,7 @@ const COLOR_FIELD_ADAPTER: Adapter = {
                 return told[0] === '#9a9a9a' ? true : `ArrowUp with Shift told ${told.join(', ')}`
             })
         },
-        'ArrowUp, ArrowDown (the alpha percent has focus)': () => {
+        'up-down-alpha-percent': () => {
             const told: (string | null)[] = []
             return live(
                 createElement(ColorField, {
@@ -16030,16 +15992,16 @@ const NUMBER_FIELD_ADAPTER: Adapter = {
     },
     effect: (state) => typedFrameWhere(numberField, state),
     keys: {
-        'ArrowUp, ArrowDown (the input has focus)': () => {
+        'up-down': () => {
             const up = numberAfter('ArrowUp', true)
             return up === 15 ? true : `ArrowUp with Shift told ${String(up)}`
         },
-        'PageUp, PageDown (the input has focus)': () => {
+        'page-up-page-down': () => {
             const down = numberAfter('PageDown')
             return down === -5 ? true : `PageDown told ${String(down)}`
         },
         // The input is native; the stepper's buttons are out of the tab order.
-        Tab: () => (/tabIndex=\{-1\}/.test(NUMBER_FIELD) ? true : 'the stepper is in the tab order'),
+        tab: () => (/tabIndex=\{-1\}/.test(NUMBER_FIELD) ? true : 'the stepper is in the tab order'),
     },
     more: () => [
         check('options.step.default', '1', /step = (\d+)/.exec(NUMBER_FIELD)?.[1]),
@@ -16096,15 +16058,15 @@ const MONEY_FIELD_ADAPTER: Adapter = {
     },
     effect: (state) => typedFrameWhere(moneyField, state),
     keys: {
-        'ArrowUp, ArrowDown (the input has focus)': () => {
+        'up-down': () => {
             const up = moneyAfter('ArrowUp', true)
             return up === 1500 ? true : `ArrowUp with Shift told ${String(up)}`
         },
-        'PageUp, PageDown (the input has focus)': () => {
+        'page-up-page-down': () => {
             const down = moneyAfter('PageDown')
             return down === -500 ? true : `PageDown told ${String(down)}`
         },
-        Tab: () => (/tabIndex=\{-1\}/.test(NUMBER_FIELD) ? true : 'the stepper is in the tab order'),
+        tab: () => (/tabIndex=\{-1\}/.test(NUMBER_FIELD) ? true : 'the stepper is in the tab order'),
     },
     more: () => {
         const over = draw(MoneyField, { id: 'cap', label: 'Cap', currency: 'USD', max: 50000, value: 72000 })
@@ -16314,7 +16276,7 @@ const ONE_TIME_CODE_FIELD_ADAPTER: Adapter = {
             : { layers: [classesOf(row), classesOf(input)], on: ['has-disabled', 'disabled'], around: ancestors(row) }
     },
     keys: {
-        Tab: () =>
+        tab: () =>
             live(createElement(OneTimeCodeField, { id: 'code', label: 'Code' }), (box) => {
                 const inputs = box.querySelectorAll('input')
                 const places = [...box.querySelectorAll('[data-slot=input-otp-slot]')]
@@ -16401,7 +16363,7 @@ const PHONE_NUMBER_ADAPTER: Adapter = {
     effect: () => skip('the phone number states no effects'),
     keys: {
         // A native link: a browser follows it on Enter.
-        'Enter (the link has focus)': () => {
+        enter: () => {
             const link = draw(PhoneNumber, { value: '+47 22 33 44 55' }).find((element) => element.tag === 'a')
             return link?.attrs.href?.startsWith('tel:') === true ? true : 'no native link to the number'
         },
@@ -16467,7 +16429,7 @@ const CODE_READOUT_ADAPTER: Adapter = {
     effect: () => skip('the code readout states no effects'),
     keys: {
         // CopyButton's native button: a browser presses it on Enter and Space.
-        'Enter, Space (the copy button has focus)': () => {
+        'enter-space': () => {
             const button = draw(CodeReadout, { value: '481226', label: 'Pairing code' }).find((element) => element.tag === 'button')
             return button?.attrs['aria-label'] === CODE_READOUT_WORDS.copy ? true : 'no native copy button'
         },
@@ -17122,13 +17084,13 @@ const DECK_ADAPTER: Adapter = {
     },
     effect: () => skip('the deck states no effects'),
     keys: {
-        'ArrowRight, ArrowDown, PageDown, Space': deckKeys('next', [['ArrowRight'], ['ArrowDown'], ['PageDown'], [' ']]),
-        'ArrowLeft, ArrowUp, PageUp, Shift+Space': deckKeys('previous', [['ArrowLeft'], ['ArrowUp'], ['PageUp'], [' ', true]]),
-        Home: deckKeys('first', [['Home']]),
-        End: deckKeys('last', [['End']]),
-        F: deckKeys('fullscreen', [['f'], ['F']]),
-        P: deckKeys('presenter', [['p'], ['P']]),
-        'C (the deck has captions)': deckKeys('captions', [['c'], ['C']]),
+        'right-down-page-down': deckKeys('next', [['ArrowRight'], ['ArrowDown'], ['PageDown'], [' ']]),
+        'left-up-page-up': deckKeys('previous', [['ArrowLeft'], ['ArrowUp'], ['PageUp'], [' ', true]]),
+        home: deckKeys('first', [['Home']]),
+        end: deckKeys('last', [['End']]),
+        f: deckKeys('fullscreen', [['f'], ['F']]),
+        p: deckKeys('presenter', [['p'], ['P']]),
+        c: deckKeys('captions', [['c'], ['C']]),
     },
     more: () => {
         const pieces = deckPieces()
@@ -17148,8 +17110,7 @@ const DECK_PLAYER_ADAPTER: Adapter = {
     complete: ['DECK_PLAYER_WORDS'],
     words: { narration: 'DECK_PLAYER_WORDS.narration' },
     keys: {
-        'K (the deck has the keys)': () =>
-            deckPlayerPlays('k') && deckPlayerPlays('K') && !deckPlayerPlays('j') ? true : 'deckPlayerPlays does not name K alone',
+        k: () => (deckPlayerPlays('k') && deckPlayerPlays('K') && !deckPlayerPlays('j') ? true : 'deckPlayerPlays does not name K alone'),
     },
 }
 
@@ -17197,7 +17158,7 @@ const SHELL_PANEL_ADAPTER: Adapter = {
     effect: () => skip('it states no effects'),
     keys: {
         // The shell's toggle is a native button: a browser presses it on Enter and Space.
-        'Enter, Space (the panel toggle has focus)': () =>
+        'enter-space': () =>
             withScreenPanel(1440, true, (box, told) => {
                 const toggle = box.querySelector('button[aria-pressed]')
                 if (!(toggle instanceof HTMLButtonElement)) return 'no native toggle'
@@ -17206,7 +17167,7 @@ const SHELL_PANEL_ADAPTER: Adapter = {
                     ? true
                     : 'a press does not close the panel'
             }),
-        'Escape (the panel is open as a sheet)': () =>
+        escape: () =>
             withScreenPanel(390, true, (box, told) => {
                 press(box.querySelector('[data-overlay]'), 'Escape')
                 return told.join(' ') === 'false' ? true : 'Escape does not close the sheet'
@@ -17237,8 +17198,8 @@ const MONEY_CHOICE_FIELD_ADAPTER: Adapter = {
     effect: () => skip('the money choice field states no effects'),
     keys: {
         // The options are Segmented's native buttons, each in the tab order, then the typed field's input.
-        Tab: () => (/tabIndex/.test(SEGMENTED) ? 'an option is out of the tab order' : true),
-        'Enter, Space (an option has focus)': () =>
+        tab: () => (/tabIndex/.test(SEGMENTED) ? 'an option is out of the tab order' : true),
+        'enter-space': () =>
             live(createElement(MoneyChoiceField, { id: 'b', label: 'Budget', currency: 'USD', amounts: [5000] }), (box) => {
                 act(() => {
                     ;[...box.querySelectorAll('button')].find((button) => button.textContent === 'Other')?.click()
@@ -17300,17 +17261,17 @@ const SLIDER_FIELD_ADAPTER: Adapter = {
     effect: () => skip('the slider field states no effects'),
     keys: {
         // Base UI's slider takes these on its thumb.
-        'ArrowLeft, ArrowRight, ArrowUp, ArrowDown (the thumb has focus)': () => true,
-        'PageUp, PageDown (the thumb has focus)': () => true,
-        'Home, End (the thumb has focus)': () => true,
-        'ArrowUp, ArrowDown (the number box has focus)': () =>
+        arrows: () => true,
+        'page-up-page-down': () => true,
+        'home-end': () => true,
+        'up-down': () =>
             live(
                 createElement(SliderField, { id: 's', label: 'Gain', value: 4, max: 10, editable: true, onValueChange: () => {} }),
                 (box) => box.querySelector('input#s-value') !== null,
             )
                 ? true
                 : 'no number box with editable',
-        Tab: () => true,
+        tab: () => true,
     },
     more: () => [
         check('options.size.default', 'md', /size = '(\w+)'/.exec(SLIDER_FIELD)?.[1]),
@@ -17379,16 +17340,16 @@ const VECTOR_FIELD_ADAPTER: Adapter = {
         return typedFrameWhere(() => draw(VectorField, { id: 'v', label: 'Position', defaultValue: [1, 2, 3], disabled: true }), state)
     },
     keys: {
-        "ArrowUp, ArrowDown (an axis's field has focus)": () => {
+        'up-down': () => {
             const up = vectorAfter('ArrowUp', true).at(-1)?.join(' ')
             return up === '1 12 3' ? true : `ArrowUp with Shift told ${String(up)}`
         },
-        "PageUp, PageDown (an axis's field has focus)": () => {
+        'page-up-page-down': () => {
             const down = vectorAfter('PageDown').at(-1)?.join(' ')
             return down === '1 -8 3' ? true : `PageDown told ${String(down)}`
         },
         // Each axis is a native input in the order shown: a browser moves between them on Tab.
-        Tab: () =>
+        tab: () =>
             live(createElement(VectorField, { id: 'v', label: 'Position' }), (box) => box.querySelectorAll('input').length) === 3
                 ? true
                 : 'not one input an axis',
@@ -17481,19 +17442,19 @@ const TAGS_FIELD_ADAPTER: Adapter = {
     },
     effect: () => skip('the tags field states no effects'),
     keys: {
-        'Enter (the input has focus)': () => {
+        enter: () => {
             const said = tagsAfter('orders', 'Enter')
             return said === 'harbor orders' ? true : `typing orders and Enter told ${said}`
         },
-        ', (the input has focus)': () => {
+        comma: () => {
             const said = tagsAfter('orders', ',')
             return said === 'harbor orders' ? true : `typing orders and a comma told ${said}`
         },
-        'Backspace (the input is empty)': () => {
+        backspace: () => {
             const said = tagsAfter('', 'Backspace')
             return said === '' ? true : `Backspace in the empty input told ${said}`
         },
-        'ArrowDown, ArrowUp (suggestions are open)': () => {
+        'down-up': () => {
             const down = tagsMarkedAfter(['ArrowDown'])
             const end = tagsMarkedAfter(['ArrowDown', 'ArrowDown', 'ArrowDown'])
             const start = tagsMarkedAfter(['ArrowDown', 'ArrowUp', 'ArrowUp'])
@@ -17503,11 +17464,11 @@ const TAGS_FIELD_ADAPTER: Adapter = {
                 ? true
                 : `ArrowDown, past the last, past the first and ArrowUp alone marked ${said}`
         },
-        'Home, End (suggestions are open)': () => {
+        'home-end': () => {
             const said = `${tagsMarkedAfter(['End'])} ${tagsMarkedAfter(['End', 'Home'])}`
             return said === 'larkspur juniper' ? true : `End, then Home, marked ${said}`
         },
-        'Escape (suggestions are open)': () => {
+        escape: () => {
             const said = live(createElement(TagsField, { ...TAGS_FIELD_PROPS }), (box) => {
                 const input = box.querySelector<HTMLInputElement>('input')
                 if (input === null) return 'no input'
@@ -17694,13 +17655,13 @@ const NO_ACCESS_ADAPTER: Adapter = {
     },
     effect: () => skip('the no-access screen states no effects; Sign out waits as a busy button does'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const { action, signOut } = noAccessPieces()
             return focusable(action) && focusable(signOut) && action !== signOut
                 ? true
                 : 'the action and Sign out are not both in the tab order'
         },
-        'Enter, Space (Sign out has focus, not busy)': () =>
+        'enter-space': () =>
             noAccessPieces().signOut?.text === NO_ACCESS_WORDS.signOut ? true : 'Sign out is not a native button, last in the row',
     },
     more: () => {
@@ -17751,13 +17712,13 @@ const RATING_ADAPTER: Adapter = {
     },
     effect: () => skip('the rating states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const radios = draw(Rating, { label: 'Export', defaultValue: 3, onValueChange: noop }).filter(
                 (element) => element.attrs.type === 'radio',
             )
             return radios.length === 5 && radios.every((radio) => radio.tag === 'input') ? true : 'the stars are not five radio inputs'
         },
-        'ArrowRight, ArrowLeft (a star has focus)': () => {
+        'right-left': () => {
             const drawn = draw(Rating, { label: 'Export', defaultValue: 3, onValueChange: noop })
             const names = new Set(drawn.filter((element) => element.attrs.type === 'radio').map((radio) => radio.attrs.name))
             // Radios sharing one name: a browser moves the choice along them with the arrow keys.
@@ -17851,7 +17812,7 @@ const TOUR_ADAPTER: Adapter = {
     paint: (_, name) => (name === 'spotlight' ? { layers: [literalAfter(TOUR, 'box !== null && ')], on: [] } : undefined),
     effect: () => skip('the tour states no effects'),
     keys: {
-        'Enter (the card is open)': () =>
+        enter: () =>
             liveTour((_, told) => {
                 const next = [...document.querySelectorAll<HTMLButtonElement>('[data-slot="tour-step"] button')].find(
                     (button) => button.textContent === 'Next',
@@ -17861,11 +17822,11 @@ const TOUR_ADAPTER: Adapter = {
                 act(() => next.click())
                 return told.join(', ') === 'step 1' ? true : `Next told ${told.join(', ')}`
             }),
-        'Tab (the card is open)': () =>
+        tab: () =>
             /modal="trap-focus"/.test(TOUR) && /if \(opener\?\.isConnected === true\) opener\.focus\(/.test(TOUR)
                 ? true
                 : 'focus is not trapped in the card, or not put back when the tour ends',
-        'Escape (the card is open)': () =>
+        escape: () =>
             liveTour((_, told) => {
                 const card = document.querySelector<HTMLElement>('[data-slot="tour-step"]')
                 if (card === null) return 'there is no card'
@@ -17917,7 +17878,7 @@ const NOTIFICATION_INBOX_ADAPTER: Adapter = {
     paint: (_, name, state) => (name === 'notice' ? noticeWhere(state) : undefined),
     effect: () => skip('the notification inbox states no effects'),
     keys: {
-        'Enter (the bell or a notice has focus)': () => {
+        enter: () => {
             const opened: string[] = []
             return live(createElement(NotificationInbox, { ...INBOX_PROPS, defaultOpen: true, onOpen: (id) => opened.push(id) }), () => {
                 const notices = [...document.querySelectorAll<HTMLButtonElement>('[data-slot="notice"]')]
@@ -17928,7 +17889,7 @@ const NOTIFICATION_INBOX_ADAPTER: Adapter = {
                 return opened.join(' ') === 'n-1' ? true : `pressing the first notice opened ${opened.join(', ')}`
             })
         },
-        'Escape (the inbox is open)': () => {
+        escape: () => {
             const told: boolean[] = []
             return live(
                 createElement(NotificationInbox, { ...INBOX_PROPS, defaultOpen: true, onOpenChange: (open) => told.push(open) }),
@@ -18026,12 +17987,12 @@ const PLAYBACK_TIMELINE_ADAPTER: Adapter = {
     },
     effect: () => skip('the playback timeline states no effects'),
     keys: {
-        'ArrowLeft, ArrowDown (the playhead has focus)': () => {
+        'left-down': () => {
             const tick = timelineTicks(NOON - 2 * HOURS, NOON, 640, 'UTC').step / 60_000
             const heard = minutes(headKeys([['ArrowLeft'], ['ArrowDown'], ['ArrowLeft', { shiftKey: true }]]))
             return heard === `-1 -1 ${String(-tick)}` ? true : `back a step, a step and a tick moves ${heard}`
         },
-        'ArrowRight, ArrowUp (the playhead has focus)': () => {
+        'right-up': () => {
             const tick = timelineTicks(NOON - 2 * HOURS, NOON, 640, 'UTC').step / 60_000
             const heard = minutes(headKeys([['ArrowRight'], ['ArrowUp'], ['ArrowRight', { shiftKey: true }]]))
             const atEdge = minutes(headKeys([['ArrowRight']], { value: NOON - 30_000 }))
@@ -18039,15 +18000,15 @@ const PLAYBACK_TIMELINE_ADAPTER: Adapter = {
                 ? true
                 : `on a step, a step and a tick moves ${heard}; at the edge ${atEdge}`
         },
-        'PageDown, PageUp (the playhead has focus)': () => {
+        'page-down-page-up': () => {
             const heard = minutes(headKeys([['PageDown'], ['PageUp']]))
             return heard === '-10 10' ? true : `ten steps back and on moves ${heard}`
         },
-        'Home (the playhead has focus)': () => {
+        home: () => {
             const heard = minutes(headKeys([['Home']]))
             return heard === '-60' ? true : `Home moves ${heard}`
         },
-        'End (the playhead has focus)': () => {
+        end: () => {
             const heard = minutes(headKeys([['End']]))
             return heard === 'live' ? true : `End moves ${heard}`
         },
@@ -18239,7 +18200,7 @@ const STATUS_WALL_ADAPTER: Adapter = {
     },
     effect: () => skip('the status wall states no effects'),
     keys: {
-        Tab: () =>
+        tab: () =>
             liveWall((box) => {
                 const tiles = [...box.querySelectorAll('[data-slot="status-tile"]')]
                 const stops = tiles.map((tile) => {
@@ -18253,7 +18214,7 @@ const STATUS_WALL_ADAPTER: Adapter = {
                     ? true
                     : `a button, a plain and a linked tile stop at ${stops.join(', ')}, with ${String(others)} other stops`
             }),
-        'Enter (a tile has focus)': () =>
+        enter: () =>
             liveWall((box, selected) => {
                 const [button, link] = [...box.querySelectorAll<HTMLElement>('[data-slot="status-tile-cover"]')]
                 // A native button and a native link: a browser presses the one and follows the other on Enter.
@@ -18263,7 +18224,7 @@ const STATUS_WALL_ADAPTER: Adapter = {
                 act(() => button.click())
                 return selected() === 1 ? true : `a press of the tile calls onSelect ${String(selected())} times`
             }),
-        'Space (a tile with onSelect has focus)': () =>
+        space: () =>
             liveWall((box, selected) => {
                 const button = box.querySelector<HTMLElement>('[data-slot="status-tile-cover"]')
                 // A native button: a browser presses it on Space, and the press is a click.
@@ -18530,7 +18491,7 @@ const ALERT_TICKER_ADAPTER: Adapter = {
     },
     effect: () => skip('the alert ticker states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const { item } = tickerPieces(TICKERS().pressable)
             if (item?.tag !== 'button' || !focusable(item)) return 'the alert shown is not a button in the tab order with onSelect'
             if (tickerPieces(TICKERS().plain).item?.tag === 'button') return 'the alert shown takes focus with no onSelect'
@@ -18547,7 +18508,7 @@ const ALERT_TICKER_ADAPTER: Adapter = {
         },
         ...Object.fromEntries(
             ['Enter', 'Space'].map((key) => [
-                `${key} (the alert has focus)`,
+                key.toLowerCase(),
                 () => {
                     const picked: string[] = []
                     return live(
@@ -18851,7 +18812,7 @@ const KIOSK_ADAPTER: Adapter = {
     },
     effect: () => skip('the kiosk states no effects'),
     keys: {
-        Tab: () =>
+        tab: () =>
             live(
                 createElement(Kiosk, {
                     ...KIOSK_PROPS,
@@ -18870,7 +18831,7 @@ const KIOSK_ADAPTER: Adapter = {
                         : `Tab stops at ${places.join(', ') || 'nothing'}`
                 },
             ),
-        'PageUp, PageDown': () => {
+        'page-up-page-down': () => {
             // A page is the room less an eighth; the frame on an action, the aside in it, the aside when the frame fits, never in a field.
             const found = [
                 kioskScrolls('PageDown', 'Leave'),
@@ -18881,7 +18842,7 @@ const KIOSK_ADAPTER: Adapter = {
             ].join(', ')
             return found === 'frame 700, aside 350, aside 350, nothing, frame 200' ? true : `PageDown and PageUp scrolled ${found}`
         },
-        'Home, End': () => {
+        'home-end': () => {
             const found = [
                 kioskScrolls('End', 'Leave'),
                 kioskScrolls('End', 'Sources'),
@@ -19037,10 +18998,10 @@ const CALL_STAGE_ADAPTER: Adapter = {
     },
     effect: () => skip('the call stage states no effects'),
     keys: {
-        'Tab (fill)': callStageScrolls,
-        'ArrowUp, ArrowDown (the filled stage has focus)': callStageScrolls,
-        'PageUp, PageDown, Space (the filled stage has focus)': callStageScrolls,
-        'Home, End (the filled stage has focus)': callStageScrolls,
+        tab: callStageScrolls,
+        'up-down': callStageScrolls,
+        'page-up-page-down-space': callStageScrolls,
+        'home-end': callStageScrolls,
     },
     more: () => {
         const held = callStagePieces()
@@ -19231,14 +19192,14 @@ const SERVICE_NOTICE_ADAPTER: Adapter = {
     },
     effect: () => skip('the service notice states no effects'),
     keys: {
-        'Enter, Space (its row has focus)': () => {
+        'enter-space': () => {
             const row = draw(ServiceNotice, { title: 'Harbor – Juniper', kind: 'planned', children: 'Closed.' }).find(
                 (element) => element.tag === 'button',
             )
             // A native button: a browser presses it on Enter and Space.
             return row === undefined ? 'its row is not a button' : true
         },
-        Tab: () => {
+        tab: () => {
             const drawn = draw(ServiceNotice, {
                 title: 'Harbor – Juniper',
                 kind: 'planned',
@@ -19348,49 +19309,48 @@ const ASSET_GRID_ADAPTER: Adapter = {
         })
     },
     keys: {
-        Click: () =>
+        click: () =>
             assetGridHears((tile) => tileClick(tile('beam')), { defaultSelected: ['planks'] }) === 'beam'
                 ? true
                 : 'a press does not choose its tile alone',
-        'Shift+Click': () => {
+        'shift-click': () => {
             const said = assetGridHears((tile) => {
                 tileClick(tile('planks'))
                 tileClick(tile('beam'), { shiftKey: true })
             })
             return said === 'planks | planks,foghorn,beam' ? true : `a press, then Shift with a press, chose ${said}`
         },
-        'Mod+Click': () => {
+        'mod-click': () => {
             const said = assetGridHears((tile) => {
                 tileClick(tile('planks'))
                 tileClick(tile('beam'), { metaKey: true })
             })
             return said === 'planks | planks,beam' ? true : `a press, then Cmd with a press, chose ${said}`
         },
-        DoubleClick: () =>
+        doubleclick: () =>
             assetGridHears((tile) => act(() => tile('foghorn')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))) ===
             'open foghorn'
                 ? true
                 : 'a double-click does not open its tile',
-        'ArrowLeft, ArrowRight (a tile has focus)': () =>
+        'left-right': () =>
             gridStep('ArrowRight', 0, 3, 3) === 1 && gridStep('ArrowLeft', 0, 3, 3) === 0 && /gridStep\(event\.key/.test(ASSET_GRID)
                 ? true
                 : 'the arrows do not move a tile',
-        'ArrowUp, ArrowDown (a tile has focus)': () =>
+        'up-down': () =>
             gridStep('ArrowDown', 1, 10, 4) === 5 && gridStep('ArrowUp', 1, 10, 4) === 1 ? true : 'Up and Down do not move a row',
-        'Home, End (a tile has focus)': () => (gridStep('Home', 2, 3, 3) === 0 && gridStep('End', 0, 3, 3) === 2 ? true : 'no Home or End'),
-        'Shift+ArrowLeft, Shift+ArrowRight, Shift+ArrowUp, Shift+ArrowDown, Shift+Home, Shift+End (a tile has focus)': () => {
+        'home-end': () => (gridStep('Home', 2, 3, 3) === 0 && gridStep('End', 0, 3, 3) === 2 ? true : 'no Home or End'),
+        'shift-left-shift-right-shift-up': () => {
             const said = assetGridHears((tile) => tileKey(tile('planks'), 'ArrowRight', { shiftKey: true }), {
                 defaultSelected: ['planks'],
             })
             return said === 'planks,foghorn' ? true : `Shift with ArrowRight chose ${said}`
         },
-        'Space (a tile has focus)': () => {
+        space: () => {
             const said = assetGridHears((tile) => tileKey(tile('foghorn'), ' '), { defaultSelected: ['planks'] })
             return said === 'planks,foghorn' ? true : `Space chose ${said}`
         },
-        'Enter (a tile has focus)': () =>
-            assetGridHears((tile) => tileKey(tile('planks'), 'Enter')) === 'open planks' ? true : 'Enter does not open',
-        'Mod+A (a tile has focus)': () => {
+        enter: () => (assetGridHears((tile) => tileKey(tile('planks'), 'Enter')) === 'open planks' ? true : 'Enter does not open'),
+        'mod-a': () => {
             const said = assetGridHears((tile) => tileKey(tile('planks'), 'a', { metaKey: true }))
             return said === 'planks,foghorn,beam' ? true : `Cmd+A chose ${said}`
         },
@@ -19443,7 +19403,7 @@ const AGENDA_ADAPTER: Adapter = {
     },
     effect: () => skip('the agenda states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const day = new Date(2026, 10, 16)
             const drawn = draw(Agenda, {
                 days: [day],
@@ -19516,7 +19476,7 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
     },
     effect: () => skip('the repeat field states no effects'),
     keys: {
-        Tab: () => {
+        tab: () => {
             const drawn = draw(RepeatField, {
                 id: 'repeat',
                 value: CUSTOM_RULE,
@@ -19526,7 +19486,7 @@ const REPEAT_FIELD_ADAPTER: Adapter = {
             const toggles = drawn.filter((element) => element.tag === 'button' && element.attrs['aria-pressed'] !== undefined)
             return toggles.length === 7 ? true : `${String(toggles.length)} weekday toggles, not 7`
         },
-        'Enter, Space (a weekday toggle has focus)': () => {
+        'enter-space': () => {
             const drawn = draw(RepeatField, {
                 id: 'repeat',
                 value: CUSTOM_RULE,
@@ -19571,16 +19531,14 @@ const SERIES_SCOPE_DIALOG_ADAPTER: Adapter = {
     paint: () => skip('the series scope dialog paints nothing of its own'),
     effect: () => skip('the series scope dialog states no effects'),
     keys: {
-        'ArrowDown, ArrowUp (the choices have focus)': skip(
-            "Base UI's radio group moves its choice on the arrows in a browser; the server draws the dialog closed",
-        ),
-        'Enter (the choices have focus, in a change)': () =>
+        'down-up': skip("Base UI's radio group moves its choice on the arrows in a browser; the server draws the dialog closed"),
+        enter: () =>
             /action !== 'change' \|\| press\.key !== 'Enter'[^}]*onSelect\(scope\)/s.test(
                 source('components/calendar/SeriesScopeDialog.tsx'),
             )
                 ? true
                 : 'Enter on a choice does not confirm a change alone',
-        Escape: skip("Base UI's dialog closes on Escape in a browser; the server draws it closed"),
+        escape: skip("Base UI's dialog closes on Escape in a browser; the server draws it closed"),
     },
 }
 
@@ -19675,21 +19633,21 @@ const COMPONENT_SECTION_ADAPTER: Adapter = {
         ]
     },
     keys: {
-        'Click (on the header)': () =>
+        click: () =>
             liveSection({}, (box, said) => {
                 const title = [...box.querySelectorAll('span')].find((span) => span.textContent === 'Audio source')
                 act(() => title?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
                 act(() => box.querySelector('[role="checkbox"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
                 return said.join(' ') === 'shut off' ? true : `a press on the title, then on the box, said ${said.join(' ')}`
             }),
-        'Enter, Space (the chevron has focus)': () =>
+        'enter-space': () =>
             liveSection({}, (box) => {
                 const chevron = box.querySelector('button[aria-expanded]')
                 return chevron?.tagName === 'BUTTON' && chevron.getAttribute('aria-expanded') === 'true'
                     ? true
                     : 'the chevron is not a button that says whether the body shows'
             }),
-        'Space (the box has focus)': () =>
+        space: () =>
             liveSection({}, (box) => {
                 const tick = box.querySelector('[role="checkbox"]')
                 return tick?.getAttribute('aria-label') === COMPONENT_SECTION_WORDS.enabled && tick.getAttribute('aria-checked') === 'true'
@@ -19788,18 +19746,16 @@ const SWATCH_PICKER_ADAPTER: Adapter = {
         ]
     },
     keys: {
-        Tab: () =>
+        tab: () =>
             liveSwatches((radios) =>
                 radios.map((radio) => radio.tabIndex).join() === '0,-1,-1'
                     ? true
                     : `the tiles' tab stops are ${radios.map((radio) => radio.tabIndex).join()}`,
             ),
         // Base UI's radio group moves along its radios and chooses with the arrow keys; happy-dom lays nothing out, so the group is read.
-        'ArrowRight, ArrowDown (a tile has focus)': () =>
-            liveSwatches((radios) => (oneRadioGroup(radios) ? true : 'the tiles are not radios of one group')),
-        'ArrowLeft, ArrowUp (a tile has focus)': () =>
-            liveSwatches((radios) => (oneRadioGroup(radios) ? true : 'the tiles are not radios of one group')),
-        Click: () =>
+        'right-down': () => liveSwatches((radios) => (oneRadioGroup(radios) ? true : 'the tiles are not radios of one group')),
+        'left-up': () => liveSwatches((radios) => (oneRadioGroup(radios) ? true : 'the tiles are not radios of one group')),
+        click: () =>
             liveSwatches((radios, said) => {
                 act(() => radios[2].click())
                 return said.join() === 'night' ? true : `a press chose ${said.join()}`
@@ -19897,7 +19853,7 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
     },
     effect: (state) => (state === 'disabled' ? pieceWhere(referencePieces('md', true).field) : undefined),
     keys: {
-        'Enter, Space (the pick button has focus)': () => {
+        'enter-space-pick-button': () => {
             const pick = draw(ReferenceField, { defaultValue: COOKIE }).find(
                 (element) => element.attrs['aria-label'] === REFERENCE_FIELD_WORDS.pick,
             )
@@ -19905,7 +19861,7 @@ const REFERENCE_FIELD_ADAPTER: Adapter = {
                 ? true
                 : 'the pick button is not a button that opens a list'
         },
-        'Enter, Space (the clear button has focus)': () => {
+        'enter-space-clear-button': () => {
             const told: string[] = []
             return live(
                 createElement(ReferenceField, { defaultValue: COOKIE, onValueChange: (value) => told.push(String(value?.id ?? null)) }),
@@ -20390,7 +20346,7 @@ async function keyChecks(spec: Spec, adapter: Adapter): Promise<Check[]> {
     const checks: Check[] = []
     // One probe at a time: each draws in the same page.
     for (const binding of spec.keyboard) {
-        const name = keyName(binding)
+        const name = binding.id
         const probe = adapter.keys[name]
         if (probe === undefined) {
             checks.push(

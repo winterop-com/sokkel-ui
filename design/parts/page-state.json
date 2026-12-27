@@ -233,8 +233,8 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches Try again.", "when": "failed, with onRetry"},
-        {"keys": ["Enter", "Space"], "does": "Reads again.", "when": "Try again has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches Try again.", "when": "failed, with onRetry"},
+        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Reads again.", "when": "Try again has focus"}
     ],
     "words": {
         "loading": "Loading",

@@ -103,14 +103,25 @@
         "error": {"rest": {"ink": "critical-ink", "text": "text.help"}}
     },
     "keyboard": [
-        {"keys": ["Enter", "Space"], "does": "Starts recording.", "when": "the field has focus"},
+        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Starts recording.", "when": "the field has focus"},
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Ends the recording, and the keys stay as they were. Nothing around the field gets this key.",
             "when": "recording"
         },
-        {"keys": ["Any other key"], "does": "Goes to the app. This includes Tab and Enter.", "when": "recording"},
-        {"keys": ["Tab"], "does": "Moves from the field to its clear button and the default.", "when": "not recording"}
+        {
+            "id": "any-other-key",
+            "keys": ["Any other key"],
+            "does": "Goes to the app. This includes Tab and Enter.",
+            "when": "recording"
+        },
+        {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Moves from the field to its clear button and the default.",
+            "when": "not recording"
+        }
     ],
     "words": {"clear": "Clear", "useDefault": "Default ({value})"},
     "messages": {

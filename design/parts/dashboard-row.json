@@ -104,10 +104,16 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the toggle, the head's actions, then the panels' controls while the row is open."
         },
-        {"keys": ["Enter", "Space"], "does": "Opens or collapses the row.", "when": "the toggle has focus"}
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Opens or collapses the row.",
+            "when": "the toggle has focus"
+        }
     ],
     "words": {"panels": {"one": "{count} panel", "other": "{count} panels"}},
     "messages": {"panels": {"id": "dashboardRow.panels", "en": "{n, plural, one {# panel} other {# panels}}"}},

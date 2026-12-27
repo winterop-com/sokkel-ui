@@ -250,10 +250,11 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the back button, each crumb that is a link, then the actions in their order: the lead's controls, the items in the row, More, the primary, the actions."
         },
-        {"keys": ["Enter", "Space"], "does": "Calls onBack.", "when": "the back button has focus"}
+        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Calls onBack.", "when": "the back button has focus"}
     ],
     "words": {"back": "Back", "trail": "Where you are", "more": "More", "moreWays": "More ways"},
     "messages": {

@@ -71,18 +71,21 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the pad, the home button, the zoom and each preset in turn."},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the pad, the home button, the zoom and each preset in turn."},
         {
+            "id": "arrows",
             "keys": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
             "does": "Turns the camera that way while held, and stops it when every arrow is released. Two arrows held together turn it on the diagonal between them (ArrowUp with ArrowLeft is up and left). Opposite arrows cancel each other.",
             "when": "the pad has focus"
         },
         {
+            "id": "home",
             "keys": ["Home"],
             "does": "Sends the camera to its home place, zoomed out to the start, as the home button does.",
             "when": "the pad has focus, with onHome"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Zooms that way while held, and stops when released, as a press does.",
             "when": "a zoom button has focus"

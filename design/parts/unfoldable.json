@@ -116,8 +116,13 @@
         "summary": {"rest": {"ink": "muted-foreground", "text": "text.xs"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the row.", "when": "it unfolds and is not forced"},
-        {"keys": ["Enter", "Space"], "does": "Opens or shuts what is under the heading.", "when": "the row has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the row.", "when": "it unfolds and is not forced"},
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Opens or shuts what is under the heading.",
+            "when": "the row has focus"
+        }
     ],
     "words": {},
     "messages": {},

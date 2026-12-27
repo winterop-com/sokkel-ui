@@ -207,37 +207,47 @@
         "message": {"rest": {"ink": "muted-foreground", "text": "text.sm"}}
     },
     "keyboard": [
-        {"keys": ["Q"], "does": "Picks the select tool.", "when": "the viewport has focus"},
-        {"keys": ["W"], "does": "Picks the move tool.", "when": "the viewport has focus"},
-        {"keys": ["E"], "does": "Picks the rotate tool.", "when": "the viewport has focus"},
-        {"keys": ["R"], "does": "Picks the scale tool.", "when": "the viewport has focus"},
+        {"id": "q", "keys": ["Q"], "does": "Picks the select tool.", "when": "the viewport has focus"},
+        {"id": "w", "keys": ["W"], "does": "Picks the move tool.", "when": "the viewport has focus"},
+        {"id": "e", "keys": ["E"], "does": "Picks the rotate tool.", "when": "the viewport has focus"},
+        {"id": "r", "keys": ["R"], "does": "Picks the scale tool.", "when": "the viewport has focus"},
         {
+            "id": "f",
             "keys": ["F"],
             "does": "Frames the selected object, or the whole scene when nothing is selected, from the camera's side.",
             "when": "the viewport has focus"
         },
-        {"keys": ["Escape"], "does": "Drops the selection.", "when": "the viewport has focus"},
-        {"keys": ["Tab"], "does": "Reaches the viewport, which is one stop. The bars inside it come after."},
+        {"id": "escape", "keys": ["Escape"], "does": "Drops the selection.", "when": "the viewport has focus"},
         {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Reaches the viewport, which is one stop. The bars inside it come after."
+        },
+        {
+            "id": "right-down",
             "keys": ["ArrowRight", "ArrowDown"],
             "does": "Picks the next object in the order of objects (the hierarchy's), and selects it as a click does. It wraps from the last to the first, and picks the first when nothing is selected. A screen reader reads the picked object's name politely.",
             "when": "the viewport has focus"
         },
         {
+            "id": "left-up",
             "keys": ["ArrowLeft", "ArrowUp"],
             "does": "Picks the object before. It wraps from the first to the last, and picks the last when nothing is selected. A screen reader reads the picked object's name politely.",
             "when": "the viewport has focus"
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Gives the selected object to onInspect, where the app's inspector takes it, as it takes a selection there. Its transform is edited in the inspector's fields, which take keys.",
             "when": "the viewport has focus and an object is selected"
         },
         {
+            "id": "click",
             "keys": ["Click"],
             "does": "Picks the object under the pointer, or clears the selection when it is on nothing. A press on a handle goes to the handle."
         },
         {
+            "id": "drag",
             "keys": ["Drag"],
             "does": "On a handle, moves, rotates or scales the object. Elsewhere, turns the camera about its target. A right drag pans, and the wheel zooms. The handles are for the pointer only: from the keyboard, a transform is edited in the inspector's fields (Enter)."
         }

@@ -56,12 +56,13 @@
         "empty": {"means": "There are no tracks, or none is kept: No tracks.", "reached": "no rows"}
     },
     "keyboard": [
-        {"keys": ["/"], "does": "Focuses the search."},
+        {"id": "slash", "keys": ["/"], "does": "Focuses the search."},
         {
+            "id": "up-down",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "Moves the active row, as the table does. The group heads are not stops of their own."
         },
-        {"keys": ["Enter"], "does": "Picks the active track (onSelect).", "when": "the list has focus"}
+        {"id": "enter", "keys": ["Enter"], "does": "Picks the active track (onSelect).", "when": "the list has focus"}
     ],
     "words": {
         "search": "Search",

@@ -91,20 +91,28 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the list at the chosen choice, or at the first choice if none is chosen. Tab again leaves the list."
         },
         {
+            "id": "down-right",
             "keys": ["ArrowDown", "ArrowRight"],
             "does": "Moves to the next choice and chooses it. After the last choice, it goes to the first. With readOnly it moves and chooses nothing.",
             "when": "a choice has focus"
         },
         {
+            "id": "up-left",
             "keys": ["ArrowUp", "ArrowLeft"],
             "does": "Moves to the choice before and chooses it. Before the first choice, it goes to the last. With readOnly it moves and chooses nothing.",
             "when": "a choice has focus"
         },
-        {"keys": ["Space"], "does": "Chooses the focused choice, unless readOnly.", "when": "a choice has focus"}
+        {
+            "id": "space",
+            "keys": ["Space"],
+            "does": "Chooses the focused choice, unless readOnly.",
+            "when": "a choice has focus"
+        }
     ],
     "words": {},
     "messages": {},

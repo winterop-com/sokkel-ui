@@ -288,15 +288,18 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves from the search through the entries, the pane and the footer, and stays inside the dialog."
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Shows that section. On a phone, it goes into it.",
             "when": "an entry has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the dialog: on #/settings, it goes back to the page that the dialog was opened from.",
             "when": "no layer is open over it"

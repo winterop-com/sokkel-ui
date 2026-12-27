@@ -112,9 +112,19 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each node and each step, in the order drawn."},
-        {"keys": ["Enter", "Space"], "does": "Folds or unfolds the node.", "when": "a node has focus"},
-        {"keys": ["Enter", "Space"], "does": "Draws the next entries, up to the limit.", "when": "a step has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches each node and each step, in the order drawn."},
+        {
+            "id": "enter-space-node-focus",
+            "keys": ["Enter", "Space"],
+            "does": "Folds or unfolds the node.",
+            "when": "a node has focus"
+        },
+        {
+            "id": "enter-space-step-focus",
+            "keys": ["Enter", "Space"],
+            "does": "Draws the next entries, up to the limit.",
+            "when": "a step has focus"
+        }
     ],
     "words": {
         "keys": {"one": "{count} key", "other": "{count} keys"},

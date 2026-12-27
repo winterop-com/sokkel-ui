@@ -98,11 +98,18 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the path if it is a link, then the copy button. With open, it reaches the chip."
         },
-        {"keys": ["Enter"], "does": "Opens the address in a new tab.", "when": "the path or the chip (open) has focus"},
         {
+            "id": "enter",
+            "keys": ["Enter"],
+            "does": "Opens the address in a new tab.",
+            "when": "the path or the chip (open) has focus"
+        },
+        {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Copies the request. The button shows words.copied for a moment.",
             "when": "the copy button has focus"

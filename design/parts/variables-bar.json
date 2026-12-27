@@ -101,13 +101,18 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the select or switch of each variable in turn, then the end's controls."},
         {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Reaches the select or switch of each variable in turn, then the end's controls."
+        },
+        {
+            "id": "enter-space-down",
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the choices of the select, which have the keys of parts/select. A choice filters every panel.",
             "when": "a select has focus"
         },
-        {"keys": ["Space"], "does": "Turns the toggle on or off.", "when": "a switch has focus"}
+        {"id": "space", "keys": ["Space"], "does": "Turns the toggle on or off.", "when": "a switch has focus"}
     ],
     "words": {},
     "messages": {},

@@ -159,14 +159,17 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves through the actions, then the stops in the stage, the aside and the foot, in the order in which the app names its stops."
         },
         {
+            "id": "page-up-page-down",
             "keys": ["PageUp", "PageDown"],
             "does": "If the focused stop does not take the key, scrolls a page up or down. It scrolls the aside while the focus is in it beside the stage, and otherwise the frame. While the frame fits its room, it scrolls the aside beside the stage. Nobody points at a wall, so the frame scrolls without a wheel."
         },
         {
+            "id": "home-end",
             "keys": ["Home", "End"],
             "does": "If the focused stop does not take the key, scrolls the same to its top or its end."
         }

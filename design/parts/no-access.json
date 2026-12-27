@@ -122,8 +122,8 @@
         "signOut": {"rest": {"note": "parts/button, outline at md."}, "busy": {"note": "parts/button's busy state."}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the action's own controls, then Sign out, in the row's order."},
-        {"keys": ["Enter", "Space"], "does": "Signs out.", "when": "Sign out has focus, not busy"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the action's own controls, then Sign out, in the row's order."},
+        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Signs out.", "when": "Sign out has focus, not busy"}
     ],
     "words": {
         "title": "No access",

@@ -111,17 +111,24 @@
     },
     "keyboard": [
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Draws an area in the middle of the view. A box is half the shorter side of the view across, and a circle reaches a quarter of it.",
             "when": "drawing, and the map has focus, or nothing has where the map takes none (sokkel-egui's proposal f10)"
         },
-        {"keys": ["Escape"], "does": "Stops drawing.", "when": "drawing"},
+        {"id": "escape", "keys": ["Escape"], "does": "Stops drawing.", "when": "drawing"},
         {
+            "id": "arrows",
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
             "does": "Moves the handle 4 pixels on the screen in that direction, or 24 with Shift. This adjusts the area.",
             "when": "a handle has focus"
         },
-        {"keys": ["Delete", "Backspace"], "does": "Clears the area.", "when": "a handle has focus"}
+        {
+            "id": "delete-backspace",
+            "keys": ["Delete", "Backspace"],
+            "does": "Clears the area.",
+            "when": "a handle has focus"
+        }
     ],
     "words": {
         "draw": "Draw an area",

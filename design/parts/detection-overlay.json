@@ -109,8 +109,9 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each mark in turn when they are buttons."},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches each mark in turn when they are buttons."},
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Selects the mark, or clears the selection when the mark is the selected one.",
             "when": "a mark has focus"

@@ -167,11 +167,17 @@
     },
     "keyboard": [
         {
+            "id": "enter-space-pick-button",
             "keys": ["Enter", "Space"],
             "does": "Opens the search list. The search gets the focus.",
             "when": "the pick button has focus"
         },
-        {"keys": ["Enter", "Space"], "does": "Makes the field point at nothing.", "when": "the clear button has focus"}
+        {
+            "id": "enter-space-clear-button",
+            "keys": ["Enter", "Space"],
+            "does": "Makes the field point at nothing.",
+            "when": "the clear button has focus"
+        }
     ],
     "words": {
         "none": "None",

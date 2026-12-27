@@ -171,32 +171,38 @@
     },
     "keyboard": [
         {
+            "id": "escape-pane-maximized",
             "keys": ["Escape"],
             "does": "Restores a maximized pane, wherever the focus is outside a menu or a dialog.",
             "when": "a pane is maximized"
         },
         {
+            "id": "escape-side-pane",
             "keys": ["Escape"],
             "does": "Folds a side pane that is open over the documents.",
             "when": "a side pane is open over the documents"
         },
         {
+            "id": "space-enter-shown-tab",
             "keys": ["Space", "Enter"],
             "does": "Picks the tab up to move it. The focus goes to the workspace while the tab is carried. On a tab that is not shown, these keys show it, as in pane-tabs.",
             "when": "the shown tab has focus"
         },
         {
+            "id": "arrows",
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
             "does": "Carries the tab to the nearest tab, pane, strip or drop edge in that direction.",
             "when": "a tab is picked up"
         },
         {
+            "id": "space-enter-tab-picked",
             "keys": ["Space", "Enter"],
             "does": "Drops the tab where it is, before the tab that it is over or at the end of the pane. The tab gets the focus again.",
             "when": "a tab is picked up"
         },
-        {"keys": ["Escape"], "does": "Puts the tab back.", "when": "a tab is picked up"},
+        {"id": "escape-tab-picked", "keys": ["Escape"], "does": "Puts the tab back.", "when": "a tab is picked up"},
         {
+            "id": "arrows-home-end",
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter"],
             "does": "Resizes the pane 16 for each press, to its least or its most, or back to its default (parts/resize-handle).",
             "when": "a pane's edge has focus"

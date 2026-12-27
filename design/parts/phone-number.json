@@ -68,7 +68,9 @@
         },
         "glyph": {"rest": {"ink": "muted-foreground"}}
     },
-    "keyboard": [{"keys": ["Enter"], "does": "Follows the link: calls the number.", "when": "the link has focus"}],
+    "keyboard": [
+        {"id": "enter", "keys": ["Enter"], "does": "Follows the link: calls the number.", "when": "the link has focus"}
+    ],
     "words": {"call": "Call {phone}"},
     "messages": {"call": {"id": "phoneNumber.call", "en": "Call {phone}"}},
     "samples": {"call": [{"with": {"phone": "+47 22 33 44 55"}, "says": "Call +47 22 33 44 55"}]},

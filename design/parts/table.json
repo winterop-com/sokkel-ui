@@ -6,7 +6,7 @@
     "renderers": {
         "sokkel-ui": {
             "state": "built",
-            "as_of": "a80f717",
+            "as_of": "c47da7f",
             "note": "Drawn from the spec. Where the catalog does not say the word, the counts in its English words follow the app's locale (LocaleProvider), as the catalog's words do."
         },
         "sokkel-egui": {
@@ -19,7 +19,7 @@
             "as_of": "a33431a",
             "note": "Rows reorder on , and . and by a grip's press and drag (onReorder). Where the rows reorder, F2 and any character but , and . open a cell (C29). The grip is before the first cell, after the select column and before a detail's chevron. On a card, it is on the title line before the box. It is muted-foreground at rest, and foreground on the hover ground under the pointer or while held (C30). The Columns button is columns-3 alone, three columns, and the status line shows its name on focus. It is a Tab stop of its own before the table's, and Escape from its menu goes back to it. The menu shows, hides and moves columns. A column that does not hide is a ticked check row in muted-foreground. The move chevrons are at the row's end, and , and . move the highlighted column. There is no Columns button over stacked cards. It has a select editor and words by message id (c14). A head wraps to two rows where it must (layout.headLines). In sixteen colors, the selected row is in reverse video. The grid view and the bar over cards (C32): cards, stacked or in the grid, are in the frame under the bar, with a blank row under it at regular, and a column in. A line has as many grid cards as fit at 23 columns or more. They are 2 columns and a blank row apart, of one height, with names at most half a card. The active card has focus-mark in ring at its title line's start. Where groups are given, a group head is across the grid before its cards. Placeholder cards fill the view while it loads. The view switch is table and layout-grid alone, three columns, a column apart, and the status line shows tableView and gridView on focus. The view that shows is on secondary (reverse video in sixteen colors and without color). The other is in muted-foreground, and in foreground on the hover ground under the pointer. The sort button (the order's arrow and the sorted column's header or Sort) and its menu are over cards and in a table drawn without heads (columnHeads false). The bar's controls are Tab stops in their order before the table's, and Down opens the sort menu. The date editor is the date field's input, bare in the cell with its pick. It is critical while it cannot be read. Enter, F2, a press, Backspace or Delete opens it. Down opens its calendar as the date field's popup under the cell, lined up with its start. The popup goes past the frame where it must, and above the cell where the window has no room below. Row actions (c57): the inline ones, an icon or a label, are before the menu button at the row's end, always shown or on hover. A disabled action is faded, and its reason is in the status line and under its label in the menu. A destructive one is in critical-ink. Shift+F10 opens the active row's menu. Cards have them too. Stacked cards by place (sokkel-design 9cecb2b): Column::stack takes StackPlace Line (the default), Lead, End or None. A Lead is before the title, as wide as it is. End values are at the end of the title's line before the card's inline actions and menu, a column apart. Together they are at most half the line: the widest is cut first, and the title is cut short. The title is the first shown column that is neither a lead nor an end value. A card is as tall as its title's line and its lines. The names are in a column as wide as the widest line's, and the values are two columns after it (cardLabelGap's 12 px read as the table's own gap between cells). Placeholder cards keep a short bar at the title line's end for the end values. The grid view does the same. Built since (to a33431a, its PR 126): Table::plain_bar is the bar without a search (the web's bar on a table given no search). An empty table, its rows neither loading nor failed, draws no bar if its bar would have only the Columns button (no search, sort menu or view switch). Table::keep_bar(true) keeps the bar, as the web's bar true."
         },
-        "sokkel-gpui": {"state": "partial", "as_of": "f5df41a"}
+        "sokkel-gpui": {"state": "built", "as_of": "9faeada"}
     },
     "summary": "The one table. It draws every listing and table, five rows or fifty thousand, flat, grouped or a tree. Rows have the density's row height, and only the rows in view are drawn. Heads sort and resize. Rows select with a bar, or one row is picked for a detail beside the list. When the table's own box is narrow, its rows stack as cards.",
     "sources": {
@@ -151,7 +151,7 @@
         },
         "editing": {
             "type": "node",
-            "does": "The reader can edit the cells of columns with edit (tableEditing from sokkel-ui's table-editing). The arrows move the active cell, and Enter or a character opens its editor. Each value is saved on its own through the column's save. Without it, no cell edits."
+            "does": "The reader can edit the cells of columns with edit (tableEditing from sokkel-ui's table-editing). The arrows move the active cell, and Enter or a character opens its editor. Each value is saved on its own through the column's save. A number's editor writes the decimal mark of the locale and no group marks, and reads the marks of the locale. Without editing, no cell edits."
         },
         "cellFocus": {
             "values": ["underline", "ring", "soft", "row"],
@@ -478,57 +478,85 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves focus onto the table, which is one stop, and the active row is marked. Keys reach the head row and the row boxes, which are never stops of their own."
         },
-        {"keys": ["ArrowDown", "ArrowUp"], "does": "Moves the active row one row (one line of cards in the grid)."},
         {
+            "id": "down-up",
+            "keys": ["ArrowDown", "ArrowUp"],
+            "does": "Moves the active row one row (one line of cards in the grid)."
+        },
+        {
+            "id": "up",
             "keys": ["ArrowUp"],
             "does": "From the first row, enters the head row on the sorted column's head, or else the first sortable head.",
             "when": "the table view, with a sortable head drawn"
         },
         {
+            "id": "left-right",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Goes to the sortable head before or after, and stops at the first and the last.",
             "when": "in the head row"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Changes the selected head's order: ascending, descending, then as given.",
             "when": "in the head row"
         },
-        {"keys": ["ArrowDown"], "does": "Goes back to the rows, on the first row.", "when": "in the head row"},
-        {"keys": ["PageDown", "PageUp"], "does": "Moves the active row by one view."},
-        {"keys": ["Home", "End"], "does": "To the first or last row."},
         {
+            "id": "down",
+            "keys": ["ArrowDown"],
+            "does": "Goes back to the rows, on the first row.",
+            "when": "in the head row"
+        },
+        {"id": "page-down-page-up", "keys": ["PageDown", "PageUp"], "does": "Moves the active row by one view."},
+        {"id": "home-end", "keys": ["Home", "End"], "does": "To the first or last row."},
+        {
+            "id": "space",
             "keys": ["Space"],
             "does": "Selects the active row (with Shift, a range). Without selection, it picks the row.",
             "when": "selectable, or onOpen"
         },
-        {"keys": ["Enter"], "does": "Picks the active row: onOpen, or opens and closes its detail."},
+        {"id": "enter", "keys": ["Enter"], "does": "Picks the active row: onOpen, or opens and closes its detail."},
         {
+            "id": "shift-f10-contextmenu",
             "keys": ["Shift+F10", "ContextMenu"],
             "does": "Opens the active row's menu. The menu has every action, the inline ones too. Escape or a choice closes the menu, and the table gets the focus again.",
             "when": "rowActions"
         },
-        {"keys": ["ArrowRight"], "does": "Opens the active branch or detail. In the grid, it goes to the next card."},
         {
+            "id": "right",
+            "keys": ["ArrowRight"],
+            "does": "Opens the active branch or detail. In the grid, it goes to the next card."
+        },
+        {
+            "id": "left",
             "keys": ["ArrowLeft"],
             "does": "Closes the active branch, or moves to its parent. In the grid, it goes to the previous card."
         },
         {
+            "id": "alt-up-alt-down",
             "keys": ["Alt+ArrowUp", "Alt+ArrowDown"],
             "does": "Moves the active row a place.",
             "when": "onReorder, rows drawn as given"
         },
-        {"keys": ["Shift+Click"], "does": "Selects a range.", "when": "selectable"},
-        {"keys": ["Mod+Click"], "does": "Selects or clears one row from anywhere on it.", "when": "selectable"},
+        {"id": "shift-click", "keys": ["Shift+Click"], "does": "Selects a range.", "when": "selectable"},
         {
+            "id": "mod-click",
+            "keys": ["Mod+Click"],
+            "does": "Selects or clears one row from anywhere on it.",
+            "when": "selectable"
+        },
+        {
+            "id": "left-right-enter",
             "keys": ["ArrowLeft", "ArrowRight", "Enter"],
             "does": "On a resize handle: moves the edge. Enter (or a double click) puts the width back.",
             "when": "a handle has focus"
         },
         {
+            "id": "enter-f2-a-character",
             "keys": ["Enter", "F2", "a character"],
             "does": "Opens the active cell's editor (a character opens it on that character). Enter saves and moves down, Tab saves and moves on, and Escape drops the edit.",
             "when": "editing"
@@ -726,18 +754,6 @@
         ]
     },
     "drift": [
-        {
-            "renderer": "sokkel-gpui",
-            "what": "the menu key",
-            "spec": "keyboard: Shift+F10 or ContextMenu opens the active row's menu.",
-            "today": "As of f5df41a, only Shift+F10 opens the menu. The menu key does nothing."
-        },
-        {
-            "renderer": "sokkel-gpui",
-            "what": "the active row for a screen reader",
-            "spec": "states.active: a screen reader reads the active row each time that it moves.",
-            "today": "As of f5df41a, the grid has its label and each row has its name, but the grid does not name its active row."
-        },
         {
             "renderer": "sokkel-egui",
             "what": "the menu key",

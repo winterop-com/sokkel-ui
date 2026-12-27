@@ -100,9 +100,14 @@
             "type": "array",
             "items": {
                 "type": "object",
-                "required": ["keys", "does"],
+                "required": ["id", "keys", "does"],
                 "additionalProperties": false,
                 "properties": {
+                    "id": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "description": "The fixed name of the rule, one of its kind in the part. The tests of a renderer name the rule by it. It stays when `keys`, `when` or `does` change."
+                    },
                     "keys": {"type": "array", "minItems": 1, "items": {"type": "string"}},
                     "does": {"type": "string"},
                     "when": {"type": "string"}

@@ -67,7 +67,9 @@
         "head": {"rest": {"ground": "background", "ink": "inherit", "rule": "border"}, "today": {"ink": "primary-ink"}},
         "empty": {"rest": {"ink": "muted-foreground"}}
     },
-    "keyboard": [{"keys": ["Tab"], "does": "Reaches each event in turn. Enter or Space opens its details."}],
+    "keyboard": [
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches each event in turn. Enter or Space opens its details."}
+    ],
     "words": {"day": "Thursday, December 3", "today": "Today", "tomorrow": "Tomorrow", "empty": "Nothing scheduled"},
     "messages": {
         "day": {"id": "agenda.day", "en": "{date, date, ::EEEEMMMMd}"},

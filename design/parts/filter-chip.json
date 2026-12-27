@@ -179,20 +179,37 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the face, then the remove button of a set chip."},
-        {"keys": ["Enter", "Space"], "does": "Opens its menu or editor, or calls onOpen.", "when": "the face has focus"},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the face, then the remove button of a set chip."},
         {
+            "id": "enter-space-face-focus",
+            "keys": ["Enter", "Space"],
+            "does": "Opens its menu or editor, or calls onOpen.",
+            "when": "the face has focus"
+        },
+        {
+            "id": "down",
             "keys": ["ArrowDown"],
             "does": "Opens the menu, as parts/dropdown-menu's trigger does.",
             "when": "the face opens a menu (options with no search)"
         },
-        {"keys": ["Enter", "Space"], "does": "Clears the chip.", "when": "the remove button has focus"},
         {
+            "id": "enter-space-remove-button",
+            "keys": ["Enter", "Space"],
+            "does": "Clears the chip.",
+            "when": "the remove button has focus"
+        },
+        {
+            "id": "up-down-enter",
             "keys": ["ArrowUp", "ArrowDown", "Enter"],
             "does": "Move the highlight through the values, and pick or tick the highlighted value. Typed text goes into the search and narrows the values.",
             "when": "the popover with a search is open"
         },
-        {"keys": ["Escape"], "does": "Closes the menu or the popover, and focus goes back to the face.", "when": "open"}
+        {
+            "id": "escape",
+            "keys": ["Escape"],
+            "does": "Closes the menu or the popover, and focus goes back to the face.",
+            "when": "open"
+        }
     ],
     "words": {
         "clear": "Clear {facet}",

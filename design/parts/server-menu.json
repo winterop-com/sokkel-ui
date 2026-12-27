@@ -135,13 +135,19 @@
         "info": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the face. Its tooltip shows on focus."},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the face. Its tooltip shows on focus."},
         {
+            "id": "enter-space-down",
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the menu (parts/dropdown-menu's keys), or calls onPress.",
             "when": "the face has focus"
         },
-        {"keys": ["Escape"], "does": "Closes the menu, and the face gets the focus again.", "when": "the menu is open"}
+        {
+            "id": "escape",
+            "keys": ["Escape"],
+            "does": "Closes the menu, and the face gets the focus again.",
+            "when": "the menu is open"
+        }
     ],
     "words": {
         "up": "Connected",

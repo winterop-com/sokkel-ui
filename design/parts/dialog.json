@@ -281,15 +281,18 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves through the dialog's controls, and stays inside the dialog. The page under it is out of reach."
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the dialog. What opened it gets the focus again.",
             "when": "dismissible, and not busy or busy past busy-release"
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Confirms.",
             "when": "the confirm has focus (with initialFocus confirm, the dialog opens with the focus on it), and is not shut or busy"

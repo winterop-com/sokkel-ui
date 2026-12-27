@@ -326,72 +326,95 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves to the tree's one stop: the focused row while it is drawn, else the first drawn row. From there, it moves to the row's toggles, then out.",
             "when": "a row has focus"
         },
         {
+            "id": "down-up",
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Moves to the next or the previous visible row.",
             "when": "a row has focus"
         },
-        {"keys": ["Home", "End"], "does": "Moves to the first or the last visible row.", "when": "a row has focus"},
         {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Moves to the first or the last visible row.",
+            "when": "a row has focus"
+        },
+        {
+            "id": "right",
             "keys": ["ArrowRight"],
             "does": "Opens a closed branch. On an open one, it moves to its first child.",
             "when": "a row has focus"
         },
         {
+            "id": "left",
             "keys": ["ArrowLeft"],
             "does": "Closes an open branch (not while a query is set). In all other conditions, it moves to the row's parent.",
             "when": "a row has focus"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Selects the row. In multiple choice, Space adds or removes it, and Enter selects it as a press does. A row that is off is not selected. With openOnChoose, a closed branch opens.",
             "when": "a row has focus"
         },
         {
+            "id": "shift-down-shift-up",
             "keys": ["Shift+ArrowDown", "Shift+ArrowUp"],
             "does": "In multiple choice: moves to the next or the previous visible row. It selects the run from the last row pressed to that row, in the order shown, and passes over rows that are off.",
             "when": "a row has focus"
         },
         {
+            "id": "shift-click",
             "keys": ["Shift+Click"],
             "does": "In multiple choice: selects the run from the last row pressed to the row, in the order shown.",
             "when": "a row has focus"
         },
         {
+            "id": "mod-click",
             "keys": ["Mod+Click"],
             "does": "In multiple choice: adds the row to the selection or removes it.",
             "when": "a row has focus"
         },
         {
+            "id": "f2",
             "keys": ["F2"],
             "does": "Opens the row's label as a field to rename it.",
             "when": "a row has focus, with onRename, and the node not renamable false"
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Keeps the name. An unchanged or empty name closes the field. If the name is different, onRename gets it, and the field closes unless onRename returns a reason. The reason then shows under the field.",
             "when": "the rename field has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Drops the name and closes the field. The row gets the focus again.",
             "when": "the rename field has focus"
         },
         {
+            "id": "alt-up-alt-down",
             "keys": ["Alt+ArrowUp", "Alt+ArrowDown"],
             "does": "Moves the row a place up or down its level (in its band), and the focus stays on it. words.moved tells the new place.",
             "when": "a row has focus, with onMove, no query"
         },
         {
+            "id": "alt-right-alt-left",
             "keys": ["Alt+ArrowRight", "Alt+ArrowLeft"],
             "does": "Moves the row into the branch above it (and opens the branch), or out beside its parent. words.moved tells the new place.",
             "when": "a row has focus, with onMove, no query"
         },
-        {"keys": ["Space", "Enter"], "does": "Flips the row toggle.", "when": "a row toggle has focus"}
+        {
+            "id": "space-enter",
+            "keys": ["Space", "Enter"],
+            "does": "Flips the row toggle.",
+            "when": "a row toggle has focus"
+        }
     ],
     "words": {
         "actions": "Actions",

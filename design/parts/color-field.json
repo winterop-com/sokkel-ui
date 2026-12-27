@@ -95,18 +95,21 @@
         "swatches": {"rest": {"radius": "radius-control"}}
     },
     "keyboard": [
-        {"keys": ["Alt", "ArrowDown"], "does": "Opens the picker.", "when": "the input has focus"},
+        {"id": "alt-down", "keys": ["Alt", "ArrowDown"], "does": "Opens the picker.", "when": "the input has focus"},
         {
+            "id": "left-right",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Less or more saturation, by a hundredth. With Shift, by a tenth.",
             "when": "the area has focus"
         },
         {
+            "id": "up-down-area-focus",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "More or less brightness, by a hundredth. With Shift, by a tenth.",
             "when": "the area has focus"
         },
         {
+            "id": "up-down-alpha-percent",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "More or less alpha, by one percent. With Shift, by ten.",
             "when": "the alpha percent has focus"

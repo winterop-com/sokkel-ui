@@ -86,23 +86,27 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Moves to each card in sequence (handle item), or to each grip."},
+        {"id": "tab", "keys": ["Tab"], "does": "Moves to each card in sequence (handle item), or to each grip."},
         {
+            "id": "up-left",
             "keys": ["ArrowUp", "ArrowLeft"],
             "does": "Moves the card one place back, and the focus follows it. A screen reader reads words.moved.",
             "when": "a card has focus"
         },
         {
+            "id": "down-right",
             "keys": ["ArrowDown", "ArrowRight"],
             "does": "Moves the card one place forward, and the focus follows it. A screen reader reads words.moved.",
             "when": "a card has focus"
         },
         {
+            "id": "space-enter",
             "keys": ["Space", "Enter"],
             "does": "Picks the card up, so that the arrows move it further. A second press puts it down there.",
             "when": "a card has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Puts a picked-up card back in the place that it had before.",
             "when": "a card is being moved"

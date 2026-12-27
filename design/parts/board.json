@@ -356,31 +356,46 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches each card's control, then its grip and its menu, in the cards' order. With lanes, each lane's fold button comes before its cells."
         },
-        {"keys": ["Enter", "Space"], "does": "Opens the card's item (onSelect).", "when": "a card's control has focus"},
         {
+            "id": "enter-space-card-control",
+            "keys": ["Enter", "Space"],
+            "does": "Opens the card's item (onSelect).",
+            "when": "a card's control has focus"
+        },
+        {
+            "id": "space-enter-card-grip",
             "keys": ["Space", "Enter"],
             "does": "Picks the card up. The arrows then carry it, and a second Space or Enter drops it there (onMove).",
             "when": "a card's grip has focus"
         },
         {
+            "id": "arrows",
             "keys": ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],
             "does": "Carries the picked-up card between the cards and the columns, and past the last card to its zone's end. The line shows where it would land. A renderer may step the card by the places themselves, and not move a copy to find the place under it. Then Up and Down go along the zone's places, and past its ends to the zone above or below. Left and Right go to the nearest zone in that direction, past a locked zone (sokkel-egui's proposal f70).",
             "when": "a card is picked up"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Puts a carried card or column back where it was.",
             "when": "a card or a column is carried"
         },
         {
+            "id": "space-enter-column-grip",
             "keys": ["Space", "Enter"],
             "does": "Picks the column up. The arrows carry it beside the next column, and a second Space or Enter drops it there (onColumnMove).",
             "when": "a column's grip has focus, on a board with onColumnMove"
         },
-        {"keys": ["Enter", "Space"], "does": "Folds or unfolds the lane.", "when": "a lane's fold button has focus"}
+        {
+            "id": "enter-space-lane-fold",
+            "keys": ["Enter", "Space"],
+            "does": "Folds or unfolds the lane.",
+            "when": "a lane's fold button has focus"
+        }
     ],
     "words": {
         "move": "Move {card}",

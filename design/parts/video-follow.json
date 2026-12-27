@@ -94,8 +94,8 @@
         "name": {"rest": {"weight": 450}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the release button."},
-        {"keys": ["Enter"], "does": "Lets it go.", "when": "the release button has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the release button."},
+        {"id": "enter", "keys": ["Enter"], "does": "Lets it go.", "when": "the release button has focus"}
     ],
     "words": {"following": "Following {name}", "lost": "Lost {name}", "release": "Stop following"},
     "messages": {

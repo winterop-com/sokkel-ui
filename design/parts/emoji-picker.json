@@ -234,43 +234,61 @@
     },
     "keyboard": [
         {
+            "id": "down",
             "keys": ["ArrowDown"],
             "does": "Enters the grid at the last cell reached, which is the first cell at the start.",
             "when": "the search has focus and the grid has emoji"
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Picks the first emoji found.",
             "when": "the search has focus and has a query that found any"
         },
         {
+            "id": "left-right-cell-focus",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Moves to the cell before or after, across rows and sections. It stops at the first and the last.",
             "when": "a cell has focus"
         },
         {
+            "id": "up-down",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "Moves to the row above or below, across sections, in the same column, or to the row's last cell if the row is shorter. It stops at the last row. Up from the first row goes back to the search.",
             "when": "a cell has focus"
         },
-        {"keys": ["Home", "End"], "does": "Moves to the first or the last cell.", "when": "a cell has focus"},
-        {"keys": ["Enter", "Space"], "does": "Picks the emoji.", "when": "a cell has focus"},
         {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Moves to the first or the last cell.",
+            "when": "a cell has focus"
+        },
+        {
+            "id": "enter-space-cell-focus",
+            "keys": ["Enter", "Space"],
+            "does": "Picks the emoji.",
+            "when": "a cell has focus"
+        },
+        {
+            "id": "left-right-tab-focus",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Moves to the tab before or after. It stops at the first and the last, as every list of choices does.",
             "when": "a tab has focus"
         },
         {
+            "id": "enter-space-tab-focus",
             "keys": ["Enter", "Space"],
             "does": "Clears the search and scrolls to the tab's group.",
             "when": "a tab has focus"
         },
         {
+            "id": "escape-focus-picker",
             "keys": ["Escape"],
             "does": "Clears the search while it has a query, and the popover stays open. When the search is empty, it calls onOpenChange(false) and closes EmojiPickerPopover, and its trigger gets the focus again.",
             "when": "focus is in the picker and the tone choice is not open"
         },
         {
+            "id": "escape-tone-choice",
             "keys": ["Escape"],
             "does": "Closes the tone choice, and the tone button gets the focus again.",
             "when": "the tone choice is open"

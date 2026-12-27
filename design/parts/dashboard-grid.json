@@ -70,6 +70,7 @@
     "states": {"rest": {"means": "The panels in their places."}},
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the controls of each panel in the grid's order, row by row. The grid itself never gets the focus."
         }

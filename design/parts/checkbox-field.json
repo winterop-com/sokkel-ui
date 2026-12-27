@@ -183,9 +183,15 @@
         "description": {"rest": {"ink": "muted-foreground", "text": "text.xs"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the box, and a shut box too. It passes over a disabled box."},
-        {"keys": ["Space", "Enter"], "does": "Ticks or unticks the box, unless shut.", "when": "the box has focus"},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the box, and a shut box too. It passes over a disabled box."},
         {
+            "id": "space-enter",
+            "keys": ["Space", "Enter"],
+            "does": "Ticks or unticks the box, unless shut.",
+            "when": "the box has focus"
+        },
+        {
+            "id": "click",
             "keys": ["Click"],
             "does": "A press anywhere on the row ticks or unticks the box, unless it is shut or disabled."
         }

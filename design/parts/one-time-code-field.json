@@ -131,6 +131,7 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Focuses the code's one input, from which the places are drawn, then the issue mark when the issues are behind one."
         }

@@ -204,10 +204,12 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves focus to the next option. Every option is in the tab order, and an off one is too."
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Chooses the focused option. On an off option, it does nothing.",
             "when": "an option has focus"

@@ -4,9 +4,9 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "c591e75"},
+        "sokkel-ui": {"state": "built", "as_of": "4d2d85f"},
         "sokkel-egui": {
-            "state": "built",
+            "state": "partial",
             "as_of": "9bb6d83",
             "note": "DashboardPanel draws the frame, a padded or flush body, the foot and the spans. The head has the title and subtitle, a PanelFigure beside the title, actions, expand, the panel menu (PanelMenu, PanelWindow) and the tools of an arranged grid. The PanelFigure moves under the title when the two do not fit. It draws these states: loading (dimmed, with a sliding bar after 300 ms), empty, failed with Retry and technical details, and the stale mark with since."
         },
@@ -15,7 +15,7 @@
             "as_of": "e996bdf",
             "note": "It follows proposal c4, with the app's actions, the panel menu's own items, the expanded dialog, the tool keys and stops, and its words by message id (c14). The tools of an arranged grid follow the cells note (C35). They are after expand and the menu's button: the grip (grip-vertical), configure if the app gives onConfigure (settings), the size tool (stretch-horizontal, ASCII =) and remove (x). Each is three columns, a Tab stop, and named in the status line on focus. Each is muted-foreground at rest and has the tool's hover paint under the pointer. Remove has button's destructive-hover paint there. On the grip, the arrows and , and . move the panel a place. The status line shows dashboardArrange.moved until the next key. Enter and Space do nothing on the grip. A press and a drag carry the panel live over the others. The size menu is a dropdown of the widths that the grid offers, with the panel's own chosen, lined up with the tool's end. In a narrow head, the stale mark, the actions and the tools take a second row, and the panel's own tools are left out first. The expanded dialog has none of these tools. The figure is a column after the title and subtitle: value, unit in muted-foreground, change with its arrow in good-ink, critical-ink or muted-foreground, and compared, which is cut. If they do not fit, the figure takes a row of its own under the title, before the tools' row in a wrapped head (proposal c41)."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "9faeada"}
     },
     "summary": "The frame that every dashboard panel shares. It is a box on the card ground. Its head holds the title, a quiet subtitle, a stale mark, the app's actions and the panel's own tools. The subtitle can be the range that the panel covers. The tools are expand, the panel menu, and the grip and size of an arranged grid. The content is under the head, padded or flush, and an optional foot is last. The panel spans part of a twelve-column grid, measured by the grid's own width. Loading dims the content under a bar. Empty shows its words in the content's place. Failed shows what failed and Retry there. Stale keeps the content and marks the head. Loading, empty, failed and stale look different, and none is shown in place of another. A chart panel and a time series panel are drawn in this frame. A stat tile (parts/stat-panel) draws a smaller head of its own on the same states.",
     "sources": {
@@ -38,7 +38,7 @@
         "head": "The head row: at least 40 tall, 12 across and 6 down, a 1px border rule under it, its pieces 8 apart. With an arranged grid's tools it can wrap. In a narrow panel, the tools and actions then take a line of their own.",
         "title": "The panel's title, cut short at the end, in text.sm at weight 450. The subtitle is 8 after it, on its baseline.",
         "subtitle": "What the panel covers, such as its range, in text.xs and muted-foreground, cut short.",
-        "figure": "With figure: a headline figure after the title and subtitle, 8 after them on the title's line, its pieces 6 apart. If the two do not fit on one line, the head wraps and the figure goes under the title.",
+        "figure": "With figure: a headline figure after the title and subtitle, on the title's line, its pieces 6 apart. It is 8 after a title. It is 16 after a subtitle, so that the two do not read as one phrase. If the title and the figure do not fit on one line, the head wraps and the figure goes under the title.",
         "figureValue": "The figure's value in text.sm at weight 500, tabular figures, in the ink of the card.",
         "figureUnit": "Its unit, 2 after the value, in text.xs and muted-foreground.",
         "figureChange": "The change, in text.xs at weight 450 with tabular figures, with an arrow (14) before it. The arrow points up and right, down and right, or across, as direction says. Without direction, it points down and right for a change that starts with - or the minus sign U+2212, else up and right. It is in good-ink when good, critical-ink when not good, and muted-foreground when good is omitted.",
@@ -112,7 +112,7 @@
             "padX": 12,
             "padY": 6,
             "gap": 8,
-            "note": "At least 40 tall. The title and the subtitle are 8 apart on their baseline."
+            "note": "At least 40 tall. The title and the subtitle are 8 apart on their baseline. A figure after a subtitle is 16 from it."
         },
         "subtitle": {"text": "text.xs"},
         "tools": {"gap": 8},
@@ -256,29 +256,39 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the head's actions and tools, then the content's own controls."},
-        {"keys": ["Enter", "Space"], "does": "Opens the content in its full-screen dialog.", "when": "expand has focus"},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the head's actions and tools, then the content's own controls."},
         {
+            "id": "enter-space-expand-focus",
+            "keys": ["Enter", "Space"],
+            "does": "Opens the content in its full-screen dialog.",
+            "when": "expand has focus"
+        },
+        {
+            "id": "enter-space-down-menu-button",
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the panel menu, which then takes the keys of parts/dropdown-menu.",
             "when": "the menu's button has focus"
         },
         {
+            "id": "arrows",
             "keys": ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"],
             "does": "Moves the panel a place in the arranged grid (Left and Up earlier, Right and Down later). A screen reader reads the move (dashboardArrange.moved), and the focus stays on the grip.",
             "when": "an arranged grid's grip has focus"
         },
         {
+            "id": "enter-space-arranged-grid",
             "keys": ["Enter", "Space"],
             "does": "Picks the panel up, so that the arrows carry it, and puts it down.",
             "when": "an arranged grid's grip has focus"
         },
         {
+            "id": "enter-space-down-arranged-grid",
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the size menu, which then takes the keys of parts/dropdown-menu.",
             "when": "an arranged grid's size tool has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the menu or the full-screen dialog, and what opened it gets the focus again.",
             "when": "the menu or the expanded content is open"
@@ -315,5 +325,12 @@
             "The words are an object that is private to the module (WORDS: expand, menu, empty, and PANEL_STATE_WORDS spread in), merged under words. PANEL_STATE_WORDS is exported."
         ]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "the figure after a subtitle",
+            "spec": "anatomy.figure: 16 after a subtitle.",
+            "today": "As of 9b53aef, it is 8 after it; sokkel-egui is deprecated."
+        }
+    ]
 }

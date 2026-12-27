@@ -102,19 +102,21 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the pressed tool. A second Tab leaves the group."},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the pressed tool. A second Tab leaves the group."},
         {
+            "id": "down-right",
             "keys": ["ArrowDown", "ArrowRight"],
             "does": "Moves the focus to the next tool, and wraps.",
             "when": "a tool has focus"
         },
         {
+            "id": "up-left",
             "keys": ["ArrowUp", "ArrowLeft"],
             "does": "Moves the focus to the tool before, and wraps.",
             "when": "a tool has focus"
         },
-        {"keys": ["Enter", "Space"], "does": "Picks the focused tool.", "when": "a tool has focus"},
-        {"keys": ["Click"], "does": "Picks the tool. A press on the tool in use keeps it."}
+        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Picks the focused tool.", "when": "a tool has focus"},
+        {"id": "click", "keys": ["Click"], "does": "Picks the tool. A press on the tool in use keeps it."}
     ],
     "words": {
         "label": "Tools",

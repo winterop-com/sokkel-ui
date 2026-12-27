@@ -172,15 +172,18 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Focuses Yes, then No, then Clear when there is one, then the issue mark when there is one."
         },
         {
+            "id": "enter-space-option-focus",
             "keys": ["Enter", "Space"],
             "does": "Answers with the option. A press on the answer again keeps it.",
             "when": "an option has focus"
         },
         {
+            "id": "enter-space-clear-focus",
             "keys": ["Enter", "Space"],
             "does": "Removes the answer, so the field is unanswered.",
             "when": "Clear has focus"

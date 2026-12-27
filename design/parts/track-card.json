@@ -104,8 +104,12 @@
         "detail": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the card when it is a control, then the affiliation chip's menu."},
-        {"keys": ["Enter"], "does": "Calls onSelect.", "when": "the card has focus"}
+        {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Reaches the card when it is a control, then the affiliation chip's menu."
+        },
+        {"id": "enter", "keys": ["Enter"], "does": "Calls onSelect.", "when": "the card has focus"}
     ],
     "words": {"changeAffiliation": "Affiliation: {affiliation}. Change"},
     "messages": {"changeAffiliation": {"id": "trackCard.changeAffiliation", "en": "Affiliation: {affiliation}. Change"}},

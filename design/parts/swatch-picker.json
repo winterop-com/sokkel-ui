@@ -99,20 +99,23 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the chosen tile, or the first when none is chosen. Tab again leaves the group."
         },
         {
+            "id": "right-down",
             "keys": ["ArrowRight", "ArrowDown"],
             "does": "Moves to the next tile and chooses it. It wraps at the end.",
             "when": "a tile has focus"
         },
         {
+            "id": "left-up",
             "keys": ["ArrowLeft", "ArrowUp"],
             "does": "Moves to the tile before and chooses it. It wraps at the start.",
             "when": "a tile has focus"
         },
-        {"keys": ["Click"], "does": "Chooses the tile."}
+        {"id": "click", "keys": ["Click"], "does": "Chooses the tile."}
     ],
     "words": {},
     "appText": {"label": "What the choice is called, such as Sky.", "options": "Each picture's label."},

@@ -327,48 +327,61 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the headers' toggles, the playhead's knob and each clip, in order."},
         {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Reaches the headers' toggles, the playhead's knob and each clip, in order."
+        },
+        {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Chooses the clip. With Shift, Cmd or Ctrl, it adds the clip to the choice or removes it.",
             "when": "a clip has focus"
         },
         {
+            "id": "left-right",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Moves the playhead a frame earlier or later, between 0 and the lanes' end. A screen reader reads words.at. With Shift, it moves a second.",
             "when": "focus is inside the timeline"
         },
         {
+            "id": "home-end",
             "keys": ["Home", "End"],
             "does": "Moves the playhead to 0 or to the timeline's length.",
             "when": "focus is inside the timeline"
         },
         {
+            "id": "alt-left-alt-right",
             "keys": ["Alt+ArrowLeft", "Alt+ArrowRight"],
             "does": "Moves the chosen clips a frame along their tracks, all of them or none. If one would go before 0, is locked or would cover another clip, none moves and a screen reader reads words.blocked.",
             "when": "focus is inside the timeline and onClipsChange is given"
         },
         {
+            "id": "s",
             "keys": ["S"],
             "does": "Splits each chosen clip that the playhead is inside, at the playhead. A clip on a locked track does not split.",
             "when": "focus is inside the timeline and onSplit is given"
         },
         {
+            "id": "i",
             "keys": ["I"],
             "does": "Trims each chosen clip's start to the playhead, and its in point moves with it. The trim stays within the source and the clip before it, as a drag does. A clip on a locked track does not change, and neither does one when the playhead is at or past its end. A screen reader reads words.trimmed.",
             "when": "focus is inside the timeline and onClipsChange is given"
         },
         {
+            "id": "o",
             "keys": ["O"],
             "does": "Trims each chosen clip's end to the playhead. The trim stays within the source and the clip after it, as a drag does. A clip on a locked track does not change, and neither does one when the playhead is at or before its start. A screen reader reads words.trimmed.",
             "when": "focus is inside the timeline and onClipsChange is given"
         },
         {
+            "id": "delete-backspace",
             "keys": ["Delete", "Backspace"],
             "does": "Deletes the chosen clips that are not on a locked track. With Shift, it also closes the gap that they leave.",
             "when": "focus is inside the timeline, onDelete is given and a clip is chosen"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Puts the dragged clip back and ends the drag.",
             "when": "a pointer drags a clip or a grip"

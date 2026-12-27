@@ -162,11 +162,13 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves to the row of the technical details, then to each action.",
             "when": "with technical or actions"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Opens or shuts the technical details.",
             "when": "the technical details' row has focus"

@@ -130,7 +130,12 @@
         "line": {"rest": {"ink": "muted-foreground", "text": "text.sm"}}
     },
     "keyboard": [
-        {"keys": ["Enter", "Space"], "does": "Folds or unfolds the letter.", "when": "a foldable head has focus"}
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Folds or unfolds the letter.",
+            "when": "a foldable head has focus"
+        }
     ],
     "words": {"attached": "Has attachments", "to": "to {names}"},
     "messages": {

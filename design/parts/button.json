@@ -343,12 +343,13 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the button. It also reaches a busy button and one that is disabled with a reason. It does not reach a button that is disabled without a reason."
         },
-        {"keys": ["Enter"], "does": "Presses it.", "when": "enabled and not busy"},
-        {"keys": ["Space"], "does": "Presses it.", "when": "enabled and not busy"},
-        {"keys": ["Focus"], "does": "Shows the tooltip: an icon button's label, a reason, a shortcut."}
+        {"id": "enter", "keys": ["Enter"], "does": "Presses it.", "when": "enabled and not busy"},
+        {"id": "space", "keys": ["Space"], "does": "Presses it.", "when": "enabled and not busy"},
+        {"id": "focus", "keys": ["Focus"], "does": "Shows the tooltip: an icon button's label, a reason, a shortcut."}
     ],
     "words": {},
     "appText": {

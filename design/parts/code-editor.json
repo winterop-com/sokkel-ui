@@ -500,28 +500,38 @@
         "syntax-invalid": {"rest": {"ink": "code-invalid"}}
     },
     "keyboard": [
-        {"keys": ["Mod+Enter"], "does": "Runs the document (onRun), which gets its text.", "when": "onRun"},
         {
+            "id": "mod-enter",
+            "keys": ["Mod+Enter"],
+            "does": "Runs the document (onRun), which gets its text.",
+            "when": "onRun"
+        },
+        {
+            "id": "enter-variant-line",
             "keys": ["Enter"],
             "does": "Runs the document, and does not break the line.",
             "when": "variant line, with onRun"
         },
         {
+            "id": "tab-shift-tab-editor-focus",
             "keys": ["Tab", "Shift+Tab"],
             "does": "Indents or outdents the line or the selection (indentWithTab). Escape, then Tab, leaves the editor. A screen reader reads this in words.leave on the editable text.",
             "when": "the editor has focus, is not read only, and is not variant line"
         },
         {
+            "id": "tab-shift-tab-variant-line",
             "keys": ["Tab", "Shift+Tab"],
             "does": "Moves the focus to the next or the previous control, as from a field. One line has nothing to indent, so it has no leave hint.",
             "when": "variant line"
         },
         {
+            "id": "mod-z-mod-y-mod-shift-z",
             "keys": ["Mod+Z", "Mod+Y", "Mod+Shift+Z"],
             "does": "Undoes and redoes. The editors of a shared document have one history.",
             "when": "the editor has focus"
         },
         {
+            "id": "shift-left-shift-right-shift-up",
             "keys": [
                 "Shift+ArrowLeft",
                 "Shift+ArrowRight",
@@ -537,78 +547,117 @@
             "does": "Extends the selection by a character or a line, to the start or end of the line, by a page, or to the start or end of the document (CodeMirror's standard keymap). In cells, it does so only where the terminal reports Shift with the key. Where it does not, Mod+A and Alt+L (Ctrl+L in cells) make a selection.",
             "when": "the editor has focus"
         },
-        {"keys": ["Mod+A"], "does": "Selects the whole document.", "when": "the editor has focus"},
+        {"id": "mod-a", "keys": ["Mod+A"], "does": "Selects the whole document.", "when": "the editor has focus"},
         {
+            "id": "alt-l",
             "keys": ["Alt+L"],
             "does": "Selects the caret's line. A second press also selects the next line (selectLine). It is Ctrl+L on a Mac and in cells, where no binding is an Alt chord (principle 17).",
             "when": "the editor has focus"
         },
         {
+            "id": "mod-c-mod-x-mod-v",
             "keys": ["Mod+C", "Mod+X", "Mod+V"],
             "does": "Copies, cuts or pastes the selection. In cells, Ctrl+C copies and does not quit while there is a selection. The terminal's own paste arrives as bracketed paste, and goes in as typed text does.",
             "when": "the editor has focus (cut and paste: not read only)"
         },
-        {"keys": ["Ctrl+Space"], "does": "Opens the words offered here.", "when": "the editor has focus"},
         {
+            "id": "ctrl-space",
+            "keys": ["Ctrl+Space"],
+            "does": "Opens the words offered here.",
+            "when": "the editor has focus"
+        },
+        {
+            "id": "down-up-page-down",
             "keys": ["ArrowDown", "ArrowUp", "PageDown", "PageUp"],
             "does": "Moves to another word in the list.",
             "when": "the completion list is open"
         },
         {
+            "id": "enter-completion-list",
             "keys": ["Enter"],
             "does": "Puts in the selected word. For a key whose object requires keys, it puts in the whole object of the snippet.",
             "when": "the completion list is open"
         },
-        {"keys": ["Escape"], "does": "Closes the completion list.", "when": "the completion list is open"},
         {
+            "id": "escape-completion-list",
+            "keys": ["Escape"],
+            "does": "Closes the completion list.",
+            "when": "the completion list is open"
+        },
+        {
+            "id": "tab-shift-tab-snippet-fields",
             "keys": ["Tab", "Shift+Tab"],
             "does": "Goes to the next or the previous field of a snippet that a completion put in.",
             "when": "a snippet's fields are active"
         },
-        {"keys": ["Mod+F"], "does": "Opens the find and replace bar. Its query field gets the focus.", "when": "search"},
         {
+            "id": "mod-f",
+            "keys": ["Mod+F"],
+            "does": "Opens the find and replace bar. Its query field gets the focus.",
+            "when": "search"
+        },
+        {
+            "id": "f3-mod-g-shift-f3",
             "keys": ["F3", "Mod+G", "Shift+F3", "Mod+Shift+G"],
             "does": "Goes to the next or the previous match.",
             "when": "search"
         },
         {
+            "id": "escape-find-bar",
             "keys": ["Escape"],
             "does": "Closes the find bar, and the text gets the focus again. The bar keeps its query and switches for the next Mod+F.",
             "when": "the find bar has focus"
         },
         {
+            "id": "enter-shift-enter",
             "keys": ["Enter", "Shift+Enter"],
             "does": "Goes to the next or the previous match.",
             "when": "the find bar's query field has focus"
         },
         {
+            "id": "enter-find-bar",
             "keys": ["Enter"],
             "does": "Replaces the current match and goes to the next.",
             "when": "the find bar's replace field has focus"
         },
         {
+            "id": "tab-shift-tab-find-bar",
             "keys": ["Tab", "Shift+Tab"],
             "does": "Moves between the controls of the find bar in their order. Tab from the close goes into the text, which follows the bar. Shift+Tab from the query field leaves the editor backward.",
             "when": "the find bar has focus"
         },
         {
+            "id": "mod-d-mod-shift-l-mod-alt-g",
             "keys": ["Mod+D", "Mod+Shift+L", "Mod+Alt+G"],
             "does": "Selects the next occurrence of the selection, selects every occurrence, or goes to a line (CodeMirror's search keymap).",
             "when": "search"
         },
-        {"keys": ["Mod+.", "Mod+Shift+."], "does": "Folds or unfolds the block at the caret.", "when": "folding"},
-        {"keys": ["Mod+Alt+.", "Mod+Alt+Shift+."], "does": "Folds or unfolds every block.", "when": "folding"},
         {
+            "id": "mod-mod-shift",
+            "keys": ["Mod+.", "Mod+Shift+."],
+            "does": "Folds or unfolds the block at the caret.",
+            "when": "folding"
+        },
+        {
+            "id": "mod-alt-mod-alt-shift",
+            "keys": ["Mod+Alt+.", "Mod+Alt+Shift+."],
+            "does": "Folds or unfolds every block.",
+            "when": "folding"
+        },
+        {
+            "id": "ctrl-shift-ctrl-shift",
             "keys": ["Ctrl+Shift+[", "Ctrl+Shift+]"],
             "does": "The second keys that fold and unfold the block at the caret (Cmd+Alt+[ and Cmd+Alt+] on a Mac). They are CodeMirror's own, and stay beside the keys that have no bracket (principle 17).",
             "when": "folding"
         },
         {
+            "id": "ctrl-alt-ctrl-alt",
             "keys": ["Ctrl+Alt+[", "Ctrl+Alt+]"],
             "does": "The second keys that fold and unfold every block. They are CodeMirror's own.",
             "when": "folding"
         },
         {
+            "id": "mod-click",
             "keys": ["Mod+Click"],
             "does": "Follows the [[link]] that is clicked (onFollowLink). While Mod is held, the links are underlined and the pointer is a hand.",
             "when": "markdown with onFollowLink"
