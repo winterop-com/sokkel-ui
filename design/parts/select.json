@@ -371,38 +371,45 @@
         "scrollArrow": {"rest": {"ground": "popover"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the trigger, but passes over a disabled select."},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the trigger, but passes over a disabled select."},
         {
+            "id": "enter-space-down",
             "keys": ["Enter", "Space", "ArrowDown", "ArrowUp"],
             "does": "Opens the list with the chosen row highlighted.",
             "when": "the trigger has focus"
         },
         {
+            "id": "a-character-trigger-focus",
             "keys": ["a character"],
             "does": "Chooses the next option whose label starts with the typed text, and the list stays closed. While readOnly, it does nothing.",
             "when": "the trigger has focus and the list is closed"
         },
         {
+            "id": "down-up",
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Moves the highlight a row, and stops at the first and the last.",
             "when": "the list is open"
         },
         {
+            "id": "home-end",
             "keys": ["Home", "End"],
             "does": "Moves the highlight to the first or the last row.",
             "when": "the list is open"
         },
         {
+            "id": "a-character-list-open",
             "keys": ["a character"],
             "does": "Moves the highlight to the next row whose label starts with the typed text, past disabled rows.",
             "when": "the list is open"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Chooses the highlighted row and closes the list. The trigger gets the focus again. A disabled row, or any row while readOnly, is not chosen.",
             "when": "a row is highlighted"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the list and does not choose. The trigger gets the focus again.",
             "when": "the list is open"

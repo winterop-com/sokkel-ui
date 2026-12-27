@@ -115,15 +115,22 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches each tile's button in turn when the wall has onFocusChange, and the wake of an asleep tile when the wall has onWake. Where the tile draws the app's picture, the tile's enlarge button comes after the wake."
         },
         {
+            "id": "enter-tile-button",
             "keys": ["Enter"],
             "does": "Makes the tile large, or puts the large one back.",
             "when": "a tile's button has focus"
         },
-        {"keys": ["Enter"], "does": "Wakes the camera.", "when": "an asleep tile's wake has focus"}
+        {
+            "id": "enter-asleep-tile",
+            "keys": ["Enter"],
+            "does": "Wakes the camera.",
+            "when": "an asleep tile's wake has focus"
+        }
     ],
     "words": {
         "live": "Live",

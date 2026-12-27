@@ -121,40 +121,47 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the zones' list (with onSelect), each handle of the picked zone in turn, or the drawing layer."
         },
         {
+            "id": "arrows-zones-list",
             "keys": ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"],
             "does": "Moves to the next zone's name (ArrowDown, ArrowRight) or the one before (ArrowUp, ArrowLeft). The order is the order in which the zones are given, and the move stops at the ends.",
             "when": "the zones' list has focus"
         },
         {
+            "id": "home-end",
             "keys": ["Home", "End"],
             "does": "Moves to the first or the last zone's name.",
             "when": "the zones' list has focus"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Picks the zone, or clears the pick if the zone is picked, as a press does.",
             "when": "the zones' list has focus"
         },
         {
+            "id": "arrows-handle-focus",
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
             "does": "Moves the corner a hundredth of the picture; with Shift, five.",
             "when": "a handle has focus"
         },
         {
+            "id": "arrows-drawing",
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
             "does": "Moves the cursor a hundredth of the picture; with Shift, five. A screen reader reads the cursor's place.",
             "when": "drawing"
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Places a point at the cursor, and a screen reader reads it. If the cursor is on the last point, Enter finishes the zone, as a double press does.",
             "when": "drawing"
         },
-        {"keys": ["Escape"], "does": "Cancels the zone that is being drawn.", "when": "drawing"}
+        {"id": "escape", "keys": ["Escape"], "does": "Cancels the zone that is being drawn.", "when": "drawing"}
     ],
     "words": {
         "zones": "Zones",

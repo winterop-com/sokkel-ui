@@ -254,14 +254,17 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches each link, the copy of each code block and the controls of each diagram, in the order of the text."
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Follows the link that has the focus. The app follows a [[link]] or a #tag, and any other link opens as a link does."
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Folds or unfolds the callout.",
             "when": "a folding callout's title has focus"

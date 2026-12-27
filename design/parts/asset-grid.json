@@ -123,25 +123,38 @@
         "thumb": {"rest": {"ground": "muted", "edge": "border"}}
     },
     "keyboard": [
-        {"keys": ["Click"], "does": "Chooses the tile alone, and makes it the anchor."},
+        {"id": "click", "keys": ["Click"], "does": "Chooses the tile alone, and makes it the anchor."},
         {
+            "id": "shift-click",
             "keys": ["Shift+Click"],
             "does": "Chooses the run from the anchor to the tile, in the order shown. The anchor is the last tile pressed, else the last chosen."
         },
-        {"keys": ["Mod+Click"], "does": "Adds the tile to the choice or removes it, and makes it the anchor."},
-        {"keys": ["DoubleClick"], "does": "Opens the tile (onOpen)."},
         {
+            "id": "mod-click",
+            "keys": ["Mod+Click"],
+            "does": "Adds the tile to the choice or removes it, and makes it the anchor."
+        },
+        {"id": "doubleclick", "keys": ["DoubleClick"], "does": "Opens the tile (onOpen)."},
+        {
+            "id": "left-right",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Moves to the tile before or after, and stops at the ends.",
             "when": "a tile has focus"
         },
         {
+            "id": "up-down",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "Moves a row up or down, and does not move at the first or last row.",
             "when": "a tile has focus"
         },
-        {"keys": ["Home", "End"], "does": "Moves to the first or the last tile.", "when": "a tile has focus"},
         {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Moves to the first or the last tile.",
+            "when": "a tile has focus"
+        },
+        {
+            "id": "shift-left-shift-right-shift-up",
             "keys": [
                 "Shift+ArrowLeft",
                 "Shift+ArrowRight",
@@ -154,12 +167,13 @@
             "when": "a tile has focus"
         },
         {
+            "id": "space",
             "keys": ["Space"],
             "does": "Adds the tile to the choice or removes it, as Cmd (Ctrl) with a press does.",
             "when": "a tile has focus"
         },
-        {"keys": ["Enter"], "does": "Opens the tile (onOpen).", "when": "a tile has focus"},
-        {"keys": ["Mod+A"], "does": "Chooses every tile.", "when": "a tile has focus"}
+        {"id": "enter", "keys": ["Enter"], "does": "Opens the tile (onOpen).", "when": "a tile has focus"},
+        {"id": "mod-a", "keys": ["Mod+A"], "does": "Chooses every tile.", "when": "a tile has focus"}
     ],
     "words": {
         "view": "View",

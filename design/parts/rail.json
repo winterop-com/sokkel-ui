@@ -703,44 +703,53 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the home link, the head's control, each entry, each entry's more button after it, and the edge. For a parent, it reaches its row, or its link and its chevron or fold button."
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Follows an entry's link. On a parent without a page of its own, and on a parent's fold button, it folds or unfolds the parent. On a collapsed parent, it opens its flyout."
         },
         {
+            "id": "right",
             "keys": ["ArrowRight"],
             "does": "Unfolds the parent whose row has focus.",
             "when": "a folded parent in the expanded rail"
         },
         {
+            "id": "left",
             "keys": ["ArrowLeft"],
             "does": "Folds the parent whose row has focus. From one of its entries, it folds the parent and moves the focus to its row.",
             "when": "an unfolded parent in the expanded rail, or one of its entries"
         },
         {
+            "id": "enter-space-right",
             "keys": ["Enter", "Space", "ArrowRight"],
             "does": "On a collapsed rail's edge: expands the rail.",
             "when": "collapsed, with onCollapsedChange"
         },
         {
+            "id": "left-right-home",
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End", "Enter"],
             "does": "On the expanded rail's edge: the arrows make the rail 16 narrower or wider for each press. Home and End go to the narrowest and the widest. Enter, or a double click, sets defaultSize again.",
             "when": "the expanded rail's edge has focus"
         },
         {
+            "id": "alt-up-alt-down",
             "keys": ["Alt+ArrowUp", "Alt+ArrowDown"],
             "does": "Moves the focused entry one place in its group, and the focus stays on it.",
             "when": "a group with onReorder, inside RailDrops"
         },
         {
+            "id": "enter-space-down",
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the entry's menu, with the focus on its first item. The arrows move in the menu, and Enter chooses an item.",
             "when": "an entry's more button has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes an open flyout, and the focus goes back to its parent. It also closes an entry's menu, and the focus goes back to its more button. In the shell's drawer, it closes the drawer."
         }

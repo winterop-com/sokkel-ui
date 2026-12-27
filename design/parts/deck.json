@@ -120,24 +120,29 @@
     },
     "keyboard": [
         {
+            "id": "right-down-page-down",
             "keys": ["ArrowRight", "ArrowDown", "PageDown", "Space"],
             "does": "Goes forward a step, or to the next slide after its last step. Timed, seeks to the next cue."
         },
         {
+            "id": "left-up-page-up",
             "keys": ["ArrowLeft", "ArrowUp", "PageUp", "Shift+Space"],
             "does": "Goes back a step, or to the previous slide's last step. Timed, seeks to the previous cue."
         },
-        {"keys": ["Home"], "does": "Goes to the first slide."},
-        {"keys": ["End"], "does": "Goes to the last slide's last step."},
+        {"id": "home", "keys": ["Home"], "does": "Goes to the first slide."},
+        {"id": "end", "keys": ["End"], "does": "Goes to the last slide's last step."},
         {
+            "id": "f",
             "keys": ["F"],
             "does": "Goes in and out of full screen. In the presenter's window, it does this for that window."
         },
         {
+            "id": "p",
             "keys": ["P"],
             "does": "Switches between the audience's and the presenter's view. With presenterWindow, it opens and closes the presenter's window. It works from either window."
         },
         {
+            "id": "c",
             "keys": ["C"],
             "does": "Turns the captions on and off, and keeps this in the viewer's caption settings.",
             "when": "the deck has captions"

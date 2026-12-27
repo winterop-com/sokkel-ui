@@ -99,9 +99,14 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Moves through the six ends, the farthest first."},
-        {"keys": ["Enter", "Space"], "does": "Looks down the focused end's axis.", "when": "an end has focus"},
-        {"keys": ["Click"], "does": "Looks down the pressed end's axis."}
+        {"id": "tab", "keys": ["Tab"], "does": "Moves through the six ends, the farthest first."},
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Looks down the focused end's axis.",
+            "when": "an end has focus"
+        },
+        {"id": "click", "keys": ["Click"], "does": "Looks down the pressed end's axis."}
     ],
     "words": {
         "label": "View axes",

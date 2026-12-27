@@ -183,12 +183,14 @@
     },
     "keyboard": [
         {
+            "id": "left-right-home",
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
             "does": "Moves the focus to the tab before or after (wrapping), or to the first or the last. It does not show the tab.",
             "when": "a tab has focus"
         },
-        {"keys": ["Enter", "Space"], "does": "Shows the focused tab.", "when": "a tab has focus"},
+        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Shows the focused tab.", "when": "a tab has focus"},
         {
+            "id": "delete-backspace",
             "keys": ["Delete", "Backspace"],
             "does": "Closes the focused tab (onRemove).",
             "when": "a closable tab has focus"

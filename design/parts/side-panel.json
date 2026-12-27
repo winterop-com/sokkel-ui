@@ -261,17 +261,20 @@
     },
     "keyboard": [
         {
+            "id": "left-right-home-tab-focus",
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
             "does": "Moves the focus to the tab before or after (wrapping), or to the first or the last. It does not show the tab.",
             "when": "a tab has focus"
         },
-        {"keys": ["Enter", "Space"], "does": "Shows the focused tab.", "when": "a tab has focus"},
+        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Shows the focused tab.", "when": "a tab has focus"},
         {
+            "id": "delete-backspace",
             "keys": ["Delete", "Backspace"],
             "does": "Closes the focused tab (onRemove).",
             "when": "a closable tab has focus"
         },
         {
+            "id": "left-right-home-edge-focus",
             "keys": ["ArrowLeft", "ArrowRight", "Home", "End", "Enter"],
             "does": "On the edge. ArrowLeft makes a right panel 16 wider and ArrowRight 16 narrower, and on a left panel these two do the opposite. Home and End go to minSize and maxSize. Enter (or a double click) sets defaultSize again.",
             "when": "the edge has focus"

@@ -72,6 +72,7 @@
     },
     "keyboard": [
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Shows the layer if it is hidden, and hides it if it is shown.",
             "when": "the button has focus"

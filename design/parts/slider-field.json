@@ -90,18 +90,30 @@
     },
     "keyboard": [
         {
+            "id": "arrows",
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
             "does": "Moves the value a step down or up.",
             "when": "the thumb has focus"
         },
-        {"keys": ["PageUp", "PageDown"], "does": "Moves the value ten steps up or down.", "when": "the thumb has focus"},
-        {"keys": ["Home", "End"], "does": "Moves the value to min or max.", "when": "the thumb has focus"},
         {
+            "id": "page-up-page-down",
+            "keys": ["PageUp", "PageDown"],
+            "does": "Moves the value ten steps up or down.",
+            "when": "the thumb has focus"
+        },
+        {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Moves the value to min or max.",
+            "when": "the thumb has focus"
+        },
+        {
+            "id": "up-down",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "Steps the value by step, or ten steps with Shift, as parts/number-field does.",
             "when": "the number box has focus"
         },
-        {"keys": ["Tab"], "does": "Gives the focus to the thumb, then to the number box with editable."}
+        {"id": "tab", "keys": ["Tab"], "does": "Gives the focus to the thumb, then to the number box with editable."}
     ],
     "words": {},
     "appText": {"label": "The setting's name.", "help": "A sentence under the slider."},

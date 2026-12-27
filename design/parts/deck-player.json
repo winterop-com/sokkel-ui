@@ -74,6 +74,7 @@
     "states": {"rest": {"means": "The slide on the stage."}},
     "keyboard": [
         {
+            "id": "k",
             "keys": ["K"],
             "does": "Plays and pauses the narration, as video players do. The deck does not use this key, and a field keeps it.",
             "when": "the deck has the keys"

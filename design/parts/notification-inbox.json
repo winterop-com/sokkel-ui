@@ -76,11 +76,12 @@
     },
     "keyboard": [
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Opens the inbox, or the notice that has the focus.",
             "when": "the bell or a notice has focus"
         },
-        {"keys": ["Escape"], "does": "Closes the inbox.", "when": "the inbox is open"}
+        {"id": "escape", "keys": ["Escape"], "does": "Closes the inbox.", "when": "the inbox is open"}
     ],
     "words": {
         "bell": {"one": "Notifications, {count} unread", "other": "Notifications, {count} unread"},

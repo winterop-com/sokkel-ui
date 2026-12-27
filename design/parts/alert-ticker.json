@@ -120,9 +120,19 @@
         "empty": {"rest": {"ink": "muted-foreground", "text": "text.sm"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the alert shown when it is a button. This holds the ticker."},
-        {"keys": ["Enter"], "does": "Calls onSelect with the id of the alert shown.", "when": "the alert has focus"},
-        {"keys": ["Space"], "does": "Calls onSelect with the id of the alert shown.", "when": "the alert has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the alert shown when it is a button. This holds the ticker."},
+        {
+            "id": "enter",
+            "keys": ["Enter"],
+            "does": "Calls onSelect with the id of the alert shown.",
+            "when": "the alert has focus"
+        },
+        {
+            "id": "space",
+            "keys": ["Space"],
+            "does": "Calls onSelect with the id of the alert shown.",
+            "when": "the alert has focus"
+        }
     ],
     "words": {"empty": "No alerts", "position": "{index} of {count}"},
     "messages": {

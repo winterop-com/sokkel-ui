@@ -158,8 +158,18 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Moves from one step's box to the next.", "when": "the checklist is not read only"},
-        {"keys": ["Space", "Enter"], "does": "Ticks or unticks the step.", "when": "a step's box has focus"}
+        {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Moves from one step's box to the next.",
+            "when": "the checklist is not read only"
+        },
+        {
+            "id": "space-enter",
+            "keys": ["Space", "Enter"],
+            "does": "Ticks or unticks the step.",
+            "when": "a step's box has focus"
+        }
     ],
     "words": {
         "description": "Description",

@@ -343,42 +343,60 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the trigger. In the open popup, it reaches the search, the clear button, the Clear row, then the tree's one stop: the focused row, else the first."
         },
-        {"keys": ["Enter", "Space"], "does": "Opens the popup, the search focused.", "when": "the trigger has focus"},
         {
+            "id": "enter-space-trigger-focus",
+            "keys": ["Enter", "Space"],
+            "does": "Opens the popup, the search focused.",
+            "when": "the trigger has focus"
+        },
+        {
+            "id": "shift-down-shift-up",
             "keys": ["Shift+ArrowDown", "Shift+ArrowUp"],
             "does": "In multiple choice: moves to the next or the previous visible row. It also ticks the run from the last pressed row to the new row, in the order shown.",
             "when": "a row has focus"
         },
         {
+            "id": "shift-click",
             "keys": ["Shift+Click"],
             "does": "In multiple choice: ticks the run from the last pressed row to the row, in the order shown. A plain press still ticks or unticks only its row.",
             "when": "a row has focus"
         },
         {
+            "id": "down-up",
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Moves to the next or the previous visible row.",
             "when": "a row has focus"
         },
-        {"keys": ["Home", "End"], "does": "Moves to the first or the last visible row.", "when": "a row has focus"},
         {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Moves to the first or the last visible row.",
+            "when": "a row has focus"
+        },
+        {
+            "id": "right",
             "keys": ["ArrowRight"],
             "does": "Opens a closed branch. On an open one, it moves to its first child.",
             "when": "a row has focus"
         },
         {
+            "id": "left",
             "keys": ["ArrowLeft"],
             "does": "Closes an open branch (not while there is a search). If not, it moves to the row's parent.",
             "when": "a row has focus"
         },
         {
+            "id": "enter-space-row-focus",
             "keys": ["Enter", "Space"],
             "does": "Chooses the row. In single choice, it closes the popup and empties the search. In multiple choice, it ticks or unticks the row, and the popup stays open. A shut row is not chosen.",
             "when": "a row has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the popup. After a keyboard close, focus goes back to the trigger.",
             "when": "the popup is open"

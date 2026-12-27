@@ -95,7 +95,14 @@
         },
         "note": {"rest": {"ink": "muted-foreground"}}
     },
-    "keyboard": [{"keys": ["Enter", "Space"], "does": "Copies the code.", "when": "the copy button has focus"}],
+    "keyboard": [
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Copies the code.",
+            "when": "the copy button has focus"
+        }
+    ],
     "words": {"expired": "Expired", "copy": "Copy", "copied": "Copied"},
     "messages": {
         "expired": {"id": "codeReadout.expired", "en": "Expired"},

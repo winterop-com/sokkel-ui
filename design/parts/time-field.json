@@ -250,31 +250,42 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the input, then the clear and the pick buttons, then the issue mark if there is one."
         },
         {
+            "id": "alt-down",
             "keys": ["Alt+ArrowDown"],
             "does": "Opens the list.",
             "when": "the input has focus and the user can change the field"
         },
         {
+            "id": "enter-space-pick-clear",
             "keys": ["Enter", "Space"],
             "does": "Opens the list, or empties the field.",
             "when": "the pick or the clear button has focus"
         },
         {
+            "id": "up-down",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "Moves to the time before or after, and stops at the first and the last.",
             "when": "the list is open"
         },
-        {"keys": ["Home", "End"], "does": "Moves to the first or the last time.", "when": "the list is open"},
         {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Moves to the first or the last time.",
+            "when": "the list is open"
+        },
+        {
+            "id": "enter-space-list-open",
             "keys": ["Enter", "Space"],
             "does": "Picks the time that has the focus (with :00 when the field takes seconds) and closes the list.",
             "when": "the list is open"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the list, and the focus goes back to the pick button.",
             "when": "the list is open"

@@ -103,18 +103,25 @@
         "entry": {"rest": {"radius": "radius-md"}, "hover": {"ground": "hover"}, "focus": {"ground": "hover"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Moves to the face when it opens a list."},
+        {"id": "tab", "keys": ["Tab"], "does": "Moves to the face when it opens a list."},
         {
+            "id": "enter-space-face-focus",
             "keys": ["Enter", "Space"],
             "does": "Opens the list. Its first issue gets the focus.",
             "when": "the face has focus"
         },
         {
+            "id": "enter-space-entry-focus",
             "keys": ["Enter", "Space"],
             "does": "Goes to the field of the issue and opens its mark. The list closes.",
             "when": "an entry has focus"
         },
-        {"keys": ["Escape"], "does": "Closes the list. The face gets the focus again.", "when": "the list is open"}
+        {
+            "id": "escape",
+            "keys": ["Escape"],
+            "does": "Closes the list. The face gets the focus again.",
+            "when": "the list is open"
+        }
     ],
     "words": {
         "errors": {"one": "{count} error", "other": "{count} errors"},

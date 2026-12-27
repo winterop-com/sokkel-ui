@@ -252,21 +252,30 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the name of each lane, in order. The handle of the selected lane comes after its name."
         },
-        {"keys": ["Enter", "Space"], "does": "Chooses the lane.", "when": "a lane's name has focus"},
         {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Chooses the lane.",
+            "when": "a lane's name has focus"
+        },
+        {
+            "id": "left-right",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Shifts the upcoming runs of the selected lane one snap earlier or later, and tells the app (onShift). If a shift would put the first upcoming run at or before now, it does nothing.",
             "when": "the handle has focus"
         },
         {
+            "id": "shift-left-shift-right",
             "keys": ["Shift+ArrowLeft", "Shift+ArrowRight"],
             "does": "Shifts them by the step of a tick, earlier or later, with the same limit at now as the arrows.",
             "when": "the handle has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Puts the runs back where they were and ends the drag.",
             "when": "a pointer drags the handle"

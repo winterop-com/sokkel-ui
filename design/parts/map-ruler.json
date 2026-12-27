@@ -95,6 +95,7 @@
     },
     "keyboard": [
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Clears the measurement. If nothing is measured, it turns the ruler off.",
             "when": "the ruler is on and the map has focus"

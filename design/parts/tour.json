@@ -70,16 +70,19 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves between the buttons of the card and stays in the card. While the tour is open, the focus is trapped there. When the tour ends, the focus goes back to where it was.",
             "when": "the card is open"
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Moves to the next step, or ends the tour on the last step. Next has the focus at the start.",
             "when": "the card is open"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Ends the tour. The focus goes back to where it was before the tour started.",
             "when": "the card is open"

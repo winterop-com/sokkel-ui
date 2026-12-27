@@ -157,11 +157,17 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Shows the box while the trigger has keyboard focus.",
             "when": "focus reaches the trigger"
         },
-        {"keys": ["Escape"], "does": "Hides the box. The focus stays on the trigger.", "when": "the box is shown"}
+        {
+            "id": "escape",
+            "keys": ["Escape"],
+            "does": "Hides the box. The focus stays on the trigger.",
+            "when": "the box is shown"
+        }
     ],
     "words": {},
     "appText": {

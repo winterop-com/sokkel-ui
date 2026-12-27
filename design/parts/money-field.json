@@ -144,16 +144,19 @@
     },
     "keyboard": [
         {
+            "id": "up-down",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "Moves the number up or down by step, or by ten steps with Shift, and keeps it within the bounds. With no number, it starts from 0.",
             "when": "the input has focus"
         },
         {
+            "id": "page-up-page-down",
             "keys": ["PageUp", "PageDown"],
             "does": "Moves the number up or down ten steps.",
             "when": "the input has focus"
         },
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves the focus to the input, then to the issue mark if there is one. The stepper is never in the tab order."
         }

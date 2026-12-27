@@ -144,11 +144,12 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the help mark when there is one, then the switch. It does not stop at a disabled switch."
         },
-        {"keys": ["Space", "Enter"], "does": "Turns the switch.", "when": "the switch has focus"},
-        {"keys": ["Click"], "does": "Turns the switch: a press anywhere on the row, unless disabled."}
+        {"id": "space-enter", "keys": ["Space", "Enter"], "does": "Turns the switch.", "when": "the switch has focus"},
+        {"id": "click", "keys": ["Click"], "does": "Turns the switch: a press anywhere on the row, unless disabled."}
     ],
     "words": {},
     "messages": {},

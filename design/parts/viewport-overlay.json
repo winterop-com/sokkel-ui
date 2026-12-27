@@ -67,6 +67,7 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves through the pieces in the order in which they are given. The overlay itself does not get the focus."
         }

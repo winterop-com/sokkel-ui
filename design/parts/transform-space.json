@@ -91,8 +91,13 @@
         }
     },
     "keyboard": [
-        {"keys": ["Enter", "Space"], "does": "Switches to the other space.", "when": "it has focus"},
-        {"keys": ["Click"], "does": "Switches to the other space."}
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Switches to the other space.",
+            "when": "it has focus"
+        },
+        {"id": "click", "keys": ["Click"], "does": "Switches to the other space."}
     ],
     "words": {"label": "Space", "world": "World", "local": "Local"},
     "messages": {

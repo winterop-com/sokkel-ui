@@ -19,7 +19,7 @@
             "as_of": "e996bdf",
             "note": "The frame, the issue mark and its popover, multiline, inRow, busy and read only. While busy, its spinner is in text-field.base.rest.spinner, and Enter and Escape call nothing. It is masked as parts/secret-field reads it. It was compared side by side with sokkel-ui's text field stories. issuePlacement below is built: each issue is a line under the control in its tone's ink, with its detail and actions under it, and no mark. reason is built: the field is disabled, with its words under the label. It is still a stop that shows them in the status line, with the ring beside the control."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "2416157"}
+        "sokkel-gpui": {"state": "built", "as_of": "9faeada"}
     },
     "summary": "A text input with a label. It is the field frame that every field shares (label, hint, description, control, help, fallback, the issue mark), around a one-line input or a text area that grows. A mark at the control's end shows a problem, so a form never changes height.",
     "sources": {
@@ -41,7 +41,7 @@
         "label": "Names the control. A press on it focuses the control.",
         "requiredStar": "A star after the label. A screen reader reads it as the word (requiredMark star).",
         "requiredWord": "The word after the label and outside it (requiredMark word).",
-        "hint": "A short note beside the label: a unit, a format, a default. It is in the code face when it is a key.",
+        "hint": "A short note beside the label: a unit, a format, a default. It is in the code face when it is a key. If the label's line has no room for it, it goes under the label and wraps there. It never passes the end of the field.",
         "note": "A part beside the label after the hint: a badge, a link to the docs.",
         "description": "A sentence between the label and the control: what the question asks.",
         "control": "The input or text area: ground, edge, corners, value, placeholder. It fills the room that it is given. In a row of parts, this is the width that the row's layout gives it. How a renderer shares a row is the renderer's decision (sokkel-egui's proposal f16).",
@@ -328,34 +328,49 @@
         "fallback": {"rest": {"ink": "muted-foreground", "text": "text.help"}}
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Focuses the control. When there is an issue, the next Tab reaches the issue mark."},
         {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Focuses the control. When there is an issue, the next Tab reaches the issue mark."
+        },
+        {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Calls onEnter, such as to submit or add. While busy, it does nothing.",
             "when": "a one-line input with onEnter"
         },
         {
+            "id": "escape-one-line",
             "keys": ["Escape"],
             "does": "Calls onEscape, such as to cancel an edit. While busy, it does nothing.",
             "when": "a one-line input with onEscape"
         },
         {
+            "id": "enter-mod-enter",
             "keys": ["Enter", "Mod+Enter"],
             "does": "Sends the text: onSubmit. Shift+Enter starts a line.",
             "when": "a text area with onSubmit, submitKey enter"
         },
         {
+            "id": "mod-enter",
             "keys": ["Mod+Enter"],
             "does": "Sends the text: onSubmit. Enter starts a line.",
             "when": "a text area with onSubmit, submitKey modEnter"
         },
-        {"keys": ["Enter", "Space"], "does": "Opens the issue popover.", "when": "the mark has focus"},
         {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Opens the issue popover.",
+            "when": "the mark has focus"
+        },
+        {
+            "id": "escape-popover-open",
             "keys": ["Escape"],
             "does": "Closes the issue popover. The focus stays where it was.",
             "when": "the popover is open"
         },
         {
+            "id": "click-label",
             "keys": ["Click label"],
             "does": "Focuses the control. This is also true for a control that a label does not focus by itself (an editor drawn as text)."
         }

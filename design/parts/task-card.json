@@ -94,8 +94,13 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each action."},
-        {"keys": ["Enter", "Space"], "does": "Runs the action, or opens its confirm.", "when": "an action has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches each action."},
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Runs the action, or opens its confirm.",
+            "when": "an action has focus"
+        }
     ],
     "words": {
         "pending": "pending",

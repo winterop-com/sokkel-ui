@@ -92,21 +92,28 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the playhead, then each span in turn, when the timeline seeks."},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the playhead, then each span in turn, when the timeline seeks."},
         {
+            "id": "left-down",
             "keys": ["ArrowLeft", "ArrowDown"],
             "does": "Moves back a step. With Shift, a tick.",
             "when": "the playhead has focus"
         },
         {
+            "id": "right-up",
             "keys": ["ArrowRight", "ArrowUp"],
             "does": "Moves on a step. With Shift, a tick.",
             "when": "the playhead has focus"
         },
-        {"keys": ["PageDown", "PageUp"], "does": "Moves back or on ten steps.", "when": "the playhead has focus"},
-        {"keys": ["Home"], "does": "To the start.", "when": "the playhead has focus"},
-        {"keys": ["End"], "does": "To the end.", "when": "the playhead has focus"},
-        {"keys": ["Enter"], "does": "Seeks to the span's start.", "when": "a span has focus"}
+        {
+            "id": "page-down-page-up",
+            "keys": ["PageDown", "PageUp"],
+            "does": "Moves back or on ten steps.",
+            "when": "the playhead has focus"
+        },
+        {"id": "home", "keys": ["Home"], "does": "To the start.", "when": "the playhead has focus"},
+        {"id": "end", "keys": ["End"], "does": "To the end.", "when": "the playhead has focus"},
+        {"id": "enter", "keys": ["Enter"], "does": "Seeks to the span's start.", "when": "a span has focus"}
     ],
     "words": {
         "timeline": "Detections over time",

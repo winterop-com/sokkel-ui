@@ -97,12 +97,18 @@
     },
     "keyboard": [
         {
+            "id": "click",
             "keys": ["Click"],
             "does": "Folds or unfolds the body, except when the press is on the box or the menu.",
             "when": "on the header"
         },
-        {"keys": ["Enter", "Space"], "does": "Folds or unfolds the body.", "when": "the chevron has focus"},
-        {"keys": ["Space"], "does": "Turns the component on or off.", "when": "the box has focus"}
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Folds or unfolds the body.",
+            "when": "the chevron has focus"
+        },
+        {"id": "space", "keys": ["Space"], "does": "Turns the component on or off.", "when": "the box has focus"}
     ],
     "words": {"menu": "More actions", "enabled": "Enabled"},
     "messages": {

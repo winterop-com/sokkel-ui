@@ -57,7 +57,14 @@
         },
         "needle": {"rest": {"ink": "critical"}}
     },
-    "keyboard": [{"keys": ["Enter", "Space"], "does": "Turns the map back to north.", "when": "the button has focus"}],
+    "keyboard": [
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Turns the map back to north.",
+            "when": "the button has focus"
+        }
+    ],
     "words": {"resetNorth": "Reset to north (bearing {bearing})"},
     "messages": {"resetNorth": {"id": "mapCompass.resetNorth", "en": "Reset to north (bearing {bearing})"}},
     "samples": {

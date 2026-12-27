@@ -128,8 +128,8 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the tile if it is a control."},
-        {"keys": ["Enter"], "does": "Goes to href, or calls onSelect.", "when": "the tile has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the tile if it is a control."},
+        {"id": "enter", "keys": ["Enter"], "does": "Goes to href, or calls onSelect.", "when": "the tile has focus"}
     ],
     "words": {},
     "messages": {},

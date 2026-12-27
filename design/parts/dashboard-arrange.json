@@ -211,31 +211,42 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the palette's widgets, then each panel's head: its own tools, then the grip, configure, the size tool and remove."
         },
         {
+            "id": "arrows",
             "keys": ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"],
             "does": "Moves the panel a place, Left and Up earlier, Right and Down later. Focus stays on the grip, and a screen reader reads words.moved.",
             "when": "a grip has focus"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Picks the panel up. The arrows then carry it, and the landing line shows where it lands. The same key puts it down there.",
             "when": "a grip has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Puts a carried panel or widget back where it was.",
             "when": "a panel or a widget is carried"
         },
-        {"keys": ["Enter"], "does": "Adds a panel of the widget at the end.", "when": "a widget has focus"},
         {
+            "id": "enter",
+            "keys": ["Enter"],
+            "does": "Adds a panel of the widget at the end.",
+            "when": "a widget has focus"
+        },
+        {
+            "id": "space",
             "keys": ["Space"],
             "does": "Picks the widget up. The arrows then carry it onto the grid. Space or Enter adds a panel at the place that the line shows.",
             "when": "a widget has focus"
         },
         {
+            "id": "enter-space-down",
             "keys": ["Enter", "Space", "ArrowDown"],
             "does": "Opens the size menu, which then has parts/dropdown-menu's keys. The chosen width sizes the panel.",
             "when": "the size tool has focus"

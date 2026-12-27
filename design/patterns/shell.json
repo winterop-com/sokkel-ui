@@ -235,20 +235,24 @@
     },
     "keyboard": [
         {
+            "id": "mod-k",
             "keys": ["Mod+K"],
             "does": "Opens the command palette. A second press closes it, unless a command is running (parts/command-palette). On a Mac, Ctrl+K opens it too.",
             "when": "nothing is over the page, except the top bar's search results"
         },
-        {"keys": ["?"], "does": "Opens the keyboard shortcuts dialog."},
+        {"id": "question", "keys": ["?"], "does": "Opens the keyboard shortcuts dialog."},
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the layer on top: palette, dialog, sheet, menu, drawer. The focus goes back where it was."
         },
         {
+            "id": "g-then-a-letter",
             "keys": ["G then a letter"],
             "does": "Goes to a place, as the app binds it. The second key must come within a second. It never works in a field."
         },
         {
+            "id": "back",
             "keys": ["Back"],
             "does": "On #/settings: closes the dialog and goes back to the page from which it was opened."
         }

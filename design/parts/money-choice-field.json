@@ -82,8 +82,13 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Moves through the options, then into the typed field while Other is chosen."},
         {
+            "id": "tab",
+            "keys": ["Tab"],
+            "does": "Moves through the options, then into the typed field while Other is chosen."
+        },
+        {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Chooses the focused option. Other moves the focus to the typed field.",
             "when": "an option has focus"

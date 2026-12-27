@@ -65,6 +65,7 @@
     },
     "keyboard": [
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Flies to the position, or marks the field if the text is not a position.",
             "when": "the field has focus"

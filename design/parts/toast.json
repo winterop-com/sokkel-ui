@@ -222,21 +222,25 @@
     },
     "keyboard": [
         {
+            "id": "f6",
             "keys": ["F6"],
             "does": "Moves the focus into the toasts from anywhere and holds every timer. Tab past the last toast, or Shift Tab before the first, returns the focus to where it was.",
             "when": "a toast is shown"
         },
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves to each toast, then to its action and its close, newest first.",
             "when": "focus is in the toasts"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the toast that has the focus, or that contains the focus.",
             "when": "focus is in a toast"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Presses the action or the close.",
             "when": "the action or the close has focus"

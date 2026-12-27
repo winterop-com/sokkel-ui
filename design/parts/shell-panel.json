@@ -54,8 +54,13 @@
         }
     },
     "keyboard": [
-        {"keys": ["Enter", "Space"], "does": "Opens or closes the panel.", "when": "the panel toggle has focus"},
-        {"keys": ["Escape"], "does": "Closes the panel.", "when": "the panel is open as a sheet"}
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Opens or closes the panel.",
+            "when": "the panel toggle has focus"
+        },
+        {"id": "escape", "keys": ["Escape"], "does": "Closes the panel.", "when": "the panel is open as a sheet"}
     ],
     "words": {"show": "Show the details", "hide": "Hide the details"},
     "messages": {

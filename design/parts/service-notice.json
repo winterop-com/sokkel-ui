@@ -68,11 +68,12 @@
     },
     "keyboard": [
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Unfolds or folds the notice, as parts/unfoldable does.",
             "when": "its row has focus"
         },
-        {"keys": ["Tab"], "does": "Reaches its row, then each link while the notice is unfolded."}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches its row, then each link while the notice is unfolded."}
     ],
     "words": {
         "from": "From",

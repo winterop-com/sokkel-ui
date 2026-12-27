@@ -57,16 +57,18 @@
     },
     "keyboard": [
         {
+            "id": "down-up",
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Selects the next or the previous scope.",
             "when": "the choices have focus"
         },
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Confirms a change, as Save does. A delete needs a press on Delete.",
             "when": "the choices have focus, in a change"
         },
-        {"keys": ["Escape"], "does": "Closes the dialog and makes no change."}
+        {"id": "escape", "keys": ["Escape"], "does": "Closes the dialog and makes no change."}
     ],
     "words": {
         "title": "Change {event}?",

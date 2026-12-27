@@ -126,47 +126,70 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Goes through each chip's face and its remove, in the filters' order, then Add, then Clear all."
         },
         {
+            "id": "enter-space-add-focus",
             "keys": ["Enter", "Space"],
             "does": "Opens the fields menu, with the focus in its search.",
             "when": "Add has focus"
         },
         {
+            "id": "up-down",
             "keys": ["ArrowUp", "ArrowDown"],
             "does": "Move the highlight through the fields. The typed text goes into the search and narrows them.",
             "when": "the fields menu is open"
         },
         {
+            "id": "enter-fields-menu",
             "keys": ["Enter"],
             "does": "Picks the highlighted field. It adds the field's filter (or finds the one that is set) and opens its editor, with the focus on its first field.",
             "when": "the fields menu is open"
         },
-        {"keys": ["Enter", "Space"], "does": "Opens the filter's editor.", "when": "a chip's face has focus"},
         {
+            "id": "enter-space-chip-face",
+            "keys": ["Enter", "Space"],
+            "does": "Opens the filter's editor.",
+            "when": "a chip's face has focus"
+        },
+        {
+            "id": "left-right",
             "keys": ["ArrowLeft", "ArrowRight"],
             "does": "Moves the operator, as the parts of a segmented choice do.",
             "when": "the editor's Compare has focus"
         },
         {
+            "id": "up-down-enter",
             "keys": ["ArrowUp", "ArrowDown", "Enter"],
             "does": "Move the highlight through a set's values, and tick the highlighted one or clear its tick. The typed text goes into the search.",
             "when": "a set's editor is open"
         },
         {
+            "id": "enter-value-field",
             "keys": ["Enter"],
             "does": "Closes the editor. If nothing is filled in, its filter is removed.",
             "when": "a value's field has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the fields menu or the editor. If it was opened from the keyboard, the focus goes back to what opened it. If an editor closes with nothing filled in, its filter is removed.",
             "when": "open"
         },
-        {"keys": ["Enter", "Space"], "does": "Removes that filter.", "when": "a chip's remove has focus"},
-        {"keys": ["Enter", "Space"], "does": "Removes every filter.", "when": "Clear all has focus"}
+        {
+            "id": "enter-space-chip-remove",
+            "keys": ["Enter", "Space"],
+            "does": "Removes that filter.",
+            "when": "a chip's remove has focus"
+        },
+        {
+            "id": "enter-space-clear-all",
+            "keys": ["Enter", "Space"],
+            "does": "Removes every filter.",
+            "when": "Clear all has focus"
+        }
     ],
     "words": {
         "add": "Filter",

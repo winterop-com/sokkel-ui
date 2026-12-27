@@ -191,30 +191,36 @@
     },
     "keyboard": [
         {
+            "id": "enter-space-trigger-focus",
             "keys": ["Enter", "Space"],
             "does": "Opens the popover. The chosen preset gets the focus, or the first preset while the range is a custom span.",
             "when": "the trigger has focus"
         },
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves through the presets, the calendar's month buttons and its day, the time fields with times, then Apply."
         },
         {
+            "id": "enter-space-preset-focus",
             "keys": ["Enter", "Space"],
             "does": "Applies the preset and closes the popover. On a preset that is off, it does nothing.",
             "when": "a preset has focus"
         },
         {
+            "id": "arrows",
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
             "does": "Moves the calendar's focused day a day or a week. Enter or Space picks it as the span's first or last day. The keys are those of parts/date-field's calendar.",
             "when": "a day has focus"
         },
         {
+            "id": "enter-space-apply-focus",
             "keys": ["Enter", "Space"],
             "does": "Applies the picked span and closes the popover. While Apply waits, it does nothing.",
             "when": "Apply has focus"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the popover and applies nothing. The trigger gets the focus again.",
             "when": "the popover is open"

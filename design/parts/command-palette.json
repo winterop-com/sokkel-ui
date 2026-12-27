@@ -433,38 +433,55 @@
     },
     "keyboard": [
         {
+            "id": "mod-k",
             "keys": ["Mod+K"],
             "does": "Opens the palette, from a field too (Ctrl+K as well on a Mac). A second press closes it, unless a command is running. This applies in a Shell or not, usePaletteShortcut included."
         },
         {
+            "id": "a-character",
             "keys": ["a character"],
             "does": "Types into the search, which filters the commands.",
             "when": "the palette is open"
         },
         {
+            "id": "down-up",
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Moves the active row past disabled rows. It stops at the first and the last, as every list of choices does.",
             "when": "the palette is open"
         },
-        {"keys": ["Home", "End"], "does": "Makes the first or the last row active.", "when": "the palette is open"},
         {
+            "id": "home-end",
+            "keys": ["Home", "End"],
+            "does": "Makes the first or the last row active.",
+            "when": "the palette is open"
+        },
+        {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Runs the active command. The palette closes, or stays open and busy while the command's promise is pending. On Stop waiting, it closes the palette and releases the command.",
             "when": "a row is active and no command is running, or Stop waiting is active"
         },
         {
+            "id": "escape-palette-open",
             "keys": ["Escape"],
             "does": "Closes the palette, and the focus goes back where it was. When a running command has run for busy-release, it closes the palette and releases the command.",
             "when": "the palette is open, and no command is running or it has run for busy-release"
         },
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Runs the active command's second action. The palette stays open.",
             "when": "the active command has one (tab)"
         },
-        {"keys": ["Ctrl+N", "Ctrl+P"], "does": "Moves the active row down and up.", "when": "inPage"},
-        {"keys": ["Backspace"], "does": "Goes a step back (onBack).", "when": "the search is empty"},
         {
+            "id": "ctrl-n-ctrl-p",
+            "keys": ["Ctrl+N", "Ctrl+P"],
+            "does": "Moves the active row down and up.",
+            "when": "inPage"
+        },
+        {"id": "backspace", "keys": ["Backspace"], "does": "Goes a step back (onBack).", "when": "the search is empty"},
+        {
+            "id": "escape-inpage",
             "keys": ["Escape"],
             "does": "Empties the search. If the search is empty, it goes a step back in the trail. If there is no trail, it asks to close. While a command runs, it does nothing until busy-release, and then it releases the command.",
             "when": "inPage"

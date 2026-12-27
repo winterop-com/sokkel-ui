@@ -162,9 +162,9 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches each tile that is a control, in the wall's order."},
-        {"keys": ["Enter"], "does": "Calls onSelect, or follows href.", "when": "a tile has focus"},
-        {"keys": ["Space"], "does": "Calls onSelect.", "when": "a tile with onSelect has focus"}
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches each tile that is a control, in the wall's order."},
+        {"id": "enter", "keys": ["Enter"], "does": "Calls onSelect, or follows href.", "when": "a tile has focus"},
+        {"id": "space", "keys": ["Space"], "does": "Calls onSelect.", "when": "a tile with onSelect has focus"}
     ],
     "words": {"up": "Up", "degraded": "Degraded", "down": "Down", "unknown": "Unknown"},
     "messages": {

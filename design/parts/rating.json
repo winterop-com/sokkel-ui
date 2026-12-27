@@ -84,8 +84,9 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Moves to the star that is given, or to the first star."},
+        {"id": "tab", "keys": ["Tab"], "does": "Moves to the star that is given, or to the first star."},
         {
+            "id": "right-left",
             "keys": ["ArrowRight", "ArrowLeft"],
             "does": "Gives one star more or one star fewer, as a radio group moves.",
             "when": "a star has focus"

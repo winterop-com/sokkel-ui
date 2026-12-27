@@ -281,40 +281,48 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the input, then the clear and the pick buttons, then the issue mark if there is one."
         },
         {
+            "id": "alt-down",
             "keys": ["Alt+ArrowDown"],
             "does": "Opens the calendar.",
             "when": "the input has focus and the user can change the field"
         },
         {
+            "id": "enter-space-pick-clear",
             "keys": ["Enter", "Space"],
             "does": "Opens the calendar, or empties the field.",
             "when": "the pick or the clear button has focus"
         },
         {
+            "id": "arrows",
             "keys": ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"],
             "does": "Moves to the day before or after, or to the same weekday a week before or after. It skips the disabled days. At the month's edge, it moves into the month before or after.",
             "when": "the calendar is open"
         },
         {
+            "id": "page-up-page-down",
             "keys": ["PageUp", "PageDown"],
             "does": "Moves to the same day a month before or after.",
             "when": "the calendar is open"
         },
         {
+            "id": "home-end",
             "keys": ["Home", "End"],
             "does": "Moves to the first or the last day of the week.",
             "when": "the calendar is open"
         },
         {
+            "id": "enter-space-calendar-open",
             "keys": ["Enter", "Space"],
             "does": "Picks the focused day and closes the calendar. The focus goes back to the pick button.",
             "when": "the calendar is open"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the calendar. The focus goes back to the pick button.",
             "when": "the calendar is open"

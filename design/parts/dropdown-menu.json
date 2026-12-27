@@ -270,43 +270,55 @@
         }
     },
     "keyboard": [
-        {"keys": ["Tab"], "does": "Reaches the trigger."},
+        {"id": "tab", "keys": ["Tab"], "does": "Reaches the trigger."},
         {
+            "id": "down-up-enter",
             "keys": ["ArrowDown", "ArrowUp", "Enter", "Space"],
             "does": "Opens the menu with its first row highlighted (its last on ArrowUp).",
             "when": "the trigger has focus"
         },
         {
+            "id": "down-up",
             "keys": ["ArrowDown", "ArrowUp"],
             "does": "Moves the highlight one row. It stops at the first and the last row.",
             "when": "the menu is open"
         },
         {
+            "id": "home-end",
             "keys": ["Home", "End"],
             "does": "Moves the highlight to the first or the last row.",
             "when": "the menu is open"
         },
         {
+            "id": "a-character",
             "keys": ["a character"],
             "does": "Moves the highlight to the next row whose label starts with the typed characters.",
             "when": "the menu is open"
         },
         {
+            "id": "enter-space",
             "keys": ["Enter", "Space"],
             "does": "Acts on the highlighted row. An action closes the menu. A check row toggles and a radio row is selected, and the menu stays open. A submenu row opens its submenu.",
             "when": "a row is highlighted"
         },
         {
+            "id": "right",
             "keys": ["ArrowRight"],
             "does": "Opens the submenu with its first row highlighted.",
             "when": "a submenu row is highlighted"
         },
         {
+            "id": "left",
             "keys": ["ArrowLeft"],
             "does": "Closes the submenu, and the highlight goes back to its row.",
             "when": "in a submenu"
         },
-        {"keys": ["Escape"], "does": "Closes the menu, and focus goes back to the trigger.", "when": "the menu is open"}
+        {
+            "id": "escape",
+            "keys": ["Escape"],
+            "does": "Closes the menu, and focus goes back to the trigger.",
+            "when": "the menu is open"
+        }
     ],
     "words": {},
     "appText": {

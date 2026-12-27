@@ -79,17 +79,24 @@
     },
     "keyboard": [
         {
+            "id": "left-right-up",
             "keys": ["Left", "Right", "Up", "Down"],
             "does": "Moves the map under the cross, as the arrows move any map.",
             "when": "the map has focus"
         },
-        {"keys": ["+", "-"], "does": "Zooms in and out round the cross.", "when": "the map has focus"},
         {
+            "id": "plus-minus",
+            "keys": ["+", "-"],
+            "does": "Zooms in and out round the cross.",
+            "when": "the map has focus"
+        },
+        {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves the focus from the map to the button, among the map's other controls.",
             "when": "the map has focus"
         },
-        {"keys": ["Enter", "Space"], "does": "Takes the place.", "when": "the button has focus"}
+        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Takes the place.", "when": "the button has focus"}
     ],
     "words": {},
     "appText": {"label": "What taking the place does."},

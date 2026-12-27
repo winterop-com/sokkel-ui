@@ -109,18 +109,25 @@
     },
     "keyboard": [
         {
+            "id": "left-down",
             "keys": ["ArrowLeft", "ArrowDown"],
             "does": "Goes back a step, or a tick with Shift.",
             "when": "the playhead has focus"
         },
         {
+            "id": "right-up",
             "keys": ["ArrowRight", "ArrowUp"],
             "does": "Goes on a step, or a tick with Shift. At the live edge, it returns to live.",
             "when": "the playhead has focus"
         },
-        {"keys": ["PageDown", "PageUp"], "does": "Goes back or on ten steps.", "when": "the playhead has focus"},
-        {"keys": ["Home"], "does": "Goes to the start of the axis.", "when": "the playhead has focus"},
-        {"keys": ["End"], "does": "Returns to live.", "when": "the playhead has focus"}
+        {
+            "id": "page-down-page-up",
+            "keys": ["PageDown", "PageUp"],
+            "does": "Goes back or on ten steps.",
+            "when": "the playhead has focus"
+        },
+        {"id": "home", "keys": ["Home"], "does": "Goes to the start of the axis.", "when": "the playhead has focus"},
+        {"id": "end", "keys": ["End"], "does": "Returns to live.", "when": "the playhead has focus"}
     ],
     "words": {
         "live": "Live",

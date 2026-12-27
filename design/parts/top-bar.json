@@ -270,15 +270,22 @@
     },
     "keyboard": [
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Reaches the menu button, the search field, each crumb that is a link, the palette's button and the actions, in that order."
         },
         {
+            "id": "slash",
             "keys": ["/"],
             "does": "Focuses the search field.",
             "when": "a search field that binds it, with the focus outside a field"
         },
-        {"keys": ["Enter", "Space"], "does": "Opens the command palette.", "when": "the palette's button has focus"}
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Opens the command palette.",
+            "when": "the palette's button has focus"
+        }
     ],
     "words": {"search": "Search", "palette": "Open the command palette", "trail": "Where you are"},
     "messages": {

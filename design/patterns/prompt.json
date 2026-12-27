@@ -4,7 +4,7 @@
     "kind": "pattern",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "7f043d4"},
+        "sokkel-ui": {"state": "built", "as_of": "751ae97"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "cb26531",
@@ -15,7 +15,7 @@
             "as_of": "e4527df",
             "note": "Rest, empty, invalid, busy and failed are as specified, with the five words and the keys. It has a box with the size of its content at every width, paste and the pointer. A secret is parts/secret-field, masked, and read only while busy. Its Show and Hide reveal is a stop of its own after the input. Enter or Space on the reveal turns it, and Enter in the input submits."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "9faeada"}
     },
     "summary": "A dialog that asks for one value. It is parts/dialog at sm. Its title is what is asked, with an optional line under it. It has one field in its body (parts/text-field, or parts/secret-field for a secret), and Cancel and Submit. Enter in the field submits. Submit is disabled while the field is empty, and while the app's check refuses the value. The field then shows the issue as fields show issues. While the app takes the value, the dialog is busy as a dialog's confirm is. When the value is taken, the dialog closes. When it is not taken, the dialog stays open and keeps the value to try again. Its status slot shows why, in a problem line.",
     "sources": {
@@ -70,6 +70,11 @@
             "default": false,
             "does": "Lets the reader submit an empty value. Without it, Submit is disabled while the field is empty, with words.empty as its reason."
         },
+        "destructive": {
+            "type": "boolean",
+            "default": false,
+            "does": "Submit deletes something or cannot be undone, as when a reason is asked before a removal. Submit then has the destructive look of parts/dialog's destructive confirm."
+        },
         "validate": {
             "type": "callback",
             "does": "Gives the reason that a value is refused, or nothing. Its issue is the field's (a critical issue, as parts/text-field draws one). It shows after something is typed or Submit is pressed. Submit is disabled with the issue as its reason."
@@ -119,16 +124,19 @@
     },
     "keyboard": [
         {
+            "id": "enter",
             "keys": ["Enter"],
             "does": "Submits the value.",
             "when": "the field has focus, and Submit is not disabled or busy"
         },
         {
+            "id": "escape",
             "keys": ["Escape"],
             "does": "Closes the dialog and takes no value, as parts/dialog's Escape does.",
             "when": "not busy, or busy past busy-release"
         },
         {
+            "id": "tab",
             "keys": ["Tab"],
             "does": "Moves through the field (and a secret's reveal), Cancel and Submit, and stays inside the dialog."
         }
