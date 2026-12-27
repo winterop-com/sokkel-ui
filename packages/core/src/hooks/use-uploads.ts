@@ -5,7 +5,7 @@ import { useMemo, useRef, useSyncExternalStore } from 'react'
 import type { AttachmentFile } from '../components/AttachmentList'
 import type { Upload as TrayUpload } from '../components/UploadTray'
 import { UPLOAD_PART, UploadStore, type RefusedFile, type Upload, type UploadOptions } from '../lib/uploads'
-import { useWords } from '../lib/words'
+import { useLocale, useWords } from '../lib/words'
 import { attachmentOf, composerFileOf } from './use-uploads.shared'
 
 export { attachmentOf, composerFileOf, accepts, UPLOAD_WORDS } from './use-uploads.shared'
@@ -36,10 +36,12 @@ export function useUploads<R = unknown>(
     },
 ) {
     const words = useWords(UPLOAD_PART, options.words)
+    const appLocale = useLocale()
+    const locale = options.locale ?? appLocale
     const store = useRef<UploadStore<R> | null>(null)
-    if (store.current === null) store.current = new UploadStore({ ...options, words })
+    if (store.current === null) store.current = new UploadStore({ ...options, words, locale })
     // The latest uploader, limits and words apply to files added from now on.
-    store.current.options = { ...options, words }
+    store.current.options = { ...options, words, locale }
     const own = store.current
     const { uploads, refused } = useSyncExternalStore(own.subscribe, own.get, own.get)
     const failed = words.failed
@@ -47,10 +49,10 @@ export function useUploads<R = unknown>(
     const files = useMemo(
         () =>
             uploads.map((upload) => {
-                const file = attachmentOf(upload, failed)
+                const file = attachmentOf(upload, failed, locale)
                 return upload.state === 'done' && describe !== undefined ? { ...file, ...describe(upload), id: file.id } : file
             }),
-        [uploads, failed, describe],
+        [uploads, failed, describe, locale],
     )
     const composerFiles = useMemo(() => files.map(composerFileOf), [files])
     const tray = useMemo(

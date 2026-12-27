@@ -84,6 +84,8 @@ export interface UploadOptions<R = unknown> {
     /** The maximum number of files at the same time, in upload or complete. */
     maxFiles?: number
     words?: Partial<UploadWords>
+    /** The locale of the sizes in the messages. `useUploads` uses the locale of the app. */
+    locale?: string
 }
 
 /** The parts of an `accept` value, trimmed and lowercased. */
@@ -196,7 +198,7 @@ export class UploadStore<R = unknown> {
                 reason === 'type'
                     ? words.type(file.name)
                     : reason === 'size'
-                      ? words.size(file.name, formatSize(maxSize ?? 0))
+                      ? words.size(file.name, formatSize(maxSize ?? 0, this.options.locale))
                       : words.count(file.name, maxFiles ?? 0)
             this.count += 1
             return { id: `refused-${String(this.count)}`, file, reason, message }

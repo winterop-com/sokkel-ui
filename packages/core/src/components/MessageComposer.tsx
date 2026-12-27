@@ -23,7 +23,7 @@ import {
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useFileDrop } from '../hooks/use-file-drop'
-import { useWords } from '../lib/words'
+import { useLocale, useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { returnFocusOnKeyboard } from '../lib/focus'
 import { AttachmentList, type AttachmentListWords } from './AttachmentList'
@@ -218,10 +218,10 @@ function usePictures(files: readonly File[]): ReadonlyMap<File, string> {
 const NO_FILES: readonly File[] = []
 
 /** A file's type as its name ends, and its size: `PNG, 24 KB`. */
-function fileDetail(file: File): string {
+function fileDetail(file: File, locale: string): string {
     const dot = file.name.lastIndexOf('.')
     const kind = dot > 0 ? file.name.slice(dot + 1).toUpperCase() : ''
-    return [kind, formatSize(file.size)].filter((part) => part !== '').join(', ')
+    return [kind, formatSize(file.size, locale)].filter((part) => part !== '').join(', ')
 }
 
 /** The options of the emoji picker in a composer: its recent emoji, skin tone and words, and whether it is open at the start. */
@@ -358,6 +358,7 @@ export function MessageComposer({
     words: given,
 }: MessageComposerProps) {
     const own = useWords(MESSAGE_COMPOSER_PART)
+    const locale = useLocale()
     const words = { ...own, ...given, format: { ...own.format, ...given?.format } }
     const mentionWords = useWords(MENTION_PART, words.mentions)
     const [formatting, setFormatting] = useState(defaultFormatting)
@@ -713,7 +714,7 @@ export function MessageComposer({
                     files={held.map((file, index) => ({
                         id: String(index),
                         name: file.name,
-                        detail: fileDetail(file),
+                        detail: fileDetail(file, locale),
                         image: pictures.get(file),
                     }))}
                     onRemove={disabled ? undefined : (index) => setFiles(held.filter((_, at) => String(at) !== index))}

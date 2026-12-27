@@ -106,18 +106,23 @@ export function refusalText(
     file: { size: number },
     limits: FileLimits,
     words: Pick<FileFieldWords, 'type' | 'size' | 'count'> = FILE_FIELD_WORDS,
+    locale = 'en-US',
 ): string {
     if (reason === 'type') return words.type(limits.types ?? '')
-    if (reason === 'size') return words.size(formatSize(file.size), formatSize(limits.maxSize ?? 0))
+    if (reason === 'size') return words.size(formatSize(file.size, locale), formatSize(limits.maxSize ?? 0, locale))
     return words.count(limits.maxFiles ?? 0)
 }
 
 /** The limits in one line under the zone, with a capital at the start: "CSV or YAML · up to 10 MB each · at most 5 files". */
-export function limitsText(limits: FileLimits, words: Pick<FileFieldWords, 'sizeLimit' | 'countLimit'> = FILE_FIELD_WORDS): string {
+export function limitsText(
+    limits: FileLimits,
+    words: Pick<FileFieldWords, 'sizeLimit' | 'countLimit'> = FILE_FIELD_WORDS,
+    locale = 'en-US',
+): string {
     const many = limits.maxFiles !== 1
     const line = [
         limits.types,
-        limits.maxSize === undefined ? undefined : words.sizeLimit(formatSize(limits.maxSize), many),
+        limits.maxSize === undefined ? undefined : words.sizeLimit(formatSize(limits.maxSize, locale), many),
         limits.maxFiles === undefined ? undefined : words.countLimit(limits.maxFiles),
     ]
         .filter((part) => part !== undefined && part !== '')

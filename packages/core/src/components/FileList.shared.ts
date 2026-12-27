@@ -31,8 +31,10 @@ export const FILE_LIST_MESSAGES: WordMessages<FileListWords> = {
  * A byte count in the largest unit that shows a value of one or more. It has one decimal below ten
  * and none above: `812 B`, `14 KB`, `3.1 MB`. For example, 999,600 bytes are `1.0 MB`, never
  * `1000 KB`.
+ *
+ * `locale` gives the decimal mark: `3,1 MB` in `nb-NO`. The units are the same in each locale.
  */
-export function formatSize(bytes: number): string {
+export function formatSize(bytes: number, locale = 'en-US'): string {
     const units = ['B', 'KB', 'MB', 'GB', 'TB']
     let value = bytes
     let unit = 0
@@ -40,9 +42,14 @@ export function formatSize(bytes: number): string {
         value /= 1000
         unit += 1
     }
-    if (unit === 0) return `${value} ${units[0]}`
     const tenths = Math.round(value * 10) / 10
-    return `${tenths < 10 ? tenths.toFixed(1) : Math.round(value)} ${units[unit]}`
+    const places = unit > 0 && tenths < 10 ? 1 : 0
+    const written = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: places,
+        maximumFractionDigits: places,
+        useGrouping: false,
+    }).format(places === 1 ? tenths : Math.round(value))
+    return `${written} ${units[unit]}`
 }
 
 /**
