@@ -14,7 +14,7 @@ import { shownSettings } from './settings-parts.shared'
 import { SETTINGS_DIALOG_PART } from './SettingsDialog.shared'
 import { Button } from './ui/button'
 
-export { type Setting, type SettingsGroup, type SettingsSection, type SettingsWords } from './settings-parts'
+export { type Setting, type SettingsGroup, type SettingsPart, type SettingsSection, type SettingsWords } from './settings-parts'
 
 /** The words of a settings page. They are those of a settings dialog, from the same messages, without its Close. */
 export interface SettingsPageWords extends SettingsWords {

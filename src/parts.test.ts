@@ -3851,7 +3851,8 @@ const SETTINGS_LOOK = {
     entryIcon: literalAfter(SETTINGS_PARTS, '<Icon className='),
     chevron: literalAfter(SETTINGS_PARTS, '<ChevronRight', 'cn('),
     lead: literalAfter(SETTINGS_PARTS, '{section.lead !== undefined && <div className='),
-    rows: literalAfter(SETTINGS_PARTS, 'const rows = ', '<div className='),
+    rows: literalAfter(SETTINGS_PARTS, 'function Rows(', '<div className='),
+    partTitle: literalAfter(SETTINGS_PARTS, '<h3 className='),
 }
 const SETTINGS_BOX = [DIALOG_PARTS.box, SETTINGS_LOOK.box]
 /** An entry in the dialog's column: from 768 (`md`) it is marked and hovered; below it, a finger-tall row of the list. */
@@ -3966,6 +3967,7 @@ const SETTINGS_DIALOG_ADAPTER: Adapter = {
             entry: entryWhere('rest'),
             pane: { layers: [SETTINGS_LOOK.pane], on: ['md'] },
             heading: { layers: [SETTINGS_LOOK.heading], on: [] },
+            partTitle: { layers: [SETTINGS_LOOK.partTitle], on: [] },
             row: pieceWhere(key === 'gap' ? setting.grid : setting.row),
             rowTitle: pieceWhere(setting.title),
             rowDescription: pieceWhere(setting.description),
@@ -3996,6 +3998,8 @@ const SETTINGS_DIALOG_ADAPTER: Adapter = {
                 return { layers: [SETTINGS_LOOK.heading], on: [] }
             case 'lead':
                 return { layers: [SETTINGS_LOOK.lead], on: [] }
+            case 'partTitle':
+                return { layers: [SETTINGS_LOOK.partTitle], on: [] }
             case 'rowTitle':
                 return pieceWhere(setting.title)
             case 'rowDescription':
@@ -4073,6 +4077,7 @@ const SETTINGS_DIALOG_ADAPTER: Adapter = {
                 groupTitleBelow: () => resolve([SETTINGS_LOOK.groupTitle], [], lengthOf('pb-')),
                 entryGap: () => resolve([SETTINGS_LOOK.group], [], READ.gap),
                 headingBelow: () => resolve([SETTINGS_LOOK.heading], [], lengthOf('pb-')),
+                partTop: () => numberIn(SETTINGS_PARTS, /index > 0 \? 'pt-(\d+)'/, 'step'),
                 descriptionTop: () => lengthOn(setting.description, lengthOf('mt-')),
                 noteTop: () => lengthOn(setting.note, lengthOf('mt-')),
                 controlTop: () => numberIn(SETTING_ROW, /layout !== 'trailing' && 'mt-(\d+)'/, 'step'),

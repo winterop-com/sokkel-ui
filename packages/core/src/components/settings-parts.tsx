@@ -30,6 +30,13 @@ export interface Setting {
     keywords?: readonly string[]
 }
 
+/** More settings of a section, under a title of their own. */
+export interface SettingsPart {
+    id: string
+    title: string
+    settings: readonly Setting[]
+}
+
 /** A page of settings, which the user opens from the navigation. */
 export interface SettingsSection {
     id: string
@@ -42,6 +49,11 @@ export interface SettingsSection {
     /** Content under the rows of the section: a refusal, or a note about other places where these settings apply. */
     foot?: ReactNode
     settings: readonly Setting[]
+    /**
+     * Parts that divide a long section, each under its own title, after `settings`. If a section has
+     * parts only, give it an empty `settings`. A part without settings does not show.
+     */
+    parts?: readonly SettingsPart[]
     /**
      * With `false`, Reset to defaults does not show while this section shows. Use it for a section
      * with nothing to reset (an account, sample data). It applies only to a reset of a `section`. A
@@ -166,13 +178,12 @@ export interface SettingRowsProps {
     card?: boolean
 }
 
-/** A section's settings, one row each, ruled apart, with the section's own lead above and foot under them. */
-export function SettingRows({ section, card = false }: SettingRowsProps) {
-    const rows = card ? (
-        <SettingCard settings={section.settings} />
-    ) : (
+/** Settings one row each: on one card, or on the ground they stand on with rules between them. */
+function Rows({ settings, card }: { settings: readonly Setting[]; card: boolean }) {
+    if (card) return <SettingCard settings={settings} />
+    return (
         <div className="flex flex-col divide-y divide-border">
-            {section.settings.map((setting) => (
+            {settings.map((setting) => (
                 <SettingRow
                     key={setting.id}
                     title={setting.title}
@@ -185,11 +196,33 @@ export function SettingRows({ section, card = false }: SettingRowsProps) {
             ))}
         </div>
     )
-    if (section.lead === undefined && section.foot === undefined) return rows
+}
+
+/** The settings of a section, then its parts under their titles, with its lead above and its foot under them. */
+export function SettingRows({ section, card = false }: SettingRowsProps) {
+    const parts = (section.parts ?? []).filter((part) => part.settings.length > 0)
+    const own = section.settings.length > 0
+    const start = !card && section.lead === undefined && 'pt-2'
+    const rows = <Rows settings={section.settings} card={card} />
+    const all =
+        parts.length === 0 ? (
+            rows
+        ) : (
+            <div className="flex flex-col">
+                {own && rows}
+                {parts.map((part, index) => (
+                    <div key={part.id} className={cn('flex flex-col', card && 'gap-2', own || index > 0 ? 'pt-4' : start)}>
+                        <h3 className="text-xs font-medium text-muted-foreground">{part.title}</h3>
+                        <Rows settings={part.settings} card={card} />
+                    </div>
+                ))}
+            </div>
+        )
+    if (section.lead === undefined && section.foot === undefined) return all
     return (
         <div className={cn('flex flex-col', card ? 'gap-2' : 'gap-3')}>
             {section.lead !== undefined && <div className="text-sm text-muted-foreground">{section.lead}</div>}
-            {rows}
+            {all}
             {section.foot !== undefined && <div className="text-sm">{section.foot}</div>}
         </div>
     )
