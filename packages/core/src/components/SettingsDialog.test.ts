@@ -80,4 +80,36 @@ describe('a search over the settings', () => {
         expect(groups.map((group) => group.id)).toEqual(['server'])
         expect(filterSettings(GROUPS, 'nothing like this')).toEqual([])
     })
+
+    test('reads the title of a part, and drops a part left with no setting', () => {
+        const setting = (id: string, ...keywords: string[]) => ({ id, title: id, keywords, control: null })
+        const jobs = {
+            id: 'jobs',
+            label: 'Jobs',
+            settings: [],
+            parts: [
+                { id: 'yours', title: 'Your jobs', settings: [setting('sync-inventory'), setting('send-digest', 'mail')] },
+                { id: 'shared', title: 'Shared jobs', settings: [setting('nightly-export', 'mail')] },
+            ],
+        }
+        const left = (search: string) =>
+            filterSettings([{ id: 'app', sections: [jobs] }], search).map((group) =>
+                group.sections[0].parts?.map((part) => [part.id, part.settings.length]),
+            )
+        expect(left('')).toEqual([
+            [
+                ['yours', 2],
+                ['shared', 1],
+            ],
+        ])
+        expect(left('mail')).toEqual([
+            [
+                ['yours', 1],
+                ['shared', 1],
+            ],
+        ])
+        expect(left('nightly')).toEqual([[['shared', 1]]])
+        expect(left('your')).toEqual([[['yours', 2]]])
+        expect(left('nothing')).toEqual([])
+    })
 })

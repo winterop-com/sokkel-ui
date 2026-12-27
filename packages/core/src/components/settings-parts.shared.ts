@@ -33,15 +33,22 @@ export const SETTINGS_MESSAGES: WordMessages<SettingsWords> = {
 
 /**
  * The groups after a search. Each section keeps the settings that contain every word of the search.
- * The words can be in the setting's title, description or keywords, or in the section's label or
- * heading. Thus a search for the name of a section keeps the full section. A section or group
- * without settings is removed. An empty search keeps everything.
+ * The words can be in the setting's title, description or keywords, in the title of its part, or in
+ * the section's label or heading. Thus a search for the name of a section keeps the full section. A
+ * part, section or group without settings is removed. An empty search keeps everything.
  */
 export function filterSettings(groups: readonly SettingsGroup[], search: string): SettingsGroup[] {
     const words = search.toLowerCase().split(/\s+/).filter(Boolean)
     if (words.length === 0) return [...groups]
-    const matches = (section: SettingsSection) => (setting: Setting) => {
-        const text = [section.label, section.heading ?? '', setting.title, setting.description ?? '', ...(setting.keywords ?? [])]
+    const matches = (section: SettingsSection, part?: string) => (setting: Setting) => {
+        const text = [
+            section.label,
+            section.heading ?? '',
+            part ?? '',
+            setting.title,
+            setting.description ?? '',
+            ...(setting.keywords ?? []),
+        ]
             .join('\n')
             .toLowerCase()
         return words.every((word) => text.includes(word))
@@ -50,8 +57,15 @@ export function filterSettings(groups: readonly SettingsGroup[], search: string)
         .map((group) => ({
             ...group,
             sections: group.sections
-                .map((section) => ({ ...section, settings: section.settings.filter(matches(section)) }))
-                .filter((section) => section.settings.length > 0),
+                .map((section) => {
+                    const left = { ...section, settings: section.settings.filter(matches(section)) }
+                    if (section.parts === undefined) return left
+                    const parts = section.parts
+                        .map((part) => ({ ...part, settings: part.settings.filter(matches(section, part.title)) }))
+                        .filter((part) => part.settings.length > 0)
+                    return { ...left, parts }
+                })
+                .filter((section) => section.settings.length > 0 || (section.parts ?? []).length > 0),
         }))
         .filter((group) => group.sections.length > 0)
 }

@@ -87,6 +87,28 @@ describe('SettingsPage', () => {
         expect(page.textContent).toContain('Exports folder')
     })
 
+    it('draws each part of a section under a heading of its own, and none without settings', () => {
+        const row = (id: string) => ({ id, title: id, control: null })
+        const parts = [
+            { id: 'yours', title: 'Your jobs', settings: [row('sync-inventory')] },
+            { id: 'shared', title: 'Shared jobs', settings: [row('nightly-export'), row('send-digest')] },
+            { id: 'old', title: 'Old jobs', settings: [] },
+        ]
+        const section = (settings: ReturnType<typeof row>[]) => [
+            { id: 'app', sections: [{ id: 'general', label: 'Jobs', settings, parts }] },
+        ]
+        const page = draw({ groups: section([row('limit')]) })
+        const cards = () => [...page.querySelectorAll('[data-slot="setting-card"]')].map((card) => card.children.length)
+        expect(cards()).toEqual([1, 1, 2])
+        expect([...page.querySelectorAll('h3')].map((title) => title.textContent)).toEqual(['Your jobs', 'Shared jobs'])
+        act(() => root?.unmount())
+        host?.remove()
+        const only = draw({ groups: section([]), rows: 'ruled' })
+        expect(only.querySelectorAll('h3')).toHaveLength(2)
+        expect(only.querySelectorAll('[data-slot="setting-card"]')).toHaveLength(0)
+        expect(only.querySelectorAll('[data-slot="setting-row"]')).toHaveLength(3)
+    })
+
     it('has a head and Done only where the app asks, and a head with Back inside a section', () => {
         const page = draw()
         expect(page.querySelector('h1')).toBeNull()
