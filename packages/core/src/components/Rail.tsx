@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Ellipsis, PanelLeftClose, PanelLeftOpen, X, 
 import {
     createContext,
     Fragment,
+    useCallback,
     useContext,
     useEffect,
     useId,
@@ -437,6 +438,7 @@ export function Rail({
     }
     const shows = railShows(state, view ?? ownView)
     const places = useRef<HTMLDivElement>(null)
+    const settle = useShownInView(places, groups)
     const backPressed = useRef(false)
     const setView = (next: RailView) => {
         backPressed.current = next === 'places'
@@ -493,6 +495,7 @@ export function Rail({
     const [ownOpen, setOwnOpen] = useState<string[]>(() => [...new Set([...defaultExpanded, ...reached])])
     const unfolded = expanded ?? ownOpen
     const fold = (id: string, next: boolean) => {
+        settle()
         const rest = unfolded.filter((other) => other !== id)
         const list = next ? [...rest, id] : rest
         if (expanded === undefined) setOwnOpen(list)
@@ -897,6 +900,51 @@ function reachedParent(entry: RailEntry): boolean {
     return entry.entries !== undefined && entry.entries.length > 0 && (entry.active === true || holdsActive(entry))
 }
 
+/** What tells the place shown from each other place: the ids of its group, its parent and itself. Not for a press that is on. */
+function shownPath(groups: RailGroup[]): string | undefined {
+    const place = (entry: RailEntry) => entry.active === true && (entry.href !== undefined || entry.onSelect === undefined)
+    for (const group of groups)
+        for (const entry of group.entries) {
+            const child = entry.entries?.find(place)
+            if (child !== undefined) return [group.id, entry.id, child.id].join('\n')
+            if (place(entry)) return [group.id, entry.id].join('\n')
+        }
+    return undefined
+}
+
+/** Scrolls `list` as little as possible to show `row`, clear of the list's fades. A row in view does not move. */
+function bringIntoView(list: HTMLElement, row: HTMLElement) {
+    const view = list.getBoundingClientRect()
+    const own = row.getBoundingClientRect()
+    if (own.top >= view.top && own.bottom <= view.bottom) return
+    const clear = Math.min(view.height * 0.12, 40)
+    list.scrollTop += own.top < view.top ? own.top - view.top - clear : own.bottom - view.bottom + clear
+}
+
+/**
+ * Brings the place shown into view in `list` each time that it changes, and when the rail is first drawn. A
+ * place in a folded parent brings the parent, and then the place if the app unfolds the parent for it.
+ * After that the list stays where a person scrolls it. Call the function that this returns when a person
+ * folds a parent, so that nothing moves under the pointer.
+ */
+function useShownInView(list: RefObject<HTMLElement | null>, groups: RailGroup[]): () => void {
+    const place = shownPath(groups)
+    const sought = useRef<{ place?: string; still: 'place' | 'unfolding' | 'done' }>({ still: 'done' })
+    useLayoutEffect(() => {
+        if (sought.current.place !== place) sought.current = { place, still: place === undefined ? 'done' : 'place' }
+        const at = list.current
+        // places that are hidden for a body wait until they show
+        if (sought.current.still === 'done' || at === null || at.clientHeight === 0) return
+        const row = at.querySelector<HTMLElement>('[aria-current="page"]')
+        const parent = row ?? at.querySelector<HTMLElement>('[data-rail-holds]')
+        if (parent !== null && (row !== null || sought.current.still === 'place')) bringIntoView(at, parent)
+        sought.current.still = row === null ? 'unfolding' : 'done'
+    })
+    return useCallback(() => {
+        sought.current.still = 'done'
+    }, [])
+}
+
 /** The dot of an entry with something new and no count, ringed in the rail's ground so it reads as cut out. */
 function UnreadDot({ label, className }: { label: string; className?: string }) {
     return (
@@ -1162,7 +1210,7 @@ function RailParent({ entry, open, onOpen, unread }: { entry: RailEntry; open: b
         onClick: toggle,
     }
     return (
-        <div className="flex flex-col gap-1" onKeyDown={keys}>
+        <div data-rail-holds={(!open && holdsActive(entry)) || undefined} className="flex flex-col gap-1" onKeyDown={keys}>
             <WithMenu entry={entry} items={items} chevron={!opens}>
                 {entry.href === undefined ? (
                     <button
@@ -1317,6 +1365,7 @@ function RailFlyout({ entry, unread, defaultOpen }: { entry: RailEntry; unread: 
                             <button
                                 {...props}
                                 type="button"
+                                data-rail-holds={reachedParent(entry) || undefined}
                                 aria-label={entry.label}
                                 className={iconClass(parentMarked(entry, ribbon), 'data-popup-open:bg-hover')}
                             />
@@ -1356,6 +1405,8 @@ function Strip({
     lights: boolean
 }) {
     const { ribbon } = useContext(RailRows)
+    const places = useRef<HTMLDivElement>(null)
+    useShownInView(places, groups)
     const face = mark !== undefined && (
         <span
             title={name}
@@ -1386,7 +1437,7 @@ function Strip({
             )}
             {lights && tile !== false && <div className="flex shrink-0 justify-center py-1">{tile}</div>}
             {labels ? (
-                <div className={cn('flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 py-2', STRIP_SCROLL)}>
+                <div ref={places} className={cn('flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-1 py-2', STRIP_SCROLL)}>
                     {groups.map((group, index) => (
                         <nav key={group.id} aria-label={group.title ?? name} className="flex flex-col gap-3">
                             {index > 0 && <span className="mx-auto h-px w-8 shrink-0 bg-border-strong" aria-hidden />}
@@ -1399,7 +1450,12 @@ function Strip({
                                         defaultOpen={flyout === entry.id}
                                         sideOffset={8}
                                         trigger={(props) => (
-                                            <button {...props} type="button" className={stripClass(parentMarked(entry, ribbon))}>
+                                            <button
+                                                {...props}
+                                                type="button"
+                                                data-rail-holds={reachedParent(entry) || undefined}
+                                                className={stripClass(parentMarked(entry, ribbon))}
+                                            >
                                                 <StripFace entry={entry} active={parentMarked(entry, ribbon)} unread={unread} />
                                             </button>
                                         )}
@@ -1412,7 +1468,7 @@ function Strip({
                     ))}
                 </div>
             ) : (
-                <div className={cn('min-h-0 flex-1 overflow-y-auto pb-3', STRIP_SCROLL)}>
+                <div ref={places} className={cn('min-h-0 flex-1 overflow-y-auto pb-3', STRIP_SCROLL)}>
                     {groups.map((group, index) => (
                         <nav key={group.id} aria-label={group.title ?? name} className={groupClass(group, index)}>
                             {(index > 0 || group.title !== undefined) && <GroupRule />}

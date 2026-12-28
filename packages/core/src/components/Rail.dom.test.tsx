@@ -119,3 +119,57 @@ describe('a parent with an open icon', () => {
         expect(open()).toEqual([])
     })
 })
+
+describe('the place shown', () => {
+    const ROW = 30
+    const VIEW = 90
+
+    /** Gives the places a height of three rows, and each row its position in the scrolled list. */
+    function layout() {
+        const rows = () => [...(host?.querySelectorAll('[data-rail-places] :is(a, button)') ?? [])]
+        const list = () => host?.querySelector('[data-rail-places]') as HTMLElement
+        vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(VIEW)
+        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+            if (this.hasAttribute('data-rail-places')) return new DOMRect(0, 0, 200, VIEW)
+            const row = this.matches('a, button') ? this : this.querySelector('a, button')
+            return new DOMRect(0, rows().indexOf(row as Element) * ROW - list().scrollTop, 200, ROW)
+        })
+        return list
+    }
+
+    afterEach(() => vi.restoreAllMocks())
+
+    it('comes into view when it changes, and stays where a person scrolls it', () => {
+        const list = layout()
+        draw('home')
+        expect(list().scrollTop).toBe(0)
+        draw('juniper-files')
+        const shown = host?.querySelector('[aria-current="page"]')?.getBoundingClientRect()
+        expect(shown?.top).toBeGreaterThanOrEqual(0)
+        expect(shown?.bottom).toBeLessThanOrEqual(VIEW)
+        expect(list().scrollTop).toBeGreaterThan(0)
+        list().scrollTop = 0
+        draw('juniper-files')
+        expect(list().scrollTop).toBe(0)
+    })
+
+    it('does not move when the new place is in view already', () => {
+        const list = layout()
+        draw('home')
+        draw('harbor')
+        expect(list().scrollTop).toBe(0)
+    })
+
+    it('is its parent while an app keeps the parent folded, and moves no more when a person unfolds it', () => {
+        const list = layout()
+        const held = { expanded: ['harbor'], onExpandedChange: () => undefined }
+        draw('home', held)
+        draw('juniper-files', held)
+        const at = list().scrollTop
+        expect(at).toBeGreaterThan(0)
+        const fold = [...(host?.querySelectorAll<HTMLElement>('button[aria-expanded="false"]') ?? [])].at(-1)
+        act(() => fold?.click())
+        draw('juniper-files', { ...held, expanded: ['harbor', 'juniper'] })
+        expect(list().scrollTop).toBe(at)
+    })
+})
