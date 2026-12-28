@@ -7,11 +7,15 @@
         "sokkel-ui": {"state": "built", "as_of": "8f9a5b2"},
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
         "sokkel-tui": {"state": "missing", "as_of": "86b0984", "note": "It draws no QR code."},
-        "sokkel-gpui": {"state": "missing", "as_of": "0ec6749", "note": "It is next."}
+        "sokkel-gpui": {"state": "built", "as_of": "d392ddb"}
     },
     "summary": "A text as a QR code, for the camera of a phone: a link to pair a device, or the setup of an authenticator app. The renderer makes the code on the device and sends the text nowhere, so the text can be a secret. The code is dark on light in each theme. A line under it says what to do with it. A text that is too long for the size shows a sentence in place of the code.",
     "sources": {
-        "sokkel-ui": ["packages/core/src/components/QrCode.tsx", "packages/core/src/components/QrCode.shared.ts"]
+        "sokkel-ui": ["packages/core/src/components/QrCode.tsx", "packages/core/src/components/QrCode.shared.ts"],
+        "sokkel-gpui": [
+            "crates/core/src/widgets/data/qr_code.rs (QrCode)",
+            "examples/storybook/src/stories/data/assets.rs (QrCode)"
+        ]
     },
     "anatomy": {
         "container": "A column, 8 apart, on the ground of its container.",

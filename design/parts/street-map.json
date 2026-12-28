@@ -6,15 +6,15 @@
     "renderers": {
         "sokkel-ui": {
             "state": "partial",
-            "as_of": "0928268",
-            "note": "Draws OpenFreeMap's own Positron and Dark styles through MapLibre. This look is near to them, but they are not made of tokens. labelScale is there. There are no streets that the app gives as lines."
+            "as_of": "1b74b30",
+            "note": "The streetMap of a base map, from tiles or from the app's own streets. A name can be under the label of a point or a track. The default base maps are still OpenFreeMap's own Positron and Dark styles."
         },
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
         "sokkel-tui": {"state": "missing", "as_of": "86b0984", "note": "Its maps stand on outlines."},
         "sokkel-gpui": {"state": "built", "as_of": "89a9acd"}
     },
     "summary": "A quiet ground of streets for a map, for zoom 10 to 17. It draws water, green areas, roads by class, borders, the names of places, and the names of streets along them. It has one fixed look, made of the theme's card and foreground, light or dark. Thus what is on the map is what the reader sees. There is no style language. The part is drawn from vector tiles or from streets that the app has itself.",
-    "sources": {},
+    "sources": {"sokkel-ui": ["packages/maps/src/street-map.ts", "packages/maps/src/streets.ts"]},
     "anatomy": {
         "ground": "Fills the map: foreground at 6 percent on card; in the dark, card itself.",
         "park": "Parks and grass kept as parks.",
@@ -118,6 +118,12 @@
     "words": {},
     "appText": {"credits": "Who made the tiles or the streets."},
     "rendererSpecific": {
+        "sokkel-ui": [
+            "The tiles are the URL of a TileJSON document, or templates of URLs. Positions are longitude, latitude, as in the rest of its map.",
+            "The scheme is the tone of the base map: page without a tone, and dark with the tone dark.",
+            "MapLibre places the names. It also decides where a name repeats and how much a street can bend below it.",
+            "A picture that the map exports has the names."
+        ],
         "sokkel-gpui": [
             "Positions are latitude, longitude, as in the rest of its map.",
             "The ground is drawn to pictures off the UI thread. Thus its lines are a little softer between whole zooms, and on a map that is turned or leans. The names are written over it in each frame.",
@@ -136,15 +142,9 @@
     "drift": [
         {
             "renderer": "sokkel-ui",
-            "what": "a look made of tokens",
-            "spec": "summary: one fixed look, made of the theme's card and foreground, light or dark.",
-            "today": "As of 0928268, it draws OpenFreeMap's own Positron and Dark styles through MapLibre. They are near to this look, but they are not made of tokens."
-        },
-        {
-            "renderer": "sokkel-ui",
-            "what": "streets from the app",
-            "spec": "options.streets: in place of tiles, the streets that the app has, drawn as lines.",
-            "today": "As of 0928268, there is no streets option. The ground is always drawn from tiles."
+            "what": "a name below a layer's label",
+            "spec": "anatomy.place and anatomy.streetName: a name that would touch a layer's label is left out.",
+            "today": "As of 1b74b30, the labels of points and tracks are page elements over the map, which the engine does not see. Thus such a label can cover a part of a name. A name gives way to the names of areas."
         }
     ]
 }
