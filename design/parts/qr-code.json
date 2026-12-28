@@ -1,0 +1,87 @@
+{
+    "$schema": "../schema/part.schema.json",
+    "id": "qr-code",
+    "kind": "part",
+    "status": "preview",
+    "renderers": {
+        "sokkel-ui": {"state": "built", "as_of": "8f9a5b2"},
+        "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
+        "sokkel-tui": {"state": "missing", "as_of": "86b0984", "note": "It draws no QR code."},
+        "sokkel-gpui": {"state": "missing", "as_of": "0ec6749", "note": "It is next."}
+    },
+    "summary": "A text as a QR code, for the camera of a phone: a link to pair a device, or the setup of an authenticator app. The renderer makes the code on the device and sends the text nowhere, so the text can be a secret. The code is dark on light in each theme. A line under it says what to do with it. A text that is too long for the size shows a sentence in place of the code.",
+    "sources": {
+        "sokkel-ui": ["packages/core/src/components/QrCode.tsx", "packages/core/src/components/QrCode.shared.ts"]
+    },
+    "anatomy": {
+        "container": "A column, 8 apart, on the ground of its container.",
+        "ground": "A light square with a side of size, rounded by radius-md. It is never wider than its container, and stays square.",
+        "code": "The dark modules, in the center of the ground. The side of a module is the largest whole number of pixels at which the code and four light modules on each side fit in the ground. What is left over goes around the code.",
+        "tooLong": "words.tooLong in place of the ground and the code, centered in a square of the same side, padded 16.",
+        "note": "A line under the code, text.xs in muted-foreground. It wraps. It is not there with tooLong, because there is nothing to scan."
+    },
+    "standsOn": {"default": "background", "code": "on-shade", "tooLong": "muted"},
+    "alsoStandsOn": {"default": ["card", "popover"]},
+    "options": {
+        "value": {
+            "type": "text",
+            "does": "The text in the code. It is only in the drawing. It is never in the label, in an attribute, in the tree of a screen reader or in a log."
+        },
+        "label": {
+            "type": "text",
+            "does": "What the code is for, for a screen reader. An app always gives it, and does not put value in it."
+        },
+        "note": {"type": "node", "does": "A line under the code: what to do with it."},
+        "level": {
+            "values": ["L", "M", "Q", "H"],
+            "default": "M",
+            "does": "How much of the code can be dirty or covered: about 7%, 15%, 25% or 30%. The code uses a higher level when that makes it no larger."
+        },
+        "size": {"type": "number", "default": 200, "does": "The side of the ground."}
+    },
+    "sizes": {
+        "container": {"gap": 8},
+        "ground": {"radius": "radius-md"},
+        "tooLong": {"padX": 16, "padY": 16, "radius": "radius-md", "text": "text.help"},
+        "note": {"text": "text.xs"}
+    },
+    "states": {
+        "rest": {"means": "A code to scan. The part cannot be pressed and never gets the focus."},
+        "tooLong": {
+            "means": "The text is longer than a code can hold, or a module is smaller than 2 at this size.",
+            "reached": "value, level and size"
+        }
+    },
+    "pieces": {
+        "ground": {
+            "rest": {
+                "ground": "on-shade",
+                "radius": "radius-md",
+                "note": "The same in each theme: many scanners do not read a light code on a dark ground."
+            }
+        },
+        "code": {"rest": {"ink": "shade"}},
+        "tooLong": {"rest": {"ground": "muted", "ink": "muted-foreground", "radius": "radius-md", "text": "text.help"}},
+        "note": {"rest": {"ink": "muted-foreground", "text": "text.xs"}}
+    },
+    "keyboard": [],
+    "words": {"tooLong": "This text is too long for a QR code."},
+    "messages": {"tooLong": {"id": "qrCode.tooLong", "en": "This text is too long for a QR code."}},
+    "appText": {"label": "What the code is for.", "note": "What to do with the code."},
+    "rendererSpecific": {
+        "sokkel-ui": [
+            "A module is a whole number of CSS px. In a container that is narrower than size, the drawing gets smaller as a picture does.",
+            "For a person who cannot scan, the story shows the same key under the code with parts/code-readout."
+        ]
+    },
+    "cells": {
+        "width": "One column for each module, with four light ones on each side.",
+        "pieces": {
+            "code": {
+                "note": "Two modules in one row, with half blocks, so that a module is about square. The colors are shade on on-shade, also on a dark terminal. With fewer columns or rows than the code needs, the part says words.tooLong."
+            }
+        },
+        "glyphs": [],
+        "note": "No renderer has built this."
+    }
+}

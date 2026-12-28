@@ -476,6 +476,7 @@
         {"id": "line-items", "file": "parts/line-items.json", "status": "stable"},
         {"id": "phone-number", "file": "parts/phone-number.json", "status": "stable"},
         {"id": "code-readout", "file": "parts/code-readout.json", "status": "stable"},
+        {"id": "qr-code", "file": "parts/qr-code.json", "status": "preview"},
         {"id": "countdown", "file": "parts/countdown.json", "status": "stable"},
         {"id": "lower-third", "file": "parts/lower-third.json", "status": "stable"},
         {"id": "chapter-badge", "file": "parts/chapter-badge.json", "status": "stable"},
