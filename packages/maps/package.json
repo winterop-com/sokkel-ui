@@ -208,6 +208,14 @@
             "types": "./dist/scale.d.ts",
             "import": "./dist/scale.js"
         },
+        "./street-map": {
+            "types": "./dist/street-map.d.ts",
+            "import": "./dist/street-map.js"
+        },
+        "./streets": {
+            "types": "./dist/streets.d.ts",
+            "import": "./dist/streets.js"
+        },
         "./tone": {
             "types": "./dist/tone.d.ts",
             "import": "./dist/tone.js"

@@ -6,6 +6,7 @@ import {
     BLANK_BASEMAP,
     DARK_BASEMAP,
     LIGHT_BASEMAP,
+    QUIET_BASEMAP,
     SATELLITE_BASEMAP,
     SCHEME_BASEMAPS,
     STREETS_BASEMAP,
@@ -15,11 +16,13 @@ import {
 } from '@winterop-com/sokkel-ui-maps/basemap'
 import { BasemapGallery, BasemapSwitcher } from '@winterop-com/sokkel-ui-maps/BasemapSwitcher'
 import { BoundaryLayer } from '@winterop-com/sokkel-ui-maps/BoundaryLayer'
-import { MapOverlay, MapView } from '@winterop-com/sokkel-ui-maps/MapView'
+import { MapOverlay, MapView, type MapCamera } from '@winterop-com/sokkel-ui-maps/MapView'
+import { PointLayer } from '@winterop-com/sokkel-ui-maps/PointLayer'
 import { WORLD_BASEMAP } from '@winterop-com/sokkel-ui-maps/world'
 import { useDark } from '@winterop-com/sokkel-ui/hooks/use-dark'
 import { regions } from './data'
 import { Page } from './Page'
+import { TOWN_STREETS, townPosition } from './town'
 
 /** The regions over one basemap, which opens on the light or dark street map by the scheme unless given one; the switcher offers the World basemap too. */
 function Over({ title, basemap, labelScale }: { title: string; basemap?: Basemap; labelScale?: number }) {
@@ -64,6 +67,64 @@ function Offline() {
                 className="flex-1"
             >
                 <BoundaryLayer id="regions" data={regions} />
+            </MapView>
+        </Page>
+    )
+}
+
+/** The quiet street map that is always dark, also on a light page. */
+const QUIET_DARK: Basemap = { ...QUIET_BASEMAP, id: 'quiet-dark', name: 'Quiet dark', tone: 'dark' }
+
+/** The streets that the app has itself, drawn without a server. */
+const OWN_STREETS: Basemap = {
+    id: 'own-streets',
+    name: 'Harbor',
+    streetMap: { streets: TOWN_STREETS, credits: [{ label: 'Tidevann Charts', href: 'https://example.org/charts' }] },
+}
+
+/** The coast on which the quiet street map opens: a town with its fjord. */
+const COAST_TOWN: MapCamera = { center: [5.315, 60.392], zoom: 12.6 }
+
+/** A few sites in the invented town. */
+const TOWN_SITES = {
+    type: 'FeatureCollection' as const,
+    features: (
+        [
+            ['Market office', [1.2, 0.24]],
+            ['Harbor depot', [1.72, -0.3]],
+            ['Avenue station', [2.05, 0.28]],
+        ] as const
+    ).map(([name, at], index) => ({
+        type: 'Feature' as const,
+        id: `site-${String(index)}`,
+        properties: { name },
+        geometry: { type: 'Point' as const, coordinates: townPosition([...at]) },
+    })),
+}
+
+/** A street map in the quiet look, on a town. */
+function Quiet({
+    basemap,
+    camera,
+    labelScale,
+    sites = false,
+}: {
+    basemap: Basemap
+    camera: MapCamera
+    labelScale?: number
+    sites?: boolean
+}) {
+    return (
+        <Page title={basemap.name} period={sites ? 'Three sites in Harbor' : 'A town on the coast'}>
+            <MapView
+                label={`The ${basemap.name} street map`}
+                defaultBasemap={basemap}
+                basemaps={[basemap]}
+                camera={camera}
+                labelScale={labelScale}
+                className="flex-1"
+            >
+                {sites && <PointLayer id="sites" data={TOWN_SITES} radius={7} label={(site) => String(site.properties?.name)} />}
             </MapView>
         </Page>
     )
@@ -124,6 +185,24 @@ export const LargeLabels: StoryObj = {
     parameters: { frame: 'none' },
     name: 'Large labels',
     render: () => <Over title="Streets" basemap={STREETS_BASEMAP} labelScale={2} />,
+}
+/** The quiet street map in the colors and the font of the theme, light or dark with the page. */
+export const QuietStreets: StoryObj = {
+    parameters: { frame: 'none' },
+    name: 'Quiet',
+    render: () => <Quiet basemap={QUIET_BASEMAP} camera={COAST_TOWN} />,
+}
+/** The quiet street map that is dark on a light page too, with the controls of the dark scheme. */
+export const QuietAlwaysDark: StoryObj = {
+    parameters: { frame: 'none' },
+    name: 'Quiet, always dark',
+    render: () => <Quiet basemap={QUIET_DARK} camera={COAST_TOWN} />,
+}
+/** The streets that an app has itself, in the same look: no tiles, no server and no font server. */
+export const OwnStreets: StoryObj = {
+    parameters: { frame: 'none' },
+    name: 'Own streets',
+    render: () => <Quiet basemap={OWN_STREETS} camera={{ center: townPosition([1.6, 0.02]), zoom: 15.1 }} sites />,
 }
 /** NASA's Blue Marble mosaic, public domain, sharp to about a region's scale. */
 export const Satellite: StoryObj = {

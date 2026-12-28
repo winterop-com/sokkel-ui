@@ -2139,6 +2139,11 @@ and with no tile server. The map draws its `fallbackBasemap` while the chosen ba
 without the network. The `export` control, or `handle` for an app's own menu, saves the map as drawn as a
 PNG. The credits of the basemap are in its corner, as a chart frame exports.
 
+A `streetMap` in a basemap is a quiet ground of streets with one look, made of shares of the foreground on
+the card (`streetStyle` in `street-map`). It is drawn from vector tiles in the OpenMapTiles schema, or from the
+app's own `streets`. Its names use the font of the page, which the engine draws itself, so it needs no font
+server. `QUIET_BASEMAP` has the tiles of OpenFreeMap. A basemap with the `tone` `dark` is always dark.
+
 The camera moves as a person expects:
 
 - **`momentum`.** When a person lets go of a drag, the map continues at the speed that it had and slows
