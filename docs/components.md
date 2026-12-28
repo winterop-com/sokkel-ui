@@ -77,7 +77,7 @@ A domain package adds to the core as a plugin. An app installs it one time with 
 - `checks` reads the answers of server health checks into statuses.
 - `geo` gives the geodesy and the grid references for a map console.
 
-- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 326 modules
+- [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 327 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
 - [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 24 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
@@ -364,6 +364,7 @@ A domain package adds to the core as a plugin. An app installs it one time with 
 | **PlaybackTimeline** | `@winterop-com/sokkel-ui/PlaybackTimeline` | A time control to look back at past events, such as the tracks on a map an hour ago. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-video-playback-timeline--live) |
 | **ProfileRow** | `@winterop-com/sokkel-ui/ProfileRow` | A person who is the subject of a page, in one line. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data-profile-row--person) |
 | **ProgressCell** | `@winterop-com/sokkel-ui/ProgressCell` | The progress of a thing with counted steps, small enough for a table's cell. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data-progress-cell--states) |
+| **QrCode** | `@winterop-com/sokkel-ui/QrCode` | A text as a QR code, for the camera of a phone. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-values-qr-code--plain) |
 | **RelativeTime** | `@winterop-com/sokkel-ui/RelativeTime` | A time relative to now, "3 minutes ago", with the exact time on hover and on focus. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-values-relative-time--distances) |
 | **RunTimeline** | `@winterop-com/sokkel-ui/RunTimeline` | Jobs and their runs along one time axis, with one lane for each job. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-monitoring-run-timeline--month) |
 | **SelectionBar** | `@winterop-com/sokkel-ui/SelectionBar` | The number of selected things and the actions for them. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/patterns-data-selection-bar--count) |

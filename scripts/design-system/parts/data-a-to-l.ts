@@ -295,6 +295,15 @@ render(h('div', { className: 'flex max-w-md flex-col gap-6' },
     h(S.CodeReadout, { variant: 'tile', label: 'Desk code', value: 'H4RB7Q', group: 3, note: 'It works until 18:00.' })))`,
     },
     {
+        name: 'QrCode',
+        module: 'QrCode',
+        group: 'Data',
+        height: 272,
+        shows: 'A link as a QR code for the camera of a phone, dark on light in each theme, with a line under it.',
+        preview: `
+render(h(S.QrCode, { value: 'https://tidevann.example.org/pair/481226', label: 'Code that pairs this screen', note: 'Scan it with your phone to pair this screen.' }))`,
+    },
+    {
         name: 'ConsequenceList',
         module: 'ConsequenceList',
         group: 'Overlays',
