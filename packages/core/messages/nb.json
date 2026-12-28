@@ -946,6 +946,7 @@
     "promptDialog.failed": "Kunne ikke sende inn. Prøv igjen.",
     "promptDialog.submit": "Send inn",
     "promptDialog.submitting": "Sender inn",
+    "qrCode.tooLong": "Denne teksten er for lang for en QR-kode.",
     "questionnaire.next": "Neste",
     "questionnaire.previous": "Forrige",
     "questionnaire.skip": "Hopp over",

@@ -447,6 +447,7 @@ const CORE_AREAS: Record<string, string> = {
     Countdown: 'Data display',
     ProgressCell: 'Data display',
     CodeReadout: 'Data display',
+    QrCode: 'Data display',
     LineItems: 'Data display',
     Dot: 'Data display',
     DueText: 'Data display',

@@ -946,6 +946,7 @@
     "promptDialog.failed": "Hindi maisumite. Subukan muli.",
     "promptDialog.submit": "Isumite",
     "promptDialog.submitting": "Isinusumite",
+    "qrCode.tooLong": "Masyadong mahaba ang tekstong ito para sa isang QR code.",
     "questionnaire.next": "Susunod",
     "questionnaire.previous": "Nakaraan",
     "questionnaire.skip": "Laktawan",

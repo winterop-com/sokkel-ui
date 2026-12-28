@@ -182,6 +182,7 @@ import { MONEY_WORDS } from '@winterop-com/sokkel-ui/Money.shared'
 import { OneTimeCodeField } from '@winterop-com/sokkel-ui/OneTimeCodeField'
 import { PHONE_NUMBER_WORDS, PhoneNumber } from '@winterop-com/sokkel-ui/PhoneNumber'
 import { CODE_READOUT_WORDS, CodeReadout } from '@winterop-com/sokkel-ui/CodeReadout'
+import { QR_CODE_WORDS } from '@winterop-com/sokkel-ui/QrCode'
 import { COUNTDOWN_WORDS, Countdown } from '@winterop-com/sokkel-ui/Countdown'
 import { MoneyChoiceField } from '@winterop-com/sokkel-ui/MoneyChoiceField'
 import { MONEY_CHOICE_FIELD_WORDS } from '@winterop-com/sokkel-ui/MoneyChoiceField.shared'
@@ -1111,6 +1112,7 @@ function variantKeys(text: string, group: string): string[] {
 
 /** The sources whose named types a prop may take its values from. */
 const SOURCES_FOR_TYPES = [
+    source('components/QrCode.shared.ts'),
     source('components/shell-context.ts'),
     source('components/Shell.tsx'),
     source('components/PaneTabs.tsx'),
@@ -16479,6 +16481,21 @@ const CODE_READOUT_ADAPTER: Adapter = {
     },
 }
 
+// QR code
+
+const QR_CODE = source('components/QrCode.tsx')
+
+const QR_CODE_ADAPTER: Adapter = {
+    wordObjects: { QR_CODE_WORDS },
+    complete: ['QR_CODE_WORDS'],
+    words: { tooLong: 'QR_CODE_WORDS.tooLong' },
+    options: { level: propValues(QR_CODE, 'QrCodeProps', 'level') },
+    size: () => skip('a preview part: its sizes may still move'),
+    paint: () => skip('a preview part: its paints may still move'),
+    effect: () => skip('the QR code states no effects'),
+    keys: {},
+}
+
 // Countdown
 
 const COUNTDOWN = source('components/Countdown.tsx')
@@ -20126,6 +20143,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'one-time-code-field': ONE_TIME_CODE_FIELD_ADAPTER,
     'phone-number': PHONE_NUMBER_ADAPTER,
     'code-readout': CODE_READOUT_ADAPTER,
+    'qr-code': QR_CODE_ADAPTER,
     countdown: COUNTDOWN_ADAPTER,
     'lower-third': LOWER_THIRD_ADAPTER,
     'chapter-badge': CHAPTER_BADGE_ADAPTER,
