@@ -272,6 +272,7 @@ import { MAP_FOLLOW_WORDS, MapFollow } from '@winterop-com/sokkel-ui-maps/MapFol
 import { MAP_GO_TO_WORDS, MapGoTo } from '@winterop-com/sokkel-ui-maps/MapGoTo'
 import { boxArea, MapArea, MAP_AREA_WORDS } from '@winterop-com/sokkel-ui-maps/MapArea'
 import { MapSearch, MAP_SEARCH_WORDS } from '@winterop-com/sokkel-ui-maps/MapSearch'
+import { MapMiddle } from '@winterop-com/sokkel-ui-maps/MapMiddle'
 import { MAP_RULER_WORDS, MapRuler } from '@winterop-com/sokkel-ui-maps/MapRuler'
 import { TRACK_WORDS, TrackLayer, type Track, type TrackLayerProps } from '@winterop-com/sokkel-ui-maps/TrackLayer'
 import { MapContext, type MapContextValue } from '../packages/maps/src/context'
@@ -12931,12 +12932,9 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
  */
 const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {
     'street-map': {
-        // The light and the dark base map are styles of a tile host, read by their address.
-        'a look made of tokens': () =>
-            ['positron', 'dark'].every((style) =>
-                MAPS_SOURCE('basemap.ts').includes(`style: 'https://tiles.openfreemap.org/styles/${style}'`),
-            ),
-        'streets from the app': () => !/^\s+streets\??:/m.test(MAPS_SOURCE('MapView.tsx')),
+        // The engine places only the names of a layer that has a `text-field`.
+        "a name below a layer's label": () =>
+            ['PointLayer.tsx', 'TrackLayer.tsx'].every((layer) => !MAPS_SOURCE(layer).includes("'text-field'")),
     },
 }
 
@@ -13973,6 +13971,48 @@ const MAP_COMPASS_ADAPTER: Adapter = {
     },
 }
 
+// Map middle
+
+const MIDDLE = once(() => drawMap(createElement(MapMiddle, { label: 'Moor here', onTake: () => undefined })))
+const MAP_MIDDLE_ADAPTER: Adapter = {
+    wordObjects: {},
+    complete: [],
+    words: {},
+    options: { corner: MAP_CORNERS },
+    size: (_, key) => (key === 'cross' ? skip('an svg: read in more') : pieceWhere(mapButton(MIDDLE()))),
+    paint: (_, name, state) => {
+        if (name === 'cross') return skip('an svg stroked rather than inked: read in more')
+        return pieceWhere(mapButton(MIDDLE()), state === 'hover' ? ['hover'] : [])
+    },
+    effect: () => skip('the middle of a map states no effects'),
+    keys: {
+        'left-right-up': skip("the map's own keys, which maplibre reads"),
+        'plus-minus': skip("the map's own keys, which maplibre reads"),
+        tab: skip('the order of the page, in a browser'),
+        'enter-space': () => {
+            const taken: LngLat[] = []
+            return liveMap(createElement(MapMiddle, { label: 'Moor here', onTake: (at: LngLat) => taken.push(at) }), (box) => {
+                const button = box.querySelector('button')
+                // A native button: a browser presses it on Enter and Space, and the press is a click.
+                if (button === null) return 'no native button, which Enter and Space press'
+                act(() => button.click())
+                return taken.length === 1 ? true : 'a press does not take the place'
+            })
+        },
+    },
+    more: () => {
+        const lines = MIDDLE().filter((element) => element.tag === 'path' && element.parent?.attrs['data-map-middle'] !== undefined)
+        const stroke = (element: El | undefined) => resolve([classesOf(element)], [], prefixed('stroke-'))
+        return [
+            check('pieces.cross.rest.edge', 'card/80', stroke(lines[0])),
+            check('pieces.cross.rest.ink', 'map-selection', stroke(lines[1])),
+            check('layout.line (over a casing of 4)', '4 2', lines.map((line) => line.attrs['stroke-width']).join(' ')),
+            check('layout.arm and open', 'M4 0H14M-4 0H-14M0 4V14M0 -4V-14', lines[1]?.attrs.d),
+            check('options.label (the words are always shown)', 'Moor here', mapButton(MIDDLE())?.text.trim()),
+        ]
+    },
+}
+
 // Zone layer
 
 /** A square zone round a position, `half` degrees each way. */
@@ -14139,7 +14179,7 @@ const STREET_MAP_ADAPTER: Adapter = {
     complete: [],
     words: {},
     options: {
-        scheme: skip('MapView has no scheme: SCHEME_BASEMAPS is the base map for page, and DARK_BASEMAP is the base map for dark'),
+        scheme: skip('MapView has no scheme: the tone of the base map says it, dark or none for page'),
     },
     size: () => skip('a preview part: its sizes may still move'),
     paint: () => skip('a preview part: its paints may still move'),
@@ -20105,6 +20145,7 @@ const ADAPTERS: Record<string, Adapter> = {
     'map-follow': MAP_FOLLOW_ADAPTER,
     'map-compass': MAP_COMPASS_ADAPTER,
     'map-layer-toggle': MAP_LAYER_TOGGLE_ADAPTER,
+    'map-middle': MAP_MIDDLE_ADAPTER,
     'map-note': MAP_NOTE_ADAPTER,
     'map-area': MAP_AREA_ADAPTER,
     'map-search': MAP_SEARCH_ADAPTER,
