@@ -246,8 +246,8 @@
     },
     "dependencies": {
         "@types/geojson": "^7946.0.16",
-        "lucide-react": "^1.94.0",
-        "maplibre-gl": "^6.22.0"
+        "lucide-react": "^1.96.0",
+        "maplibre-gl": "^6.23.1"
     },
     "peerDependencies": {
         "@winterop-com/sokkel-ui": "workspace:*",
