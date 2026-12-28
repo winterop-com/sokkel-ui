@@ -4,14 +4,14 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "1c0e458"},
+        "sokkel-ui": {"state": "built", "as_of": "7c348f3"},
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
         "sokkel-tui": {
             "state": "missing",
             "as_of": "86b0984",
             "note": "Settings are drawn as parts/settings-dialog only."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "2416157"}
+        "sokkel-gpui": {"state": "built", "as_of": "1602b78"}
     },
     "summary": "The settings of an app, which fill the room that they are given, such as a window of their own. It has parts/settings-dialog's sections, search, rows and reset, without a box and without a backdrop, and with an optional head and a foot. Its rows are dense and are in a card. A setting, a dense row and the card can each be drawn alone too.",
     "sources": {
@@ -30,6 +30,7 @@
         "column": "parts/settings-dialog's column: the search over the sections under their group titles, 224 wide.",
         "pane": "parts/settings-dialog's pane: the shown section's heading, lead, rows and foot, or words.noMatch.",
         "card": "A section's rows on one quiet card, with rules between them inside it.",
+        "partTitle": "parts/settings-dialog's title of a part. Each part has a card of its own.",
         "row": "A dense setting: its title, what it does and its error at the start, and its control in the middle of the row's height at the end. Where the row is narrower than 512, the control is under its words, unless it is trailing.",
         "rowDescription": "What the setting does, under its title, in the help size.",
         "rowError": "What blocks the setting, under its words. A screen reader reads it when it appears.",
@@ -110,7 +111,7 @@
         },
         "cardTop": {
             "value": 8,
-            "note": "Between the heading or the lead and the card, and between the card and the section's foot."
+            "note": "Between the heading or the lead and the card, between a part's title and its card, and between the card and the section's foot."
         },
         "descriptionTop": {"value": 2, "note": "Between a title and its description, and over the error."},
         "controlRoom": {"value": 6, "note": "Over and under a control taller than the row."}
@@ -202,7 +203,7 @@
         ]
     },
     "appText": {
-        "groups": "Every group's title, every section's label, heading, lead and foot, and every setting's title, description, note and keywords.",
+        "groups": "Every group's title, every section's label, heading, lead and foot, every part's title, and every setting's title, description, note and keywords.",
         "footer": "The foot's own note. It replaces words.saved.",
         "footError": "That the app could not keep the settings, and why.",
         "error": "What stands in a setting's way."

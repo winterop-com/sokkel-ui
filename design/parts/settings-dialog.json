@@ -4,14 +4,14 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "97f92d8"},
+        "sokkel-ui": {"state": "built", "as_of": "7c348f3"},
         "sokkel-egui": {
-            "state": "built",
-            "as_of": "d501ba6",
+            "state": "partial",
+            "as_of": "9b53aef",
             "note": "It draws the 896 by 704 box, limited to the window. The head has its close (and Back) at density.control-sm, a finger on a phone. The column has the search, group titles and entries (a focus ring, and the foreground under the pointer). The pane has headings, a section's lead and foot, and rows (trailing from 512, else below; notes; rules between). It also draws the footer, and the phone list and section with Back (phone_start). The search narrows the column to the sections with a match and the pane to the shown section's matching rows. The dialog or the app keeps the search (proposal f6). Reset to defaults asks through a ConfirmDialog over a nested shade, for the shown section or every setting (reset_scope). It has every word that the spec names. Settings is open state that the app keeps, not a route, and going back is the app's back stack (proposal f49)."
         },
-        "sokkel-tui": {"state": "built", "as_of": "64f4b19"},
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-tui": {"state": "partial", "as_of": "86b0984"},
+        "sokkel-gpui": {"state": "built", "as_of": "1602b78"}
     },
     "summary": "An app's preferences as one large dialog over the page that it was opened from, on its own route (principle 9). It has a head with the title and a close. The sections are in a column under their group titles, with a search over every setting at the top. The shown section's rows are beside the column, and scroll on their own. A footer has Reset to defaults for the shown section, a note that changes are kept as they are made, and Done. Below 768, the dialog fills the screen, and the column is a list of sections to go into.",
     "sources": {
@@ -47,6 +47,7 @@
         "pane": "The shown section, which scrolls on its own: its heading, its lead, its rows and its foot. When the search leaves nothing, it shows words.noMatch.",
         "heading": "The shown section's heading, or its label.",
         "lead": "A section's own line above its rows, which tells what the whole section is for.",
+        "partTitle": "The title of a part, above the part's own rows. A part comes after the section's own rows, in the order that the app gives. It is a heading one level below the section's heading. A part without settings is not drawn, and its title is not drawn.",
         "row": "One setting (SettingRow): its title, and what it does under the title. Its control is at the row's end while the row is at least 512 wide, else under its words. A note is under both. The rows have rules between them.",
         "rowTitle": "A setting's title.",
         "rowDescription": "What a setting does, under its title.",
@@ -68,7 +69,7 @@
         },
         "groups": {
             "type": "rows",
-            "does": "The sections under their group titles: [{ id, title?, sections: [{ id, label, icon?, heading?, lead?, foot?, settings: [{ id, title, description?, note?, control, layout?, keywords? }], reset? }] }]. This is data, the same on every target. A setting's words are data beside its control. Thus a renderer can take them as data and find the rows that a search keeps without drawing them (sokkel-egui's proposal f6).",
+            "does": "The sections under their group titles: [{ id, title?, sections: [{ id, label, icon?, heading?, lead?, foot?, settings: [{ id, title, description?, note?, control, layout?, keywords? }], parts?: [{ id, title, settings }], reset? }] }]. This is data, the same on every target. A setting's words are data beside its control. Thus a renderer can take them as data and find the rows that a search keeps without drawing them (sokkel-egui's proposal f6).",
             "sokkel-ui": "SettingsDialog groups (SettingsGroup, SettingsSection, Setting)"
         },
         "active": {
@@ -151,6 +152,7 @@
         },
         "pane": {"padX": 32, "padY": 20, "note": "16 across on a phone."},
         "heading": {"text": "text.detail-title", "note": "4 under it (layout)."},
+        "partTitle": {"text": "text.badge", "note": "Its spaces are in layout."},
         "row": {"padY": 16, "gap": 32, "note": "gap is between the words and a trailing control."},
         "rowTitle": {"text": "text.action"},
         "rowDescription": {"text": "text.body"},
@@ -169,6 +171,10 @@
         "groupTitleBelow": {"value": 4, "note": "Under a group's title, before its first entry's 2."},
         "entryGap": {"value": 2, "note": "Between a group's title and its entries, and between entries."},
         "headingBelow": {"value": 4, "note": "Under the section's heading, over its first row's 16."},
+        "partTop": {
+            "value": 16,
+            "note": "Over a part's title. It is 8 where the part is the first content under the heading or the lead."
+        },
         "descriptionTop": {"value": 2, "note": "Between a setting's title and its description."},
         "noteTop": {"value": 8, "note": "Over a setting's note."},
         "controlTop": {"value": 12, "note": "Over a control that is under its words."},
@@ -217,7 +223,7 @@
     "states": {
         "rest": {"means": "The dialog is open over the page, on the shown section."},
         "searching": {
-            "means": "The search has words. The column keeps the sections with a setting that has every word in its title, description or keywords, or in its section's label or heading. The pane shows the matching rows of the shown section, or of the first section left.",
+            "means": "The search has words. The column keeps the sections with a setting that has every word in its title, description or keywords, in its part's title, or in its section's label or heading. A part without a match is dropped with its title. The pane shows the matching rows of the shown section, or of the first section left.",
             "reached": "words in the search"
         },
         "hover": {"means": "The pointer over an entry.", "reached": "pointer over"},
@@ -270,6 +276,7 @@
         "chevron": {"rest": {"note": "Drawn only on a phone."}, "phoneList": {"ink": "faint"}},
         "heading": {"rest": {"text": "text.detail-title"}},
         "lead": {"rest": {"ink": "muted-foreground", "text": "text.body"}},
+        "partTitle": {"rest": {"ink": "muted-foreground", "text": "text.badge"}},
         "rowTitle": {"rest": {"text": "text.action", "note": "The box's ink."}},
         "rowDescription": {"rest": {"ink": "muted-foreground", "text": "text.body"}},
         "rowNote": {
@@ -354,7 +361,7 @@
         ]
     },
     "appText": {
-        "groups": "Every group's title, every section's label, heading, lead and foot, and every setting's title, description, note and keywords.",
+        "groups": "Every group's title, every section's label, heading, lead and foot, every part's title, and every setting's title, description, note and keywords.",
         "footer": "The footer's own note, in place of words.saved."
     },
     "rendererSpecific": {
@@ -376,5 +383,18 @@
         ],
         "sokkel-gpui": ["The app's state gives the section that is open; there is no route."]
     },
-    "drift": []
+    "drift": [
+        {
+            "renderer": "sokkel-egui",
+            "what": "the parts of a section",
+            "spec": "options groups: the parts of a section; anatomy.partTitle; layout.partTop.",
+            "today": "As of 9b53aef, a section has one list of settings. It is deprecated, so this does not change."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "the parts of a section",
+            "spec": "options groups: the parts of a section; anatomy.partTitle; layout.partTop.",
+            "today": "As of 86b0984, a section has one list of settings."
+        }
+    ]
 }

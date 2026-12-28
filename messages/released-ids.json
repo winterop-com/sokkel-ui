@@ -1188,6 +1188,7 @@
     "promptDialog.failed",
     "promptDialog.submit",
     "promptDialog.submitting",
+    "qrCode.tooLong",
     "questionnaire.next",
     "questionnaire.previous",
     "questionnaire.skip",
