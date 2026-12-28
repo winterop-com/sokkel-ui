@@ -1,6 +1,8 @@
 import type { FeatureCollection, LineString } from 'geojson'
 import type { LayerSpecification, RasterLayerSpecification, RasterSourceSpecification, StyleSpecification } from 'maplibre-gl'
 
+import { STREET_SOURCE_ID, streetKey, type StreetMap } from './streets'
+
 /** One credit that a tile host requires: its words, and the page to which they link. */
 export interface Credit {
     label: string
@@ -13,7 +15,8 @@ export interface Credit {
  * - The place names of a vector `style` are above the data, and its other layers are below the data.
  * - Raster `tiles` are below the data.
  * - `geometry` is land with its borders, from outlines that the app already has. It uses no network.
- * - A basemap without `style`, `tiles` and `geometry` is only a background in the token colors. It uses no
+ * - A `streetMap` is a quiet map of streets in the token colors, from vector tiles or from the app's own streets.
+ * - A basemap without `style`, `tiles`, `geometry` and `streetMap` is only a background in the token colors. It uses no
  *   network.
  */
 export interface Basemap {
@@ -23,6 +26,12 @@ export interface Basemap {
     style?: string
     /** URL templates for raster tiles, in the `{z}/{x}/{y}` form. */
     tiles?: string[]
+    /**
+     * A quiet map of streets, for zoom 10 to 17: water, green areas, streets, borders and names. It has one look,
+     * made of the card and foreground colors, and its names use the font of the page. It follows the scheme of
+     * the page. With the `tone` `dark`, it is always dark. Its credits always show.
+     */
+    streetMap?: StreetMap
     /**
      * Outlines that show as land in the token colors, with the borders between them. The background is the
      * sea. An example is `loadWorld` from `world`, which `WORLD_BASEMAP` draws. The outlines load when the
@@ -100,6 +109,24 @@ export const STREETS_BASEMAP: Basemap = {
     tone: 'light',
     preview: () => import('./previews/streets.jpg').then((image) => image.default),
     attribution: OPENFREEMAP_CREDITS,
+}
+
+/**
+ * A quiet street map in the colors and the font of the theme, light or dark with the page. The data is that of
+ * `LIGHT_BASEMAP`, without its style and its font server. For a map that is always dark, add `tone: 'dark'` to
+ * a copy of it.
+ */
+export const QUIET_BASEMAP: Basemap = {
+    id: 'quiet',
+    name: 'Quiet',
+    streetMap: {
+        tiles: 'https://tiles.openfreemap.org/planet',
+        credits: [
+            { label: 'OpenFreeMap', href: 'https://openfreemap.org' },
+            { label: '© OpenMapTiles', href: 'https://www.openmaptiles.org/' },
+            { label: '© OpenStreetMap contributors', href: 'https://www.openstreetmap.org/copyright' },
+        ],
+    },
 }
 
 /**
@@ -181,9 +208,17 @@ export const isBasemapLayer = (id: string): boolean => BASEMAP_IDS.has(id)
 
 type RasterPaint = NonNullable<RasterLayerSpecification['paint']>
 
-/** Whether a basemap draws anything on top of the background. */
+/** Whether a basemap draws tiles or a style from a server on top of the background. */
 export function hasTiles(basemap: Basemap): boolean {
-    return basemap.style !== undefined || (basemap.tiles !== undefined && basemap.tiles.length > 0)
+    return (
+        basemap.style !== undefined || (basemap.tiles !== undefined && basemap.tiles.length > 0) || basemap.streetMap?.tiles !== undefined
+    )
+}
+
+/** The credits that show in the corner of the map while it draws a basemap. */
+export function basemapCredits(basemap: Basemap): readonly Credit[] {
+    const credits = basemap.attribution ?? basemap.streetMap?.credits ?? []
+    return hasTiles(basemap) || basemap.geometry !== undefined || basemap.streetMap !== undefined ? credits : []
 }
 
 /**
@@ -276,6 +311,7 @@ export function geometryStyle(
 export function basemapKey(basemap: Basemap): string {
     if (basemap.style !== undefined) return basemap.style
     if (basemap.tiles !== undefined && basemap.tiles.length > 0) return basemap.tiles.join(' ')
+    if (basemap.streetMap !== undefined) return streetKey(basemap.streetMap)
     return basemap.geometry === undefined ? '' : `geometry:${basemap.id}`
 }
 
@@ -335,6 +371,13 @@ export function scaleLabels(layer: LayerSpecification, scale: number): LayerSpec
     } as LayerSpecification
 }
 
+const isText = (layer: LayerSpecification) => layer.type === 'symbol' && layer.layout?.['text-field'] !== undefined
+
+/** Whether a style has fonts for names: from a font server, or those of the page, as a street map has. */
+export function writesNames(style: Pick<StyleSpecification, 'glyphs' | 'sources'>): boolean {
+    return style.glyphs !== undefined || STREET_SOURCE_ID in style.sources
+}
+
 /**
  * The style of a basemap, with the map's own layers from the style before it. From the bottom, the order is:
  *
@@ -362,9 +405,8 @@ export function composeStyle(
     }: { ground: string; ink: string; opacity: number; visible: boolean; inked?: boolean; labelScale?: number },
 ): StyleSpecification {
     const own = (id: string) => id.startsWith('wui-') && !BASEMAP_IDS.has(id)
-    // Text needs the basemap's glyph server; a layer of names waits for a basemap that has one.
-    const writes = (layer: LayerSpecification) => layer.type === 'symbol' && layer.layout?.['text-field'] !== undefined
-    const carried = previous?.layers.filter((layer) => own(layer.id) && (basemap.glyphs !== undefined || !writes(layer))) ?? []
+    // Text needs the basemap's fonts; a layer of names waits for a basemap that has them.
+    const carried = previous?.layers.filter((layer) => own(layer.id) && (writesNames(basemap) || !isText(layer))) ?? []
     const carriedSources = Object.fromEntries(Object.entries(previous?.sources ?? {}).filter(([id]) => own(id)))
     const visibility = visible ? 'visible' : 'none'
     const hide = (layer: LayerSpecification) => ({ ...layer, layout: { ...layer.layout, visibility } }) as LayerSpecification

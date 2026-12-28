@@ -22,6 +22,7 @@ import {
     GROUND_LAYER_ID,
     SCHEME_BASEMAPS,
     TILES_LAYER_ID,
+    basemapCredits,
     basemapKey,
     composeStyle,
     geometryStyle,
@@ -993,16 +994,15 @@ export function MapView({
         const basemap = shownBasemapRef.current
         const palette = mapPalette(scope)
         const options = {
-            ground: palette.ground,
             ink: palette.ink,
             opacity: basemapOpacity,
             visible: basemapVisible,
             inked: inksLabels(basemap, dark),
             labelScale,
         }
-        const apply = (style: StyleSpecification) => {
+        const apply = (style: StyleSpecification, ground = palette.ground) => {
             if (cancelled) return
-            map.setStyle(style, { diff: true, transformStyle: (previous, next) => composeStyle(next, previous, options) })
+            map.setStyle(style, { diff: true, transformStyle: (previous, next) => composeStyle(next, previous, { ...options, ground }) })
             pendingStyle.current = false
             map.triggerRepaint()
         }
@@ -1014,7 +1014,15 @@ export function MapView({
             else setFailed((was) => (was === '*' ? was : basemapKey(basemap)))
         }
         if (basemap.style !== undefined) loadStyle(basemap.style).then(apply, fail)
-        else if (basemap.geometry !== undefined && !hasTiles(basemap))
+        else if (basemap.streetMap !== undefined) {
+            const source = basemap.streetMap
+            // Its look loads with the first map that draws streets.
+            import('./street-map').then(({ streetColors, streetStyle }) => {
+                const colors = resolveColors(scope, streetColors(dark || darkGround(basemap, dark)))
+                const { fontFamily } = getComputedStyle(scope)
+                apply(streetStyle(source, { palette: colors, family: fontFamily, labelScale }), colors.ground)
+            }, fail)
+        } else if (basemap.geometry !== undefined && !hasTiles(basemap))
             basemap
                 .geometry()
                 .then(
@@ -1271,8 +1279,7 @@ export function MapView({
         if (basemap === undefined) setPicked(next)
         onBasemapChange?.(next)
     }
-    const credits =
-        (hasTiles(shownBasemap) || shownBasemap.geometry !== undefined) && basemapVisible ? (shownBasemap.attribution ?? []) : []
+    const credits = basemapVisible ? basemapCredits(shownBasemap) : []
     const creditsNow = useRef(credits)
     useEffect(() => {
         creditsNow.current = credits

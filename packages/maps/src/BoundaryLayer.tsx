@@ -4,7 +4,7 @@ import type { Feature, FeatureCollection, Point } from 'geojson'
 import type { GeoJSONSource, LayerSpecification, Map as MapLibreMap, SymbolLayerSpecification } from 'maplibre-gl'
 import { useEffect, useMemo, useRef } from 'react'
 
-import { labelAnchor } from './basemap'
+import { labelAnchor, writesNames } from './basemap'
 import { resolveColors } from './color'
 import { useMapContext } from './context'
 import { anchorOf, areaOf, autoTolerance, simplifyGeometry } from './geometry'
@@ -248,7 +248,7 @@ function basemapFont(map: MapLibreMap): string[] {
 /**
  * Keeps an area layer's names on the map as a symbol layer over a point source of its own, so
  * maplibre places them and leaves out the ones that collide. The layer is drawn only while the
- * style has a glyph server, and comes back when a basemap brings one.
+ * basemap has fonts for names, and comes back when a basemap brings them.
  */
 function useBoundaryLabels(id: string, labels: FeatureCollection<Point> | null, visible: boolean, opacity: number) {
     const { map, scope, reading } = useMapContext()
@@ -279,7 +279,8 @@ function useBoundaryLabels(id: string, labels: FeatureCollection<Point> | null, 
             const current = latest.current
             if (current.labels === null) return
             const drawn = map.getLayer(source) !== undefined
-            if (!map.getGlyphs()) {
+            const style = map.getStyle()
+            if (style === undefined || !writesNames(style)) {
                 if (drawn) map.removeLayer(source)
                 return
             }
