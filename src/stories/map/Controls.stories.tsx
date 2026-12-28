@@ -4,11 +4,12 @@ import { Building2, Map as MapIcon, MapPin, MousePointerClick, Spline, SquareDas
 import { useState } from 'react'
 
 import { BoundaryLayer } from '@winterop-com/sokkel-ui-maps/BoundaryLayer'
-import { distance } from '@winterop-com/sokkel-ui-maps/geodesy'
-import { boundsOf } from '@winterop-com/sokkel-ui-maps/geometry'
+import { distance, formatCoordinates } from '@winterop-com/sokkel-ui-maps/geodesy'
+import { boundsOf, type LngLat } from '@winterop-com/sokkel-ui-maps/geometry'
 import { boxArea, circleArea, MapArea, type DrawnArea, type MapAreaShape } from '@winterop-com/sokkel-ui-maps/MapArea'
 import { MapGoTo } from '@winterop-com/sokkel-ui-maps/MapGoTo'
 import { MapLayerToggle } from '@winterop-com/sokkel-ui-maps/MapLayerToggle'
+import { MapMiddle } from '@winterop-com/sokkel-ui-maps/MapMiddle'
 import { MapNote } from '@winterop-com/sokkel-ui-maps/MapNote'
 import { MapSearch, type MapPlace } from '@winterop-com/sokkel-ui-maps/MapSearch'
 import { MapView } from '@winterop-com/sokkel-ui-maps/MapView'
@@ -133,6 +134,35 @@ function Toggles() {
     )
 }
 
+/** The site that a planner sets, as the layer that draws it. */
+const plannedSite = (at: LngLat) => ({
+    type: 'FeatureCollection' as const,
+    features: [
+        {
+            type: 'Feature' as const,
+            id: 'new-site',
+            properties: { name: 'New site' },
+            geometry: { type: 'Point' as const, coordinates: at },
+        },
+    ],
+})
+
+function Middle({ taken }: { taken?: LngLat }) {
+    const [at, setAt] = useState<LngLat | null>(taken ?? null)
+    return (
+        <Page title="Sites" period="Move the map to the place of a new site">
+            <MapView label="Sites" className="flex-1">
+                <BoundaryLayer id="regions" data={regions} interactive={false} />
+                {at !== null && <PointLayer id="new-site" data={plannedSite(at)} color="var(--map-selection)" radius={7} />}
+                <MapMiddle label="Put the site here" onTake={setAt} />
+                <MapNote corner="bottom-left" icon={<MapPin />}>
+                    {at === null ? 'No place set' : `New site at ${formatCoordinates(at)}`}
+                </MapNote>
+            </MapView>
+        </Page>
+    )
+}
+
 const meta: Meta = { title: 'Maps/Controls' }
 export default meta
 
@@ -152,3 +182,10 @@ export const AreaCircle: StoryObj = { name: 'Circle area', render: () => <Area s
 export const SearchPlaces: StoryObj = { name: 'Place search', render: () => <PlaceSearch /> }
 /** Two layers each shown or hidden by a button among the map's controls, pressed while the layer is shown. */
 export const LayerToggles: StoryObj = { name: 'Layer toggles', render: () => <Toggles /> }
+/**
+ * A cross in the middle of the map. Move the map below it with a drag, a finger or the arrow keys, and press
+ * the button to set the place of a new site. The story draws its point there.
+ */
+export const MiddleOfMap: StoryObj = { name: 'Middle', render: () => <Middle /> }
+/** A place that is set already, apart from the cross. */
+export const MiddleTaken: StoryObj = { name: 'Place taken', render: () => <Middle taken={[-9.9, 6.6]} /> }
