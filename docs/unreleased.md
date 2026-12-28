@@ -11,3 +11,4 @@ release and empties it.
 - Maps: a `Basemap` can have a `streetMap`, a quiet map of streets in the colors and the font of the theme. It
   is drawn from vector tiles, or from `streets` that the app has itself, which need no server. Its credits are
   required. `QUIET_BASEMAP` is this map with the tiles of OpenFreeMap. The default basemaps do not change.
+||||||| 8977cfc7
