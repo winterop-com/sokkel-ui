@@ -29,7 +29,8 @@ function visit(geometry: Geometry | null, each: (position: Position) => void): v
 }
 
 /** A longitude brought into -180 to 180, where it lies outside. */
-const wrapped = (lng: number) => (lng >= -180 && lng <= 180 ? lng : ((((lng + 180) % 360) + 360) % 360) - 180)
+/** A longitude from -180 to 180. A map that moved past the date line continues to count. */
+export const wrapLongitude = (lng: number) => (lng >= -180 && lng <= 180 ? lng : ((((lng + 180) % 360) + 360) % 360) - 180)
 
 /**
  * The west and east limits that contain every span of longitude. Each span is a west and an east that is not
@@ -42,7 +43,7 @@ const wrapped = (lng: number) => (lng >= -180 && lng <= 180 ? lng : ((((lng + 18
 export function longitudeSpan(spans: readonly (readonly [number, number])[]): [number, number] | null {
     if (spans.length === 0) return null
     const sorted = spans
-        .map(([west, east]): [number, number] => [wrapped(west), wrapped(west) + Math.min(360, Math.max(0, east - west))])
+        .map(([west, east]): [number, number] => [wrapLongitude(west), wrapLongitude(west) + Math.min(360, Math.max(0, east - west))])
         .sort((a, b) => a[0] - b[0])
     const merged: [number, number][] = []
     for (const [west, east] of sorted) {

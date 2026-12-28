@@ -160,6 +160,10 @@
             "types": "./dist/MapPopup.shared.d.ts",
             "import": "./dist/MapPopup.shared.js"
         },
+        "./MapMiddle": {
+            "types": "./dist/MapMiddle.d.ts",
+            "import": "./dist/MapMiddle.js"
+        },
         "./MapRuler": {
             "types": "./dist/MapRuler.d.ts",
             "import": "./dist/MapRuler.js"

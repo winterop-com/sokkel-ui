@@ -2241,6 +2241,7 @@ the map:
 - `MapFollow` holds the camera through `holdCamera`, so the map stops fitting its layers. When it ends,
   it lets go of the camera, and the map eases back to its frame.
 - `MapCompass` is for a map made with `rotate`.
+- `MapMiddle` gives the position below a cross in the middle of the map, for a user without a pointer.
 
 Their arithmetic is in `geodesy`, on a sphere of the earth's mean radius. This is within half a percent
 of the ellipsoid at the distances that a console measures. What a tracking domain adds beyond drawing

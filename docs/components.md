@@ -79,7 +79,7 @@ A domain package adds to the core as a plugin. An app installs it one time with 
 
 - [`@winterop-com/sokkel-ui`](#winterop-com-sokkel-ui): 327 modules
 - [`@winterop-com/sokkel-ui-charts`](#winterop-com-sokkel-ui-charts): 12 modules
-- [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 24 modules
+- [`@winterop-com/sokkel-ui-maps`](#winterop-com-sokkel-ui-maps): 25 modules
 - [`@winterop-com/sokkel-ui-graph`](#winterop-com-sokkel-ui-graph): 15 modules
 - [`@winterop-com/sokkel-ui-terminal`](#winterop-com-sokkel-ui-terminal): 2 modules
 - [`@winterop-com/sokkel-ui-scene`](#winterop-com-sokkel-ui-scene): 5 modules
@@ -585,6 +585,7 @@ A domain package adds to the core as a plugin. An app installs it one time with 
 | **MapLayerList** | `@winterop-com/sokkel-ui-maps/MapLayerList` | The layers of the map as a panel of cards, with the top layer first. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-geojson--one-color) |
 | **MapLayerToggle** | `@winterop-com/sokkel-ui-maps/MapLayerToggle` | A button among the controls of the map that shows or hides one layer. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note) |
 | **MapLegend** | `@winterop-com/sokkel-ui-maps/MapLegend` | The key to the colors of a map, in a card, or without a frame in a panel that already has one. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-legends--all) |
+| **MapMiddle** | `@winterop-com/sokkel-ui-maps/MapMiddle` | Sets a place on a map without a pointer. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note) |
 | **MapNote** | `@winterop-com/sokkel-ui-maps/MapNote` | A short instruction or state on top of the map, in a corner. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-points--categorical) |
 | **MapPopup** | `@winterop-com/sokkel-ui-maps/MapPopup` | A card on top of the map that points at a feature or a position. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-geojson--one-color) |
 | **MapRuler** | `@winterop-com/sokkel-ui-maps/MapRuler` | A ruler on top of the map, for the distance and bearing between two points. | [story](https://winterop-com.github.io/sokkel-ui/?path=/story/maps-tracks--tracks) |

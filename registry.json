@@ -3692,6 +3692,28 @@
             }
         },
         {
+            "name": "map-middle",
+            "type": "registry:component",
+            "title": "MapMiddle",
+            "description": "Sets a place on a map without a pointer.",
+            "dependencies": [
+                "@winterop-com/sokkel-ui@0.46.9",
+                "@winterop-com/sokkel-ui-maps@0.46.9"
+            ],
+            "docs": "Installs `@winterop-com/sokkel-ui` and `@winterop-com/sokkel-ui-maps` from GitHub Packages (the app's `.npmrc` points `@winterop-com` at\nhttps://npm.pkg.github.com); no source is copied. Import it from the package:\n\n```ts\nimport { MapMiddle } from '@winterop-com/sokkel-ui-maps/MapMiddle'\n```\n\nStyles, themes and optional peer dependencies: https://github.com/winterop-com/sokkel-ui/blob/main/README.md",
+            "categories": [
+                "Maps"
+            ],
+            "meta": {
+                "package": "@winterop-com/sokkel-ui-maps",
+                "import": "@winterop-com/sokkel-ui-maps/MapMiddle",
+                "exports": [
+                    "MapMiddle"
+                ],
+                "story": "https://winterop-com.github.io/sokkel-ui/?path=/story/maps-controls--with-note"
+            }
+        },
+        {
             "name": "map-note",
             "type": "registry:component",
             "title": "MapNote",
