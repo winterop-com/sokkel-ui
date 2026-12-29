@@ -290,7 +290,14 @@ function nodesOf(items: readonly Item[], parent: string | null): TreeNode[] {
         .sort((a, b) => Number(b.folder ?? false) - Number(a.folder ?? false) || a.label.localeCompare(b.label))
         .map((item) =>
             item.folder === true
-                ? { id: item.id, label: item.label, icon: Folder, openIcon: FolderOpen, children: nodesOf(items, item.id) }
+                ? {
+                      id: item.id,
+                      label: item.label,
+                      icon: Folder,
+                      openIcon: FolderOpen,
+                      meta: items.filter((each) => each.parent === item.id).length,
+                      children: nodesOf(items, item.id),
+                  }
                 : { id: item.id, label: item.label, icon: FileText },
         )
 }
