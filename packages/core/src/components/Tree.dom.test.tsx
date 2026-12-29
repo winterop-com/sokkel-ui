@@ -180,6 +180,34 @@ describe('a row that moves', () => {
     })
 })
 
+describe('the end of a row with a menu', () => {
+    const actions = () => [{ id: 'rename', label: 'Rename', onSelect: () => undefined }]
+    const nodes: TreeNode[] = [
+        { id: 'plain', label: 'Plain' },
+        { id: 'counted', label: 'Counted', meta: '12 %' },
+    ]
+    const metaOf = (at: HTMLElement) => [...(rowOf(at, 'counted')?.children ?? [])].find((part) => part.textContent === '12 %')
+
+    it('fades only the label of a row that has nothing after it, and moves a meta beside the button', async () => {
+        const at = await mount(<Tree label="Sites" nodes={nodes} actions={actions} />)
+        expect(rowOf(at, 'plain')?.innerHTML).toContain('mask-image')
+        expect(rowOf(at, 'counted')?.innerHTML).not.toContain('mask-image')
+        expect(metaOf(at)?.className).toContain(':mr-6')
+        await rerender(<Tree label="Sites" nodes={nodes} />)
+        expect(rowOf(at, 'plain')?.innerHTML).not.toContain('mask-image')
+        expect(metaOf(at)?.className).not.toContain(':mr-6')
+    })
+
+    it('moves the toggles once, with the meta before them', async () => {
+        const toggle = { id: 'shown', label: 'Shown', icon: EyeOff, value: () => true, onValueChange: () => undefined }
+        const at = await mount(<Tree label="Sites" nodes={nodes} actions={actions} rowToggles={[toggle]} />)
+        const row = rowOf(at, 'counted')
+        expect(row?.innerHTML).not.toContain('mask-image')
+        expect(row?.innerHTML.split(':mr-6')).toHaveLength(2)
+        expect(metaOf(at)?.className).not.toContain(':mr-6')
+    })
+})
+
 describe('openOnChoose', () => {
     it('opens a closed branch as it is chosen, and leaves one closed without it', async () => {
         const onSelect = vi.fn()

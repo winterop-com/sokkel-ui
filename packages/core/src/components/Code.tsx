@@ -62,11 +62,13 @@ export function Code({
     actions,
     header = title !== undefined,
     words,
+    // The `data-` attributes that an element may always have: Markdown gives a fence its lines this way.
+    ...data
 }: CodeProps) {
     const lines = useHighlightedCode(value, language)
     const marked = new Set(highlight)
     return (
-        <CodeBlock size={size} variant={variant} className={className} data-plain={hasLanguage(language) ? undefined : ''}>
+        <CodeBlock {...data} size={size} variant={variant} className={className} data-plain={hasLanguage(language) ? undefined : ''}>
             {header ? (
                 <CodeBlockHeader>
                     {title !== undefined && <CodeBlockTitle>{title}</CodeBlockTitle>}

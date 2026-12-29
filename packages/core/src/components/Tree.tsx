@@ -442,13 +442,14 @@ function TreeLabel({ label, query, cut, trail }: { label: string; query: string;
 
 /**
  * The row's words fading out at its end, under the actions button, while the button shows: on hover,
- * on keyboard focus and while its menu is open.
+ * on keyboard focus and while its menu is open. A row with a `meta` or toggles does not fade: these step
+ * left of the button, and its words end before them.
  */
 const ACTIONS_FADE =
     'in-[[role=treeitem]:is(:hover,:focus-visible,:has([data-popup-open]))]:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing)*12),transparent_calc(100%-var(--spacing)*7))]'
 
-/** Row toggles beside an actions button step left of it while it shows. */
-const TOGGLES_BESIDE_MENU = 'in-[[role=treeitem]:is(:hover,:focus-visible,:has([data-popup-open]))]:mr-6'
+/** What stands at the end of a row, its toggles or its `meta`, steps left of the actions button while it shows. */
+const BESIDE_MENU = 'in-[[role=treeitem]:is(:hover,:focus-visible,:has([data-popup-open]))]:mr-6'
 
 /** A row's label as a field while it is renamed: its text chosen, Enter or leaving keeps it, Escape drops it. */
 function RenameField({
@@ -1119,6 +1120,7 @@ export function Tree({
         const shut = unavailable?.(row.node)
         const menu = actions?.(row.node, { rename: () => rename(row) })
         const Icon = branch && expanded ? (row.node.openIcon ?? row.node.icon) : row.node.icon
+        const toggled = rowToggles !== undefined && rowToggles.length > 0 && row.trail === undefined
         const movable = onMove !== undefined && row.trail === undefined
         const at = dropAt?.id === row.node.id ? dropAt.part : undefined
         const draw = (dragProps: TreeRowDragProps = {}) => (
@@ -1198,7 +1200,12 @@ export function Tree({
                     </span>
                 )}
                 {/* With actions, the row's end fades out under the menu button while it shows, so the label keeps the whole width otherwise. */}
-                <span className={cn('flex min-w-0 flex-1 items-center gap-1.5', menu !== undefined && ACTIONS_FADE)}>
+                <span
+                    className={cn(
+                        'flex min-w-0 flex-1 items-center gap-1.5',
+                        menu !== undefined && !toggled && row.node.meta === undefined && ACTIONS_FADE,
+                    )}
+                >
                     {renaming === row.node.id ? (
                         <RenameField
                             label={row.node.label}
@@ -1221,12 +1228,16 @@ export function Tree({
                             {shut}
                         </span>
                     )}
-                    {row.node.meta !== undefined && (
-                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{row.node.meta}</span>
-                    )}
                 </span>
-                {rowToggles !== undefined && rowToggles.length > 0 && row.trail === undefined && (
-                    <span data-no-drag className={cn('flex shrink-0 items-center', menu !== undefined && TOGGLES_BESIDE_MENU)}>
+                {row.node.meta !== undefined && (
+                    <span
+                        className={cn('shrink-0 text-xs text-muted-foreground tabular-nums', menu !== undefined && !toggled && BESIDE_MENU)}
+                    >
+                        {row.node.meta}
+                    </span>
+                )}
+                {toggled && (
+                    <span data-no-drag className={cn('flex shrink-0 items-center', menu !== undefined && BESIDE_MENU)}>
                         {rowToggles.map((toggle) => {
                             const on = toggle.value(row.node)
                             const Glyph = on ? toggle.icon : (toggle.iconOff ?? toggle.icon)

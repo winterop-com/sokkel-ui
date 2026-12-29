@@ -1138,15 +1138,8 @@ export const MARKDOWN_COMPONENTS: Components = {
                 </div>
             )
         }
-        const code = <Code value={value} language={language} words={words.code} />
-        const lines = linesOf(props)
-        return lines['data-line'] === undefined ? (
-            code
-        ) : (
-            <div className="contents" {...lines}>
-                {code}
-            </div>
-        )
+        // The block has its lines itself. In a box of its own, the rules for the blocks of a text would not find it.
+        return <Code {...linesOf(props)} value={value} language={language} words={words.code} />
     },
 }
 

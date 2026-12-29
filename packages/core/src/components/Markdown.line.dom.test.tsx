@@ -104,6 +104,23 @@ describe('opening a text at a line', () => {
         expect(scrolled).toHaveBeenCalledTimes(1)
     })
 
+    it('draws every block as it does without lines, so the reading column holds the code too', () => {
+        const text = `${NOTE}\n\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n> [!note]\n> Kept.\n\n![[nightly-export]]\n\n\`\`\`\nlast\n\`\`\``
+        const drawn = (line?: number) => {
+            const at = show(<Markdown content={text} math={false} line={line} measure measureAlign="center" />)
+            for (const block of at.querySelectorAll('*'))
+                for (const name of ['data-line', 'data-line-end', 'data-reached', 'tabindex', 'id', 'class'])
+                    if (name !== 'class' || block.parentElement === at) block.removeAttribute(name)
+            const blocks = [...(at.firstElementChild?.children ?? [])]
+            expect(blocks.filter((block) => block.getAttribute('data-slot') === 'code-block')).toHaveLength(2)
+            const html = at.innerHTML
+            act(() => root?.unmount())
+            at.remove()
+            return html
+        }
+        expect(drawn(40)).toBe(drawn())
+    })
+
     it('reads no lines without one', () => {
         const at = show(<Markdown content={NOTE} math={false} />)
         expect(at.querySelector('[data-line]')).toBeNull()
