@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { Chip } from './Chip'
 
@@ -42,10 +42,9 @@ describe('Chip', () => {
                 </Chip>,
             ),
         )
-        for (let round = 0; round < 4; round++) await act(async () => new Promise((done) => setTimeout(done, 20)))
-        const rows = [...document.querySelectorAll('[data-slot="dropdown-menu-item"]')]
-        expect(rows.map((row) => row.tagName)).toEqual(['A', 'DIV'])
-        expect(rows[0].getAttribute('href')).toBe('#/tags/juniper')
-        expect(rows[0].getAttribute('role')).toBe('menuitem')
+        const rows = () => [...document.querySelectorAll('[data-slot="dropdown-menu-item"]')]
+        await act(() => vi.waitFor(() => expect(rows().map((row) => row.tagName)).toEqual(['A', 'DIV']), 4000))
+        expect(rows()[0].getAttribute('href')).toBe('#/tags/juniper')
+        expect(rows()[0].getAttribute('role')).toBe('menuitem')
     })
 })

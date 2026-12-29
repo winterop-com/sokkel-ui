@@ -1,6 +1,7 @@
 'use client'
 
 import { Crosshair } from 'lucide-react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
@@ -15,6 +16,11 @@ export interface MapMiddleProps {
      * to 180. The app keeps the position and draws its own point there.
      */
     onTake: (at: LngLat) => void
+    /**
+     * The words that a screen reader says after each press, such as "The mooring is set". A person who does
+     * not see the new point needs them. Without them, the part says nothing.
+     */
+    takenMessage?: string
     /** The corner of the map for the button. The default is the top left. */
     corner?: MapCorner
 }
@@ -30,7 +36,8 @@ const ARMS = 'M4 0H14M-4 0H-14M0 4V14M0 -4V-14'
  * The part draws no mark at the place. The map does not fit its layers after a press, so it does not move
  * when the app draws its point.
  */
-export function MapMiddle({ label, onTake, corner = 'top-left' }: MapMiddleProps) {
+export function MapMiddle({ label, onTake, takenMessage, corner = 'top-left' }: MapMiddleProps) {
+    const [taken, setTaken] = useState(0)
     const { map, overlay, corners, holdCamera } = useMapContext()
     const take = () => {
         const { clientWidth, clientHeight } = map.getContainer()
@@ -38,6 +45,7 @@ export function MapMiddle({ label, onTake, corner = 'top-left' }: MapMiddleProps
         const at = map.unproject([clientWidth / 2, clientHeight / 2])
         holdCamera()
         onTake([wrapLongitude(at.lng), at.lat])
+        setTaken((times) => times + 1)
     }
     return (
         <>
@@ -66,6 +74,14 @@ export function MapMiddle({ label, onTake, corner = 'top-left' }: MapMiddleProps
                 </Button>,
                 corners[corner],
             )}
+            {takenMessage !== undefined &&
+                createPortal(
+                    // A screen reader says the same words again only when the text changes, so every second one ends in a space.
+                    <span role="status" className="sr-only">
+                        {taken === 0 ? '' : taken % 2 === 1 ? takenMessage : `${takenMessage}\u00a0`}
+                    </span>,
+                    overlay,
+                )}
         </>
     )
 }

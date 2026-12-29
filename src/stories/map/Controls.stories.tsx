@@ -154,7 +154,7 @@ function Middle({ taken }: { taken?: LngLat }) {
             <MapView label="Sites" className="flex-1">
                 <BoundaryLayer id="regions" data={regions} interactive={false} />
                 {at !== null && <PointLayer id="new-site" data={plannedSite(at)} color="var(--map-selection)" radius={7} />}
-                <MapMiddle label="Put the site here" onTake={setAt} />
+                <MapMiddle label="Put the site here" onTake={setAt} takenMessage="The place of the site is set" />
                 <MapNote corner="bottom-left" icon={<MapPin />}>
                     {at === null ? 'No place set' : `New site at ${formatCoordinates(at)}`}
                 </MapNote>

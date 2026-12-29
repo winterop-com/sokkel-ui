@@ -40,6 +40,16 @@ export function pitchAtZoom(zoom: number, { from, to, pitch }: Required<ZoomPitc
     return pitch * share * share * (3 - 2 * share)
 }
 
+/**
+ * Gives the canvas of a map the name of the map, in place of the engine's English "Map". The canvas has the
+ * focus while the user moves the map. A map that takes keys is an application, so a screen reader gives it the
+ * arrow keys. Another map is an image.
+ */
+export function nameCanvas(canvas: HTMLCanvasElement, label: string): void {
+    canvas.setAttribute('aria-label', label)
+    canvas.setAttribute('role', canvas.tabIndex >= 0 ? 'application' : 'img')
+}
+
 export type Engine = typeof import('./engine')
 
 let engine: Promise<Engine> | undefined
