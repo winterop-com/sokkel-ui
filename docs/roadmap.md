@@ -6,7 +6,9 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.46.10** is the latest release (2026-12-29), a patch on the 0.46 train. `MapMiddle` sets a place on a
+- **0.46.11** is the latest release (2026-12-29), a patch on the 0.46 train. A screen reader hears that
+  `MapMiddle` set a place, and it reads the app's own name for the map. Contract 0.46.1.
+- **0.46.10** (2026-12-29), a patch on the 0.46 train. `MapMiddle` sets a place on a
   map without a pointer, and a basemap can be a quiet street map in the colors of the theme. Contract
   0.46.1.
 - **0.46.9** (2026-12-28), a patch on the 0.46 train. `QrCode` draws a text as a QR
