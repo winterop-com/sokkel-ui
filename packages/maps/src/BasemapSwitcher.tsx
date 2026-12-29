@@ -18,6 +18,7 @@ import {
 } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import type { Basemap } from './basemap'
 import { useOptionalMapContext } from './context'
+import { ON_MAP } from './control'
 import { BASEMAP_PART } from './BasemapSwitcher.shared'
 
 export { BASEMAP_PART, BASEMAP_WORDS } from './BasemapSwitcher.shared'
@@ -105,16 +106,7 @@ export function BasemapSwitcher({ basemaps, value, onValueChange, words: given, 
     return (
         <DropdownMenu defaultOpen={defaultOpen}>
             <DropdownMenuTrigger
-                render={
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        square
-                        aria-label={label}
-                        title={label}
-                        className={cn('bg-card text-foreground shadow-surface hover:bg-hover dark:bg-card', className)}
-                    />
-                }
+                render={<Button variant="outline" size="sm" square aria-label={label} title={label} className={cn(ON_MAP, className)} />}
             >
                 <Layers />
             </DropdownMenuTrigger>

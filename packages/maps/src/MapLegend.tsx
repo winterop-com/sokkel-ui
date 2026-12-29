@@ -6,6 +6,7 @@ import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { useLocale, useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { useOptionalMapContext } from './context'
+import { ON_MAP } from './control'
 import type { PointShape } from './PointLayer'
 import { NO_DATA_BACKGROUND, NO_DATA_POINT_COLOR, classLabels, scaleColors, type ClassWords, type ColorScale } from './scale'
 import { LEGEND_COLLAPSE_BELOW, MAP_LEGEND_PART, legendNarrow, legendOpen, legendSwatch } from './MapLegend.shared'
@@ -160,7 +161,7 @@ export function MapLegend({
                 variant="outline"
                 size="sm"
                 aria-expanded={false}
-                className={cn('self-start bg-card text-foreground shadow-surface hover:bg-hover dark:bg-card', className)}
+                className={cn('self-start', ON_MAP, className)}
                 onClick={() => setOpened(true)}
             >
                 <List aria-hidden />

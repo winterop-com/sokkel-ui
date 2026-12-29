@@ -4,8 +4,10 @@ import { Crosshair } from 'lucide-react'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { useMapContext, type MapCorner } from './context'
+import { ON_MAP } from './control'
 import { wrapLongitude, type LngLat } from './geometry'
 
 export interface MapMiddleProps {
@@ -63,12 +65,7 @@ export function MapMiddle({ label, onTake, takenMessage, corner = 'top-left' }: 
                 overlay,
             )}
             {createPortal(
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 bg-card text-foreground shadow-surface hover:bg-hover dark:bg-card"
-                    onClick={take}
-                >
+                <Button variant="outline" size="sm" className={cn('gap-1.5', ON_MAP)} onClick={take}>
                     <Crosshair aria-hidden className="size-4" />
                     {label}
                 </Button>,

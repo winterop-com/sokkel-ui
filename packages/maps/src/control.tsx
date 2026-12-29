@@ -6,6 +6,23 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@winterop-com/sokkel-ui
 
 import type { MapCorner } from './context'
 
+/**
+ * The look of an outline button that lies on a map. The hover color is a tint, so it is drawn on top of the
+ * card and not in its place. Otherwise the names on the map show through the button. The same applies while a
+ * menu of the button is open.
+ */
+export const ON_MAP = cn(
+    'bg-card text-foreground shadow-surface dark:bg-card',
+    'not-aria-disabled:hover:bg-card not-aria-disabled:hover:bg-[image:linear-gradient(var(--hover),var(--hover))]',
+    'aria-expanded:bg-card aria-expanded:bg-[image:linear-gradient(var(--hover),var(--hover))] dark:aria-expanded:bg-card',
+)
+
+/** On top of `ON_MAP`, the look of a button whose tool is on. It is the same under the pointer. */
+const ON_MAP_PRESSED = cn(
+    'border-primary bg-accent text-accent-foreground dark:border-primary dark:bg-accent',
+    'not-aria-disabled:hover:bg-accent not-aria-disabled:hover:bg-none not-aria-disabled:hover:text-accent-foreground',
+)
+
 export interface ControlButtonProps {
     label: string
     /** The element its tooltip is drawn in, so it shows in full screen too. */
@@ -30,11 +47,7 @@ export function ControlButton({ label, container, onClick, pressed, corner = 'to
                         square
                         aria-label={label}
                         aria-pressed={pressed}
-                        className={cn(
-                            'bg-card text-foreground shadow-surface hover:bg-hover dark:bg-card',
-                            pressed === true &&
-                                'border-primary bg-accent text-accent-foreground hover:bg-accent dark:border-primary dark:bg-accent',
-                        )}
+                        className={cn(ON_MAP, pressed === true && ON_MAP_PRESSED)}
                         onClick={onClick}
                     />
                 }

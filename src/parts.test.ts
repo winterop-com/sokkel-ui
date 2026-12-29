@@ -277,6 +277,7 @@ import { MAP_RULER_WORDS, MapRuler } from '@winterop-com/sokkel-ui-maps/MapRuler
 import { TRACK_WORDS, TrackLayer, type Track, type TrackLayerProps } from '@winterop-com/sokkel-ui-maps/TrackLayer'
 import { MapContext, type MapContextValue } from '../packages/maps/src/context'
 import { defaultKeymap } from '@codemirror/commands'
+import { forceParsing } from '@codemirror/language'
 import { EditorView } from '@codemirror/view'
 import { labelRegistry } from '../packages/maps/src/layer'
 import { COMPONENT_SECTION_WORDS, ComponentSection, type ComponentSectionProps } from '@winterop-com/sokkel-ui/Inspector'
@@ -8471,7 +8472,11 @@ const foldsOn =
         const missing = pairs.flatMap(([fold, unfold]) =>
             editorHears({ language: 'json', folding: true, value: '{\n  "job": "nightly-export"\n}' }, [], (_, box) => {
                 const folds = () => box.querySelectorAll('.cm-foldPlaceholder').length
-                const content = box.querySelector('.cm-content')
+                const content = box.querySelector<HTMLElement>('.cm-content')
+                // Folding reads the syntax tree. The editor stops its parser after some milliseconds, so on a busy
+                // computer the tree can be incomplete here.
+                const view = content === null ? null : EditorView.findFromDOM(content)
+                if (view !== null) forceParsing(view, view.state.doc.length, 5000)
                 press(content, ...fold)
                 const shut = folds()
                 press(content, ...unfold)
@@ -13335,6 +13340,19 @@ function mapPaintChecks(id: string, piece: string, state: string, found: Record<
 /** The first button drawn among a map's: the ruler's or the compass's. */
 const mapButton = (elements: El[]) => elements.find((element) => element.tag === 'button')
 
+/**
+ * A button on a map. Its hover color is a tint on top of the card, which the spec names by the tint alone. The tint is
+ * read only where the card is below it: without the card, the ground is `none`, because the map shows through.
+ */
+function mapButtonWhere(button: El | undefined, state: string): Where | undefined {
+    const at = pieceWhere(button, state === 'hover' ? ['hover'] : [])
+    if (at === undefined || state !== 'hover') return at
+    const tint = 'not-aria-disabled:hover:bg-[image:linear-gradient(var(--hover),var(--hover))]'
+    const [classes] = at.layers
+    const whole = classes.split(' ').includes(tint) && resolve(at.layers, at.on, prefixed('bg-')) === 'card'
+    return { ...at, layers: [`${classes} not-aria-disabled:hover:${whole ? 'bg-hover' : 'bg-transparent'}`] }
+}
+
 /** Puts a text in a field as typing does, so React hears it. */
 function type(input: HTMLInputElement, text: string) {
     act(() => {
@@ -13503,7 +13521,7 @@ const MAP_RULER_ADAPTER: Adapter = {
     paint: (_, name, state) => {
         if (name === 'line') return skip("maplibre paints the line on its canvas: read from the ruler's style layers in more")
         if (name === 'chip') return pieceWhere(rulerChip(RULERS().on))
-        return pieceWhere(mapButton(state === 'on' ? RULERS().on : RULERS().rest), state === 'hover' ? ['hover'] : [])
+        return mapButtonWhere(mapButton(state === 'on' ? RULERS().on : RULERS().rest), state)
     },
     effect: () => skip('a ruler states no effects'),
     keys: {
@@ -13706,11 +13724,7 @@ const MAP_AREA_ADAPTER: Adapter = {
               ? pieceWhere(areaHandle(AREAS().drawn.elements, 'northwest'))
               : undefined,
     paint: (_, name, state) => {
-        if (name === 'button')
-            return pieceWhere(
-                mapButton((state === 'drawing' ? AREAS().drawing : AREAS().rest).elements),
-                state === 'hover' ? ['hover'] : [],
-            )
+        if (name === 'button') return mapButtonWhere(mapButton((state === 'drawing' ? AREAS().drawing : AREAS().rest).elements), state)
         if (name === 'handle') return pieceWhere(areaHandle(AREAS().drawn.elements, 'northwest'))
         return skip('maplibre paints the area on its canvas: read from its style layers in more')
     },
@@ -13863,7 +13877,7 @@ const MAP_LAYER_TOGGLE_ADAPTER: Adapter = {
     size: () => pieceWhere(mapButton(LAYER_TOGGLES().rest)),
     paint: (_, name, state) => {
         if (name === 'icon') return skip("the app's icon, in the button's ink")
-        return pieceWhere(mapButton(state === 'on' ? LAYER_TOGGLES().on : LAYER_TOGGLES().rest), state === 'hover' ? ['hover'] : [])
+        return mapButtonWhere(mapButton(state === 'on' ? LAYER_TOGGLES().on : LAYER_TOGGLES().rest), state)
     },
     effect: () => skip('a layer toggle states no effects'),
     keys: {
@@ -13937,7 +13951,7 @@ const MAP_COMPASS_ADAPTER: Adapter = {
     size: () => pieceWhere(mapButton(COMPASS())),
     paint: (_, name, state) => {
         if (name === 'needle') return skip('an svg filled and stroked rather than inked: read in more')
-        return pieceWhere(mapButton(COMPASS()), state === 'hover' ? ['hover'] : [])
+        return mapButtonWhere(mapButton(COMPASS()), state)
     },
     effect: () => skip('a compass states no effects'),
     keys: {
@@ -13996,7 +14010,7 @@ const MAP_MIDDLE_ADAPTER: Adapter = {
     size: (_, key) => (key === 'cross' ? skip('an svg: read in more') : pieceWhere(mapButton(MIDDLE()))),
     paint: (_, name, state) => {
         if (name === 'cross') return skip('an svg stroked rather than inked: read in more')
-        return pieceWhere(mapButton(MIDDLE()), state === 'hover' ? ['hover'] : [])
+        return mapButtonWhere(mapButton(MIDDLE()), state)
     },
     effect: () => skip('the middle of a map states no effects'),
     keys: {
