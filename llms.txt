@@ -159,7 +159,7 @@ Install the core. Install an add-on only when the app needs it:
 Use one version for all the packages:
 
 ```
-bun add @winterop-com/sokkel-ui@0.46.11 @winterop-com/sokkel-ui-charts@0.46.11
+bun add @winterop-com/sokkel-ui@0.46.12 @winterop-com/sokkel-ui-charts@0.46.12
 bun add -d tailwindcss @tailwindcss/vite
 ```
 

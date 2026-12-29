@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "08bb24a"},
+        "sokkel-ui": {"state": "built", "as_of": "4ebe63d"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "586f905",
@@ -97,7 +97,7 @@
     "pieces": {
         "button": {
             "rest": {"ground": "card", "ink": "foreground", "edge": "border", "dark": {"edge": "input"}},
-            "hover": {"ground": "hover"},
+            "hover": {"ground": "hover", "note": "Drawn over card, so the map does not show through."},
             "drawing": {"ground": "accent", "ink": "accent-foreground", "edge": "primary"}
         },
         "area": {
