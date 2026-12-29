@@ -956,11 +956,11 @@ export function MapView({
         setReading((value) => value + 1)
     }, [ground])
 
-    // A geometry basemap's finer outlines, fetched once the map is first zoomed in near where they are drawn.
     useEffect(() => {
         if (map !== null) nameCanvas(map.getCanvas(), label)
     }, [map, label])
 
+    // A geometry basemap's finer outlines, fetched once the map is first zoomed in near where they are drawn.
     const [detailed, setDetailed] = useState<{ id: string; data: FeatureCollection } | null>(null)
     const detail = shownBasemap.geometry !== undefined && !hasTiles(shownBasemap) ? shownBasemap.detail : undefined
     const detailData = detailed !== null && detailed.id === shownBasemap.id ? detailed.data : undefined
