@@ -6,7 +6,10 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.46.9** is the latest release (2026-12-28), a patch on the 0.46 train. `QrCode` draws a text as a QR
+- **0.46.10** is the latest release (2026-12-29), a patch on the 0.46 train. `MapMiddle` sets a place on a
+  map without a pointer, and a basemap can be a quiet street map in the colors of the theme. Contract
+  0.46.1.
+- **0.46.9** (2026-12-28), a patch on the 0.46 train. `QrCode` draws a text as a QR
   code, a settings section can have titled parts, and the rail brings its active entry into view. Contract
   0.46.1.
 - **0.46.8** (2026-12-27), a patch on the 0.46 train. The size of a file has the
