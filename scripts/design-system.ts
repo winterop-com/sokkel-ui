@@ -369,7 +369,10 @@ interface Font {
     unicodeRange: string
 }
 
-/** The faces the core's stylesheet loads, from the packages it imports them from, in the Latin subsets. */
+/** The Latin letters, and `extra` for the arrows, the signs of mathematics and the check mark. */
+const SUBSETS = ['latin', 'latin-ext', 'extra']
+
+/** The faces the core's stylesheet loads, from the packages it imports them from, in the subsets above. */
 function fontFaces(): Font[] {
     const faces: Font[] = []
     const fromFontsource = (css: string, subsets: readonly string[]) => {
@@ -392,8 +395,8 @@ function fontFaces(): Font[] {
             })
         }
     }
-    fromFontsource('@fontsource-variable/ibm-plex-sans/wght.css', ['latin', 'latin-ext'])
-    for (const weight of ['400', '500', '600', '700']) fromFontsource(`@fontsource/ibm-plex-mono/${weight}.css`, ['latin', 'latin-ext'])
+    fromFontsource('@fontsource-variable/ibm-plex-sans/wght.css', SUBSETS)
+    for (const weight of ['400', '500', '600', '700']) fromFontsource(`@fontsource/ibm-plex-mono/${weight}.css`, SUBSETS)
     for (const weight of ['400', '700']) {
         const name = `jetbrains-mono-nl-nerd-font-mono-${weight}.woff2`
         faces.push({
