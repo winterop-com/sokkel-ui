@@ -63,7 +63,7 @@ import {
     zoomedByHand,
 } from './globe'
 import { labelRegistry } from './layer.shared'
-import { type Engine, MAP_PART, loadEngine, loadedEngine, pitchAtZoom } from './MapView.shared'
+import { type Engine, MAP_PART, loadEngine, loadedEngine, nameCanvas, pitchAtZoom } from './MapView.shared'
 
 export { MAP_MESSAGES, MAP_PART, MAP_WORDS, loadMapEngine, pitchAtZoom } from './MapView.shared'
 
@@ -955,6 +955,10 @@ export function MapView({
         groundRead.current = ground
         setReading((value) => value + 1)
     }, [ground])
+
+    useEffect(() => {
+        if (map !== null) nameCanvas(map.getCanvas(), label)
+    }, [map, label])
 
     // A geometry basemap's finer outlines, fetched once the map is first zoomed in near where they are drawn.
     const [detailed, setDetailed] = useState<{ id: string; data: FeatureCollection } | null>(null)

@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 /** Draws the part over a map 800 by 600 at which a degree is 10 pixels, with `west` at its left edge and 60 at its top. */
-function middle(west: number) {
+function middle(west: number, takenMessage?: string) {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     const [host, overlay, corner, container] = Array.from({ length: 4 }, () => document.createElement('div'))
     Object.defineProperty(container, 'clientWidth', { value: 800 })
@@ -52,7 +52,7 @@ function middle(west: number) {
     act(() =>
         createRoot(host).render(
             <MapContext value={value}>
-                <MapMiddle label="Moor here" onTake={onTake} />
+                <MapMiddle label="Moor here" onTake={onTake} takenMessage={takenMessage} />
             </MapContext>,
         ),
     )
@@ -71,6 +71,25 @@ describe('the middle of a map', () => {
         const { button, calls } = middle(150)
         act(() => button?.click())
         expect(calls.at(-1)).toBe('-170 30')
+    })
+
+    it('says that the place is set after each press, and nothing before the first', () => {
+        const { overlay, button } = middle(0, 'The mooring is set')
+        const said = () => overlay.querySelector('[role="status"]')?.textContent
+        expect(said()).toBe('')
+        act(() => button?.click())
+        expect(said()).toBe('The mooring is set')
+        // The same words with a space are a new text, which a screen reader says again.
+        act(() => button?.click())
+        expect(said()).toBe('The mooring is set\u00a0')
+        act(() => button?.click())
+        expect(said()).toBe('The mooring is set')
+    })
+
+    it('has no place for a message without one', () => {
+        const { overlay, button } = middle(0)
+        act(() => button?.click())
+        expect(overlay.querySelector('[role="status"]')).toBeNull()
     })
 
     it('has a cross that takes no press and that a screen reader does not read, and a button with its words', () => {
