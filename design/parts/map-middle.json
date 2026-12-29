@@ -4,14 +4,14 @@
     "kind": "part",
     "status": "preview",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "0f7a73e"},
+        "sokkel-ui": {"state": "built", "as_of": "9f37bc2"},
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
         "sokkel-tui": {
             "state": "missing",
             "as_of": "86b0984",
             "note": "It has no part that takes the middle of the map."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "42d23b6"}
+        "sokkel-gpui": {"state": "built", "as_of": "203d6db"}
     },
     "summary": "Sets a place on a map without a pointer. A cross is in the middle of the map, the reader moves the map under it, and a button takes the position under the cross. It is also the steadier way with a pointer or a finger, because nothing covers the place that is set.",
     "sources": {"sokkel-ui": ["packages/maps/src/MapMiddle.tsx"]},
@@ -28,6 +28,10 @@
         "onTake": {
             "type": "callback",
             "does": "Called with the position in the middle of the map when the button is pressed, with a longitude from -180 to 180. The part keeps nothing and draws no mark there. The app does this, with a point of its own."
+        },
+        "takenMessage": {
+            "type": "text",
+            "does": "The words that a screen reader says after each press, such as The mooring is set. It says them politely, and also when the same words come again. A person who does not see the new point needs them. They are not on the screen. Without them, the part says nothing."
         },
         "corner": {
             "type": "text",
@@ -92,10 +96,15 @@
             "does": "Moves the focus from the map to the button, among the map's other controls.",
             "when": "the map has focus"
         },
-        {"id": "enter-space", "keys": ["Enter", "Space"], "does": "Takes the place.", "when": "the button has focus"}
+        {
+            "id": "enter-space",
+            "keys": ["Enter", "Space"],
+            "does": "Takes the place. A screen reader says takenMessage, if there is one.",
+            "when": "the button has focus"
+        }
     ],
     "words": {},
-    "appText": {"label": "What taking the place does."},
+    "appText": {"label": "What taking the place does.", "takenMessage": "That the place is set."},
     "rendererSpecific": {
         "sokkel-ui": ["A position is a longitude, then a latitude, as in the rest of its map."],
         "sokkel-gpui": [

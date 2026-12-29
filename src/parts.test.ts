@@ -13974,6 +13974,20 @@ const MAP_COMPASS_ADAPTER: Adapter = {
 // Map middle
 
 const MIDDLE = once(() => drawMap(createElement(MapMiddle, { label: 'Moor here', onTake: () => undefined })))
+/** What a screen reader hears of a middle: before a press, after one and after a second. */
+function middleSays(): string {
+    const said: string[] = []
+    liveMap(createElement(MapMiddle, { label: 'Moor here', onTake: () => undefined, takenMessage: 'The mooring is set' }), (box) => {
+        const hear = () => said.push(box.querySelector('[role="status"]')?.textContent ?? 'no place for it')
+        hear()
+        for (let press = 0; press < 2; press++) {
+            act(() => box.querySelector('button')?.click())
+            hear()
+        }
+        return true
+    })
+    return said.join(' | ')
+}
 const MAP_MIDDLE_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -14009,6 +14023,7 @@ const MAP_MIDDLE_ADAPTER: Adapter = {
             check('layout.line (over a casing of 4)', '4 2', lines.map((line) => line.attrs['stroke-width']).join(' ')),
             check('layout.arm and open', 'M4 0H14M-4 0H-14M0 4V14M0 -4V-14', lines[1]?.attrs.d),
             check('options.label (the words are always shown)', 'Moor here', mapButton(MIDDLE())?.text.trim()),
+            check('options.takenMessage (said after each press)', ' | The mooring is set | The mooring is set\u00a0', middleSays()),
         ]
     },
 }
