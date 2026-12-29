@@ -6,7 +6,9 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.46.13** is the latest release (2026-12-29), a patch on the 0.46 train. IBM Plex comes from Fontsource 6,
+- **0.46.14** is the latest release (2026-12-29), a patch on the 0.46 train. A code block stays in the
+  centered reading column, and a row of `Tree` keeps its `meta` in view. Contract 0.46.1.
+- **0.46.13** (2026-12-29), a patch on the 0.46 train. IBM Plex comes from Fontsource 6,
   with its own arrows and signs. Contract 0.46.1.
 - **0.46.12** (2026-12-29), a patch on the 0.46 train. A button on a map stays solid under
   the pointer. Contract 0.46.1.

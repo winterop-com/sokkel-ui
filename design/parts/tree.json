@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "38cca37"},
+        "sokkel-ui": {"state": "built", "as_of": "fdf9d72"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "d501ba6",
@@ -43,7 +43,7 @@
         "reason": "On a row that is off: why it cannot be selected, small and quiet, at most half the row. Its title has all of it.",
         "meta": "A short fact at the row's end, such as a count or a code, small, quiet and in tabular figures.",
         "rowToggles": "With rowToggles: a quiet xs square button for each toggle at the row's end. It has its icon while set and its iconOff while not set. It is named by its label, and is pressed while set. A toggle that is not set shows only while the pointer is over the row or the row has keyboard focus (always on a coarse pointer). A set toggle always shows. The toggles move 24 left while the actions button shows.",
-        "actions": "When actions gives a menu for the row: a ghost xs square button with the more icon, 4 from the row's end, named words.actions. It shows while the pointer is over the row, while the row has keyboard focus, or while its menu is open. It opens the row's menu (parts/dropdown-menu), aligned to its end, 192 wide. A right-click on the row opens the same menu at the pointer. While the button shows, the words of the row fade out under it.",
+        "actions": "When actions gives a menu for the row: a ghost xs square button with the more icon, 4 from the row's end, named words.actions. It shows while the pointer is over the row, while the row has keyboard focus, or while its menu is open. It opens the row's menu (parts/dropdown-menu), aligned to its end, 192 wide. A right-click on the row opens the same menu at the pointer. While the button shows, the row toggles and the meta step to the left of it, and the label is cut before them. A label with nothing after it fades out under the button.",
         "renameField": "While a row is renamed: its label becomes a field 24 tall in the label's place, padded 4 across, on the field ground with a primary edge, corners radius-sm. Its text is selected, and its name is words.rename with the label. After a refused name, it stays open with the critical edge.",
         "refusal": "Under a renamed row whose name was refused: the reason that onRename gave. It goes from the row's indent to 4 before its end, over the rows below. It is on the popover ground with a critical edge, in the critical ink, small, padded 6 by 4, corners radius-sm, with elevation-pop under it. It is an alert that describes the field.",
         "dropLine": "While a row is dragged before or after another: a line 2 tall in primary, rounded. It is along that row's top or bottom edge, from its indent to its end.",
@@ -548,7 +548,7 @@
             "egui has no widget a screen reader focuses that Tab passes by, so only the tree's stop is focusable: a reader hears the stop and moves with the arrows, which move the focus row by row, each named as a tree item with its chosen state (proposal f61)."
         ],
         "sokkel-gpui": [
-            "A row's words are cut before its actions, not faded, because gpui has no mask.",
+            "A label with nothing after it is cut before the actions, not faded, because gpui has no mask.",
             "The app keeps the levels that are loaded."
         ]
     },
