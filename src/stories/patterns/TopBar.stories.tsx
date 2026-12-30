@@ -76,7 +76,7 @@ export const NarrowTrail: StoryObj = {
     render: () => (
         <Stack gap="md" className="p-4">
             {[420, 230, 170, 70].map((width) => (
-                <div key={width} data-room={width} style={{ width }}>
+                <div key={width} data-room={width} style={{ width, maxWidth: '100%' }}>
                     <Row gap="none" className="h-shell-top border border-border">
                         <TopBar
                             palette={false}
