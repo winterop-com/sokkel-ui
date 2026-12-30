@@ -2626,6 +2626,12 @@ const TOP_BAR_ADAPTER: Adapter = {
             panelToggleRoom: () => numberIn(shellSource, /!stripping && 'pr-(\d+)'/, 'step'),
             trafficLights: () =>
                 /lights && 'ps-\(--spacing-traffic-lights\)/.test(source('components/AppBar.tsx')) ? 'spacing-traffic-lights' : undefined,
+            // The class is the whole crumb: its words, and the chevron of 14 with 4 before it.
+            leastCrumb: () => {
+                const whole = numberIn(TOP_BAR, /min-w-(\d+(?:\.\d+)?) grow basis-\1'/, 'step')
+                return whole === undefined ? undefined : String(Number(whole) - 18)
+            },
+            leastLast: () => numberIn(TOP_BAR, /grow-\[99999\] basis-(\d+)/, 'step'),
             centerGap: () => numberIn(TOP_BAR, /data-slot="top-bar-center"[^>]*\bgap-(\d+(?:\.\d+)?)\b/, 'step'),
             centerWrapGap: () => numberIn(TOP_BAR, /gap-y-(\d+)[^"]*max-md:py-\1[^"]*md:grid/, 'step'),
             // The phone query stands one px under the md breakpoint, which tokens.json defines for both the classes and the script.
