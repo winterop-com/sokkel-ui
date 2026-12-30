@@ -42,6 +42,7 @@ import {
     captionSettings,
     captionTrackKey,
     chosenCaptionTrack,
+    cueText,
     isCaptionChoice,
     type CaptionBackground,
     type CaptionColor,
@@ -192,6 +193,8 @@ const VOLUME_STEP = 0.1
 const SKIP = 10
 /** `HTMLMediaElement.HAVE_METADATA`: from here a seek is taken rather than dropped. */
 const HAVE_METADATA = 1
+/** `HTMLMediaElement.HAVE_CURRENT_DATA`: the picture at the playhead is there. */
+const HAVE_CURRENT_DATA = 2
 /** How far past the point a try resumed at playback must get before the tries count from zero again, in seconds. */
 const RECOVERED_AFTER = 5
 /** How often the playhead is read while playing, to tell a stall, in milliseconds. */
@@ -383,9 +386,9 @@ type Trouble = { phase: 'retrying' } | { phase: 'failed'; unsupported: boolean }
 
 /**
  * A seek held until the media has its length: `startAt`, or a second to go to (none for a live
- * stream's live edge), playing after it or not.
+ * stream's live edge).
  */
-type Held = 'start' | { at?: number; play: boolean } | null
+type Held = 'start' | { at?: number } | null
 
 function rangesOf(video: HTMLVideoElement): MediaRange[] {
     const ranges: MediaRange[] = []
@@ -479,7 +482,7 @@ function useCaptionChoice(store: Store<Partial<CaptionSettings>> | undefined): [
  * live edge of a live stream whose window has moved past that position. The source's engine starts
  * to load there. The player makes `retries` tries, with a longer wait before each one. "Trying
  * again" shows over the picture until the playhead moves on, or for a paused video until the media
- * loads.
+ * loads. A pause or a seek during a try stays in effect. A paused video stays paused after the try.
  *
  * After the last try, the player pauses. It shows over the picture that the video could not be
  * played, with a button to try again at the last position. When the video plays again, for example
@@ -595,7 +598,15 @@ export function VideoPlayer({
     const pauseAsked = () => {
         if (document.visibilityState === 'hidden') away.current = false
         playWaits.current = false
-        video.current?.pause()
+        wanted.current = false
+        const element = video.current
+        element?.pause()
+        if (element === null || !trying.current) return
+        // During a try, the element is often paused already and sends no event.
+        setState((previous) => (previous.playing ? { ...previous, playing: false } : previous))
+        tell(false)
+        tryPlays.current = false
+        if (holdTimer.current === undefined && element.readyState >= HAVE_CURRENT_DATA) over()
     }
     useOneSound(pauseAsked, state.playing && !state.muted && state.volume > 0, exclusive)
 
@@ -631,7 +642,9 @@ export function VideoPlayer({
     const tries = useRef(0)
     const resumedFrom = useRef(0)
     const failed = useRef(false)
-    const started = useRef(false)
+    // Whether the viewer or the app wants it to play, which a try keeps: null until a first play or pause.
+    // A pause that the player makes itself, on a failure or while a try is held, does not change it.
+    const wanted = useRef<boolean | null>(null)
     const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     const watch = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
     const progress = useRef<Progress | null>(null)
@@ -714,7 +727,7 @@ export function VideoPlayer({
         const end = seekableOf(element)?.end ?? 0
         holdTimer.current = setInterval(() => {
             if ((seekableOf(element)?.end ?? 0) > end) {
-                reload({ at, play: true })
+                reload({ at })
                 return
             }
             if (Date.now() - since < latest.current.stallAfter) return
@@ -764,7 +777,10 @@ export function VideoPlayer({
         if (at !== undefined && at > 0) {
             element.currentTime = Number.isFinite(element.duration) ? Math.min(element.duration, at) : at
         }
-        if (next !== 'start' && next.play) {
+        if (next === 'start') return
+        // The load lets `autoPlay` start the video again, which a pause stops.
+        if (wanted.current === false) element.pause()
+        else if (wanted.current === true) {
             // A try the browser will not let play is over once loaded, as one that was paused; a play cut short by a pause is not that.
             void element.play().catch((error: unknown) => {
                 if (!(error instanceof DOMException) || error.name !== 'NotAllowedError') return
@@ -820,11 +836,11 @@ export function VideoPlayer({
      */
     const resumePoint = (): Exclude<Held, null> => {
         if (seek.current !== null) return seek.current
-        if (resumeTo.current !== null) return { at: resumeTo.current.at, play: started.current }
+        if (resumeTo.current !== null) return { at: resumeTo.current.at }
         const element = video.current
-        if (element === null) return { at: 0, play: started.current }
+        if (element === null) return { at: 0 }
         const live = attached.current?.stats?.(element)?.live === true || element.duration === Number.POSITIVE_INFINITY
-        return { at: resumeAt(element.currentTime, seekableOf(element), live), play: started.current }
+        return { at: resumeAt(element.currentTime, seekableOf(element), live) }
     }
 
     const reload = (point: Exclude<Held, null>) => {
@@ -838,7 +854,7 @@ export function VideoPlayer({
         const at = point === 'start' ? latest.current.startAt : point.at
         // Until it plays, the tries count from the point asked for; a live edge is known only once it plays there.
         resumedFrom.current = at ?? Number.POSITIVE_INFINITY
-        tryPlays.current = point !== 'start' && point.play
+        tryPlays.current = point !== 'start' && wanted.current === true
         lastTick.current = null
         resumeTo.current =
             at !== undefined && at > 0 ? { at, moves: resumeTo.current?.at === at ? resumeTo.current.moves : RESUME_MOVES } : null
@@ -862,7 +878,8 @@ export function VideoPlayer({
         latest.current.onError?.({ ...error, fatal: false })
         retryTimer.current = setTimeout(() => {
             retryTimer.current = undefined
-            reload(point)
+            // A seek that the viewer asked for during the wait replaces the point.
+            reload(seek.current ?? point)
         }, next.delay)
     }
 
@@ -872,14 +889,15 @@ export function VideoPlayer({
         retryTimer.current = undefined
         tries.current = 0
         setTrouble(null)
-        reload({ at: point === 'start' ? (latest.current.startAt ?? 0) : point.at, play: true })
+        wanted.current = true
+        reload({ at: point === 'start' ? (latest.current.startAt ?? 0) : point.at })
     }
 
     useEffect(() => {
         const element = video.current
         if (element === null) return
         const read = () => {
-            started.current ||= !element.paused
+            if (!element.paused) wanted.current = true
             setState((previous) => ({
                 ...previous,
                 playing: !element.paused && !element.ended,
@@ -975,11 +993,16 @@ export function VideoPlayer({
         }
         const paused = () => {
             stopWatch()
+            // A pause from the browser's own controls or the app's own code stays in effect. A pause that the
+            // player makes, or that the browser makes while the page is hidden, does not.
+            const passing = trying.current || failed.current || holdTimer.current !== undefined || away.current
+            if (element.isConnected && element.paused && element.error === null && !passing) wanted.current = false
             // A pause on the way out of the page, or while a try loads the media again, is not one to tell.
             if (element.isConnected && !trying.current) tell(false)
         }
         const ended = () => {
             stopWatch()
+            wanted.current = false
             latest.current.onEnded?.()
         }
         const recovered = (event: Event) => {
@@ -1058,7 +1081,7 @@ export function VideoPlayer({
         tries.current = 0
         failed.current = false
         trying.current = false
-        started.current = false
+        wanted.current = null
         resuming.current = false
         tryPlays.current = false
         resumeTo.current = null
@@ -1117,7 +1140,7 @@ export function VideoPlayer({
             if (active !== null && active !== undefined) {
                 for (let index = 0; index < active.length; index += 1) {
                     const text = (active[index] as VTTCue).text
-                    if (typeof text === 'string') lines.push(text.replace(/<[^>]+>/g, ''))
+                    if (typeof text === 'string') lines.push(cueText(text))
                 }
             }
             setCue(lines.join('\n'))
@@ -1166,12 +1189,18 @@ export function VideoPlayer({
         const element = video.current
         if (element === null) return
         if (attached.current === null && !element.hasAttribute('src')) playWaits.current = true
-        void element.play().catch(() => undefined)
+        wanted.current = true
+        void element.play().catch((error: unknown) => {
+            // A play that the browser refused must not start later, when a try loads the media.
+            if (error instanceof DOMException && error.name === 'NotAllowedError') wanted.current = false
+        })
     }
     const toggle = () => {
         const element = video.current
         if (element === null) return
-        if (element.paused || element.ended) playAsked()
+        // A try that loads the media leaves the element paused while the button still says Pause.
+        const loads = state.playing && tryPlays.current && seek.current !== null
+        if ((element.paused || element.ended) && !loads) playAsked()
         else pauseAsked()
     }
     const seekTo = (seconds: number) => {
@@ -1181,10 +1210,9 @@ export function VideoPlayer({
         // A seek the viewer asks for stands over where a try was to resume.
         resumeTo.current = null
         stopHold()
-        if (element.readyState < HAVE_METADATA) {
-            seek.current = { at, play: false }
-            return
-        }
+        // Held for a try that waits, which loads the media again from there.
+        if (element.readyState < HAVE_METADATA || retryTimer.current !== undefined) seek.current = { at }
+        if (element.readyState < HAVE_METADATA) return
         const end = Number.isFinite(element.duration) ? element.duration : at
         element.currentTime = Math.min(end, at)
     }

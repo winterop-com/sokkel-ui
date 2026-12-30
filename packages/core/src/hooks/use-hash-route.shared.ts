@@ -20,7 +20,10 @@ function decoded(part: string): string {
 
 /** Reads a hash as a route. The default is the hash of the location. On a server, the route is empty. */
 export function readHash(hash: string = typeof window === 'undefined' ? '' : window.location.hash): HashLocation {
-    const [path = '', query = ''] = hash.replace(/^#\/?/, '').split('?', 2)
+    const route = hash.replace(/^#\/?/, '')
+    // Only the first `?` starts the query. A later one is part of a value.
+    const mark = route.indexOf('?')
+    const [path, query] = mark < 0 ? [route, ''] : [route.slice(0, mark), route.slice(mark + 1)]
     return {
         path: path
             .split('/')

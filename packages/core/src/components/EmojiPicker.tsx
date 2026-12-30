@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 
 import { useStored } from '../hooks/use-stored'
 import { cn } from '../lib/cn'
+import { composing } from '../lib/keys'
 import { useWords } from '../lib/words'
 import {
     EMOJI_GROUPS,
@@ -309,6 +310,7 @@ export function EmojiPicker({
     }
 
     const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
+        if (composing(event)) return
         if (event.key === 'ArrowDown' && cells.length > 0) {
             event.preventDefault()
             moveTo(focused)

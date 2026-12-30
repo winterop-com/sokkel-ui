@@ -214,7 +214,7 @@ export function TextField({
                     className={face}
                     onChange={(event) => onValueChange?.(event.target.value)}
                     onKeyDown={(event) => {
-                        if (busy) return
+                        if (busy || composing(event)) return
                         if (event.key === 'Enter' && onEnter !== undefined) onEnter()
                         if (event.key === 'Escape' && onEscape !== undefined) onEscape()
                     }}

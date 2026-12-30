@@ -4,6 +4,7 @@ import { MoreHorizontal, Pin, SmilePlus, ThumbsDown, ThumbsUp } from 'lucide-rea
 import { useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { composing } from '../lib/keys'
 import type { KindColor } from '../lib/kind'
 import { useWords } from '../lib/words'
 import { IconButton } from './IconButton'
@@ -125,6 +126,7 @@ export function CommentComposer({
                     autoFocus={autoFocus}
                     onChange={(event) => setDraft(event.target.value)}
                     onKeyDown={(event) => {
+                        if (composing(event)) return
                         if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
                             event.preventDefault()
                             submit()

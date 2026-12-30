@@ -42,6 +42,9 @@ describe('readHash', () => {
     it('reads the path and the params', () => {
         expect(readHash('#/tasks/today?state=open&n=2')).toEqual({ path: ['tasks', 'today'], params: { state: 'open', n: '2' } })
     })
+    it('starts the query at the first `?` only', () => {
+        expect(readHash('#/search?q=what?&state=open')).toEqual({ path: ['search'], params: { q: 'what?', state: 'open' } })
+    })
     it('reads no hash, and #/, as no route', () => {
         expect(readHash('')).toEqual({ path: [], params: {} })
         expect(readHash('#/')).toEqual({ path: [], params: {} })

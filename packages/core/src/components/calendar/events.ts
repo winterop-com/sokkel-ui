@@ -86,6 +86,10 @@ export interface PlacedEvent<E extends CalendarEvent = CalendarEvent> {
     columns: number
 }
 
+/** Whether a timed event has a part in the day. One that takes no time is in the day in which it starts, also at midnight. */
+const touches = (event: CalendarEvent, dayStart: Date, dayEnd: Date): boolean =>
+    isBefore(event.start, dayEnd) && (event.end > dayStart || event.start >= dayStart)
+
 /**
  * The timed events that touch `day`, with places that divide the width where they overlap. Events
  * that overlap, directly or through others, form a cluster. Each event takes the first column that
@@ -96,7 +100,7 @@ export function layoutDay<E extends CalendarEvent>(events: readonly E[], day: Da
     const dayStart = startOfDay(day)
     const dayEnd = endOfDay(day)
     const touching = events
-        .filter((event) => event.allDay !== true && isBefore(event.start, dayEnd) && event.end > dayStart)
+        .filter((event) => event.allDay !== true && touches(event, dayStart, dayEnd))
         .map((event) => {
             const from = gridMinute(max([event.start, dayStart]))
             const to = event.end > dayEnd ? 24 * 60 : gridMinute(min([event.end, dayEnd]))
@@ -186,7 +190,7 @@ export function eventsOn<E extends CalendarEvent>(events: readonly E[], day: Dat
         .filter((event) =>
             event.allDay === true
                 ? startOfDay(event.start) <= dayStart && startOfDay(event.end) >= dayStart
-                : isBefore(event.start, dayEnd) && event.end > dayStart,
+                : touches(event, dayStart, dayEnd),
         )
         .sort((a, b) => Number(b.allDay === true) - Number(a.allDay === true) || a.start.getTime() - b.start.getTime())
 }

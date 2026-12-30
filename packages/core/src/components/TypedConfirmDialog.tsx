@@ -5,6 +5,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 
 import { DialogShell } from './DialogShell'
 import { Input } from './ui/input'
+import { composing } from '../lib/keys'
 import { useWords } from '../lib/words'
 import { TYPED_CONFIRM_PART } from './TypedConfirmDialog.shared'
 
@@ -72,7 +73,7 @@ export function TypedConfirmDialog({
                         value={typed}
                         onChange={(event) => setTyped(event.target.value)}
                         onKeyDown={(event) => {
-                            if (event.key === 'Enter' && matches && confirm.busy !== true) confirm.onConfirm()
+                            if (event.key === 'Enter' && !composing(event) && matches && confirm.busy !== true) confirm.onConfirm()
                         }}
                         disabled={confirm.busy === true}
                         placeholder={code}

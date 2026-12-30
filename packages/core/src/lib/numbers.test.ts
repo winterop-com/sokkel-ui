@@ -116,5 +116,8 @@ describe('stepNumber', () => {
         expect(stepNumber(0.1, 1, { step: 0.1 })).toBe(0.2)
         expect(stepNumber(0.2, 1, { step: 0.1 })).toBe(0.3)
         expect(stepNumber(1.15, 1, { step: 0.05 })).toBe(1.2)
+        expect(stepNumber(0, 1, { step: 1e-7 })).toBe(1e-7)
+        expect(stepNumber(1.5e-7, 1, { step: 1.5e-7 })).toBe(3e-7)
+        expect(stepNumber(0, 2, { step: 1e21 })).toBe(2e21)
     })
 })

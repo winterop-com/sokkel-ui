@@ -163,3 +163,40 @@ export function captionCss(style: CaptionStyle): { text: CSSProperties; box: CSS
         box: { backgroundColor: groundOf(style.background) },
     }
 }
+
+const CUE_REFERENCES: Record<string, string> = {
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: '\u00a0',
+    lrm: '\u200e',
+    rlm: '\u200f',
+}
+
+/** The text outside the tags, read one time. A `<` that nothing closes is text. */
+function withoutTags(raw: string): string {
+    let text = ''
+    let at = 0
+    for (;;) {
+        const open = raw.indexOf('<', at)
+        const close = open < 0 ? -1 : raw.indexOf('>', open)
+        if (close < 0) return text + raw.slice(at)
+        text += raw.slice(at, open)
+        at = close + 1
+    }
+}
+
+/**
+ * The words of a WebVTT cue: its text without the tags, and with its character references read
+ * (`&amp;`, `&#39;`). It reads each reference one time, so `&amp;lt;` is `&lt;`. A reference that it
+ * does not know stays as written.
+ */
+export function cueText(raw: string): string {
+    return withoutTags(raw).replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]{2,4}));/gi, (written, decimal, hex, name) => {
+        if (name !== undefined) return CUE_REFERENCES[name] ?? written
+        const code = decimal === undefined ? Number.parseInt(hex, 16) : Number(decimal)
+        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : written
+    })
+}

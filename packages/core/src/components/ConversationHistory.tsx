@@ -4,6 +4,7 @@ import { PencilLine, Pin, PinOff, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { cn } from '../lib/cn'
+import { composing } from '../lib/keys'
 import { useLocale, useWords } from '../lib/words'
 import { type DataAction, type DataColumn, DataTable } from './DataTable'
 import { ConfirmDialog } from './DialogShell'
@@ -65,6 +66,7 @@ function RenameField({ entry, label, onDone }: { entry: ConversationEntry; label
             onKeyDown={(event) => {
                 // The field's keys type and edit, rather than moving through the list.
                 event.stopPropagation()
+                if (composing(event)) return
                 if (event.key === 'Enter') finish()
                 if (event.key === 'Escape') onDone(undefined)
             }}

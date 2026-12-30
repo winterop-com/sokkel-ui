@@ -18,16 +18,17 @@ export function useStore<V>(store: Store<V>): V {
  * changes often (the position of a player, four times a second) does not affect the components that
  * read another fact. The hook compares the fact with `Object.is`. Thus `select` must return one
  * value (a number, a string, an object that the store already holds), and never a new object for
- * each call.
+ * each call. `select` can change between renders, such as when it reads another id.
  */
 export function useStoreValue<V, S>(store: Store<V>, select: (value: V) => S): S {
-    const held = useRef<{ from: V; value: S } | null>(null)
+    const held = useRef<{ from: V; select: (value: V) => S; value: S } | null>(null)
     const factOf = useCallback(
         (value: V) => {
-            if (held.current !== null && Object.is(held.current.from, value)) return held.current.value
+            // Another `select` reads another fact, also from the same value.
+            if (held.current !== null && held.current.select === select && Object.is(held.current.from, value)) return held.current.value
             const fact = select(value)
             const kept = held.current !== null && Object.is(held.current.value, fact) ? held.current.value : fact
-            held.current = { from: value, value: kept }
+            held.current = { from: value, select, value: kept }
             return kept
         },
         [select],

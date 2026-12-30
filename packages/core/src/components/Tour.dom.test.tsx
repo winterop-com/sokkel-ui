@@ -61,6 +61,16 @@ function Page({ steps = STEPS, told }: { steps?: TourStep[]; told: string[] }) {
     )
 }
 
+/** The card of the step. The popover draws it a moment after the press, later on a busy computer. */
+async function card(): Promise<Element> {
+    for (let waited = 0; waited < 5000; waited += 10) {
+        const found = document.querySelector('[data-slot="tour-step"]')
+        if (found !== null) return found
+        await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
+    }
+    throw new Error('the card of the step is not drawn')
+}
+
 const button = (text: string) => [...document.querySelectorAll('button')].find((each) => each.textContent === text)
 
 describe('Tour', () => {
@@ -68,6 +78,7 @@ describe('Tour', () => {
         const told: string[] = []
         const page = await draw(<Page told={told} />)
         await act(async () => page.querySelector<HTMLButtonElement>('#tour-start')?.click())
+        await card()
         const backdrop = document.querySelector<HTMLElement>('[data-slot="tour-backdrop"]')
         expect(backdrop).not.toBeNull()
         expect(backdrop?.className).toContain('pointer-events-auto')
@@ -87,6 +98,7 @@ describe('Tour', () => {
         const told: string[] = []
         const page = await draw(<Page told={told} />)
         await act(async () => page.querySelector<HTMLButtonElement>('#tour-start')?.click())
+        await card()
         await act(async () => button('Next')?.click())
         expect(document.querySelector<HTMLElement>('[data-slot="tour-backdrop"]')?.style.clipPath).toContain('polygon(evenodd')
     })
@@ -97,9 +109,9 @@ describe('Tour', () => {
         const start = page.querySelector<HTMLButtonElement>('#tour-start')
         start?.focus()
         await act(async () => start?.click())
+        const step = await card()
         await act(async () => new Promise((resolve) => setTimeout(resolve, 20)))
-        const card = document.querySelector('[data-slot="tour-step"]')
-        expect(card?.contains(document.activeElement)).toBe(true)
+        expect(step.contains(document.activeElement)).toBe(true)
         await act(async () => button('Skip tour')?.click())
         expect(told).toEqual(['end'])
         expect(document.activeElement).toBe(start)
