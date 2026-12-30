@@ -2056,6 +2056,10 @@
             "types": "./dist/components/ui/combobox.d.ts",
             "import": "./dist/components/ui/combobox.js"
         },
+        "./primitives/combobox.shared": {
+            "types": "./dist/components/ui/combobox.shared.d.ts",
+            "import": "./dist/components/ui/combobox.shared.js"
+        },
         "./primitives/command": {
             "types": "./dist/components/ui/command.d.ts",
             "import": "./dist/components/ui/command.js"

@@ -51,7 +51,7 @@ function draw(element: React.ReactElement) {
     return host
 }
 
-const edge = () => host?.querySelector<HTMLElement>('[role="separator"]') ?? null
+const edge = () => host?.querySelector<HTMLElement>('[role="separator"], [role="button"]') ?? null
 const box = () => host?.querySelector<HTMLElement>('[data-sub-nav]') ?? null
 const said = () => host?.querySelector('[aria-live]')?.textContent?.trim()
 const key = (target: Element | null, name: string, repeat = false) =>

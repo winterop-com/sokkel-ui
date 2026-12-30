@@ -15,6 +15,13 @@ export function lookKey(className: string, theme: string | null, style: string |
     return `${className}|${theme ?? ''}|${tokens}`
 }
 
+/** The picture named `name`, unless its source names it (`accTitle`): a picture must have a name. */
+export function namedSvg(svg: string, name: string): string {
+    if (/^<svg[^>]*\saria-label(ledby)?=/.test(svg)) return svg
+    const safe = name.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+    return svg.replace(/^<svg/, () => `<svg aria-label="${safe}"`)
+}
+
 export const MERMAID_DIAGRAM_WORDS: MermaidDiagramWords = {
     source: 'Source',
     diagram: 'Diagram',

@@ -1732,7 +1732,7 @@ function inHeads(by: string | undefined, keys: string[]): { focus?: string; acti
         },
     }
     return live(createElement(DataTable<Job>, props), (box) => {
-        const grid = box.querySelector<HTMLElement>('[role="grid"]')
+        const grid = box.querySelector<HTMLElement>('[role="grid"], [role="treegrid"]')
         grid?.focus()
         for (const key of keys) press(document.activeElement, key)
         const focused = document.activeElement
@@ -2062,9 +2062,13 @@ const RAILS = once(() => ({
 /** An expanded entry's row, by its label: the row that draws the start bar. */
 const railRow = (elements: El[], label: string) =>
     elements.find((element) => classesOf(element).includes('border-l-2') && element.text.startsWith(label))
-/** A collapsed rail's entry, named by its label: a link, or a parent's button. */
+/** A collapsed rail's entry, named by its label and what waits in it: a link, or a parent's button. */
 const iconEntry = (elements: El[], label: string) =>
-    elements.find((element) => (element.tag === 'a' || element.tag === 'button') && element.attrs['aria-label'] === label)
+    elements.find(
+        (element) =>
+            (element.tag === 'a' || element.tag === 'button') &&
+            (element.attrs['aria-label'] === label || element.attrs['aria-label']?.startsWith(`${label} `)),
+    )
 const railHead = (elements: El[]) => elements.find((element) => classesOf(element).split(' ').includes('h-shell-top'))
 const railMark = (elements: El[]) =>
     elements.find((element) => element.tag === 'span' && classesOf(element).includes('size-8') && classesOf(element).includes('bg-primary'))
@@ -2097,7 +2101,7 @@ const stripTile = (elements: El[], label: string) => {
 /** The account's compact face in a strip's foot, with or without the strip's labels: its menu's button. */
 const stripAccount = (labels: boolean) =>
     rail({ variant: 'strip', labels, foot: createElement(AccountMenu, { name: 'ada' }) }).find(
-        (element) => element.tag === 'button' && element.attrs['aria-label'] === 'Account',
+        (element) => element.tag === 'button' && element.attrs['aria-label'] === 'Account: ada',
     )
 /** A parent's icon as the button that folds it, over the room its link keeps. */
 const foldButton = (elements: El[]) => elements.find((element) => element.tag === 'button' && classesOf(element).includes('left-1.5'))
@@ -2314,7 +2318,7 @@ const RAIL_ADAPTER: Adapter = {
             const expands = (key: string) => {
                 const said: boolean[] = []
                 liveRail({ collapsed: true, onCollapsedChange: (next) => said.push(next) }, (box) =>
-                    press(box.querySelector('[role="separator"]'), key),
+                    press(box.querySelector(`[role="button"][aria-label="${RAIL_WORDS.expand}"]`), key),
                 )
                 return said.join(' ') === 'false'
             }
@@ -7899,7 +7903,9 @@ const REFRESH_CONTROLS = once(() => ({ running: refreshControl(), paused: refres
 /** Each piece of a refresh control, by its name in the spec. */
 const refreshPieces = (control: El[]): Record<string, El | undefined> => {
     const refresh = byLabel(control, REFRESH_WORDS.refresh)
-    const interval = byLabel(control, REFRESH_WORDS.every)
+    const interval = control.find(
+        (element) => element.tag === 'button' && element.attrs['aria-label']?.startsWith(`${REFRESH_WORDS.every}: `),
+    )
     return {
         control: control[0],
         updated: control.find((element) => element.tag === 'span' && element.text === 'updated 2 min ago'),
@@ -11599,7 +11605,7 @@ const SUB_NAVS = once(() => ({
 const subNavColumn = (elements: El[]) => elements.find((element) => element.tag === 'aside')
 const subNavTop = (elements: El[]) =>
     elements.find((element) => element.parent?.tag === 'aside' && classesOf(element).includes('items-center'))
-const subNavEdge = (elements: El[]) => elements.find((element) => element.attrs.role === 'separator')
+const subNavEdge = (elements: El[]) => elements.find((element) => element.attrs.role === 'separator' || element.attrs.role === 'button')
 
 /** A sub nav its page holds open, drawn in the page: its edge, and what the page heard, handed to `look`. */
 function liveSubNav<T>(start: boolean, look: (edge: () => HTMLElement | null, heard: boolean[], box: HTMLElement) => T): T {
@@ -11617,7 +11623,7 @@ function liveSubNav<T>(start: boolean, look: (edge: () => HTMLElement | null, he
             children: createElement('p', {}, 'harbor'),
         })
     }
-    return live(createElement(Page), (box) => look(() => box.querySelector<HTMLElement>('[role="separator"]'), heard, box))
+    return live(createElement(Page), (box) => look(() => box.querySelector<HTMLElement>('[role="separator"], [role="button"]'), heard, box))
 }
 
 const SUB_NAV_ADAPTER: Adapter = {
@@ -14920,7 +14926,7 @@ const TRACK_ROSTER_ADAPTER: Adapter = {
         // past the group heads, to the third track, which Enter picks.
         'up-down': () =>
             liveRoster((box, picked) => {
-                const grid = box.querySelector<HTMLElement>('[role="grid"]')
+                const grid = box.querySelector<HTMLElement>('[role="treegrid"]')
                 act(() => grid?.focus())
                 for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowDown', 'Enter']) press(grid, key)
                 return picked.join(' ') === 'tv-099'
@@ -14929,7 +14935,7 @@ const TRACK_ROSTER_ADAPTER: Adapter = {
             }),
         enter: () =>
             liveRoster((box, picked) => {
-                const grid = box.querySelector<HTMLElement>('[role="grid"]')
+                const grid = box.querySelector<HTMLElement>('[role="treegrid"]')
                 act(() => grid?.focus())
                 press(grid, 'Enter')
                 return picked.join(' ') === 'tv-204' ? true : `Enter on the first track picks ${picked.join(' ') || 'nothing'}`

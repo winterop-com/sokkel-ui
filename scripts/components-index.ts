@@ -153,6 +153,8 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'hooks/use-busy-release':
             'the wait after which a busy palette or dialog offers Stop waiting, and which closes it heeds then; their `busyRelease` options set it',
         'hooks/use-busy-release.shared': SHARED,
+        'hooks/use-scroll-stop': 'the tab stop of a scroller with nothing in it to focus, for `Shell`, `Section` and `Inspector`',
+        'hooks/use-scroll-stop.shared': SHARED,
         'lib/css-pixels': 'a length token in pixels, for a part that hands a size to an engine',
         'lib/durations':
             'the waits in ms that tokens.json defines, which `useBusyRelease`, `useSearch` and a tooltip that takes a tap read',

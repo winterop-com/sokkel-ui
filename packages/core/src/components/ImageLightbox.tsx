@@ -320,7 +320,7 @@ function Viewer({
                         variant="ghost"
                         size="sm"
                         title={view.zoom > 1.01 ? words.fit : words.actual}
-                        aria-label={view.zoom > 1.01 ? words.fit : words.actual}
+                        aria-label={`${String(percent)}%, ${view.zoom > 1.01 ? words.fit : words.actual}`}
                         onClick={() => toggle()}
                         className="min-w-14 justify-center tabular-nums"
                     >

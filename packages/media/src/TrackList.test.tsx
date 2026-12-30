@@ -79,3 +79,9 @@ describe('TrackList windowing', () => {
         expect(drawn).toContain(450)
     })
 })
+
+describe('the head of a disc', () => {
+    it('is an item of the list, which holds only items', () => {
+        expect(renderToStaticMarkup(<TrackList tracks={SET} />)).not.toContain('role="presentation"')
+    })
+})

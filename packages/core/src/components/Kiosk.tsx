@@ -1,5 +1,9 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+'use client'
 
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+
+import { useScrollStop } from '../hooks/use-scroll-stop'
+import { SCROLL_STOP } from '../hooks/use-scroll-stop.shared'
 import { cn } from '../lib/cn'
 import { pressPlace } from '../lib/shortcuts'
 
@@ -107,6 +111,8 @@ export function Kiosk({
     label,
     className,
 }: KioskProps) {
+    const [scroller, setScroller] = useState<HTMLElement | null>(null)
+    const stop = useScrollStop(scroller)
     return (
         <section
             aria-label={label}
@@ -156,7 +162,12 @@ export function Kiosk({
                         <div className="absolute inset-0 flex flex-col *:min-h-0 *:flex-1">{children}</div>
                     </div>
                     {aside !== undefined && (
-                        <aside data-slot="kiosk-aside" className="min-h-0 min-w-0 @3xl:overflow-y-auto">
+                        <aside
+                            ref={setScroller}
+                            tabIndex={stop}
+                            data-slot="kiosk-aside"
+                            className={cn('min-h-0 min-w-0 @3xl:overflow-y-auto', SCROLL_STOP)}
+                        >
                             {aside}
                         </aside>
                     )}

@@ -214,12 +214,23 @@ describe('Search', () => {
         await type(field(), 'export')
         await settle()
         expect(document.querySelector('[role="alert"]')?.textContent).toBe('The search did not answer.')
+        // A listbox holds only options and groups.
+        expect(document.querySelector('[role="listbox"] [role="alert"]')).toBeNull()
         expect(highlightedText()).toBe('Retry')
         fail = false
         await press(field(), 'Enter')
         await settle()
         expect(source).toHaveBeenCalledTimes(2)
         expect(options().map((option) => option.textContent)).toEqual(['nightly-export', 'sync-inventory'])
+    })
+
+    it('counts the way to all results among the options of the list, which it stands under', async () => {
+        search({ onSeeAll: () => undefined })
+        await type(field(), 'a')
+        const list = document.querySelector('[role="listbox"]')
+        const last = options().at(-1)
+        expect(list?.contains(last ?? null)).toBe(false)
+        expect(list?.getAttribute('aria-owns')).toBe(last?.id)
     })
 
     it('holds the query and the open list from outside when given', async () => {

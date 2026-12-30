@@ -348,7 +348,6 @@ const TrackRow = memo(function TrackRow({
 function DiscHead({ index, variant, top, children }: { index: number; variant: 'boxed' | 'plain'; top?: number; children: ReactNode }) {
     return (
         <li
-            role="presentation"
             data-slot="track-list-disc"
             className={cn(
                 'pt-2.5 pr-2 pb-1.5',

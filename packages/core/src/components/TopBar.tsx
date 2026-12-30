@@ -138,7 +138,14 @@ export function TopBar({
                             const face = cn('truncate', crumb.code === true && 'font-mono')
                             return (
                                 <Fragment key={`${crumb.label}-${index}`}>
-                                    <li className={cn('flex min-w-0 items-center', !last && 'max-md:hidden')}>
+                                    {/* The screens above give way first, down to a letter or two, but a short one stays whole; the last crumb after them. */}
+                                    <li
+                                        className={cn(
+                                            'flex items-center',
+                                            last ? 'min-w-0' : crumb.label.length < 7 ? 'shrink-0' : 'min-w-6 shrink-[99999]',
+                                            !last && 'max-md:hidden',
+                                        )}
+                                    >
                                         {last && trailEnds === 'ancestor' && crumb.href !== undefined && (
                                             <ChevronLeft aria-hidden className="mr-0.5 size-4 shrink-0 text-faint md:hidden" />
                                         )}
@@ -186,9 +193,13 @@ export function TopBar({
                     {field === undefined && <span className="flex-1 text-left max-md:hidden">{words.search}</span>}
                     {shortcut !== undefined &&
                         (field === undefined ? (
-                            <Kbd className="max-md:hidden">{shortcut}</Kbd>
+                            <Kbd aria-hidden className="max-md:hidden">
+                                {shortcut}
+                            </Kbd>
                         ) : (
-                            <kbd className="font-mono text-xs max-md:hidden">{shortcut}</kbd>
+                            <kbd aria-hidden className="font-mono text-xs max-md:hidden">
+                                {shortcut}
+                            </kbd>
                         ))}
                 </button>
             )}

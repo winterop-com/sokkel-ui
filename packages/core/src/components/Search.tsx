@@ -417,49 +417,71 @@ export function Search({
                     </p>
                 ) : (
                     <div className="flex min-h-0 flex-1">
-                        <div
-                            id={listId}
-                            role="listbox"
-                            aria-label={words.results}
-                            aria-busy={stale}
-                            className="flex min-w-0 flex-1 scroll-fade-b flex-col gap-1 overflow-y-auto p-1.5"
-                        >
-                            {listed.map((group) => (
-                                <div
-                                    key={group.kind}
-                                    role="group"
-                                    aria-label={group.title}
-                                    inert={stale}
-                                    // Dimmed only once an answer is slow, so a quick one never flickers.
-                                    className={cn('flex flex-col transition-opacity', dimmed && 'opacity-50')}
-                                >
-                                    <SearchGroupHeading group={group} className="px-2 pt-1.5 pb-1" />
-                                    {group.results.map((result) => {
-                                        const index = entries.findIndex((entry) => entry.result === result)
-                                        return (
-                                            <div
-                                                key={result.id}
-                                                id={stale ? undefined : optionId(index)}
-                                                role="option"
-                                                aria-selected={!stale && index === highlighted}
-                                                className={OPTION}
-                                                onMouseDown={(event) => event.preventDefault()}
-                                                onMouseMove={() => {
-                                                    if (index !== highlighted) move(index)
-                                                }}
-                                                onClick={() => choose(index)}
-                                            >
-                                                <SearchResultBody result={result} query={trimmed} />
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            ))}
+                        {/* A listbox holds only options and groups, so what the search says is before the list. */}
+                        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                             {failed ? (
-                                <>
-                                    <p role="alert" className="px-2 pt-2 pb-1 text-sm text-muted-foreground">
-                                        {words.failed(answer.reason)}
-                                    </p>
+                                <p role="alert" className="px-3.5 pt-3.5 pb-1 text-sm text-muted-foreground">
+                                    {words.failed(answer.reason)}
+                                </p>
+                            ) : (
+                                listed.length === 0 && (
+                                    <div className="flex items-center justify-center gap-2 px-4.5 py-7.5 text-sm text-muted-foreground">
+                                        {answer.state === 'done' ? (
+                                            words.empty(trimmed)
+                                        ) : (
+                                            // Until the wait is slow the line keeps its room unseen, so the list does not jump.
+                                            <span className={cn('flex items-center gap-2', !searching && 'invisible')}>
+                                                <Spinner className="text-faint" />
+                                                {words.searching}
+                                            </span>
+                                        )}
+                                    </div>
+                                )
+                            )}
+                            <div
+                                id={listId}
+                                role="listbox"
+                                aria-label={words.results}
+                                aria-busy={stale}
+                                // The way to the results page is an option too, drawn under the list so that it stays in view.
+                                aria-owns={seeAll ? optionId(lead) : undefined}
+                                className={cn(
+                                    'flex min-w-0 scroll-fade-b flex-col gap-1 overflow-y-auto',
+                                    failed ? 'px-1.5 pt-1 pb-1.5' : listed.length > 0 && 'min-h-0 flex-auto p-1.5',
+                                )}
+                            >
+                                {listed.map((group) => (
+                                    <div
+                                        key={group.kind}
+                                        role="group"
+                                        aria-label={group.title}
+                                        inert={stale}
+                                        // Dimmed only once an answer is slow, so a quick one never flickers.
+                                        className={cn('flex flex-col transition-opacity', dimmed && 'opacity-50')}
+                                    >
+                                        <SearchGroupHeading group={group} className="px-2 pt-1.5 pb-1" />
+                                        {group.results.map((result) => {
+                                            const index = entries.findIndex((entry) => entry.result === result)
+                                            return (
+                                                <div
+                                                    key={result.id}
+                                                    id={stale ? undefined : optionId(index)}
+                                                    role="option"
+                                                    aria-selected={!stale && index === highlighted}
+                                                    className={OPTION}
+                                                    onMouseDown={(event) => event.preventDefault()}
+                                                    onMouseMove={() => {
+                                                        if (index !== highlighted) move(index)
+                                                    }}
+                                                    onClick={() => choose(index)}
+                                                >
+                                                    <SearchResultBody result={result} query={trimmed} />
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                ))}
+                                {failed && (
                                     <div
                                         id={optionId(0)}
                                         role="option"
@@ -474,22 +496,8 @@ export function Search({
                                         <RotateCw className={cn('size-4 text-muted-foreground', ON_ACTIVE)} aria-hidden />
                                         {words.retry}
                                     </div>
-                                </>
-                            ) : (
-                                listed.length === 0 && (
-                                    <div className="flex items-center justify-center gap-2 px-3 py-6 text-sm text-muted-foreground">
-                                        {answer.state === 'done' ? (
-                                            words.empty(trimmed)
-                                        ) : (
-                                            // Until the wait is slow the line keeps its room unseen, so the list does not jump.
-                                            <span className={cn('flex items-center gap-2', !searching && 'invisible')}>
-                                                <Spinner className="text-faint" />
-                                                {words.searching}
-                                            </span>
-                                        )}
-                                    </div>
-                                )
-                            )}
+                                )}
+                            </div>
                         </div>
                         {hasPreview && (
                             <aside className="hidden w-[45%] shrink-0 overflow-y-auto border-l border-border p-3 @xl:block">

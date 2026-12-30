@@ -237,7 +237,7 @@ export function CommentItem({
                     <Button
                         variant="ghost"
                         size="xs"
-                        aria-label={words.like}
+                        aria-label={comment.likes === undefined ? words.like : `${words.like}: ${String(comment.likes)}`}
                         aria-pressed={comment.liked === true}
                         className={cn(comment.liked === true && 'text-primary-ink')}
                         onClick={() => onLike?.(comment)}

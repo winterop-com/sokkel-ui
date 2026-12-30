@@ -481,7 +481,7 @@ export function WeekGrid<E extends CalendarEvent>({
             <div ref={body} className="min-h-0 flex-1 [scrollbar-gutter:stable] overflow-y-auto">
                 <div className="relative flex" style={{ height: 24 * hourHeight }}>
                     {secondZone !== undefined && (
-                        <div className="relative w-14 shrink-0" aria-label={secondZone.label}>
+                        <div role="group" className="relative w-14 shrink-0" aria-label={secondZone.label}>
                             {Array.from({ length: 23 }, (_, index) => index + 1).map((hour) => (
                                 <span
                                     key={hour}
@@ -661,6 +661,7 @@ export function WeekGrid<E extends CalendarEvent>({
                                     )}
                                     {today && nowMinutes !== null && (
                                         <div
+                                            role="img"
                                             aria-label={words.now}
                                             className="pointer-events-none absolute inset-x-0 z-30 h-0.5 bg-critical"
                                             style={{ top: (nowMinutes / 60) * hourHeight - 1 }}

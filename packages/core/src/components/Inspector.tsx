@@ -7,6 +7,8 @@ import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
 import { CopyButton } from './CopyButton'
 import { usePanelSize } from '../hooks/use-panel-size'
+import { useScrollStop } from '../hooks/use-scroll-stop'
+import { SCROLL_STOP } from '../hooks/use-scroll-stop.shared'
 import { ResizeHandle } from './ResizeHandle'
 import type { DataAction } from './DataTable'
 import { Button } from './ui/button'
@@ -87,6 +89,8 @@ export function Inspector({
 }: InspectorProps) {
     const words = useWords(INSPECTOR_PART, given)
     const panel = useRef<HTMLElement>(null)
+    const [scroller, setScroller] = useState<HTMLElement | null>(null)
+    const stop = useScrollStop(scroller)
     const held = usePanelSize({ size, onSizeChange, rest: defaultSize, fallback: defaultSize, min: minSize, max: maxSize })
     const tool =
         'flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-solid focus-visible:outline-ring'
@@ -155,7 +159,14 @@ export function Inspector({
                     )}
                     {actions !== undefined && <div className="flex flex-wrap gap-2">{actions}</div>}
                 </header>
-                <div className="flex min-h-0 flex-1 flex-col gap-(--density-inspector-gap) overflow-y-auto p-(--density-inspector-pad)">
+                <div
+                    ref={setScroller}
+                    tabIndex={stop}
+                    className={cn(
+                        'flex min-h-0 flex-1 flex-col gap-(--density-inspector-gap) overflow-y-auto p-(--density-inspector-pad)',
+                        SCROLL_STOP,
+                    )}
+                >
                     {children}
                 </div>
             </aside>

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { lookKey, MermaidDiagram } from './MermaidDiagram'
+import { namedSvg } from './MermaidDiagram.shared'
 
 describe('MermaidDiagram', () => {
     it('renders on the server, showing its source', () => {
@@ -27,5 +28,15 @@ describe('lookKey', () => {
         const base = lookKey('dark', 'paper', '--primary: #0a7')
         expect(lookKey('dark', 'paper', '--primary: #0a7; overflow: hidden; padding-right: 15px')).toBe(base)
         expect(lookKey('dark', 'paper', 'overflow: hidden')).toBe(lookKey('dark', 'paper', null))
+    })
+})
+
+describe('namedSvg', () => {
+    it('names the picture, and keeps the name of its source', () => {
+        expect(namedSvg('<svg role="img"><g/></svg>', 'A "b" & <c>')).toBe(
+            '<svg aria-label="A &quot;b&quot; &amp; &lt;c>" role="img"><g/></svg>',
+        )
+        const own = '<svg role="img" aria-labelledby="chart-title-a"><title>Runs</title></svg>'
+        expect(namedSvg(own, 'Diagram')).toBe(own)
     })
 })

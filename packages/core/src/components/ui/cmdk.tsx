@@ -547,7 +547,8 @@ function CommandGroup({ ref: forwardedRef, ...props }: CommandGroupProps & { ref
 function CommandSeparator({ ref, alwaysRender, ...etc }: CommandSeparatorProps & { ref?: React.Ref<HTMLDivElement> }) {
     const render = useCmdk((state) => !state.search)
     if (alwaysRender !== true && !render) return null
-    return <div ref={ref} {...etc} cmdk-separator="" role="separator" />
+    // A listbox holds only options and groups, so the rule is only for the eye.
+    return <div ref={ref} {...etc} cmdk-separator="" role="presentation" />
 }
 
 /** The search, a combobox over the list whose active row it names. */

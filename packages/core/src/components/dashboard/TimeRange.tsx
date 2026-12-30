@@ -385,6 +385,7 @@ export function RefreshControl({
 }: RefreshControlProps) {
     const words = useWords(REFRESH_PART, given)
     const pausable = onPausedChange !== undefined && interval > 0
+    const every = interval === 0 ? words.off : words.seconds(...refreshInterval(interval))
     return (
         <div className="flex items-center gap-2">
             {updated !== undefined && <span className="text-xs text-muted-foreground max-sm:hidden">{updated}</span>}
@@ -422,11 +423,11 @@ export function RefreshControl({
                                     'rounded-l-none border-l border-border px-2 tabular-nums',
                                     pausable && paused && 'text-muted-foreground',
                                 )}
-                                aria-label={words.every}
+                                aria-label={`${words.every}: ${every}`}
                             />
                         }
                     >
-                        {interval === 0 ? words.off : words.seconds(...refreshInterval(interval))}
+                        {every}
                         <ChevronDown className="text-muted-foreground" aria-hidden />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-36">

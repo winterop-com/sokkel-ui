@@ -1,8 +1,10 @@
 'use client'
 
 import { TriangleAlert } from 'lucide-react'
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
 
+import { useScrollStop } from '../hooks/use-scroll-stop'
+import { SCROLL_STOP } from '../hooks/use-scroll-stop.shared'
 import { cn } from '../lib/cn'
 import { PaneHeader } from './PaneHeader'
 
@@ -70,6 +72,8 @@ export function Section({
 }: SectionProps) {
     const ownId = useId()
     const headingId = givenId ?? ownId
+    const [scroller, setScroller] = useState<HTMLElement | null>(null)
+    const stop = useScrollStop(scroller)
     const critical = tone === 'critical'
     const mark = critical ? <TriangleAlert aria-hidden className="size-4 shrink-0 text-critical" /> : undefined
     const toned = tone === 'plain' ? undefined : tone
@@ -95,10 +99,12 @@ export function Section({
                     actions={actions}
                 />
                 <div
+                    ref={fill ? setScroller : undefined}
+                    tabIndex={fill ? stop : undefined}
                     className={cn(
                         !flush && 'p-(--density-panel-pad)',
                         tone === 'graph' && GRAPH,
-                        fill && 'min-h-0 flex-1 overflow-auto',
+                        fill && cn('min-h-0 flex-1 overflow-auto', SCROLL_STOP),
                         bodyClassName,
                     )}
                 >

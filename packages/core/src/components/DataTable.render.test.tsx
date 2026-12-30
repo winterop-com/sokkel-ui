@@ -642,7 +642,7 @@ describe("a column head and a group's head", () => {
             const html = renderToStaticMarkup(
                 <DataTable columns={columns} rows={rows} rowKey={(job) => job.id} groupBy="team" {...props} />,
             )
-            const heads = [...html.matchAll(/<(?:div|li|section)[^>]*data-group="harbor"[^>]*>(?:<div class="([^"]*)")?/g)]
+            const heads = [...html.matchAll(/<(?:div|li|section)[^>]*data-group="harbor"[^>]*>(?:<div[^>]*? class="([^"]*)")?/g)]
             const classes = [...html.matchAll(/class="([^"]*)"[^>]*data-group="harbor"|data-group="harbor"[^>]*class="([^"]*)"/g)].map(
                 (match) => match[1] ?? match[2],
             )

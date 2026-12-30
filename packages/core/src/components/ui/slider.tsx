@@ -3,7 +3,16 @@ import { cn } from '../../lib/cn'
 
 export type SliderProps = SliderPrimitive.Root.Props
 
-function Slider({ className, defaultValue, value, min = 0, max = 100, ...props }: SliderProps) {
+function Slider({
+    className,
+    defaultValue,
+    value,
+    min = 0,
+    max = 100,
+    'aria-label': label,
+    'aria-describedby': describedBy,
+    ...props
+}: SliderProps) {
     const _values = Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max]
 
     return (
@@ -15,6 +24,8 @@ function Slider({ className, defaultValue, value, min = 0, max = 100, ...props }
             min={min}
             max={max}
             thumbAlignment="edge"
+            // The name of the one thumb is the name of the slider; two thumbs are also a group with that name.
+            aria-label={_values.length > 1 ? label : undefined}
             {...props}
         >
             <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-disabled data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
@@ -31,6 +42,8 @@ function Slider({ className, defaultValue, value, min = 0, max = 100, ...props }
                     <SliderPrimitive.Thumb
                         data-slot="slider-thumb"
                         key={index}
+                        aria-label={label}
+                        aria-describedby={describedBy}
                         className="relative block size-3 shrink-0 rounded-full border border-ring bg-on-shade ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid active:ring-3 disabled:pointer-events-none disabled:opacity-disabled"
                     />
                 ))}

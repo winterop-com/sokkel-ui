@@ -12,8 +12,9 @@ import {
 } from 'react'
 
 import { cn } from '../../lib/cn'
+import { dateTimeWriter } from '../../lib/dates'
 import { KIND_WASH } from '../../lib/kind'
-import { useWords } from '../../lib/words'
+import { useLocale, useWords } from '../../lib/words'
 import type { CalendarEventDrag } from './calendar-drag'
 import { movedBy, resizedBy, type CalendarEventChange } from './event-change'
 import { useCalendarDrag, useEventKeys } from './event-keys'
@@ -102,6 +103,7 @@ export function MonthGrid<E extends CalendarEvent>({
     words: given,
 }: MonthGridProps<E>) {
     const words = useWords(CALENDAR_PART, given)
+    const dayName = dateTimeWriter(useLocale(), { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
     const root = useRef<HTMLDivElement>(null)
     const [open, setOpen] = useOpenEvent(openEvent, onOpenEventChange)
     const days = monthDays(month, weekStartsOn)
@@ -246,7 +248,7 @@ export function MonthGrid<E extends CalendarEvent>({
                             {onSelectDay !== undefined && (
                                 <button
                                     type="button"
-                                    aria-label={day.toDateString()}
+                                    aria-label={dayName.format(day)}
                                     className={cn(
                                         'absolute inset-0 z-0 outline-none focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset',
                                         onCreateEvent !== undefined && 'md:hidden',
@@ -267,7 +269,7 @@ export function MonthGrid<E extends CalendarEvent>({
                             {onCreateEvent !== undefined && onSelectDay !== undefined && (
                                 <button
                                     type="button"
-                                    aria-label={day.toDateString()}
+                                    aria-label={dayName.format(day)}
                                     className={cn(
                                         'relative flex size-6 shrink-0 items-center justify-center self-start rounded-full text-xs tabular-nums outline-none hover:bg-hover focus-visible:ring-focus focus-visible:ring-ring max-md:hidden',
                                         !inMonth && 'text-faint',
@@ -371,7 +373,7 @@ export function MonthGrid<E extends CalendarEvent>({
                     return layer === undefined ? (
                         cell()
                     ) : (
-                        <layer.CalendarDay key={day.toISOString()} kind={kind} index={index} label={day.toDateString()}>
+                        <layer.CalendarDay key={day.toISOString()} kind={kind} index={index} label={dayName.format(day)}>
                             {cell}
                         </layer.CalendarDay>
                     )

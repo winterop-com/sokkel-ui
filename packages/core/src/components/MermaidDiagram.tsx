@@ -9,7 +9,7 @@ import { cssPixels } from '../lib/css-pixels'
 import { CopyButton } from './CopyButton'
 import { mermaidConfig, plotVariables } from './mermaid-config'
 import { useWindowedPane, WindowedPane, WindowedPaneButton } from './WindowedPane'
-import { MERMAID_DIAGRAM_PART, lookKey } from './MermaidDiagram.shared'
+import { MERMAID_DIAGRAM_PART, lookKey, namedSvg } from './MermaidDiagram.shared'
 
 export { MERMAID_DIAGRAM_PART, MERMAID_DIAGRAM_WORDS, lookKey } from './MermaidDiagram.shared'
 
@@ -265,7 +265,7 @@ function Diagram({
                     )}
                     style={{ '--diagram-least': `${String(drawn.least)}px` } as CSSProperties}
                     // The SVG comes from mermaid run with `securityLevel: 'strict'` and the style keys locked in `mermaidConfig`.
-                    dangerouslySetInnerHTML={{ __html: drawn.svg }}
+                    dangerouslySetInnerHTML={{ __html: namedSvg(drawn.svg, words.diagram) }}
                 />
             )}
         </div>

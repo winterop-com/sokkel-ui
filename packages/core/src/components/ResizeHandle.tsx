@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, type RefObject } from 'react'
+import { useEffect, useMemo, useState, type RefObject } from 'react'
 
 import { useDragSize } from '../hooks/use-drag-size'
 import { cn } from '../lib/cn'
@@ -82,6 +82,14 @@ export function ResizeHandle({
     }
     const fold = useMemo(() => (onFold === undefined ? undefined : { below: foldBelow, onFold }), [onFold, foldBelow])
     const { dragging, begin } = useDragSize(axis, now, grows, onSize, clamp, target, follow, onExpand, fold)
+    // Without a size of the app's own, a screen reader hears the size drawn: a focusable separator needs its value.
+    const [drawn, setDrawn] = useState<number>()
+    const read = () => setDrawn(clamp(now()))
+    useEffect(() => {
+        if (size === undefined && onExpand === undefined) read()
+        // Only a size that comes or goes changes who gives it; the focus reads it again.
+        // oxlint-disable-next-line react-hooks/exhaustive-deps
+    }, [size === undefined, onExpand === undefined])
     const step = (by: number) => onSize(clamp(now() + by))
     const restore = () => {
         if (onReset !== undefined) onReset()
@@ -91,16 +99,20 @@ export function ResizeHandle({
     const [forward, back] = grows === 1 ? keys : keys.reverse()
     return (
         <div
-            role="separator"
-            aria-orientation={axis === 'x' ? 'vertical' : 'horizontal'}
+            // The edge of a collapsed panel has no size, and a press expands the panel: it is a button.
+            role={onExpand === undefined ? 'separator' : 'button'}
+            aria-orientation={onExpand !== undefined ? undefined : axis === 'x' ? 'vertical' : 'horizontal'}
             aria-label={label}
-            aria-valuenow={onExpand === undefined ? size : undefined}
+            aria-valuenow={onExpand === undefined ? (size ?? drawn) : undefined}
             aria-valuemin={onExpand === undefined ? min : undefined}
             aria-valuemax={onExpand === undefined ? max : undefined}
             tabIndex={0}
             data-dragging={dragging || undefined}
+            onFocus={size === undefined ? read : undefined}
             onPointerDown={begin}
             onDoubleClick={onExpand === undefined ? restore : undefined}
+            // A screen reader presses a button with a click that no pointer made; a pointer's press only starts a drag.
+            onClick={onExpand === undefined ? undefined : (event) => event.detail === 0 && onExpand()}
             onKeyDown={(event) => {
                 if (onExpand !== undefined) {
                     if (event.key !== 'Enter' && event.key !== ' ' && event.key !== forward) return

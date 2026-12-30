@@ -199,6 +199,7 @@ export function GraphHandles({ selected = false }: GraphHandlesProps) {
                 isConnectable={editable}
                 className={cn(port, appends && APPEND, appends && selected && APPEND_SHOWN)}
                 data-slot={appends ? 'graph-append' : undefined}
+                role={appends ? 'button' : undefined}
                 title={appends ? context?.words.append : undefined}
                 aria-label={appends ? context?.words.append : undefined}
                 onClick={

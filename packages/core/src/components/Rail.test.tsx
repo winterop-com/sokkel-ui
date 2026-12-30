@@ -357,7 +357,7 @@ describe('Rail strip without labels', () => {
     })
 
     it('puts a count over the icon, as the collapsed rail does', () => {
-        expect(strip()).toMatch(/aria-label="Saved"[\s\S]*?ring-sidebar[^>]*>3</)
+        expect(strip()).toMatch(/aria-label="Saved 3"[\s\S]*?ring-sidebar[^>]*>3</)
     })
 })
 

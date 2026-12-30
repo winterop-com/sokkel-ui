@@ -36,11 +36,13 @@ export interface TableReorderAreaProps {
     onReorder?: (from: number, to: number) => void
     /** Draws where a row would land, or nothing. */
     show: (at: RowDropAt | undefined) => void
+    /** The element for the text that a drag gives to a screen reader, outside the grid. */
+    announceIn?: HTMLElement | null
     children: ReactNode
 }
 
 /** The table's rows' drags, around its rows. */
-export function TableReorderArea({ keys, kind, onReorder, show, children }: TableReorderAreaProps) {
+export function TableReorderArea({ keys, kind, onReorder, show, announceIn, children }: TableReorderAreaProps) {
     const ownKind = useId()
     const aimed = useRef<RowDropAt | undefined>(undefined)
     const aim = (event: DragMoveEvent | DragEndEvent): RowDropAt | undefined => {
@@ -63,6 +65,7 @@ export function TableReorderArea({ keys, kind, onReorder, show, children }: Tabl
     return (
         <LayerContext.Provider value={{ kind: kind ?? ownKind, ownKind }}>
             <DragDrop
+                announceIn={announceIn}
                 onDragMove={follow}
                 onDragOver={follow}
                 onDragEnd={(event) => {

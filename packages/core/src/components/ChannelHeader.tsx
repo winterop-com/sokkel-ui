@@ -161,7 +161,7 @@ export function ChannelHeader({
                         >
                             <Users className={cn('size-3.5', shown.length > 0 && '@md:hidden')} aria-hidden />
                             {shown.length > 0 && (
-                                <span className="hidden -space-x-1 @md:flex">
+                                <span aria-hidden className="hidden -space-x-1 @md:flex">
                                     {shown.map((who, index) => (
                                         <span
                                             key={index}
