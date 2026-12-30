@@ -3296,6 +3296,9 @@ const SELECT_ADAPTER: Adapter = {
 
 // Toast
 
+/** The values of a union that a source exports on one line. */
+const unionIn = (text: string, name: string) =>
+    [...(new RegExp(`export type ${name} = ([^\\n]+)`).exec(text)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])
 const TOAST = source('components/ui/toast.tsx')
 type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading' | undefined
 const toastsDrawn = new Map<string, El[]>()
@@ -3349,6 +3352,7 @@ const TOAST_ADAPTER: Adapter = {
     options: {
         type: [...TOAST.matchAll(/type === '([a-z]+)'/g)].map((match) => match[1]),
         priority: skip("Base UI's own option, passed through toast.add"),
+        place: unionIn(TOAST, 'ToastPlace'),
     },
     size: (size) => {
         const pieces = toastPieces()
@@ -14383,8 +14387,6 @@ const LINK_LAYER_ADAPTER: Adapter = {
 
 // What the tracking parts share: the values of a union a core module exports
 
-const unionIn = (text: string, name: string) =>
-    [...(new RegExp(`export type ${name} = ([^\\n]+)`).exec(text)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])
 const TRACKS_SOURCE = source('lib/tracks.ts')
 const TRACK_KIND_VALUES = unionIn(TRACKS_SOURCE, 'TrackKind')
 const TRACK_AFFILIATION_VALUES = unionIn(TRACKS_SOURCE, 'TrackAffiliation')
