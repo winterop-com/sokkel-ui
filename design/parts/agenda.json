@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "52bb99b"},
+        "sokkel-ui": {"state": "built", "as_of": "762227e"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "237b5f8",
@@ -15,7 +15,7 @@
             "as_of": "248f24e",
             "note": "All day is from calendar.allDay. The details popover is the app's, anchored by Agenda::event_area. The day is in agenda.day's en-US words (Thursday, December 3)."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "0082a55"}
     },
     "summary": "The events of several days as one list, as in the agenda of a calendar. Each day has a head that stays at the top while the day's events scroll under it. The head shows the date, with Today or Tomorrow beside it. Then come the day's events, as a day's list draws them. The all-day events are first. Then comes each timed event with its times, its calendar's color bar, its title and its detail. On today, a line shows the place of now. Days with no events are left out, or are listed with a line that says so. When no day has an event, one line says so.",
     "sources": {

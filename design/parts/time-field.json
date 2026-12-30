@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "b1cf984"},
+        "sokkel-ui": {"state": "built", "as_of": "762227e"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "ff63c38",
@@ -15,7 +15,7 @@
             "as_of": "f137bfe",
             "note": "As its cells note gives it, with the zone a column before the buttons. Down opens the list (c12)."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "0082a55"}
     },
     "summary": "A time of day typed on a 24 or a 12-hour clock, with a list of times beside it to pick from. The value is a time on the wall clock with no zone, HH:mm (or HH:mm:ss with seconds), on either clock. 930, 9.30 and 9:30 pm all read. When the user leaves the field, a time that reads is written again on the field's clock. Text that is not a time makes the value null, and the issue mark shows the issue when the user leaves the field. A time outside min and max is kept, and the field shows the issue at once, with an action that puts in the bound. The list offers only the times between them, every step minutes. zone names the zone after the input. An optional field that has a time also has a clear button, which empties it. The label, help and issue mark are parts/text-field's, so the form never changes height (principle 12).",
     "sources": {

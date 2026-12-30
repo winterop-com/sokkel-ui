@@ -6,7 +6,7 @@
     "renderers": {
         "sokkel-ui": {
             "state": "built",
-            "as_of": "1c0e458",
+            "as_of": "762227e",
             "note": "Drawn from the spec, with busy among its states, and a text area that Enter or Mod+Enter sends."
         },
         "sokkel-egui": {

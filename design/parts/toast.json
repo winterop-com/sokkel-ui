@@ -4,16 +4,16 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "1217812"},
+        "sokkel-ui": {"state": "built", "as_of": "90ab097"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "4b5ff68",
             "note": "Drawn: the five types with their marks in their type's ink, title, description, one action and the close; limit 3, the stack peeking 12 and 10 percent smaller, the open column 12 apart; the 500 ms motion, stilled when motion is reduced (the app's or the system's), and the swipe; a region named by words.region, F6 to the newest toast, Tab and Escape, priority (high is an alert dialog), timers held on hover and focus. A high priority toast is also said through a hidden alert, its title then its description, while the focus is outside the toasts."
         },
         "sokkel-tui": {"state": "built", "as_of": "4ab8d2b"},
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "0082a55"}
     },
-    "summary": "The one toast of the library: a short card that tells what an action just did, and then goes away. It is in the bottom corner of the window, over the page. On the popover ground, it has the mark of its type, a title, a description, at most one action and a close. It closes itself after a time, unless the reader is on it. While the pointer is over the toasts, the focus is in them, or the window is in the background, every timer is held. New toasts are at the front of a stack, and the edges of the older toasts show behind them. The stack opens into a column under the pointer or the focus. For a state that continues, use a banner. For a failure that a person must act on, use a problem. Never use a toast for these.",
+    "summary": "The one toast of the library: a short card that tells what an action just did, and then goes away. It is in the bottom corner of the window, or in the place that the app chooses, over the page. On the popover ground, it has the mark of its type, a title, a description, at most one action and a close. It closes itself after a time, unless the reader is on it. While the pointer is over the toasts, the focus is in them, or the window is in the background, every timer is held. New toasts are at the front of a stack, and the edges of the older toasts show behind them. The stack opens into a column under the pointer or the focus. For a state that continues, use a banner. For a failure that a person must act on, use a problem. Never use a toast for these.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/ui/toast.tsx",
@@ -28,7 +28,7 @@
         ]
     },
     "anatomy": {
-        "region": "The place of the toasts: the bottom end corner of the window, 16 in from the bottom and the end, at most 384 wide. Below 640 it spans the window less 16 at each side. It is named words.region and announced politely when toasts arrive. F6 moves the focus to it from anywhere.",
+        "region": "The place of the toasts: the bottom end corner of the window, 16 in from the bottom and the end, at most 384 wide. place puts it in the middle of the bottom, or at the top, 16 in from that edge. Below 640 it spans the window less 16 at each side. It is named words.region and announced politely when toasts arrive. F6 moves the focus to it from anywhere.",
         "toast": "One card on the popover ground and ink, with a 1px edge, corners by radius-surface and elevation-pop under it. It is as tall as its content. In the stack, it has the height of the front toast.",
         "mark": "With a type, the mark of the type at the start of the row, 16 square, in the ink of its type, as the tones of the banner: a circled check in good-ink (success), an info mark in info-ink (info), a triangle in warning-ink (warning), an octagon with an x in critical-ink (error), or the spinner in the ink of the card (loading). Without a type, there is no mark.",
         "title": "The title that the app gives: one line or more, in the ink of the card at weight 450.",
@@ -72,6 +72,12 @@
             "does": "How many toasts show at the same time. A newer toast pushes the oldest toast out of view, where it waits for its turn.",
             "sokkel-ui": "Toaster limit"
         },
+        "place": {
+            "values": ["bottom-end", "bottom", "top-end", "top"],
+            "default": "bottom-end",
+            "does": "Where the toasts are in the window: at the bottom or the top edge, at the end or in the middle. It is one place for all the toasts of a window. Use the top when the bottom has controls that a toast must not cover, such as those of a video. At the top, the newest toast is at the edge, the older ones show below it, the open column grows down, and a toast leaves up.",
+            "sokkel-ui": "Toaster place"
+        },
         "onOpenChange": {
             "type": "callback",
             "does": "Tells the app that the toast closed, whatever closed it: its timeout, the close, Escape, a swipe or the app.",
@@ -83,7 +89,7 @@
             "padX": 16,
             "padY": 16,
             "width": 384,
-            "note": "The insets are from the window's bottom and end, and width is the maximum. Below 640 it spans the window less 16 at each side."
+            "note": "The insets are from the window's bottom (or top, by place) and end, and width is the maximum. In the middle, the space is the same at both sides. Below 640 it spans the window less 16 at each side."
         },
         "toast": {
             "padX": 16,
@@ -105,11 +111,11 @@
         "stackGap": {"value": 12, "note": "Between toasts in the open column."},
         "peek": {
             "value": 12,
-            "note": "In the stack, how much of each toast behind shows above the toast in front of it. Each is drawn 10 percent smaller than the one before it."
+            "note": "In the stack, how much of each toast behind shows above the toast in front of it (below it at the top). Each is drawn 10 percent smaller than the one before it."
         },
         "enter": {
             "value": 500,
-            "note": "A toast slides in from under the edge of the window. It leaves in the same direction, or in the direction of the swipe. This and the moves of the stack take 500 ms, on a fast ease-out. With reduced motion, nothing moves."
+            "note": "A toast slides in from past the edge of the window that it is at. It leaves in the same direction, or in the direction of the swipe. This and the moves of the stack take 500 ms, on a fast ease-out. With reduced motion, nothing moves."
         }
     },
     "cells": {
@@ -172,7 +178,7 @@
             "on": "any"
         },
         "swiped": {
-            "means": "A drag down or toward the end on a toast (not on its action or close) moves the toast with the pointer. If it is released past the threshold, the toast leaves in that direction and closes. Before the threshold, it springs back.",
+            "means": "A drag down (up at the top) or toward the end on a toast (not on its action or close) moves the toast with the pointer. If it is released past the threshold, the toast leaves in that direction and closes. Before the threshold, it springs back.",
             "reached": "drag",
             "on": "any"
         },
@@ -270,7 +276,7 @@
             "The motion and the swipe come to rest at once while egui's animation time is 0 (motion off)."
         ],
         "sokkel-gpui": [
-            "The pointer swipes it away, down or toward the end, because gpui does not tell a finger from a pointer."
+            "The pointer swipes it away, past the edge or toward the end, because gpui does not tell a finger from a pointer."
         ]
     },
     "drift": []

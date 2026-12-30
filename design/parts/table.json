@@ -6,7 +6,7 @@
     "renderers": {
         "sokkel-ui": {
             "state": "built",
-            "as_of": "c47da7f",
+            "as_of": "75b4153",
             "note": "Drawn from the spec. Where the catalog does not say the word, the counts in its English words follow the app's locale (LocaleProvider), as the catalog's words do."
         },
         "sokkel-egui": {
