@@ -23,6 +23,8 @@ let host: HTMLElement | undefined
 beforeAll(async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     await loadEmojiData()
+    // A table draws its rows again when its menus arrive, so they are here before a person types in a row.
+    await Promise.all([import('./table-parts'), import('./ui/context-menu-engine'), import('./ui/menu-engine')])
 })
 
 afterEach(() => {
