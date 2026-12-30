@@ -11,7 +11,7 @@ import { routeTiles } from './tiles.ts'
  * without throwing (no uncaught error, no Storybook error screen), its page never scrolls sideways,
  * so nothing runs past the edge of the screen, and no scroll area inside it scrolls sideways past
  * everything it shows: a swipe there would only bring an empty pane into view. A drawn diagram fits
- * its frame.
+ * its frame, and the buttons of a video player stay inside it.
  */
 interface Entry {
     id: string
@@ -69,6 +69,21 @@ function emptyScroll(): string[] {
         }
     }
     return found
+}
+
+/** The buttons that a video player shows past its edge, which it cuts off. */
+function cutControls(): string[] {
+    return [...document.querySelectorAll('[data-slot=video-player][data-controls=shown]')].flatMap((player) => {
+        const { left, right } = player.getBoundingClientRect()
+        return (
+            [...player.querySelectorAll('button')]
+                // what is on the picture itself goes past the edge with a picture that is zoomed
+                .filter((button) => button.closest('[data-slot=video-view]') === null)
+                .map((button) => ({ name: button.getAttribute('aria-label') ?? button.textContent, at: button.getBoundingClientRect() }))
+                .filter(({ at }) => at.width > 0 && (at.left < left - 1 || at.right > right + 1))
+                .map(({ name }) => `the button ${name} is cut off by its player`)
+        )
+    })
 }
 
 /**
@@ -152,6 +167,7 @@ for (const story of stories) {
             if (wide > width + 1) over.push(`${name} (${String(width)}px): the page is ${String(wide)}px wide`)
             for (const area of await page.evaluate(emptyScroll)) over.push(`${name} (${String(width)}px): ${area}`)
             for (const cut of await page.evaluate(cutDiagrams)) over.push(`${name} (${String(width)}px): ${cut}`)
+            for (const cut of await page.evaluate(cutControls)) over.push(`${name} (${String(width)}px): ${cut}`)
             const failed = await page.evaluate(() => document.body.classList.contains('sb-show-errordisplay'))
             if (failed) thrown.push(`${name}: Storybook shows its error screen`)
         }

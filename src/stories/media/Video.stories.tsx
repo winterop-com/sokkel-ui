@@ -14,6 +14,7 @@ import {
     type VideoError,
     type VideoPlayerHandle,
     type VideoQuality,
+    type VideoSoundTrack,
     type VideoSource,
     type VideoTrack,
 } from '@winterop-com/sokkel-ui/media/VideoPlayer'
@@ -122,14 +123,23 @@ const QUALITIES: VideoQuality[] = [
     { value: '360', label: '360p', detail: '600 kbps' },
 ]
 
+/** The sound tracks of a film: the original, a dub and a commentary. */
+const SOUND_TRACKS: VideoSoundTrack[] = [
+    { value: 'en', label: 'English', detail: '5.1' },
+    { value: 'nb', label: 'Norwegian', detail: 'Stereo' },
+    { value: 'commentary', label: 'English', detail: 'Commentary' },
+]
+
 /** A player whose speed and rendition the screen keeps, with a theater mode button of the screen's among its controls. */
 function Tuned() {
     const [rate, setRate] = useState(1.25)
     const [quality, setQuality] = useState('auto')
+    const [sound, setSound] = useState('en')
     const [theater, setTheater] = useState(false)
+    const heard = SOUND_TRACKS.find((one) => one.value === sound)?.label ?? sound
     const chosen = QUALITIES.find((one) => one.value === quality)?.label ?? quality
     return (
-        <Ground meta={[`Speed ${formatRate(rate)}`, `Quality ${chosen}`, theater ? 'Theater mode' : 'Default view']}>
+        <Ground meta={[`Speed ${formatRate(rate)}`, `Quality ${chosen}`, `Sound ${heard}`, theater ? 'Theater mode' : 'Default view']}>
             <VideoPlayer
                 src={`${clip}#t=24`}
                 preload="auto"
@@ -141,6 +151,9 @@ function Tuned() {
                 qualities={QUALITIES}
                 quality={quality}
                 onQualityChange={setQuality}
+                soundTracks={SOUND_TRACKS}
+                soundTrack={sound}
+                onSoundTrackChange={setSound}
                 actions={
                     <TransportButton tone="overlay" size="md" label="Theater mode" pressed={theater} onClick={() => setTheater(!theater)}>
                         <RectangleHorizontal aria-hidden />
@@ -516,7 +529,7 @@ export const Resume: StoryObj = { render: () => <Resumed /> }
  * Speed, quality and the screen's own buttons: `defaultRate` starts each video at the speed the
  * viewer last chose, which `onRateChange` hands the screen to keep; `qualities` put a menu of
  * renditions after the speed, its button saying the one chosen, for the screen to play through
- * `onQualityChange`; and `actions` draws the screen's own buttons, here theater mode, before full
+ * `onQualityChange`; `soundTracks` put a menu of sound tracks after the captions; and `actions` draws the screen's own buttons, here theater mode, before full
  * screen. What the screen keeps is written under the player. It is the fullest row of controls:
  * at a phone's width (390) the skips and play lead, the rest follows on the same line or the next,
  * and no button lies over another.
