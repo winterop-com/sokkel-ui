@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
-import { Fragment, useContext, type ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { shortcutLabel } from '../lib/keys'
@@ -131,43 +131,50 @@ export function TopBar({
             )}
             {trail.length > 0 && (
                 <nav aria-label={words.trail} className="min-w-0 flex-1">
-                    <ol className="flex min-w-0 items-center gap-1 text-sm">
+                    {/* The line fills from the last crumb back, so the first ones go to a line that is not shown when there is no room. The order in the page stays. */}
+                    <ol
+                        className="-m-1 flex h-7 flex-row-reverse flex-wrap content-start justify-end gap-x-1 gap-y-2 overflow-hidden p-1 text-sm"
+                        onBlur={(event) => {
+                            // a crumb with the focus comes into view, and the first line comes back after it
+                            event.currentTarget.scrollTop = 0
+                        }}
+                    >
                         {trail.map((crumb, index) => {
                             const last = index === trail.length - 1
                             const current = last && trailEnds === 'current'
                             const face = cn('truncate', crumb.code === true && 'font-mono')
                             return (
-                                <Fragment key={`${crumb.label}-${index}`}>
-                                    {/* The screens above give way first, down to a letter or two, but a short one stays whole; the last crumb after them. */}
-                                    <li
-                                        className={cn(
-                                            'flex items-center',
-                                            last ? 'min-w-0' : crumb.label.length < 7 ? 'shrink-0' : 'min-w-6 shrink-[99999]',
-                                            !last && 'max-md:hidden',
-                                        )}
-                                    >
-                                        {last && trailEnds === 'ancestor' && crumb.href !== undefined && (
-                                            <ChevronLeft aria-hidden className="mr-0.5 size-4 shrink-0 text-faint md:hidden" />
-                                        )}
-                                        {current || crumb.href === undefined ? (
-                                            <span
-                                                aria-current={current ? 'page' : undefined}
-                                                className={cn(face, current ? 'font-medium' : 'text-muted-foreground')}
-                                            >
-                                                {crumb.label}
-                                            </span>
-                                        ) : (
-                                            <Link href={crumb.href} className={cn(face, CRUMB_LINK)}>
-                                                {crumb.label}
-                                            </Link>
-                                        )}
-                                    </li>
-                                    {!current && (
-                                        <li aria-hidden className="hidden text-faint md:flex">
-                                            <ChevronRight className="size-3.5" />
-                                        </li>
+                                <li
+                                    key={`${crumb.label}-${index}`}
+                                    style={{ order: trail.length - index }}
+                                    // The screens above give way first, down to a letter or two, but a short one stays whole. The last crumb keeps 96.
+                                    className={cn(
+                                        'flex items-center gap-1',
+                                        last
+                                            ? 'max-w-max min-w-0 grow-[99999] basis-24'
+                                            : crumb.label.length < 7
+                                              ? 'shrink-0'
+                                              : 'max-w-max min-w-10.5 grow basis-10.5',
+                                        !last && 'max-md:hidden',
                                     )}
-                                </Fragment>
+                                >
+                                    {last && trailEnds === 'ancestor' && crumb.href !== undefined && (
+                                        <ChevronLeft aria-hidden className="-mr-0.5 size-4 shrink-0 text-faint md:hidden" />
+                                    )}
+                                    {current || crumb.href === undefined ? (
+                                        <span
+                                            aria-current={current ? 'page' : undefined}
+                                            className={cn(face, current ? 'font-medium' : 'text-muted-foreground')}
+                                        >
+                                            {crumb.label}
+                                        </span>
+                                    ) : (
+                                        <Link href={crumb.href} className={cn(face, CRUMB_LINK)}>
+                                            {crumb.label}
+                                        </Link>
+                                    )}
+                                    {!current && <ChevronRight aria-hidden className="hidden size-3.5 shrink-0 text-faint md:block" />}
+                                </li>
                             )
                         })}
                     </ol>

@@ -3,7 +3,7 @@ import { CalendarClock, Pause, Play, StepForward, Workflow } from 'lucide-react'
 import { useState } from 'react'
 
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
-import { Row } from '@winterop-com/sokkel-ui/Layout'
+import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
@@ -65,6 +65,31 @@ export const Ancestors: StoryObj = {
                 { label: 'Runs', href: '#' },
             ]}
         />
+    ),
+}
+
+/**
+ * The trail in less and less room. The long screens above give way first, down to a letter or two. Then the
+ * first ones go, and the current screen stays.
+ */
+export const NarrowTrail: StoryObj = {
+    render: () => (
+        <Stack gap="md" className="p-4">
+            {[420, 230, 170, 70].map((width) => (
+                <div key={width} data-room={width} style={{ width, maxWidth: '100%' }}>
+                    <Row gap="none" className="h-shell-top border border-border">
+                        <TopBar
+                            palette={false}
+                            trail={[
+                                { label: 'Harbor and its piers', href: '#' },
+                                { label: 'Trips', href: '#' },
+                                { label: 'nightly-export' },
+                            ]}
+                        />
+                    </Row>
+                </div>
+            ))}
+        </Stack>
     ),
 }
 

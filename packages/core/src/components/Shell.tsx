@@ -79,8 +79,9 @@ export {
 export type { ShortcutGroup } from '../lib/shortcut-groups'
 export type { RailMode } from './shell-context'
 
-// The palette and the shortcuts load when they first open, so an app's start carries neither.
-const CommandPalette = lazy(() => import('./CommandPalette').then((module) => ({ default: module.CommandPalette })))
+// The palette loads after the first paint and the shortcuts load when they first open, so an app's start carries neither.
+const loadPalette = () => import('./CommandPalette')
+const CommandPalette = lazy(() => loadPalette().then((module) => ({ default: module.CommandPalette })))
 const ShortcutsDialog = lazy(() => import('./ShortcutsDialog').then((module) => ({ default: module.ShortcutsDialog })))
 
 export interface ShellProps {
@@ -491,6 +492,11 @@ export function Shell({
     const openPalette = useCallback(() => setPalette(true), [setPalette])
     // The keys close an open palette and open a closed one.
     const togglePalette = useCallback(() => setPalette(!latest.current.isOpen), [setPalette])
+    // After the first paint, as the menus load. Otherwise what is typed right after the first opening goes to the field below.
+    const hasPalette = palette !== undefined
+    useEffect(() => {
+        if (hasPalette) loadPalette().catch(() => undefined)
+    }, [hasPalette])
     const commands = palette !== undefined && paletteShown && (
         <Suspense fallback={null}>
             <CommandPalette
@@ -520,7 +526,6 @@ export function Shell({
         shortcutRegistry.surface('palette', paletteIsOpen)
         shortcutRegistry.surface('shortcuts', shortcutsIsOpen)
     }, [shortcutRegistry, paletteIsOpen, shortcutsIsOpen])
-    const hasPalette = palette !== undefined
     const hasShortcuts = shortcuts !== undefined
     useEffect(() => {
         const own: KeyBinding[] = []

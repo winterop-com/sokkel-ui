@@ -36,10 +36,10 @@ describe('TopBar trail', () => {
         expect(html).not.toContain('aria-current')
         expect(html).toMatch(/href="\/harbor\/runs"[^>]*>Runs<\/a>/)
         const items = html.match(/<li[^>]*>/g) ?? []
-        // harbor hidden on a phone, its chevron, Runs shown, the chevron after it.
-        expect(items).toHaveLength(4)
+        // harbor is hidden on a phone, and Runs shows. Each has the chevron after it.
+        expect(items).toHaveLength(2)
         expect(items[0]).toContain('max-md:hidden')
-        expect(items[2]).not.toContain('max-md:hidden')
+        expect(items[1]).not.toContain('max-md:hidden')
         expect(html.match(/lucide-chevron-left/g)).toHaveLength(1)
         expect(html.match(/lucide-chevron-right/g)).toHaveLength(2)
     })
@@ -124,20 +124,5 @@ describe('TopBar center', () => {
         const html = renderToStaticMarkup(<TopBar trail={[{ label: 'Pier scene' }]} palette={false} />)
         expect(html).not.toContain('top-bar-center')
         expect(html).not.toContain('md:grid')
-    })
-})
-
-describe('TopBar trail in a narrow room', () => {
-    const items = (labels: string[]) => {
-        const html = renderToStaticMarkup(<TopBar trail={labels.map((label) => ({ label, href: '/' }))} />)
-        return (html.match(/<li[^>]*>/g) ?? []).filter((item) => item.includes('flex items-center'))
-    }
-
-    it('cuts the screens above before the current page, and keeps a short one whole', () => {
-        const [long, short, page] = items(['The schedules of the harbor', 'Runs', 'nightly-export'])
-        expect(long).toContain('min-w-6 shrink-[99999]')
-        expect(short).toContain('shrink-0')
-        expect(page).toContain('min-w-0')
-        expect(page).not.toContain('shrink-')
     })
 })
