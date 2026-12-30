@@ -63,6 +63,26 @@ describe('parseAnsi', () => {
         expect(parseAnsi(`done${E}`).segments).toEqual([{ text: 'done', style: {} }])
     })
 
+    it('holds back a window title a piece ends in the middle of', () => {
+        const title = '\u001b]0;Build tidevann'
+        for (const end of ['\u0007', '\u001b\\']) {
+            const whole = `${title}${end}ok`
+            for (let cut = 1; cut < title.length + end.length; cut += 1) {
+                const first = parseAnsi(`fetch ${whole.slice(0, cut)}`)
+                expect(first.segments).toEqual([{ text: 'fetch ', style: {} }])
+                expect(first.rest).toBe(whole.slice(0, cut))
+                const second = parseAnsi(first.rest + whole.slice(cut), first.style)
+                expect(second).toEqual({ segments: [{ text: 'ok', style: {} }], style: {}, rest: '' })
+            }
+        }
+    })
+
+    it('drops a window title without an end past 4096 characters, so the output goes on', () => {
+        const held = `\u001b]${'x'.repeat(4096)}`
+        expect(parseAnsi(held).rest).toBe(held)
+        expect(parseAnsi(`fetch${held}x`)).toEqual({ segments: [{ text: 'fetch', style: {} }], style: {}, rest: '' })
+    })
+
     it('joins runs in the same style', () => {
         expect(parseAnsi(`a${E}0mb${E}31m${E}31mc`).segments).toEqual([
             { text: 'ab', style: {} },

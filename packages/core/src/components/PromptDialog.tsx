@@ -6,6 +6,7 @@ import { DialogShell } from './DialogShell'
 import { ProblemLine } from './ProseText'
 import { SecretField } from './SecretField'
 import { TextField } from './TextField'
+import { composing } from '../lib/keys'
 import { useWords } from '../lib/words'
 import { PROMPT_DIALOG_PART } from './PromptDialog.shared'
 
@@ -169,7 +170,7 @@ export function PromptDialog({
         >
             <div
                 onKeyDown={(event) => {
-                    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+                    if (event.key !== 'Enter' || composing(event)) return
                     if (!(event.target instanceof HTMLInputElement)) return
                     event.preventDefault()
                     submit()

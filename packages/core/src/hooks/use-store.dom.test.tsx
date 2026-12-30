@@ -118,6 +118,20 @@ describe('useStoreValue', () => {
         expect(seen.draws).toBe(before + 1)
         expect(seen.current).toBe('larkspur')
     })
+
+    it('reads the fact of a new `select` from the same store value', () => {
+        const states = createStore<Record<string, string>>({ 'nightly-export': 'running', 'send-digest': 'failed' })
+        function State({ job }: { job: string }) {
+            return <p>{useStoreValue(states, (jobs) => jobs[job])}</p>
+        }
+        const host = document.createElement('div')
+        const root = createRoot(host)
+        roots.push(root)
+        act(() => root.render(<State job="nightly-export" />))
+        expect(host.textContent).toBe('running')
+        act(() => root.render(<State job="send-digest" />))
+        expect(host.textContent).toBe('failed')
+    })
 })
 
 describe('useStored', () => {

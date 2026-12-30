@@ -80,11 +80,12 @@ export function localeNumber(locale: string, options: Intl.NumberFormatOptions =
     }
 }
 
-/** How many decimals a number is written with. */
+/** How many decimals a number has. A small number is written with an exponent: `1e-7` has seven. `toFixed` takes 100 at most. */
 function decimals(value: number): number {
-    const written = String(value)
-    const point = written.indexOf('.')
-    return point < 0 ? 0 : written.length - point - 1
+    const [digits, power = '0'] = String(value).split('e')
+    const point = digits.indexOf('.')
+    const written = point < 0 ? 0 : digits.length - point - 1
+    return Math.min(100, Math.max(0, written - Number(power)))
 }
 
 /**

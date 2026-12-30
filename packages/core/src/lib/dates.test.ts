@@ -83,6 +83,28 @@ describe('readTime', () => {
         expect(readTime('2 em', { periods: ['fm', 'em'] })).toBe('14:00')
     })
 
+    it('reads the period words that `formatTime` writes, in any script', () => {
+        const words = [
+            ['a. m.', 'p. m.'],
+            ['a.\u00a0m.', 'p.\u00a0m.'],
+            ['오전', '오후'],
+            ['上午', '下午'],
+            ['ΠΜ', 'ΜΜ'],
+            ['ص', 'م'],
+        ] as const
+        for (const periods of words) {
+            const format = { clock: 12, periods } as const
+            for (const time of ['00:05', '09:30', '12:00', '14:30']) expect(readTime(formatTime(time, format), format)).toBe(time)
+        }
+        expect(readTime('2:30 p', { periods: ['a. m.', 'p. m.'] })).toBe('14:30')
+    })
+
+    it('reads a first letter only when it tells the two words apart', () => {
+        expect(readTime('2:30 下', { periods: ['上午', '下午'] })).toBe('14:30')
+        expect(readTime('2:30 오', { periods: ['오전', '오후'] })).toBeNull()
+        expect(readTime('2:30 .')).toBeNull()
+    })
+
     it('reads seconds only when the time takes them', () => {
         expect(readTime('09:30:15')).toBeNull()
         expect(readTime('09:30:15', { seconds: true })).toBe('09:30:15')

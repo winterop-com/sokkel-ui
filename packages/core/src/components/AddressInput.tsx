@@ -5,12 +5,13 @@ import { useId, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { ISSUE_WITHIN_EDGE } from '../lib/issue-edge'
+import { composing } from '../lib/keys'
 import { useWords } from '../lib/words'
 import { IssueMark, type Issue, type IssueWords } from './IssueMark'
 import { worst } from './IssueMark.shared'
 import { PersonAvatar } from './PersonAvatar'
 import { Input } from './ui/input'
-import { ADDRESS_INPUT_PART, isAddress, parseAddresses, suggestContacts } from './AddressInput.shared'
+import { ADDRESS_INPUT_PART, isAddress, parseAddresses, splitRecipients, suggestContacts } from './AddressInput.shared'
 
 export {
     ADDRESS_INPUT_MESSAGES,
@@ -213,10 +214,11 @@ export function AddressInput({
                     className="h-(--density-control-xs) min-w-24 flex-1 px-1 placeholder:text-faint"
                     onChange={(event) => {
                         const text = event.target.value
-                        if (/[,;]/.test(text)) commit(text)
+                        if (splitRecipients(text, true).length > 1) commit(text)
                         else type(text)
                     }}
                     onKeyDown={(event) => {
+                        if (composing(event)) return
                         if (offered.length > 0 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
                             event.preventDefault()
                             const step = event.key === 'ArrowDown' ? 1 : -1

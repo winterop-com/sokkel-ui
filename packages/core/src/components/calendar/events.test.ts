@@ -42,6 +42,19 @@ describe('a day of timed events', () => {
         const [placed] = layoutDay([timed('overnight', at(4, 23), at(5, 2))], at(5, 0))
         expect([placed.from, placed.to]).toEqual([0, 120])
     })
+
+    test('holds an event that takes no time on the day in which it starts, also at midnight', () => {
+        for (const hour of [0, 12]) {
+            const events = [timed('nightly-export', at(5, hour), at(5, hour))]
+            expect([4, 5, 6].map((day) => layoutDay(events, at(day, 0)).length)).toEqual([0, 1, 0])
+            expect([4, 5, 6].map((day) => eventsOn(events, at(day, 0)).length)).toEqual([0, 1, 0])
+        }
+    })
+
+    test('leaves an event that ends at midnight out of the next day', () => {
+        const events = [timed('late', at(4, 22), at(5, 0))]
+        expect([4, 5].map((day) => eventsOn(events, at(day, 0)).length)).toEqual([1, 0])
+    })
 })
 
 describe('all-day events', () => {

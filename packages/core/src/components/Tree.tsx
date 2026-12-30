@@ -28,6 +28,7 @@ import { Spinner } from './ui/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 import { TOOLTIP_DELAY } from './ui/tooltip.shared'
 import { Highlight } from './Highlight'
+import { composing } from '../lib/keys'
 import { literalRanges } from '../lib/search'
 import { useClamped } from '../hooks/use-clamped'
 import { useWords } from '../lib/words'
@@ -496,6 +497,7 @@ function RenameField({
             onChange={onEdit}
             onKeyDown={(event) => {
                 event.stopPropagation()
+                if (composing(event)) return
                 if (event.key === 'Enter') {
                     event.preventDefault()
                     finish(event.currentTarget.value)

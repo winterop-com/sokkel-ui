@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import { useEffect, useId, useState, type KeyboardEvent } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
+import { composing } from '@winterop-com/sokkel-ui/lib/keys'
 import { useWords } from '@winterop-com/sokkel-ui/lib/words'
 import { BlockRow } from './BlockPalette'
 import { groupBlocks, type BlockGroup, type PipelineBlock } from './blocks'
@@ -88,7 +89,7 @@ export function BlockPicker({
 
     const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         // A key that ends a word being composed, as in Japanese, is the input method's.
-        if (event.nativeEvent.isComposing) return
+        if (composing(event)) return
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault()
             if (flat.length === 0) return
