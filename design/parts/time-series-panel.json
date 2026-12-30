@@ -15,7 +15,7 @@
             "as_of": "e0a6987",
             "note": "It draws lines in braille, the area of one series in blocks, stacked and stepped series, and dashed references. The legend is a row or a table, as the cells notes here say. decimals also sets the least step of the value axis: one step of the last place written (1 for 0 places, 0.1 for 1). Thus a panel of counts writes its axis at whole figures (e0a6987)."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "9faeada"}
+        "sokkel-gpui": {"state": "built", "as_of": "e9f0158"}
     },
     "summary": "A dashboard panel that shows values over time. Each series is a line, over a fading or solid area or alone, side by side or stacked, or in steps. A reference series is dashed. The steps of a threshold scale are dashed lines across, each in its color with its figure. A legend is under the chart, as a row of entries or as a table of each series' min, max, mean and current value. The panel is in the frame of the dashboard panel (parts/dashboard-panel: title, info, menu, export, expand, data view, loading, empty and failed), and draws the line, area or step kind of parts/chart. ThresholdLegend is the key of a threshold scale. The app draws it beside the panel, as a list of bands or one strip.",
     "sources": {

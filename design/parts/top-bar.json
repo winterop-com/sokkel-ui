@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "762227e"},
+        "sokkel-ui": {"state": "built", "as_of": "605fa16"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "7cd68d3",
@@ -15,7 +15,7 @@
             "as_of": "c350c86",
             "note": "It is drawn from the spec in cells, and it has the center slot (c59). The slot's controls are in the bar's middle, centered. Below md, they are on a row of their own."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "0082a55"}
+        "sokkel-gpui": {"state": "built", "as_of": "e9f0158"}
     },
     "summary": "The thin bar over the content. It has a search field at its start, then the trail to the current screen. After the trail come the button that opens the command palette and the screen's actions, at the end. On a phone, the trail keeps its last crumb and the palette's button is an icon.",
     "sources": {
@@ -166,6 +166,14 @@
         "phoneBelow": {
             "value": "breakpoint-md",
             "note": "The md breakpoint. Below it, only the last crumb shows, the palette is an icon, and there is no search field."
+        },
+        "leastCrumb": {
+            "value": 24,
+            "note": "The least width of the words of a crumb before the last, in a narrow room. One of up to six letters stays whole."
+        },
+        "leastLast": {
+            "value": 96,
+            "note": "The least width of the last crumb while others show, or its own width if that is less. With no room for it, the first crumbs are not shown."
         },
         "centerGap": {"value": 6, "note": "Between the center's controls."},
         "centerWrapGap": {
