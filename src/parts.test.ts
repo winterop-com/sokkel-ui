@@ -2533,7 +2533,7 @@ const TOP_BAR_ADAPTER: Adapter = {
             ],
             search: [beside, beside.find((element) => element.tag === 'div' && classesOf(element).includes('w-56'))],
             trail: [bar, bar.find((element) => element.tag === 'ol')],
-            chevron: [bar, bar.find((element) => element.tag === 'li' && element.attrs['aria-hidden'] !== undefined)],
+            chevron: [bar, bar.find((element) => element.tag === 'svg' && element.parent?.tag === 'li')?.parent],
             backChevron: [
                 [],
                 topBar({ trailEnds: 'ancestor', trail: CRUMBS.slice(0, 2) }).find(

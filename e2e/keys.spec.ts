@@ -18,10 +18,13 @@ test("the search's results stay closed when the palette gives focus back to the 
     await search.click()
     await expect(results).toBeVisible()
     await page.keyboard.press('Control+k')
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible()
+    const palette = page.getByRole('dialog', { name: 'Command palette' })
+    await expect(palette).toBeVisible()
+    // Escape before the palette has the focus is the search field's own, which empties it.
+    await expect(palette.locator(':focus')).toBeVisible()
     await expect(results).toBeHidden()
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeHidden()
+    await expect(palette).toBeHidden()
     await expect(search).toBeFocused()
     await expect(results).toBeHidden()
     await search.click()
@@ -48,4 +51,30 @@ test('a table row is picked up from its grip with Space, carried by the arrows a
     await page.getByRole('button', { name: first }).focus()
     for (const key of ['Enter', 'ArrowUp', 'Escape']) await press(page, key)
     await expect.poll(async () => (await order()).indexOf(first)).toBe(2)
+})
+
+test('the current screen keeps its place in a narrow trail, and a crumb that is not shown shows with the focus', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 600 })
+    await open(page, 'patterns-frame-top-bar--narrow-trail')
+    /** Which crumbs are in view in the bar of this width, and how wide the last one is. */
+    const shown = (room: number) =>
+        page.locator(`[data-room="${room}"] nav ol`).evaluate((list) => {
+            const box = list.getBoundingClientRect()
+            const seen = [...list.children].map((item) => {
+                const at = item.getBoundingClientRect()
+                return at.width > 0 && at.top >= box.top - 1 && at.bottom <= box.bottom + 1 && at.right <= box.right + 1
+            })
+            const last = list.lastElementChild?.firstElementChild
+            return { seen, whole: last !== null && last !== undefined && last.scrollWidth <= last.clientWidth }
+        })
+    expect(await shown(420)).toEqual({ seen: [true, true, true], whole: true })
+    expect(await shown(230)).toEqual({ seen: [true, true, true], whole: true })
+    expect(await shown(170)).toEqual({ seen: [false, true, true], whole: true })
+    expect(await shown(70)).toEqual({ seen: [false, false, true], whole: false })
+
+    const harbor = page.locator('[data-room="170"]').getByRole('link', { name: 'Harbor and its piers' })
+    await harbor.focus()
+    expect((await shown(170)).seen[0]).toBe(true)
+    await harbor.blur()
+    expect((await shown(170)).seen).toEqual([false, true, true])
 })
