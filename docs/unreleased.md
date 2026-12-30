@@ -15,4 +15,4 @@ release and empties it.
 
 - The controls of a `VideoPlayer` stay inside the player at every width. Before, a full row lost its
   last buttons, such as full screen. Now the title gives way first, and then the buttons use a second
-  line.
+  line. The captions stay above both lines.

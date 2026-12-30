@@ -569,6 +569,23 @@ export function VideoPlayer({
     const [active, setActive] = useState(defaultControlsVisible)
     const [held, setHeld] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
+    // How much taller a second line makes the controls, which the captions stay above.
+    const [secondLine, setSecondLine] = useState(0)
+    const line = useCallback((row: HTMLDivElement | null) => {
+        if (row === null || typeof ResizeObserver === 'undefined') return
+        const middle = (item: Element) => {
+            const { top, bottom } = item.getBoundingClientRect()
+            return (top + bottom) / 2
+        }
+        const observer = new ResizeObserver(() => {
+            const items = [...row.children].filter((item) => item.clientHeight > 0)
+            setSecondLine(items.length < 2 ? 0 : Math.max(0, Math.round(middle(items[items.length - 1]) - middle(items[0]))))
+        })
+        observer.observe(row)
+        return () => {
+            observer.disconnect()
+        }
+    }, [])
     const [trouble, setTrouble] = useState<Trouble>(null)
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     // Whether it was playing as the page was hidden, so it plays on when shown; a pause asked while hidden clears it.
@@ -1303,7 +1320,11 @@ export function VideoPlayer({
               ? active || held || menuOpen
               : state.started || active || held || menuOpen)
     const cueCss = captionCss(captions)
-    const captionsBottom = shown ? 'calc(var(--spacing) * 16)' : 'max(1rem, 2.5cqw)'
+    const captionsBottom = !shown
+        ? 'max(1rem, 2.5cqw)'
+        : secondLine > 0
+          ? `calc(var(--spacing) * 16 + ${String(secondLine)}px)`
+          : 'calc(var(--spacing) * 16)'
     const bottomHeld =
         caption >= 0
             ? `calc(${captionsBottom} + 2 * ${String(cueCss.text.lineHeight)} * ${String(cueCss.text.fontSize)})`
@@ -1383,10 +1404,8 @@ export function VideoPlayer({
 
                 {cue !== '' && (
                     <div
-                        className={cn(
-                            'pointer-events-none absolute inset-x-0 z-1 flex justify-center px-4 transition-[bottom] duration-base',
-                            shown ? 'bottom-16' : 'bottom-[max(1rem,2.5cqw)]',
-                        )}
+                        className="pointer-events-none absolute inset-x-0 z-1 flex justify-center px-4 transition-[bottom] duration-base"
+                        style={{ bottom: captionsBottom }}
                     >
                         <p className="max-w-[85%] text-center whitespace-pre-line" style={cueCss.text}>
                             <span className="rounded-mini box-decoration-clone px-[0.3em] py-[0.05em]" style={cueCss.box}>
@@ -1469,7 +1488,7 @@ export function VideoPlayer({
                         </div>
                     )}
                     {/* The skips and play are in the middle while both sides have room. Then the title gives way, and at last the rest goes to a second line, so no button lies over another or out of the player. */}
-                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                    <div ref={line} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                         <div
                             className={cn(
                                 'flex h-6 min-w-0 flex-wrap items-center overflow-hidden @md:flex-1 @md:basis-0',
