@@ -22,6 +22,9 @@ type ContextMenuParts = (typeof import('./context-menu-engine'))['ContextMenu']
 const menuParts = /* @__PURE__ */ fetched(() => import('./menu-engine').then((module) => module.Menu))
 const contextMenuParts = /* @__PURE__ */ fetched(() => import('./context-menu-engine').then((module) => module.ContextMenu))
 
+/** Loads the context menu, for a part that must not draw a stand-in first. It also answers after a failed load. */
+export const contextMenuSettled = () => contextMenuParts.settled()
+
 function useMenuParts(): MenuParts | undefined {
     const given = useContext(menuPartsAtOnce)
     return useParts(menuParts, given)

@@ -5,6 +5,7 @@
  */
 export { NativeSelect, NativeSelectOption } from './ui/native-select'
 export { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from './ui/context-menu'
+export { contextMenuSettled } from './ui/deferred-menu'
 export { SearchField } from './SearchField'
 
 import { queryWords } from '../lib/search'

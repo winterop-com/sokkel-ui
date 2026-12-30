@@ -6,6 +6,8 @@ import type { FocusEvent } from 'react'
  */
 export interface Fetched<T> {
     load: () => void
+    /** Loads the parts, and answers when they are here or the load has failed. */
+    settled: () => Promise<void>
     get: () => T | undefined
     subscribe: (listener: () => void) => () => void
 }
@@ -14,18 +16,19 @@ export function fetched<T>(fetch: () => Promise<T>): Fetched<T> {
     let loading: Promise<void> | undefined
     let loaded: T | undefined
     const listeners = new Set<() => void>()
+    const settled = () =>
+        (loading ??= fetch().then(
+            (parts) => {
+                loaded = parts
+                for (const listener of listeners) listener()
+            },
+            () => {
+                loading = undefined
+            },
+        ))
     return {
-        load: () => {
-            loading ??= fetch().then(
-                (parts) => {
-                    loaded = parts
-                    for (const listener of listeners) listener()
-                },
-                () => {
-                    loading = undefined
-                },
-            )
-        },
+        load: () => void settled(),
+        settled,
         get: () => loaded,
         subscribe: (listener) => {
             listeners.add(listener)
