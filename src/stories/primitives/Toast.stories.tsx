@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect } from 'react'
 
-import { Toaster, createToastManager } from '@winterop-com/sokkel-ui/primitives/toast'
+import { Toaster, createToastManager, type ToastPlace } from '@winterop-com/sokkel-ui/primitives/toast'
 
 const meta: Meta = { title: 'Primitives/Feedback/Toast', parameters: { frame: 'padded' } }
 export default meta
@@ -9,7 +9,7 @@ export default meta
 type Manager = ReturnType<typeof createToastManager>
 type Options = Parameters<Manager['add']>[0] & { id: string }
 
-function Shown({ manager, toasts }: { manager: Manager; toasts: Options[] }) {
+function Shown({ manager, toasts, place }: { manager: Manager; toasts: Options[]; place?: ToastPlace }) {
     useEffect(() => {
         // A toast measures its height when it is added, so it waits for the typeface it is drawn in.
         let live = true
@@ -22,8 +22,10 @@ function Shown({ manager, toasts }: { manager: Manager; toasts: Options[] }) {
         }
     }, [manager, toasts])
     return (
-        <Toaster toastManager={manager}>
-            <p className="text-sm text-muted-foreground">Toasts appear in the bottom corner.</p>
+        <Toaster toastManager={manager} place={place}>
+            <p className="text-sm text-muted-foreground">
+                {place === undefined ? 'Toasts appear in the bottom corner.' : 'Toasts appear at the top.'}
+            </p>
         </Toaster>
     )
 }
@@ -62,3 +64,11 @@ export const Success: StoryObj = { render: () => <Shown manager={single} toasts=
 export const ErrorWithAction: StoryObj = { render: () => <Shown manager={failing} toasts={FAILED} /> }
 /** Three toasts stacked: info, a warning and one still loading. */
 export const Stacked: StoryObj = { render: () => <Shown manager={stacked} toasts={STACK} /> }
+
+const above = createToastManager()
+const cornered = createToastManager()
+
+/** The same stack at the top, for a screen with its controls at the bottom. It grows down. */
+export const AtTheTop: StoryObj = { render: () => <Shown manager={above} toasts={STACK} place="top" /> }
+/** The top corner at the end. */
+export const TopCorner: StoryObj = { render: () => <Shown manager={cornered} toasts={FAILED} place="top-end" /> }

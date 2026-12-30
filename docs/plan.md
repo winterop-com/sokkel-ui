@@ -1039,7 +1039,8 @@ Each message has one part, chosen by what it says and how long it stays:
 
 The library has one toast, `primitives/toast`, on Base UI's Toast, as every other overlay is on Base UI.
 Thus it is in the same layers (`z-toast`), with the same tokens, focus ring and buttons. An app puts
-`Toaster` around its root once and calls `toast.add` from anywhere.
+`Toaster` around its root once and calls `toast.add` from anywhere. Its `place` puts the toasts at the
+top when the bottom has controls that they must not cover.
 
 `Banner` is the strip at the edge of a screen for a state that stays. `Callout` is a boxed note in the
 content beside what it is about. It has five tones (neutral is one of them), with a hairline edge on all
@@ -2700,6 +2701,8 @@ The app may also keep what the viewer picks beside the captions:
   the viewer picks one from the speed menu. Thus the next video plays at it.
 - `qualities` puts a menu of renditions (Auto, 720p) after the speed. Its button shows the chosen one.
   The app plays the one picked through `onQualityChange`, as a new source started where it was.
+- `soundTracks` puts a menu of sound tracks after the captions. The app plays the one picked through
+  `onSoundTrackChange`.
 - `actions` draws the app's own buttons among the controls, before full screen, such as theater mode.
   They are `TransportButton`s over the picture.
 

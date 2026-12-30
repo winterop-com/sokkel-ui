@@ -10,6 +10,7 @@ export const VIDEO_PLAYER_WORDS: VideoPlayerWords = {
     seek: 'Seek',
     speed: 'Playback speed',
     quality: 'Quality',
+    soundTrack: 'Sound track',
     more: 'More',
     captions: 'Captions',
     captionsOff: 'Off',

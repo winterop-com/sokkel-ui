@@ -74,6 +74,30 @@ describe('VideoPlayer with renditions and the buttons of the app', () => {
     })
 })
 
+describe('VideoPlayer with sound tracks', () => {
+    const soundTracks = [
+        { value: 'en', label: 'English', detail: '5.1' },
+        { value: 'nb', label: 'Norwegian' },
+    ]
+
+    it('says the chosen track on the button, and the first while none is chosen', () => {
+        const chosen = renderToStaticMarkup(<VideoPlayer src={CLIP} defaultControlsVisible soundTracks={soundTracks} soundTrack="nb" />)
+        expect(chosen).toContain('aria-label="Sound track: Norwegian"')
+        const none = renderToStaticMarkup(<VideoPlayer src={CLIP} defaultControlsVisible soundTracks={soundTracks} />)
+        expect(none).toContain('aria-label="Sound track: English"')
+    })
+
+    it('offers no menu for one track or none', () => {
+        expect(renderToStaticMarkup(<VideoPlayer src={CLIP} soundTracks={[soundTracks[0]]} />)).not.toContain('Sound track')
+        expect(renderToStaticMarkup(<VideoPlayer src={CLIP} />)).not.toContain('Sound track')
+    })
+
+    it('has the More menu of a narrow player for the sound tracks alone', () => {
+        expect(renderToStaticMarkup(<VideoPlayer src={CLIP} rates={[]} soundTracks={soundTracks} />)).toContain('aria-label="More"')
+        expect(renderToStaticMarkup(<VideoPlayer src={CLIP} rates={[]} />)).not.toContain('aria-label="More"')
+    })
+})
+
 describe('VideoPlayer in a frame that draws its own controls', () => {
     it('leaves its bar hidden and out of reach, even when asked to show it', () => {
         const html = renderToStaticMarkup(

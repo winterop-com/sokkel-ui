@@ -12,6 +12,22 @@ import { TOAST_PART, toast } from './toast.shared'
 
 export { TOAST_PART, TOAST_WORDS, createToastManager, toast } from './toast.shared'
 
+/**
+ * Where the toasts are in the window: along its bottom or its top edge, at the end or in the middle.
+ */
+export type ToastPlace = 'bottom-end' | 'bottom' | 'top-end' | 'top'
+
+const ToastPlaceContext = React.createContext<ToastPlace>('bottom-end')
+
+const VIEWPORT_PLACE: Record<ToastPlace, string> = {
+    'bottom-end': 'bottom-4 sm:right-4 sm:left-auto sm:mx-0',
+    bottom: 'bottom-4',
+    'top-end': 'top-4 sm:right-4 sm:left-auto sm:mx-0',
+    top: 'top-4',
+}
+
+const atTop = (place: ToastPlace) => place === 'top' || place === 'top-end'
+
 export type ToastProviderProps = ToastPrimitive.Provider.Props
 
 function ToastProvider({ ...props }: ToastProviderProps) {
@@ -28,12 +44,15 @@ export type ToastViewportProps = ToastPrimitive.Viewport.Props
 
 function ToastViewport({ className, ...props }: ToastViewportProps) {
     const words = useWords(TOAST_PART)
+    const place = React.useContext(ToastPlaceContext)
     return (
         <ToastPrimitive.Viewport
             data-slot="toast-viewport"
+            data-place={place}
             aria-label={words.region}
             className={cn(
-                'pointer-events-none fixed inset-x-4 bottom-4 z-toast mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full',
+                'pointer-events-none fixed inset-x-4 z-toast mx-auto w-auto max-w-sm outline-none sm:w-full',
+                VIEWPORT_PLACE[place],
                 className,
             )}
             {...props}
@@ -44,17 +63,21 @@ function ToastViewport({ className, ...props }: ToastViewportProps) {
 export type ToastProps = ToastPrimitive.Root.Props
 
 function Toast({ className, ...props }: ToastProps) {
+    const top = atTop(React.useContext(ToastPlaceContext))
     return (
         <ToastPrimitive.Root
             data-slot="toast"
+            swipeDirection={top ? ['up', 'right'] : ['down', 'right']}
             className={cn(
-                'group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-surface border border-border bg-popover text-popover-foreground shadow-pop will-change-transform outline-none select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
-                '[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]',
-                'h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms] motion-reduce:transition-none',
-                "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
+                'group/toast pointer-events-auto absolute right-0 z-[calc(1000-var(--toast-index))] w-full rounded-surface border border-border bg-popover text-popover-foreground shadow-pop will-change-transform outline-none select-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
+                // `--into` is the way from the edge into the window: up from the bottom, down from the top.
+                top ? 'top-0 origin-top [--into:1] after:bottom-full' : 'bottom-0 origin-bottom [--into:-1] after:top-full',
+                '[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--into)*(var(--toast-offset-y)+var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]',
+                'h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)+var(--into)*(var(--toast-index)*var(--peek)+var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms] motion-reduce:transition-none',
+                "after:absolute after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
                 'data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]',
-                'data-limited:opacity-0 data-starting-style:[transform:translateY(150%)]',
-                '[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]',
+                'data-limited:opacity-0 data-starting-style:[transform:translateY(calc(var(--into)*-150%))]',
+                '[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(calc(var(--into)*-150%))]',
                 'data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]',
                 'data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]',
                 'data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]',
@@ -186,22 +209,31 @@ function ToastList() {
     ))
 }
 
-export type ToasterProps = ToastPrimitive.Provider.Props
+export type ToasterProps = ToastPrimitive.Provider.Props & {
+    /**
+     * Where the toasts are in the window. The default is the bottom corner at the end. Choose the top
+     * when the bottom has controls that a toast must not cover, such as those of a video. At the top,
+     * the stack grows down, and a swipe up closes a toast.
+     */
+    place?: ToastPlace
+}
 
 /**
  * The library's toasts. Put `Toaster` one time around the root of an app, and call `toast.add` from
  * anywhere. A toast shows the result of an action and then goes away. For a state that continues, use
  * a `Banner`. For a failure that a person must correct, use a `Problem`.
  */
-function Toaster({ children, toastManager = toast, ...props }: ToasterProps) {
+function Toaster({ children, toastManager = toast, place = 'bottom-end', ...props }: ToasterProps) {
     return (
         <ToastProvider toastManager={toastManager} {...props}>
             {children}
-            <ToastPortal>
-                <ToastViewport>
-                    <ToastList />
-                </ToastViewport>
-            </ToastPortal>
+            <ToastPlaceContext value={place}>
+                <ToastPortal>
+                    <ToastViewport>
+                        <ToastList />
+                    </ToastViewport>
+                </ToastPortal>
+            </ToastPlaceContext>
         </ToastProvider>
     )
 }

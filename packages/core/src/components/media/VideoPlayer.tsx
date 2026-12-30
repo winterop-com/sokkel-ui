@@ -1,6 +1,6 @@
 'use client'
 
-import { Ellipsis, Maximize, Minimize, PictureInPicture2, Play, RefreshCw, RotateCcw, RotateCw } from 'lucide-react'
+import { AudioLines, Ellipsis, Maximize, Minimize, PictureInPicture2, Play, RefreshCw, RotateCcw, RotateCw } from 'lucide-react'
 import {
     useCallback,
     useContext,
@@ -101,6 +101,15 @@ export interface VideoQuality {
     detail?: string
 }
 
+/** One sound track that the viewer can choose, such as the original sound, a dub or a commentary. */
+export interface VideoSoundTrack {
+    value: string
+    /** The text in the menu: `English`, `Norwegian`. */
+    label: string
+    /** A second text in the menu, such as the channels (`5.1`) or `Commentary`. */
+    detail?: string
+}
+
 /** The words of the player, each with an English default. */
 export interface VideoPlayerWords {
     play: string
@@ -112,7 +121,9 @@ export interface VideoPlayerWords {
     speed: string
     /** The quality menu's name. */
     quality: string
-    /** The menu that has the speed and the quality in a narrow player. */
+    /** The name of the menu of sound tracks. */
+    soundTrack: string
+    /** The menu that has the speed, the quality and the sound track in a narrow player. */
     more: string
     captions: string
     captionsOff: string
@@ -242,6 +253,16 @@ export interface VideoPlayerProps {
     /** The `value` of the chosen rendition. */
     quality?: string
     onQualityChange?: (quality: string) => void
+    /**
+     * The sound tracks that the viewer can choose from, such as the original sound and the dubs. They
+     * are in a menu after the captions. The menu closes after a choice, and its button has the name of
+     * the current track. One track or none has no menu. The app plays the chosen track, for example
+     * through the engine of its `source`.
+     */
+    soundTracks?: readonly VideoSoundTrack[]
+    /** The `value` of the chosen sound track. Without it, the first one is the current one. */
+    soundTrack?: string
+    onSoundTrackChange?: (soundTrack: string) => void
     /**
      * A live feed, such as that of a camera, which has no length to seek in. The controls show Live
      * in place of the position. They do not have the skips, the speed, pause and the seek of the
@@ -383,6 +404,34 @@ function seekableOf(video: HTMLVideoElement): MediaRange | null {
 /** What the viewer chose so far, as kept: an object of the fields they set, or none. */
 const chosenOf = (choice: unknown): Partial<CaptionSettings> => (isCaptionChoice(choice) ? choice : {})
 
+/** The current one of the options that a menu offers, the first when none is chosen, or null when there is no choice to make. */
+function chosenOption<Option extends VideoQuality | VideoSoundTrack>(options: readonly Option[], value: string | undefined): Option | null {
+    if (options.length < 2) return null
+    return options.find((one) => one.value === value) ?? options[0]
+}
+
+/** The renditions or the sound tracks in a menu, one of them on. */
+function OptionGroup({
+    options,
+    chosen,
+    onChoose,
+}: {
+    options: readonly (VideoQuality | VideoSoundTrack)[]
+    chosen: VideoQuality | VideoSoundTrack
+    onChoose?: (value: string) => void
+}) {
+    return (
+        <DropdownMenuRadioGroup value={chosen.value} onValueChange={(value: string) => onChoose?.(value)}>
+            {options.map((option) => (
+                <DropdownMenuRadioItem key={option.value} value={option.value} closeOnClick>
+                    <span className="flex-1">{option.label}</span>
+                    {option.detail !== undefined && <span className="text-muted-foreground">{option.detail}</span>}
+                </DropdownMenuRadioItem>
+            ))}
+        </DropdownMenuRadioGroup>
+    )
+}
+
 const noStore = () => () => undefined
 const nothing = () => undefined
 
@@ -463,6 +512,9 @@ export function VideoPlayer({
     qualities = [],
     quality,
     onQualityChange,
+    soundTracks = [],
+    soundTrack,
+    onSoundTrackChange,
     autoPlay = false,
     loop = false,
     muted: startMuted = false,
@@ -517,6 +569,23 @@ export function VideoPlayer({
     const [active, setActive] = useState(defaultControlsVisible)
     const [held, setHeld] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
+    // How much taller a second line makes the controls, which the captions stay above.
+    const [secondLine, setSecondLine] = useState(0)
+    const line = useCallback((row: HTMLDivElement | null) => {
+        if (row === null || typeof ResizeObserver === 'undefined') return
+        const middle = (item: Element) => {
+            const { top, bottom } = item.getBoundingClientRect()
+            return (top + bottom) / 2
+        }
+        const observer = new ResizeObserver(() => {
+            const items = [...row.children].filter((item) => item.clientHeight > 0)
+            setSecondLine(items.length < 2 ? 0 : Math.max(0, Math.round(middle(items[items.length - 1]) - middle(items[0]))))
+        })
+        observer.observe(row)
+        return () => {
+            observer.disconnect()
+        }
+    }, [])
     const [trouble, setTrouble] = useState<Trouble>(null)
     const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
     // Whether it was playing as the page was hidden, so it plays on when shown; a pause asked while hidden clears it.
@@ -1251,7 +1320,11 @@ export function VideoPlayer({
               ? active || held || menuOpen
               : state.started || active || held || menuOpen)
     const cueCss = captionCss(captions)
-    const captionsBottom = shown ? 'calc(var(--spacing) * 16)' : 'max(1rem, 2.5cqw)'
+    const captionsBottom = !shown
+        ? 'max(1rem, 2.5cqw)'
+        : secondLine > 0
+          ? `calc(var(--spacing) * 16 + ${String(secondLine)}px)`
+          : 'calc(var(--spacing) * 16)'
     const bottomHeld =
         caption >= 0
             ? `calc(${captionsBottom} + 2 * ${String(cueCss.text.lineHeight)} * ${String(cueCss.text.fontSize)})`
@@ -1262,7 +1335,9 @@ export function VideoPlayer({
     const menuRoom = fullscreen ? root : undefined
     const at = scrub ?? state.time
     const level = state.muted ? 0 : state.volume
-    const chosenQuality = qualities.find((one) => one.value === quality) ?? qualities[0]
+    const chosenQuality = chosenOption(qualities, quality)
+    const chosenSound = chosenOption(soundTracks, soundTrack)
+    const hasRates = rates.length > 1
 
     return (
         <VideoPictureProvider value={pictureValue}>
@@ -1329,10 +1404,8 @@ export function VideoPlayer({
 
                 {cue !== '' && (
                     <div
-                        className={cn(
-                            'pointer-events-none absolute inset-x-0 z-1 flex justify-center px-4 transition-[bottom] duration-base',
-                            shown ? 'bottom-16' : 'bottom-[max(1rem,2.5cqw)]',
-                        )}
+                        className="pointer-events-none absolute inset-x-0 z-1 flex justify-center px-4 transition-[bottom] duration-base"
+                        style={{ bottom: captionsBottom }}
                     >
                         <p className="max-w-[85%] text-center whitespace-pre-line" style={cueCss.text}>
                             <span className="rounded-mini box-decoration-clone px-[0.3em] py-[0.05em]" style={cueCss.box}>
@@ -1414,17 +1487,24 @@ export function VideoPlayer({
                             />
                         </div>
                     )}
-                    {/* Narrow, the skips and play lead and the rest follow, on a second line when a phone has no room for both, so no button lies over another. */}
-                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 @md:grid @md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-                        <div className={cn('flex min-w-0 items-center', !live && 'hidden @md:flex')}>
+                    {/* The skips and play are in the middle while both sides have room. Then the title gives way, and at last the rest goes to a second line, so no button lies over another or out of the player. */}
+                    <div ref={line} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                        <div
+                            className={cn(
+                                'flex h-6 min-w-0 flex-wrap items-center overflow-hidden @md:flex-1 @md:basis-0',
+                                !live && 'hidden @md:flex',
+                            )}
+                        >
+                            {/* As tall as the line, so a title without room for a few letters wraps out of sight. */}
+                            <span aria-hidden className="h-full" />
                             {live && <LiveMark label={words.live} className="shrink-0 px-1.5 text-terminal-foreground" />}
                             {title !== undefined && (
-                                <span className="hidden truncate px-1.5 text-sm font-medium text-terminal-foreground @md:inline">
+                                <span className="hidden min-w-20 flex-1 truncate px-1.5 text-sm font-medium text-terminal-foreground @md:inline">
                                     {title}
                                 </span>
                             )}
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex shrink-0 items-center gap-1.5">
                             {!live && (
                                 <TransportButton tone="overlay" label={words.back} onClick={() => seekTo(at - SKIP)}>
                                     <RotateCcw aria-hidden />
@@ -1437,7 +1517,7 @@ export function VideoPlayer({
                                 </TransportButton>
                             )}
                         </div>
-                        <div className="ml-auto flex min-w-0 items-center justify-end gap-0.5">
+                        <div className="ml-auto flex items-center justify-end gap-0.5 @md:min-w-max @md:flex-1 @md:basis-0">
                             <div className="hidden @3xl:block">
                                 <VolumeControl
                                     tone="overlay"
@@ -1475,7 +1555,26 @@ export function VideoPlayer({
                                     onOpenChange={setMenuOpen}
                                 />
                             )}
-                            {rates.length > 1 && (
+                            {chosenSound !== null && (
+                                <DropdownMenu onOpenChange={setMenuOpen}>
+                                    <DropdownMenuTrigger
+                                        render={
+                                            <Button
+                                                variant="ghost"
+                                                square
+                                                aria-label={`${words.soundTrack}: ${chosenSound.label}`}
+                                                className={cn(ON_PICTURE, 'hidden @md:inline-flex')}
+                                            />
+                                        }
+                                    >
+                                        <AudioLines aria-hidden />
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent container={menuRoom} side="top" align="end" className="w-auto min-w-40">
+                                        <OptionGroup options={soundTracks} chosen={chosenSound} onChoose={onSoundTrackChange} />
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            )}
+                            {hasRates && (
                                 <RateMenu
                                     tone="overlay"
                                     size="md"
@@ -1488,7 +1587,7 @@ export function VideoPlayer({
                                     className="hidden @md:inline-flex"
                                 />
                             )}
-                            {qualities.length > 1 && chosenQuality !== undefined && (
+                            {chosenQuality !== null && (
                                 <DropdownMenu onOpenChange={setMenuOpen}>
                                     <DropdownMenuTrigger
                                         render={
@@ -1507,23 +1606,11 @@ export function VideoPlayer({
                                         {chosenQuality.label}
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent container={menuRoom} side="top" align="end" className="w-auto min-w-24">
-                                        <DropdownMenuRadioGroup
-                                            value={chosenQuality.value}
-                                            onValueChange={(value: string) => onQualityChange?.(value)}
-                                        >
-                                            {qualities.map((option) => (
-                                                <DropdownMenuRadioItem key={option.value} value={option.value} closeOnClick>
-                                                    <span className="flex-1">{option.label}</span>
-                                                    {option.detail !== undefined && (
-                                                        <span className="text-muted-foreground">{option.detail}</span>
-                                                    )}
-                                                </DropdownMenuRadioItem>
-                                            ))}
-                                        </DropdownMenuRadioGroup>
+                                        <OptionGroup options={qualities} chosen={chosenQuality} onChoose={onQualityChange} />
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             )}
-                            {(rates.length > 1 || (qualities.length > 1 && chosenQuality !== undefined)) && (
+                            {(hasRates || chosenQuality !== null || chosenSound !== null) && (
                                 <DropdownMenu onOpenChange={setMenuOpen}>
                                     <DropdownMenuTrigger
                                         render={
@@ -1538,7 +1625,7 @@ export function VideoPlayer({
                                         <Ellipsis aria-hidden />
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent container={menuRoom} side="top" align="end" className="w-auto min-w-40">
-                                        {rates.length > 1 && (
+                                        {hasRates && (
                                             <DropdownMenuGroup>
                                                 <DropdownMenuLabel>{words.speed}</DropdownMenuLabel>
                                                 <DropdownMenuRadioGroup
@@ -1553,26 +1640,23 @@ export function VideoPlayer({
                                                 </DropdownMenuRadioGroup>
                                             </DropdownMenuGroup>
                                         )}
-                                        {rates.length > 1 && qualities.length > 1 && chosenQuality !== undefined && (
-                                            <DropdownMenuSeparator />
+                                        {chosenQuality !== null && (
+                                            <>
+                                                {hasRates && <DropdownMenuSeparator />}
+                                                <DropdownMenuGroup>
+                                                    <DropdownMenuLabel>{words.quality}</DropdownMenuLabel>
+                                                    <OptionGroup options={qualities} chosen={chosenQuality} onChoose={onQualityChange} />
+                                                </DropdownMenuGroup>
+                                            </>
                                         )}
-                                        {qualities.length > 1 && chosenQuality !== undefined && (
-                                            <DropdownMenuGroup>
-                                                <DropdownMenuLabel>{words.quality}</DropdownMenuLabel>
-                                                <DropdownMenuRadioGroup
-                                                    value={chosenQuality.value}
-                                                    onValueChange={(value: string) => onQualityChange?.(value)}
-                                                >
-                                                    {qualities.map((option) => (
-                                                        <DropdownMenuRadioItem key={option.value} value={option.value} closeOnClick>
-                                                            <span className="flex-1">{option.label}</span>
-                                                            {option.detail !== undefined && (
-                                                                <span className="text-muted-foreground">{option.detail}</span>
-                                                            )}
-                                                        </DropdownMenuRadioItem>
-                                                    ))}
-                                                </DropdownMenuRadioGroup>
-                                            </DropdownMenuGroup>
+                                        {chosenSound !== null && (
+                                            <>
+                                                {(hasRates || chosenQuality !== null) && <DropdownMenuSeparator />}
+                                                <DropdownMenuGroup>
+                                                    <DropdownMenuLabel>{words.soundTrack}</DropdownMenuLabel>
+                                                    <OptionGroup options={soundTracks} chosen={chosenSound} onChoose={onSoundTrackChange} />
+                                                </DropdownMenuGroup>
+                                            </>
                                         )}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
