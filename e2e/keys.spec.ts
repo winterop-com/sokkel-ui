@@ -11,6 +11,16 @@ test("a palette row draws its sequence's two presses with the word between", asy
     await expect(page.getByRole('option', { name: /^Runs/ })).toContainText(/G\s*then\s*R/)
 })
 
+test('the palette is ready before its first opening, so nothing that a person types goes to the field below', async ({ page }) => {
+    await open(page, 'patterns-frame-shell--search-results-story')
+    await page.waitForLoadState('networkidle')
+    await page.context().setOffline(true)
+    await page.getByRole('combobox', { name: 'Search' }).click()
+    await page.keyboard.press('Control+k')
+    const palette = page.getByRole('dialog', { name: 'Command palette' })
+    await expect(palette.locator(':focus')).toBeVisible()
+})
+
 test("the search's results stay closed when the palette gives focus back to the search", async ({ page }) => {
     await open(page, 'patterns-frame-shell--search-results-story')
     const search = page.getByRole('combobox', { name: 'Search' })
