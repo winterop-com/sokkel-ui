@@ -33,6 +33,7 @@ import {
     useMemo,
     useRef,
     useState,
+    type RefObject,
 } from 'react'
 
 import { cn } from '../lib/cn'
@@ -1353,7 +1354,8 @@ export function DataTable<T>({
     // in any order; the drag layer loads only then.
     const ordering = onReorder !== undefined && sort === null && !tree && groupOf === undefined
     const gripped = ordering || (dragKind !== undefined && !tree && groupOf === undefined)
-    const reorderLayer = useTableReorder(gripped)
+    const scroller = useRef<HTMLDivElement>(null)
+    const reorderLayer = useWhileNotTyping(useTableReorder(gripped), scroller)
     const rowKeys = useMemo(() => (ordering ? rows.map(rowKey) : []), [ordering, rows, rowKey])
     const [rowAt, setRowAt] = useState<RowDropAt | undefined>(undefined)
     const showRowAt = useCallback(
@@ -1461,7 +1463,6 @@ export function DataTable<T>({
     // The grid holds the head and, under it, the scroller of the rows.
     const gridBox = useRef<HTMLDivElement>(null)
     const headBox = useRef<HTMLDivElement>(null)
-    const scroller = useRef<HTMLDivElement>(null)
     // The rows' scroller, handed to the app's `scrollerRef` too.
     const setScroller = useCallback(
         (element: HTMLDivElement | null) => {
@@ -2127,7 +2128,8 @@ export function DataTable<T>({
     // Base UI's checkbox and the menus' lists are fetched after the first paint, so they are here by the time a box is
     // pressed or a menu opens; until then a selection box is drawn the same without it.
     const later = useDeferred(selectable || columnMenu || sortMenu || !!reveal)
-    const parts = useTableParts(paging !== undefined || rowActions !== undefined || ownSearch)
+    const parts = useTableParts(paging !== undefined || ownSearch)
+    const menus = useWhileNotTyping(useRowMenus(rowActions !== undefined), scroller)
     // The menu that a key asked for opens as a right click opens it: by a `contextmenu` event on the row, under
     // the row at its start. Thus it also opens when the row or the parts of the menu come later. The wish ends
     // when the row is no longer the active one, or the focus has left the table.
@@ -2139,7 +2141,7 @@ export function DataTable<T>({
             setMenuAsked(undefined)
             return
         }
-        const row = parts === undefined ? null : box.querySelector<HTMLElement>(`[data-row="${CSS.escape(menuAsked)}"]`)
+        const row = menus === undefined ? null : box.querySelector<HTMLElement>(`[data-row="${CSS.escape(menuAsked)}"]`)
         if (row === null) return
         setMenuAsked(undefined)
         const rect = row.getBoundingClientRect()
@@ -2693,15 +2695,15 @@ export function DataTable<T>({
             body
         )
     const withMenu = (entry: FlatRow<T>, actions: DataAction[] | undefined, body: ReactElement) =>
-        actions === undefined || parts === undefined ? (
+        actions === undefined || menus === undefined ? (
             body
         ) : (
-            <parts.ContextMenu key={entry.key} onOpenChange={(open) => open && setActive(entry.key)}>
-                <parts.ContextMenuTrigger render={body} />
-                <parts.ContextMenuContent className="w-48">
-                    <MenuItems actions={actions} parts={parts} />
-                </parts.ContextMenuContent>
-            </parts.ContextMenu>
+            <menus.ContextMenu key={entry.key} onOpenChange={(open) => open && setActive(entry.key)}>
+                <menus.ContextMenuTrigger render={body} />
+                <menus.ContextMenuContent className="w-48">
+                    <MenuItems actions={actions} parts={menus} />
+                </menus.ContextMenuContent>
+            </menus.ContextMenu>
         )
 
     /**
@@ -3973,13 +3975,63 @@ function layer<M>(load: () => Promise<M>): (wanted: boolean) => M | undefined {
     }
 }
 
+/** Whether a person types in a field inside `box`. */
+function typesIn(box: HTMLElement | null): boolean {
+    const active = document.activeElement
+    return (
+        box !== null &&
+        active instanceof HTMLElement &&
+        box.contains(active) &&
+        (active.isContentEditable || active.matches('textarea, select, input:not([type=checkbox], [type=radio])'))
+    )
+}
+
+/**
+ * A late layer that goes around the rows and so draws them again. While a person types in a row, it waits
+ * until the focus leaves the field, because the new row would lose the text.
+ */
+function useWhileNotTyping<M>(layer: M | undefined, box: RefObject<HTMLElement | null>): M | undefined {
+    const [taken, setTaken] = useState(() => layer)
+    // After each draw, because a field that is removed with the focus in it sends no event.
+    useLayoutEffect(() => {
+        if (layer === taken) return
+        const take = () => {
+            if (!typesIn(box.current)) setTaken(() => layer)
+        }
+        take()
+        // The next field has the focus only after this event.
+        let timer: ReturnType<typeof setTimeout> | undefined
+        const later = () => {
+            clearTimeout(timer)
+            timer = setTimeout(take)
+        }
+        const element = box.current
+        element?.addEventListener('focusout', later)
+        return () => {
+            clearTimeout(timer)
+            element?.removeEventListener('focusout', later)
+        }
+    })
+    return layer === undefined ? undefined : taken
+}
+
 /** How stacked cards that grow are placed and measured, for a table whose cards grow to their text. */
 const useTableCards = layer(() => import('./table-cards'))
 
-/** The pager's select, the rows' right-click menus and the own search, for a table that pages, has row actions or a `searchBy`. */
+/** The pager's select and the own search, for a table that pages or has a `searchBy`. */
 const useTableParts = layer(() => import('./table-parts'))
 
 type TableParts = typeof import('./table-parts')
+
+/**
+ * The rows' right-click menus, for a table with row actions. They are here only when the context menu is
+ * also here: the menu goes around the row, which draws the row again, and that must occur one time.
+ */
+const useRowMenus = layer(async () => {
+    const parts = await import('./table-parts')
+    await parts.contextMenuSettled()
+    return parts
+})
 
 /** A table's scroll memory, for a table with `scrollKey`, so a table without one never carries it. */
 const useTableMemory = layer(() => import('./table-memory'))

@@ -44,6 +44,8 @@ test or a script that selects one of these:
   have nothing to focus. The scroller is then a tab stop.
 - `Slider`: `aria-label` and `aria-describedby` are on the input, so a screen reader says the name.
   The input of a `Questionnaire` has the name of its question.
+- `DataTable` with `rowActions` or `onReorder`: a person who types in a row while the table still loads its menus or its
+  drag layer keeps the text. Before, the row was drawn again and the text was lost.
 - `ResizeHandle` gives its size to a screen reader also without `size`.
 - `Search`: the text of a failed or an empty search is outside the list of results, and the row for all results
   is one of its options.

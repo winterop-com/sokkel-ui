@@ -7,7 +7,7 @@ import { useRender } from '@base-ui/react/use-render'
 import { createContext, useContext, type KeyboardEvent, type MouseEvent } from 'react'
 import { loadedPart, useMissed, useMissedRecord, useParts, useReplay, type StandInRender } from './deferred'
 import { fetched, focusHandlers } from './deferred.shared'
-import { standInOpens } from './deferred-menu.shared'
+import { contextMenuParts, standInOpens, type ContextMenuParts } from './deferred-menu.shared'
 
 export { standInOpens } from './deferred-menu.shared'
 
@@ -16,11 +16,7 @@ type MenuParts = (typeof import('./menu-engine'))['Menu']
 /** Base UI's menu handed down by a part that has it at once, such as a menu bar, whose menus are then never stand-ins. */
 export const menuPartsAtOnce = createContext<MenuParts | undefined>(undefined)
 
-type ContextMenuParts = (typeof import('./context-menu-engine'))['ContextMenu']
-
-// Pure, so an app that draws no context menu bundles no context menu.
 const menuParts = /* @__PURE__ */ fetched(() => import('./menu-engine').then((module) => module.Menu))
-const contextMenuParts = /* @__PURE__ */ fetched(() => import('./context-menu-engine').then((module) => module.ContextMenu))
 
 function useMenuParts(): MenuParts | undefined {
     const given = useContext(menuPartsAtOnce)
