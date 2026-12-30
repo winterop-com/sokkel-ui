@@ -124,6 +124,10 @@ describe('the words of a cue', () => {
         expect(cueText('&amp;lt;')).toBe('&lt;')
     })
 
+    test('keep a `<` that nothing closes', () => {
+        expect(cueText('<b>1 < 2</b> and 2 < 3')).toBe('1  and 2 < 3')
+    })
+
     test('keep a reference that is not known, and a plain `&`', () => {
         expect(cueText('R&D &foo; &#0; &#x110000;')).toBe('R&D &foo; &#0; &#x110000;')
     })

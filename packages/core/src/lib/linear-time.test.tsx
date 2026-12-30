@@ -5,6 +5,7 @@ import { isAddress, parseAddresses } from '../components/AddressInput'
 import { requestAddress } from '../components/ApiPlayground'
 import { widenTrack } from '../components/DataTable'
 import { markdownHeadings } from '../components/Markdown'
+import { cueText } from '../components/media/captions'
 import { readScalar } from '../components/schema/issues'
 import { TextLink } from '../components/TextLink'
 import { parseAnsi } from './ansi'
@@ -50,6 +51,11 @@ describe('text an app or a person gives is read in time in step with its length'
         expect(readNumber('.5e2')).toBe(50)
         expect(readNumber('1.2.3')).toBeNull()
         expect(readScalar('2.50', ['number'])).toBe(2.5)
+    })
+
+    it('reads the words of a caption', () => {
+        quick((n) => cueText('<'.repeat(n)))
+        quick((n) => cueText('<b'.repeat(n / 2)))
     })
 
     it('reads times and dates with times', () => {
