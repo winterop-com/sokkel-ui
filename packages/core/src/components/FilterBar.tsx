@@ -15,6 +15,7 @@ import {
     type FilterType,
 } from '../lib/filters'
 import { returnFocusOnKeyboard } from '../lib/focus'
+import { composing, type ComposingPress } from '../lib/keys'
 import { FilterChip, type FilterOption } from './FilterChip'
 import { OptionList } from './option-list'
 import { Segmented } from './Segmented'
@@ -268,8 +269,8 @@ interface FilterEditorProps<T> {
 function FilterEditor<T>({ field, filter, onChange, onDone, words }: FilterEditorProps<T>) {
     const operators = field.operators ?? FILTER_OPERATORS[field.type]
     const setValues = (values: readonly string[]) => onChange({ ...filter, values })
-    const done = (event: { key: string; preventDefault: () => void }) => {
-        if (event.key !== 'Enter') return
+    const done = (event: ComposingPress & { key: string; preventDefault: () => void }) => {
+        if (event.key !== 'Enter' || composing(event)) return
         event.preventDefault()
         onDone()
     }

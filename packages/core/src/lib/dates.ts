@@ -83,19 +83,23 @@ export function formatTime(value: string, { clock = 24, seconds = false, periods
  * (`930`, `0930`). Minutes and seconds must have two digits.
  *
  * With a period word at the end (`pm`, or its first letter), the hour is on a 12-hour clock,
- * whatever the clock of the field. Without one, the hour is from 0 to 23. The function reads seconds
- * only with the `seconds` option.
+ * whatever the clock of the field. The case, dots and spaces of the word have no effect. The first
+ * letter counts only when the two words start with different letters. Without a period word, the
+ * hour is from 0 to 23. The function reads seconds only with the `seconds` option.
  */
 export function readTime(text: string, { seconds = false, periods = ['AM', 'PM'] }: TimeFormat = {}): string | null {
-    const plain = (word: string) => word.toLowerCase().replaceAll('.', '')
+    const plain = (word: string) => word.toLowerCase().replace(/[.\s]/g, '')
     const typed = text.trim()
+    // The time ends at its last digit. What follows is a period word, in the script of any language.
     let cut = typed.length
-    while (cut > 0 && /[a-z.]/i.test(typed[cut - 1])) cut -= 1
-    const time = typed.slice(0, cut).trimEnd()
+    while (cut > 0 && !/\d/.test(typed[cut - 1])) cut -= 1
+    const time = typed.slice(0, cut)
     let period: number | null = null
     if (cut < typed.length) {
         const said = plain(typed.slice(cut))
-        period = periods.findIndex((word) => plain(word) === said || plain(word)[0] === said)
+        const words = periods.map(plain)
+        period = words.indexOf(said)
+        if (period < 0 && words[0][0] !== words[1][0]) period = words.findIndex((word) => word[0] === said)
         if (period < 0) return null
     }
     let parts: string[]

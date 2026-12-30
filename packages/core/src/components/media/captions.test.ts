@@ -7,6 +7,7 @@ import {
     captionSettings,
     captionTrackKey,
     chosenCaptionTrack,
+    cueText,
     isCaptionChoice,
     type CaptionSettings,
 } from './captions'
@@ -112,5 +113,18 @@ describe('the caption CSS', () => {
         const outline = String(captionCss({ ...CAPTION_STYLE, edge: 'outline' }).text.textShadow)
         const shadow = String(captionCss({ ...CAPTION_STYLE, edge: 'shadow' }).text.textShadow)
         expect(outline.split(', ').length).toBeGreaterThan(shadow.split(', ').length)
+    })
+})
+
+describe('the words of a cue', () => {
+    test('have no tags, and their character references are read one time', () => {
+        expect(cueText('<v Ada>Fetch &amp; <i>transform</i>')).toBe('Fetch & transform')
+        expect(cueText('a &lt; b &gt; c&nbsp;d')).toBe('a < b > c\u00a0d')
+        expect(cueText('it&#39;s &#x2014; &quot;done&quot;')).toBe('it\'s \u2014 "done"')
+        expect(cueText('&amp;lt;')).toBe('&lt;')
+    })
+
+    test('keep a reference that is not known, and a plain `&`', () => {
+        expect(cueText('R&D &foo; &#0; &#x110000;')).toBe('R&D &foo; &#0; &#x110000;')
     })
 })

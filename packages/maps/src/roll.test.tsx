@@ -202,6 +202,8 @@ function drawnMap() {
     return {
         map: map as unknown as MapLibreMap,
         pan: (by: number) => (shift = by),
+        /** Whether a part listens yet: its effect runs some time after its first text is in the page. */
+        heard: (type: string) => (handlers.get(type)?.size ?? 0) > 0,
         fire: (type: string) => {
             for (const handler of Array.from(handlers.get(type) ?? [])) handler()
         },
@@ -241,6 +243,7 @@ describe('what an overlay writes on the map', () => {
         const fake = drawnMap()
         const drawn = draw(part(fake.map))
         await vi.waitFor(() => expect(drawn.text()).toBe(''))
+        await vi.waitFor(() => expect(fake.heard('render')).toBe(true))
         // Every frame of a flight: the map moves, draws, and what is written is on its place at once, no frame later.
         for (const shift of [5, 10, 15]) {
             fake.pan(shift)
@@ -255,6 +258,7 @@ describe('what an overlay writes on the map', () => {
         const fake = drawnMap()
         const drawn = draw(<Placed map={fake.map} />)
         await vi.waitFor(() => expect(drawn.text()).toBe(''))
+        await vi.waitFor(() => expect(fake.heard('render')).toBe(true))
         fake.fire('render')
         expect(drawn.text()).toBe('Oslo@100')
         expect(drawn.text()).not.toContain('Tokyo')

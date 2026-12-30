@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { isAddress, parseAddresses, suggestContacts, type Contact } from './AddressInput'
+import { splitRecipients } from './AddressInput.shared'
 
 describe('recipients typed or pasted as text', () => {
     test('splits on commas, semicolons and line breaks, and drops the blanks', () => {
@@ -17,6 +18,29 @@ describe('recipients typed or pasted as text', () => {
             { address: 'margaret@example.org', name: 'Margaret' },
             { address: 'linus@example.org' },
         ])
+    })
+
+    test('keeps a comma or a semicolon in a quoted name', () => {
+        expect(parseAddresses('"Berg, Ada" <ada@example.org>; "Holm; Linus" <linus@example.org>, grace@example.org')).toEqual([
+            { address: 'ada@example.org', name: 'Berg, Ada' },
+            { address: 'linus@example.org', name: 'Holm; Linus' },
+            { address: 'grace@example.org' },
+        ])
+    })
+
+    test('splits after a quote without its end on the line', () => {
+        expect(parseAddresses('"ada@example.org, grace@example.org\n"Linus" <linus@example.org>')).toEqual([
+            { address: '"ada@example.org' },
+            { address: 'grace@example.org' },
+            { address: 'linus@example.org', name: 'Linus' },
+        ])
+    })
+
+    test('holds typed text while a quoted name is open, and splits after it', () => {
+        expect(splitRecipients('"Berg, Ada', true)).toHaveLength(1)
+        expect(splitRecipients('"Berg, Ada" <ada@example.org>', true)).toHaveLength(1)
+        expect(splitRecipients('"Berg, Ada" <ada@example.org>,', true)).toHaveLength(2)
+        expect(splitRecipients('ada@example.org,', true)).toHaveLength(2)
     })
 
     test('an address needs a name, an at and a dotted host', () => {

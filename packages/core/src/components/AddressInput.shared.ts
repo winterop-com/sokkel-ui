@@ -52,10 +52,41 @@ function namedAddress(part: string): { name: string; address: string } | null {
     return name.includes('"') ? null : { name, address }
 }
 
-/** The recipients in pasted or typed text. Commas, semicolons or line breaks separate them. `Name <address>` keeps the name. */
+/**
+ * The parts of a text between its commas, semicolons and line breaks. A part that starts with a
+ * quoted name keeps the separators in the quotes: `"Berg, Ada" <ada@example.org>`. A quote without
+ * its end on the line is a plain character. During typing, it is a name that is not complete.
+ */
+export function splitRecipients(text: string, typing = false): string[] {
+    const parts: string[] = []
+    let from = 0
+    let blank = true
+    for (let at = 0; at < text.length; at += 1) {
+        const char = text[at]
+        if (char === ',' || char === ';' || char === '\n') {
+            parts.push(text.slice(from, at))
+            from = at + 1
+            blank = true
+            continue
+        }
+        if (char === '"' && blank) {
+            let end = at + 1
+            while (end < text.length && text[end] !== '"' && text[end] !== '\n') end += 1
+            if (text[end] === '"') at = end
+            else if (typing) break
+        }
+        if (char.trim() !== '') blank = false
+    }
+    parts.push(text.slice(from))
+    return parts
+}
+
+/**
+ * The recipients in pasted or typed text. Commas, semicolons or line breaks separate them, but not
+ * inside a quoted name. `Name <address>` keeps the name.
+ */
 export function parseAddresses(text: string): Address[] {
-    return text
-        .split(/[,;\n]+/)
+    return splitRecipients(text)
         .map((part) => part.trim())
         .filter((part) => part !== '')
         .map((part) => {

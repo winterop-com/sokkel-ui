@@ -241,6 +241,12 @@ describe('moving a node', () => {
         expect(ids(moveTreeNode(NODES, 'harbor', { into: null, index: 0 }))[0]).toEqual(['harbor', ['reports']])
         expect(ids(NODES)[1]).toEqual(['harbor', ['reports']])
     })
+
+    test('changes nothing for a target that is not in the tree, or is in the moved node', () => {
+        expect(moveTreeNode(NODES, 'reports', { into: 'juniper', index: 0 })).toEqual(NODES)
+        expect(moveTreeNode(NODES, 'larkspur', { into: 'exports', index: 0 })).toEqual(NODES)
+        expect(moveTreeNode(NODES, 'larkspur', { into: 'larkspur', index: 0 })).toEqual(NODES)
+    })
 })
 
 describe('a long tree’s tab stop', () => {

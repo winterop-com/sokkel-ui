@@ -29,9 +29,11 @@ export interface AnsiSegment {
 // CSI sequences (ESC [ … final byte), OSC sequences (ESC ] … BEL or ESC \), and two-byte escapes.
 // oxlint-disable-next-line no-control-regex
 const ESCAPE = /\u001b(?:\[([0-9;:?]*)([@-~])|\][^\u0007\u001b]*(?:\u0007|\u001b\\)?|[@-Z\\-_])/g
-// An escape cut off at the end of a piece: a lone ESC, or a CSI still waiting for its final byte.
+// An escape cut off at the end of a piece: a lone ESC, a CSI still waiting for its final byte, or an
+// OSC still waiting for its end. An OSC of more than 4096 characters is not kept, so that one without
+// an end does not hold back all later output.
 // oxlint-disable-next-line no-control-regex
-const UNFINISHED = /\u001b(?:\[[0-9;:?]*)?$/
+const UNFINISHED = /\u001b(?:\[[0-9;:?]*|\][^\u0007\u001b]{0,4096}\u001b?)?$/u
 
 /** The color an extended color code (38 or 48) names, and how many parameters it took. */
 function extended(codes: number[], at: number): { color?: AnsiColor; used: number } {
@@ -93,7 +95,8 @@ function same(a: AnsiStyle, b: AnsiStyle): boolean {
  *
  * `style` is the style at the end of the text. Pass it back as `start` to continue from there, for
  * output that arrives in pieces. If the text ends in the middle of an escape, that part is not in
- * the runs. It comes back as `rest`, and the caller puts it before the next piece.
+ * the runs. It comes back as `rest`, and the caller puts it before the next piece. A window title
+ * without its end comes back only up to 4096 characters. A longer one is dropped.
  */
 export function parseAnsi(whole: string, start: AnsiStyle = {}): { segments: AnsiSegment[]; style: AnsiStyle; rest: string } {
     const cut = UNFINISHED.exec(whole)

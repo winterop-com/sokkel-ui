@@ -177,8 +177,10 @@ export function useDictation(options: DictationOptions): Dictation {
         }
         session.current = mine
         const open = latest.current.microphone ?? (() => navigator.mediaDevices.getUserMedia({ audio: true }))
-        open().then(
-            (opened) => {
+        // An `open` that throws at once fails like one that rejects later.
+        const asked = new Promise<MediaStream>((resolve) => resolve(open()))
+        asked
+            .then((opened) => {
                 media = opened
                 if (session.current !== mine) {
                     release()
@@ -200,21 +202,27 @@ export function useDictation(options: DictationOptions): Dictation {
                         return
                     }
                     setState('transcribing')
-                    transcribe(audio, { signal: controller.signal }).then(
-                        (text) => {
-                            if (!controller.signal.aborted && session.current === mine) done(text)
-                        },
-                        (error: unknown) => {
-                            if (!controller.signal.aborted) fail(error, mine)
-                        },
-                    )
+                    // A transcriber that throws at once fails like one that rejects later.
+                    Promise.resolve()
+                        .then(() => transcribe(audio, { signal: controller.signal }))
+                        .then(
+                            (text) => {
+                                if (!controller.signal.aborted && session.current === mine) done(text)
+                            },
+                            (error: unknown) => {
+                                if (!controller.signal.aborted) fail(error, mine)
+                            },
+                        )
                 }
                 made.start()
                 setStream(opened)
                 startClock(() => mine.finish())
-            },
-            (error: unknown) => fail(error, mine),
-        )
+            })
+            .catch((error: unknown) => {
+                // A recorder that does not start leaves the microphone on.
+                if (session.current === mine) release()
+                fail(error, mine)
+            })
     }
 
     const recognize = () => {

@@ -262,7 +262,8 @@ export function treeKeyTarget(
 /**
  * The tree after the node `id` moves to `target`, for an app that keeps its full tree. The node
  * leaves its old place and goes to its new place among the children of the target. If the target had
- * no children, it gets a list with the node.
+ * no children, it gets a list with the node. If the target is not in the tree, or is in the moved
+ * node, the tree does not change.
  */
 export function moveTreeNode(nodes: readonly TreeNode[], id: string, target: TreeTarget): TreeNode[] {
     let moved: TreeNode | undefined
@@ -276,6 +277,8 @@ export function moveTreeNode(nodes: readonly TreeNode[], id: string, target: Tre
         })
     const rest = without(nodes)
     if (moved === undefined) return [...nodes]
+    // `rest` has no part of the moved node, so a target in that node is not found here.
+    if (target.into !== null && treeNode(rest, target.into) === undefined) return [...nodes]
     const node = moved
     const put = (list: readonly TreeNode[]) => {
         const next = [...list]

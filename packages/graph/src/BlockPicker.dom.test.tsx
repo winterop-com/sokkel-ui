@@ -37,9 +37,9 @@ function mount(onPick: (block: PipelineBlock) => void) {
     return input
 }
 
-const press = (input: HTMLInputElement, key: string, isComposing = false) =>
+const press = (input: HTMLInputElement, key: string, isComposing = false, keyCode = 0) =>
     act(() => {
-        input.dispatchEvent(new KeyboardEvent('keydown', { key, isComposing, bubbles: true, cancelable: true }))
+        input.dispatchEvent(new KeyboardEvent('keydown', { key, isComposing, keyCode, bubbles: true, cancelable: true }))
     })
 
 describe('the block picker', () => {
@@ -58,6 +58,8 @@ describe('the block picker', () => {
         const onPick = vi.fn()
         const input = mount(onPick)
         press(input, 'Enter', true)
+        // Safari sends the Enter that ends the word after the composition, with this key code.
+        press(input, 'Enter', false, 229)
         expect(onPick).not.toHaveBeenCalled()
         press(input, 'Enter')
         expect(onPick).toHaveBeenCalledWith(BLOCKS[0])
