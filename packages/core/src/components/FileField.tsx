@@ -367,26 +367,31 @@ export function FileField({
         />
     )
     const refusals = refused.length > 0 && (
-        <ul role="alert" className="flex min-w-0 flex-col gap-1">
-            {refused.map((one, index) => (
-                <li key={`${one.file.name}-${String(index)}`} className="flex min-w-0 items-start gap-2 text-help">
-                    <CircleAlert aria-hidden className="mt-0.75 size-3.5 shrink-0 text-critical-ink" />
-                    <span className="min-w-0 flex-1 text-pretty">
-                        <span className="font-medium break-all text-foreground">{one.file.name}</span>{' '}
-                        <span className="text-critical-ink">{one.message ?? refusalText(one.reason, one.file, limits, words, locale)}</span>
-                    </span>
-                    <button
-                        type="button"
-                        aria-label={words.dismiss(one.file.name)}
-                        title={words.dismiss(one.file.name)}
-                        onClick={() => setRefused(refused.filter((other) => other !== one))}
-                        className="-my-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50"
-                    >
-                        <X aria-hidden className="size-3.5" />
-                    </button>
-                </li>
-            ))}
-        </ul>
+        // The alert is around the list: on the list itself, its lines would be in no list.
+        <div role="alert" className="min-w-0">
+            <ul className="flex min-w-0 flex-col gap-1">
+                {refused.map((one, index) => (
+                    <li key={`${one.file.name}-${String(index)}`} className="flex min-w-0 items-start gap-2 text-help">
+                        <CircleAlert aria-hidden className="mt-0.75 size-3.5 shrink-0 text-critical-ink" />
+                        <span className="min-w-0 flex-1 text-pretty">
+                            <span className="font-medium break-all text-foreground">{one.file.name}</span>{' '}
+                            <span className="text-critical-ink">
+                                {one.message ?? refusalText(one.reason, one.file, limits, words, locale)}
+                            </span>
+                        </span>
+                        <button
+                            type="button"
+                            aria-label={words.dismiss(one.file.name)}
+                            title={words.dismiss(one.file.name)}
+                            onClick={() => setRefused(refused.filter((other) => other !== one))}
+                            className="-my-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-focus focus-visible:ring-ring/50"
+                        >
+                            <X aria-hidden className="size-3.5" />
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </div>
     )
 
     if (variant === 'compact') {

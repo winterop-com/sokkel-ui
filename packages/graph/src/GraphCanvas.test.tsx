@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { GraphEditingContext } from './context'
 import { answeredDrops, boxInView, edgeClickAlone, GraphCanvas, type GraphEditing } from './GraphCanvas'
+import { GraphHandles } from './GraphNode'
 
 declare global {
     var IS_REACT_ACT_ENVIRONMENT: boolean | undefined
@@ -32,7 +33,7 @@ function Counted() {
     return <div>step</div>
 }
 
-const NODE_TYPES = { counted: Counted }
+const NODE_TYPES = { counted: Counted, ported: () => <GraphHandles /> }
 const NODES: Node[] = [
     { id: 'fetch', type: 'counted', position: { x: 0, y: 0 }, data: {}, width: 80, height: 40 },
     { id: 'upload', type: 'counted', position: { x: 160, y: 0 }, data: {}, width: 80, height: 40 },
@@ -55,6 +56,21 @@ describe('GraphCanvas', () => {
         act(() => root?.render(draw()))
         act(() => root?.render(draw()))
         expect(draws).toBe(settled)
+    })
+
+    it('makes the port that adds a step a button, so that its name counts', () => {
+        host = document.createElement('div')
+        document.body.append(host)
+        root = createRoot(host)
+        const nodes = [{ ...NODES[0], type: 'ported' }]
+        act(() =>
+            root?.render(
+                <GraphCanvas nodes={nodes} edges={[]} nodeTypes={NODE_TYPES} editing={{ ...EDITING, onAppend: () => undefined }} />,
+            ),
+        )
+        const port = host.querySelector('[data-slot="graph-append"]')
+        expect(port?.getAttribute('role')).toBe('button')
+        expect(port?.getAttribute('aria-label')).toBeTruthy()
     })
 })
 

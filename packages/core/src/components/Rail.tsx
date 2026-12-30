@@ -952,6 +952,12 @@ function UnreadDot({ label, className }: { label: string; className?: string }) 
     )
 }
 
+/** The name of an entry drawn as its icon: its label and what is at its corner, where `Count` stops at 99. */
+function iconName(entry: RailEntry, unread: string): string {
+    if (entry.count !== undefined && entry.count > 0) return `${entry.label} ${entry.count > 99 ? '99+' : String(entry.count)}`
+    return entry.unread === true ? `${entry.label} ${unread}` : entry.label
+}
+
 /** An entry's mark: its color dot, its icon, or, where a mark must stand and it has neither, its initial. */
 function EntryMark({ entry, initial = false, className = 'size-4' }: { entry: RailEntry; initial?: boolean; className?: string }) {
     if (entry.dot !== undefined)
@@ -1366,7 +1372,7 @@ function RailFlyout({ entry, unread, defaultOpen }: { entry: RailEntry; unread: 
                                 {...props}
                                 type="button"
                                 data-rail-holds={reachedParent(entry) || undefined}
-                                aria-label={entry.label}
+                                aria-label={iconName(entry, unread)}
                                 className={iconClass(parentMarked(entry, ribbon), 'data-popup-open:bg-hover')}
                             />
                         }
@@ -1541,7 +1547,7 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
                                     {...(props as ComponentPropsWithRef<'button'>)}
                                     type="button"
                                     onClick={entry.onSelect}
-                                    aria-label={entry.label}
+                                    aria-label={iconName(entry, unread)}
                                     aria-pressed={entry.active === true}
                                     className={iconClass(lookOf(entry, ribbon))}
                                 >
@@ -1552,7 +1558,7 @@ function RailLink({ entry, collapsed, unread }: { entry: RailEntry; collapsed: b
                                 <Link
                                     {...(props as LinkProps)}
                                     href={entry.href}
-                                    aria-label={entry.label}
+                                    aria-label={iconName(entry, unread)}
                                     aria-current={entry.active ? 'page' : undefined}
                                     className={iconClass(lookOf(entry, ribbon))}
                                 >

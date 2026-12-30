@@ -684,6 +684,8 @@ function DockTab({ kind, side, panel, title, at, shown, onMaximize, children }: 
             tabIndex={undefined}
             aria-pressed={undefined}
             aria-disabled={undefined}
+            aria-describedby={undefined}
+            aria-roledescription={undefined}
             // Heard before the tab's own keys: Space or Enter shows a tab, and on the shown one picks it up.
             onKeyDownCapture={(event) => {
                 if (!shown && (event.key === 'Enter' || event.key === ' ')) return

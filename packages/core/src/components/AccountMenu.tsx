@@ -137,10 +137,12 @@ export function AccountMenu({
         >
             {!local && image !== undefined && <Avatar.Image src={image} alt="" className="size-full object-cover" />}
             <Avatar.Fallback className="flex size-full items-center justify-center">
-                {local ? <User className="size-[62%]" aria-hidden /> : initial}
+                {local ? <User className="size-[62%]" aria-hidden /> : <span aria-hidden>{initial}</span>}
             </Avatar.Fallback>
         </Avatar.Root>
     )
+    // The button shows who is signed in, so its name says it too.
+    const label = `${words.account}: ${name}${detail === undefined ? '' : `, ${detail}`}`
     const signedIn = !local && onSignOut !== undefined
     const leave = signedIn
         ? { label: words.signOut, icon: LogOut, onSelect: onSignOut }
@@ -158,7 +160,7 @@ export function AccountMenu({
         >
             {strip === undefined ? (
                 <Menu.Trigger
-                    aria-label={words.account}
+                    aria-label={label}
                     className="@container mx-1.5 my-1 flex h-[calc(100%-0.5rem)] w-[calc(100%-0.75rem)] items-center gap-2.5 rounded-md pr-1.5 pl-2.5 text-sm outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid data-popup-open:bg-hover"
                 >
                     {avatar('size-6')}
@@ -179,7 +181,7 @@ export function AccountMenu({
                     <TooltipTrigger
                         render={
                             <Menu.Trigger
-                                aria-label={words.account}
+                                aria-label={label}
                                 className={cn(
                                     'flex shrink-0 items-center justify-center rounded-md outline-none hover:bg-hover focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid data-popup-open:bg-hover',
                                     strip === 'labels' ? 'size-(--density-control-lg)' : 'size-(--density-control)',

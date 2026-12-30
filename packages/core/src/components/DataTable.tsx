@@ -1361,6 +1361,7 @@ export function DataTable<T>({
         [],
     )
     const [rowSaid, setRowSaid] = useState('')
+    const [dragSaid, setDragSaid] = useState<HTMLElement | null>(null)
     const labelOf = (row: T) => rowLabel?.(row) ?? rowKey(row)
     /** Moves the row with `key` a place up or down from the keyboard. */
     const stepRow = (key: string, by: -1 | 1) => {
@@ -2594,11 +2595,15 @@ export function DataTable<T>({
         return (
             <div className="flex min-w-0 items-start gap-2 text-sm">
                 {box !== null && (
-                    <span className="flex h-6 items-center" onClick={keep}>
+                    <span role={listed ? 'gridcell' : undefined} className="flex h-6 items-center" onClick={keep}>
                         {box}
                     </span>
                 )}
-                {opens && <span className="flex h-6 items-center">{treeControl(entry)}</span>}
+                {opens && (
+                    <span role={listed ? 'gridcell' : undefined} className="flex h-6 items-center">
+                        {treeControl(entry)}
+                    </span>
+                )}
                 {leadsOf(entry, listed)}
                 <div className="flex min-w-0 flex-1 flex-col">
                     {title !== undefined &&
@@ -2606,13 +2611,15 @@ export function DataTable<T>({
                             editing?.line(edits, entry, title, listed, undefined, false)
                         ) : (
                             <div
-                                role={listed ? 'gridcell' : undefined}
                                 className={cn(
                                     'flex min-w-0 items-center',
                                     title.stackTitle === 'free' ? 'min-h-6 py-0.5' : titleEdits && !listed ? STACK_EDIT_HEIGHT : 'h-6',
                                 )}
                             >
-                                <span className={cn('min-w-0 flex-1', title.stackTitle !== 'free' && 'truncate')}>
+                                <span
+                                    role={listed ? 'gridcell' : undefined}
+                                    className={cn('min-w-0 flex-1', title.stackTitle !== 'free' && 'truncate')}
+                                >
                                     {inColumn(title.id, valueOf(title))}
                                 </span>
                                 {endsOf(entry, listed)}
@@ -2623,7 +2630,11 @@ export function DataTable<T>({
                         ? editing?.line(edits, entry, open, listed)
                         : facts.length > 0 && factsLine(facts, listed, factsEdit ? STACK_EDIT_HEIGHT : 'h-6')}
                 </div>
-                {menu !== null && <span className="flex h-6 items-center">{menu}</span>}
+                {menu !== null && (
+                    <span role={listed ? 'gridcell' : undefined} className="flex h-6 items-center">
+                        {menu}
+                    </span>
+                )}
             </div>
         )
     }
@@ -2669,7 +2680,13 @@ export function DataTable<T>({
     /** The rows, on the drag layer once it is here. */
     const wrapRows = (body: ReactElement) =>
         reorderLayer !== undefined && gripped ? (
-            <reorderLayer.TableReorderArea keys={rowKeys} kind={dragKind} onReorder={ordering ? onReorder : undefined} show={showRowAt}>
+            <reorderLayer.TableReorderArea
+                keys={rowKeys}
+                kind={dragKind}
+                onReorder={ordering ? onReorder : undefined}
+                show={showRowAt}
+                announceIn={dragSaid}
+            >
                 {body}
             </reorderLayer.TableReorderArea>
         ) : (
@@ -2764,7 +2781,9 @@ export function DataTable<T>({
                     className="flex min-w-0 items-center gap-2 px-(--density-panel-pad) py-2 text-sm"
                     style={{ paddingLeft: indent }}
                 >
-                    {said}
+                    <span role="gridcell" className="contents">
+                        {said}
+                    </span>
                 </li>
             )
         return (
@@ -2813,6 +2832,7 @@ export function DataTable<T>({
         // Stacked, the box, the title and the menu share the first line, and every line starts at the box's edge.
         const stackedCard = (grip: DragHandleProps | undefined) => (
             <div
+                role="gridcell"
                 data-tone={tone}
                 className={cn(
                     'flex h-full flex-col rounded-surface border border-border px-3 py-2 group-hover/card:bg-hover',
@@ -2885,10 +2905,17 @@ export function DataTable<T>({
                 )}
                 style={grows ? { minHeight: cardPixels } : { height: cardPixels }}
             >
-                {stacked ? stackedCard(grip) : card?.(entry.row)}
+                {stacked ? (
+                    stackedCard(grip)
+                ) : (
+                    <div role="gridcell" className="[&>*:first-child]:h-full">
+                        {card?.(entry.row)}
+                    </div>
+                )}
                 {stacked && rowAt?.key === entry.key && <RowLine part={rowAt.part} inside />}
                 {!stacked && box !== null && (
                     <span
+                        role="gridcell"
                         onClick={keep}
                         className={cn(
                             'absolute top-2 left-2 flex rounded-md bg-background/85 p-1 opacity-0 group-hover/card:opacity-100',
@@ -2900,6 +2927,7 @@ export function DataTable<T>({
                 )}
                 {!stacked && menu !== null && (
                     <span
+                        role="gridcell"
                         className={cn(
                             'absolute top-2 right-2',
                             actionButton === 'hover' && 'opacity-0 group-hover/card:opacity-100 has-data-popup-open:opacity-100',
@@ -3134,9 +3162,12 @@ export function DataTable<T>({
                         {rowSaid}
                     </span>
                 )}
+                {/* A grid holds only rows, so what a drag says to a screen reader is before it. */}
+                {gripped && <div ref={setDragSaid} />}
                 <div
                     ref={gridBox}
-                    role="grid"
+                    // Rows that open, and groups, say so to a screen reader only in a treegrid.
+                    role={opens || grouped ? 'treegrid' : 'grid'}
                     aria-label={label}
                     aria-rowcount={failed ? 1 : drawn.length + 1}
                     aria-multiselectable={selectable || undefined}
@@ -3381,30 +3412,36 @@ export function DataTable<T>({
                         </div>
                         {failed ? (
                             // What the table says in place of its rows is read and pressed as any text and control are.
-                            <div data-table-says="" className="contents">
-                                <PageState
-                                    loading={false}
-                                    error={error}
-                                    status={status}
-                                    problems={problems}
-                                    onRetry={onRetry}
-                                    frame={false}
-                                    words={words}
-                                >
-                                    {null}
-                                </PageState>
+                            <div data-table-says="" role="row" className="contents">
+                                <div role="gridcell" className="contents">
+                                    <PageState
+                                        loading={false}
+                                        error={error}
+                                        status={status}
+                                        problems={problems}
+                                        onRetry={onRetry}
+                                        frame={false}
+                                        words={words}
+                                    >
+                                        {null}
+                                    </PageState>
+                                </div>
                             </div>
                         ) : drawn.length === 0 && !loading ? (
-                            <div data-table-says="" className="contents">
-                                {empty === undefined || typeof empty === 'string' ? (
-                                    <p className="px-(--density-panel-pad) py-3 text-sm text-muted-foreground">{empty ?? words.empty}</p>
-                                ) : (
-                                    empty
-                                )}
+                            <div data-table-says="" role="row" className="contents">
+                                <div role="gridcell" className="contents">
+                                    {empty === undefined || typeof empty === 'string' ? (
+                                        <p className="px-(--density-panel-pad) py-3 text-sm text-muted-foreground">
+                                            {empty ?? words.empty}
+                                        </p>
+                                    ) : (
+                                        empty
+                                    )}
+                                </div>
                             </div>
                         ) : listed ? (
                             wrapRows(
-                                <ul className="divide-y divide-border">
+                                <ul role="rowgroup" className="divide-y divide-border">
                                     {drawn.map((entry) => {
                                         if (isRefusedLine(entry)) return refusedLine(entry, 'item')
                                         if (isGroupHead(entry))
@@ -3421,11 +3458,17 @@ export function DataTable<T>({
                                                     )}
                                                 >
                                                     {selectable && (
-                                                        <span className="mr-2 flex" onClick={(event) => event.stopPropagation()}>
+                                                        <span
+                                                            role="gridcell"
+                                                            className="mr-2 flex"
+                                                            onClick={(event) => event.stopPropagation()}
+                                                        >
                                                             {groupBox(entry)}
                                                         </span>
                                                     )}
-                                                    {groupTitle(entry)}
+                                                    <span role="gridcell" className="contents">
+                                                        {groupTitle(entry)}
+                                                    </span>
                                                 </li>
                                             )
                                         const chosen = selection.has(entry.key)
@@ -3478,9 +3521,13 @@ export function DataTable<T>({
                                                 ) : (
                                                     <>
                                                         <div className="flex min-w-0 items-center gap-2">
-                                                            {gripped && rowGrip(entry.row, grip)}
+                                                            {gripped && (
+                                                                <span role="gridcell" className="contents">
+                                                                    {rowGrip(entry.row, grip)}
+                                                                </span>
+                                                            )}
                                                             {box !== null && (
-                                                                <span className="flex" onClick={keep}>
+                                                                <span role="gridcell" className="flex" onClick={keep}>
                                                                     {box}
                                                                 </span>
                                                             )}
@@ -3495,7 +3542,11 @@ export function DataTable<T>({
                                                                 </div>
                                                             )}
                                                             {endsOf(entry, true)}
-                                                            {menu}
+                                                            {menu !== null && (
+                                                                <span role="gridcell" className="contents">
+                                                                    {menu}
+                                                                </span>
+                                                            )}
                                                         </div>
                                                         {stackedLines(entry, true)}
                                                     </>
@@ -3513,10 +3564,20 @@ export function DataTable<T>({
                         ) : gridView && groupHeads !== undefined ? (
                             <div className="flex flex-col gap-4 p-4">
                                 {groupHeads.map((head) => (
-                                    <section key={head.key} data-group={head.key} aria-expanded={!head.folded}>
-                                        <div className={cn('flex min-w-0 items-center', GROUP_HEAD_TEXT)}>
-                                            {selectable && <span className="mr-2 flex">{groupBox(head)}</span>}
-                                            {groupTitle(head)}
+                                    <section key={head.key} role="rowgroup" data-group={head.key}>
+                                        <div
+                                            role="row"
+                                            aria-expanded={!head.folded}
+                                            className={cn('flex min-w-0 items-center', GROUP_HEAD_TEXT)}
+                                        >
+                                            {selectable && (
+                                                <span role="gridcell" className="mr-2 flex">
+                                                    {groupBox(head)}
+                                                </span>
+                                            )}
+                                            <span role="gridcell" className="contents">
+                                                {groupTitle(head)}
+                                            </span>
                                         </div>
                                         {!head.folded && (
                                             <div
@@ -3785,11 +3846,13 @@ export function DataTable<T>({
                             ))}
                         {moreButton && (
                             // Kept in view as the table scrolls sideways.
-                            <div className="sticky left-0 flex justify-center px-(--density-panel-pad) py-3">
-                                <Button variant="outline" size="sm" disabled={loading} onClick={() => onLoadMore?.()}>
-                                    {loading && <Spinner />}
-                                    {words.loadMore(loadMoreCount)}
-                                </Button>
+                            <div role="row" className="sticky left-0 flex justify-center px-(--density-panel-pad) py-3">
+                                <span role="gridcell" className="contents">
+                                    <Button variant="outline" size="sm" disabled={loading} onClick={() => onLoadMore?.()}>
+                                        {loading && <Spinner />}
+                                        {words.loadMore(loadMoreCount)}
+                                    </Button>
+                                </span>
                             </div>
                         )}
                     </div>

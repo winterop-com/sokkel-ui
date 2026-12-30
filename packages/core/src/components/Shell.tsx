@@ -23,6 +23,8 @@ import { cn } from '../lib/cn'
 import { CommandRegistry, useCommandRegistry } from '../hooks/use-commands'
 import { useIsMobile, useMedia } from '../hooks/use-mobile'
 import { useOverlay } from '../hooks/use-overlay'
+import { useScrollStop } from '../hooks/use-scroll-stop'
+import { SCROLL_STOP } from '../hooks/use-scroll-stop.shared'
 import { ShortcutRegistry } from '../hooks/use-shortcuts'
 import { useTrafficLights, type DesktopWindow } from '../lib/desktop'
 import { trafficLightsStyle, windowPressHandler } from '../lib/desktop.shared'
@@ -556,6 +558,7 @@ export function Shell({
     const drawerRef = useOverlay(drawer && !railNone && (mobile || railHidden), { onClose: closeDrawer })
     const panelRef = useOverlay(hasPanel && !wide && open, { onClose: () => setOpen(false), inert: false })
     const [main, setMain] = useState<HTMLElement | null>(null)
+    const mainStop = useScrollStop(main)
     // The page's area, its head and its scroller, where its heading is looked for.
     const [page, setPage] = useState<HTMLElement | null>(null)
     // The headings shown as the route changes are read before the new page draws, so none is taken for the new one's.
@@ -637,7 +640,11 @@ export function Shell({
                     ref={setHeadTarget}
                     className="@container scroller-thin shrink-0 overflow-hidden border-border empty:hidden has-[>[data-shell-head-rule]]:border-b"
                 />
-                <main className="@container relative scroller-thin min-h-0 flex-1 overflow-y-auto" ref={setMain}>
+                <main
+                    className={cn('@container relative scroller-thin min-h-0 flex-1 overflow-y-auto', SCROLL_STOP)}
+                    ref={setMain}
+                    tabIndex={mainStop}
+                >
                     <Fragment key={contentKey}>
                         <ErrorBoundary resetKey={routeKey} onError={onPageError} inset words={errorWords}>
                             {children}

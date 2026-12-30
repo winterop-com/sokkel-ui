@@ -32,7 +32,7 @@ function Sample({ dir }: { dir: 'ltr' | 'rtl' }) {
                     <Reads />
                     <Stack gap="sm">
                         <p className="text-xs text-muted-foreground">Retry limit</p>
-                        <Slider defaultValue={[3]} min={0} max={10} />
+                        <Slider aria-label="Retries" defaultValue={[3]} min={0} max={10} />
                     </Stack>
                     <Row align="stretch" wrap>
                         <Button variant="outline">Cancel</Button>

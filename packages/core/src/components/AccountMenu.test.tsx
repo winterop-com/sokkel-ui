@@ -18,7 +18,7 @@ describe('AccountMenu', () => {
 
     it('leaves the detail out of a collapsed face', () => {
         const html = renderToStaticMarkup(<AccountMenu name="grace" detail="admin" collapsed />)
-        expect(html).not.toContain('admin')
+        expect(html).not.toContain('>admin<')
         expect(html).not.toContain('>grace<')
     })
 
@@ -47,7 +47,7 @@ describe('AccountMenu in a strip foot', () => {
                 foot={<AccountMenu name="grace" detail="admin" image="grace.png" where="example.org" />}
             />,
         )
-    const trigger = (html: string) => /<button[^>]*aria-label="Account"[^>]*>/.exec(html)?.[0] ?? ''
+    const trigger = (html: string) => /<button[^>]*aria-label="Account: grace, admin"[^>]*>/.exec(html)?.[0] ?? ''
 
     it("draws its compact face, the avatar alone on a tile the strip's size, with or without labels", () => {
         const labeled = inStrip(true)
@@ -58,7 +58,7 @@ describe('AccountMenu in a strip foot', () => {
             expect(trigger(html)).toContain('justify-center')
             expect(trigger(html)).not.toContain('@container')
             expect(html).not.toContain('>grace</span>')
-            expect(html).not.toContain('admin')
+            expect(html).not.toContain('>admin<')
         }
     })
 

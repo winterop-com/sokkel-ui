@@ -53,6 +53,15 @@ describe('TopBar palette button', () => {
         expect(html).not.toContain('max-md:size-8')
     })
 
+    it('is not named by its shortcut, which is only a hint for the eye', () => {
+        const html = renderToStaticMarkup(
+            <ShellPalette.Provider value={() => undefined}>
+                <TopBar trail={[{ label: 'Runs' }]} />
+            </ShellPalette.Provider>,
+        )
+        expect(html).toMatch(/<kbd[^>]*aria-hidden="true"/)
+    })
+
     it('is left out with palette={false}, even in a shell that holds a palette', () => {
         const html = renderToStaticMarkup(
             <ShellPalette.Provider value={() => undefined}>
@@ -115,5 +124,20 @@ describe('TopBar center', () => {
         const html = renderToStaticMarkup(<TopBar trail={[{ label: 'Pier scene' }]} palette={false} />)
         expect(html).not.toContain('top-bar-center')
         expect(html).not.toContain('md:grid')
+    })
+})
+
+describe('TopBar trail in a narrow room', () => {
+    const items = (labels: string[]) => {
+        const html = renderToStaticMarkup(<TopBar trail={labels.map((label) => ({ label, href: '/' }))} />)
+        return (html.match(/<li[^>]*>/g) ?? []).filter((item) => item.includes('flex items-center'))
+    }
+
+    it('cuts the screens above before the current page, and keeps a short one whole', () => {
+        const [long, short, page] = items(['The schedules of the harbor', 'Runs', 'nightly-export'])
+        expect(long).toContain('min-w-6 shrink-[99999]')
+        expect(short).toContain('shrink-0')
+        expect(page).toContain('min-w-0')
+        expect(page).not.toContain('shrink-')
     })
 })

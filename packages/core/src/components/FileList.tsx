@@ -572,17 +572,19 @@ export function FileGrid({
             style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${minTile}, 1fr))` }}
         >
             {entries.map((entry) => (
-                <FileTile
-                    key={entry.id}
-                    entry={entry}
-                    selected={chosen.has(entry.id)}
-                    selecting={selected.length > 0}
-                    onSelectedChange={onSelectedChange === undefined ? undefined : () => onSelectedChange(flip(selected, entry.id))}
-                    active={entry.id === active}
-                    onOpen={onOpen}
-                    drag={dragKind === undefined ? undefined : { kind: dragKind, label: rowLabel(entry), value: { row: entry } }}
-                    words={words}
-                />
+                // Each tile is a row, as a card of a table is: the width decides how many are side by side.
+                <div key={entry.id} role="row" className="contents">
+                    <FileTile
+                        entry={entry}
+                        selected={chosen.has(entry.id)}
+                        selecting={selected.length > 0}
+                        onSelectedChange={onSelectedChange === undefined ? undefined : () => onSelectedChange(flip(selected, entry.id))}
+                        active={entry.id === active}
+                        onOpen={onOpen}
+                        drag={dragKind === undefined ? undefined : { kind: dragKind, label: rowLabel(entry), value: { row: entry } }}
+                        words={words}
+                    />
+                </div>
             ))}
         </div>
     )

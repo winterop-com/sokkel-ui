@@ -511,6 +511,8 @@ export function AsyncSelect<T>(props: AsyncSelectProps<T>) {
                         {chosen.map((item) => (
                             <Combobox.Chip
                                 key={itemKey(item)}
+                                // A chip has no value to change, so read-only says nothing on it; the input says it.
+                                aria-readonly={undefined}
                                 aria-label={itemLabel(item)}
                                 className={cn(
                                     'flex h-(--density-control-xs) max-w-full min-w-0 items-center gap-0.5 rounded-sm bg-muted pl-2 outline-none focus-within:bg-accent data-highlighted:bg-accent',

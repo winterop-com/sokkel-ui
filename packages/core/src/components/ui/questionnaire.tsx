@@ -33,15 +33,21 @@ function QuestionnaireProgress({ className, ...props }: QuestionnaireProgressPro
     )
 }
 
+/** The id of the question's title, which names its input. */
+const TitleId = React.createContext<string | undefined>(undefined)
+
 export type QuestionnaireItemProps = React.ComponentProps<typeof QuestionnairePrimitive.Item>
 
 function QuestionnaireItem({ className, ...props }: QuestionnaireItemProps) {
+    const titleId = React.useId()
     return (
-        <QuestionnairePrimitive.Item
-            data-slot="questionnaire-item"
-            className={cn('flex min-w-0 flex-col gap-4 border-0 p-0 outline-none', className)}
-            {...props}
-        />
+        <TitleId.Provider value={titleId}>
+            <QuestionnairePrimitive.Item
+                data-slot="questionnaire-item"
+                className={cn('flex min-w-0 flex-col gap-4 border-0 p-0 outline-none', className)}
+                {...props}
+            />
+        </TitleId.Provider>
     )
 }
 
@@ -50,6 +56,7 @@ export type QuestionnaireTitleProps = React.ComponentProps<typeof QuestionnaireP
 function QuestionnaireTitle({ className, ...props }: QuestionnaireTitleProps) {
     return (
         <QuestionnairePrimitive.Title
+            id={React.useContext(TitleId)}
             data-slot="questionnaire-title"
             className={cn('text-detail-title text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4', className)}
             {...props}
@@ -135,10 +142,12 @@ function QuestionnaireChoiceDescription({ className, ...props }: QuestionnaireCh
 export type QuestionnaireInputProps = React.ComponentProps<typeof QuestionnairePrimitive.Input>
 
 function QuestionnaireInput({ className, ...props }: QuestionnaireInputProps) {
+    const titleId = React.useContext(TitleId)
     return (
         <div data-slot="questionnaire-input-wrapper" className="group/questionnaire-input relative w-full min-w-0">
             <QuestionnairePrimitive.Input
                 data-slot="questionnaire-input"
+                aria-labelledby={props['aria-label'] === undefined ? titleId : undefined}
                 className={cn(
                     'h-8 min-h-11 w-full min-w-0 rounded-control border border-input bg-transparent px-2.5 py-1 text-base transition-[color,box-shadow,background-color] outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-disabled sm:min-h-0 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80',
                     'selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground',

@@ -5,10 +5,24 @@ import { Combobox as ComboboxPrimitive } from '@base-ui/react'
 import { HOLDS_INVALID_EDGE } from '../../lib/issue-edge'
 import { POPUP } from '../../lib/popup'
 import { cn } from '../../lib/utils'
+import { useWords } from '../../lib/words'
+import { COMBOBOX_PART } from './combobox.shared'
 
 import { Button } from './button'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from './input-group'
 import { ChevronDownIcon, XIcon, CheckIcon } from 'lucide-react'
+
+export { COMBOBOX_PART, COMBOBOX_WORDS } from './combobox.shared'
+
+/** The words of a combobox: the names of its buttons, which show only an icon. */
+export interface ComboboxWords {
+    /** The button that opens the list. */
+    open: string
+    /** The button that clears the value. */
+    clear: string
+    /** The button that takes one chip away. */
+    remove: string
+}
 
 export type ComboboxProps<Value, Multiple extends boolean | undefined = false, Item = Value> = ComboboxPrimitive.Root.Props<
     Value,
@@ -40,8 +54,10 @@ function ComboboxTrigger({ className, children, ...props }: ComboboxTriggerProps
 }
 
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+    const words = useWords(COMBOBOX_PART)
     return (
         <ComboboxPrimitive.Clear
+            aria-label={words.clear}
             data-slot="combobox-clear"
             render={<InputGroupButton variant="ghost" size="xs" square />}
             className={cn(className)}
@@ -58,6 +74,7 @@ export type ComboboxInputProps = ComboboxPrimitive.Input.Props & {
 }
 
 function ComboboxInput({ className, children, disabled = false, showTrigger = true, showClear = false, ...props }: ComboboxInputProps) {
+    const words = useWords(COMBOBOX_PART)
     return (
         <InputGroup className={cn('w-auto', className)}>
             <ComboboxPrimitive.Input render={<InputGroupInput disabled={disabled} />} {...props} />
@@ -67,6 +84,7 @@ function ComboboxInput({ className, children, disabled = false, showTrigger = tr
                         size="xs"
                         square
                         variant="ghost"
+                        aria-label={words.open}
                         render={<ComboboxTrigger />}
                         data-slot="input-group-button"
                         className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
@@ -220,9 +238,12 @@ export type ComboboxChipProps = ComboboxPrimitive.Chip.Props & {
 }
 
 function ComboboxChip({ className, children, showRemove = true, ...props }: ComboboxChipProps) {
+    const words = useWords(COMBOBOX_PART)
     return (
         <ComboboxPrimitive.Chip
             data-slot="combobox-chip"
+            // A chip has no value to change, so read-only says nothing on it; the input says it.
+            aria-readonly={undefined}
             className={cn(
                 'flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-disabled has-data-[slot=combobox-chip-remove]:pr-0',
                 className,
@@ -232,6 +253,7 @@ function ComboboxChip({ className, children, showRemove = true, ...props }: Comb
             {children}
             {showRemove && (
                 <ComboboxPrimitive.ChipRemove
+                    aria-label={words.remove}
                     render={<Button variant="ghost" size="xs" square />}
                     className="-ml-1 opacity-50 hover:opacity-100"
                     data-slot="combobox-chip-remove"

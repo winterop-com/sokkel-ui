@@ -82,7 +82,7 @@ const shown = (at: HTMLElement) => [...at.querySelectorAll('[data-row]')].map((r
 const frame = (table: ReactElement) => <div style={{ height: 400, overflow: 'auto' }}>{table}</div>
 
 const grid = (at: HTMLElement) => {
-    const found = at.querySelector<HTMLElement>('[role="grid"]')
+    const found = at.querySelector<HTMLElement>('[role="grid"], [role="treegrid"]')
     if (found === null) throw new Error('no grid')
     return found
 }

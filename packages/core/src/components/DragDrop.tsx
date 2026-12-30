@@ -224,6 +224,11 @@ export interface DragDropProps extends DragDropHandlers {
     children: ReactNode
     /** The words that a drag gives to a screen reader. Inside another `DragDrop`, the words of the outer one apply. */
     words?: Partial<DragDropWords>
+    /**
+     * The element for the text that a drag gives to a screen reader. The default is after the
+     * children. Give an element outside a list or a grid that can contain only its own items.
+     */
+    announceIn?: HTMLElement | null
 }
 
 /**
@@ -241,7 +246,7 @@ export interface DragDropProps extends DragDropHandlers {
  * pointer in a raised card, and a screen reader gets each step in `words`. The release that ends a
  * drag is never also a press on the thing under it.
  */
-export function DragDrop({ children, words, ...handlers }: DragDropProps) {
+export function DragDrop({ children, words, announceIn, ...handlers }: DragDropProps) {
     const scope = useContext(ScopeContext)
     if (scope !== null) {
         return (
@@ -252,7 +257,7 @@ export function DragDrop({ children, words, ...handlers }: DragDropProps) {
         )
     }
     return (
-        <DragDropRoot words={words} handlers={handlers}>
+        <DragDropRoot words={words} handlers={handlers} announceIn={announceIn}>
             {children}
         </DragDropRoot>
     )
@@ -272,10 +277,12 @@ function DragDropRoot({
     children,
     words: given,
     handlers,
+    announceIn,
 }: {
     children: ReactNode
     words?: Partial<DragDropWords>
     handlers: DragDropHandlers
+    announceIn?: HTMLElement | null
 }) {
     const own = useWords(DRAG_DROP_PART)
     const words = useMemo(() => ({ ...own, ...given }), [own, given])
@@ -337,7 +344,11 @@ function DragDropRoot({
             <DndContext
                 sensors={sensors}
                 collisionDetection={dragCollision}
-                accessibility={{ announcements, screenReaderInstructions: { draggable: words.instructions } }}
+                accessibility={{
+                    announcements,
+                    screenReaderInstructions: { draggable: words.instructions },
+                    container: announceIn ?? undefined,
+                }}
                 autoScroll
                 onDragStart={(event) => {
                     followPointer(event.activatorEvent)

@@ -422,6 +422,8 @@ function SortableItems<T>({
             words={words}
         >
             <ul
+                // An item that is a grip as a whole is a button, which a list cannot contain.
+                role={handle === 'item' ? 'group' : undefined}
                 aria-label={label}
                 className={cn(
                     grid

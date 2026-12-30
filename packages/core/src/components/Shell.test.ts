@@ -7,11 +7,11 @@ const SOURCE = readFileSync(join(import.meta.dirname, 'Shell.tsx'), 'utf8')
 
 describe('Shell', () => {
     it('places what is positioned inside the content against the content, not the window', () => {
-        expect(SOURCE).toMatch(/<main className="(?:[^"]* )?relative [^"]*overflow-y-auto/)
+        expect(SOURCE).toMatch(/<main\s+className=\{cn\('(?:[^']* )?relative [^']*overflow-y-auto/)
     })
 
     it('is the container its pages size their inset against', () => {
-        expect(SOURCE).toMatch(/<main className="[^"]*@container[ "]/)
+        expect(SOURCE).toMatch(/<main\s+className=\{cn\('[^']*@container[ ']/)
     })
 
     it('clips its root, so nothing inside can make the page scroll', () => {
@@ -42,8 +42,8 @@ describe('Shell', () => {
     })
 
     it("holds a screen's head above the scroller, outside it, with the scroller's room for its bar", () => {
-        expect(SOURCE).toMatch(/ref=\{setHeadTarget\}\s+className="[^"]*scroller-thin[^"]*overflow-hidden[^"]*"\s+\/>\s*<main /)
-        expect(SOURCE).toMatch(/<main className="[^"]*scroller-thin[^"]*overflow-y-auto/)
+        expect(SOURCE).toMatch(/ref=\{setHeadTarget\}\s+className="[^"]*scroller-thin[^"]*overflow-hidden[^"]*"\s+\/>\s*<main\s/)
+        expect(SOURCE).toMatch(/<main\s+className=\{cn\('[^']*scroller-thin[^']*overflow-y-auto/)
         expect(SOURCE).toContain('<ShellScroller value={main}>')
     })
 
