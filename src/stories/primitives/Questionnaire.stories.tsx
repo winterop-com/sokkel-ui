@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { BotIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 
 import { Message, MessageAvatar, MessageContent } from '@winterop-com/sokkel-ui/primitives/message'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
@@ -39,6 +39,9 @@ function Panel({ children }: { children: ReactNode }) {
     )
 }
 
+/** A questionnaire is a form: without this, the browser sends it and loads the page again. */
+const stay = (event: FormEvent<HTMLFormElement>) => event.preventDefault()
+
 const meta: Meta = { title: 'Primitives/Chat/Questionnaire', parameters: { frame: 'column' } }
 export default meta
 
@@ -50,6 +53,7 @@ export const Variants: StoryObj = {
                 <Caption>single choice, letter shortcuts</Caption>
                 <Panel>
                     <Questionnaire
+                        onSubmit={stay}
                         shortcuts="letters"
                         items={[{ name: 'action', choices: [{ value: 'rerun' }, { value: 'pause' }, { value: 'nothing' }] }]}
                     >
@@ -73,6 +77,7 @@ export const Variants: StoryObj = {
                 <Caption>several choices, with descriptions</Caption>
                 <Panel>
                     <Questionnaire
+                        onSubmit={stay}
                         shortcuts="numbers"
                         items={[{ name: 'notify', choices: [{ value: 'email' }, { value: 'chat' }, { value: 'webhook' }] }]}
                     >
@@ -103,7 +108,7 @@ export const Variants: StoryObj = {
             <Stack gap="sm" className="w-full max-w-md">
                 <Caption>typed answer</Caption>
                 <Panel>
-                    <Questionnaire items={[{ name: 'file' }]}>
+                    <Questionnaire onSubmit={stay} items={[{ name: 'file' }]}>
                         <QuestionnaireItem name="file">
                             <QuestionnaireTitle>Which file should fetch read?</QuestionnaireTitle>
                             <QuestionnaireInput defaultValue="orders-2026-10.csv" />
@@ -125,7 +130,7 @@ export const States: StoryObj = {
             <Stack gap="sm" className="w-full max-w-md">
                 <Caption>invalid, a required answer missing</Caption>
                 <Panel>
-                    <Questionnaire items={[{ name: 'code', required: true }]}>
+                    <Questionnaire onSubmit={stay} items={[{ name: 'code', required: true }]}>
                         <QuestionnaireItem name="code" required invalid>
                             <QuestionnaireTitle>Name the new schedule</QuestionnaireTitle>
                             <QuestionnaireInput placeholder="every-hour" aria-invalid />
@@ -141,6 +146,7 @@ export const States: StoryObj = {
                 <Caption>a disabled choice</Caption>
                 <Panel>
                     <Questionnaire
+                        onSubmit={stay}
                         items={[{ name: 'target', choices: [{ value: 'harbor-staging' }, { value: 'harbor-exports', disabled: true }] }]}
                     >
                         <QuestionnaireItem name="target">
@@ -164,7 +170,7 @@ export const States: StoryObj = {
             <Stack gap="sm" className="w-full max-w-md">
                 <Caption>disabled input</Caption>
                 <Panel>
-                    <Questionnaire items={[{ name: 'schedule' }]}>
+                    <Questionnaire onSubmit={stay} items={[{ name: 'schedule' }]}>
                         <QuestionnaireItem name="schedule">
                             <QuestionnaireTitle>Cron schedule</QuestionnaireTitle>
                             <QuestionnaireInput defaultValue="2 * * * *" disabled />
@@ -195,7 +201,7 @@ export const FollowUp: StoryObj = {
                 </MessageAvatar>
                 <MessageContent>
                     <Surface pad>
-                        <Questionnaire shortcuts="letters" items={STEPS} defaultItem="source">
+                        <Questionnaire onSubmit={stay} shortcuts="letters" items={STEPS} defaultItem="source">
                             <QuestionnaireProgress />
                             <QuestionnaireItem name="action">
                                 <QuestionnaireTitle>What should happen to import-orders?</QuestionnaireTitle>
