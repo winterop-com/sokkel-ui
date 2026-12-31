@@ -44,9 +44,10 @@ test: ## Run the unit tests and the library rules
 
 check: typecheck lint fmt-check test generated-check ## The fast gates to run before pushing, as CI runs them
 
-generated-check: ## Check the generated tokens, the components index, the message catalogs, the emoji list and the design pin
+generated-check: ## Check the generated tokens, the components index, the registry, the message catalogs, the emoji list and the design pin
 	bun scripts/build-tokens.ts --check
 	bun run components -- --check
+	bun run registry -- --check
 	bun run messages -- --check
 	bun run message-ids -- --check
 	bun run emoji-data -- --check

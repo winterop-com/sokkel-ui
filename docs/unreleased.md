@@ -2,3 +2,15 @@
 
 What changed since 0.47.2, for the next release's notes. A release copies this into its GitHub
 release and empties it.
+
+## New
+
+- `useKeepFocus` (`hooks/use-keep-focus`): when the control with the keyboard focus goes away, the nearest control in the
+  same area gets the focus. `Shell`, `SignIn`, `SignUp` and `Setup` use it already. An app without them calls it one
+  time, at its root.
+
+## Fixed
+
+- The keyboard focus is no longer lost when a press removes or replaces the control: the edge of the rail, Clear on a
+  `FilterChip`, Remove on a file, a track or a filter, a banner's Dismiss, the folds of a `DockLayout`, Undo and Redo in
+  the `PipelineEditor`, and many more. A button that is disabled only while it saves gets the focus back.

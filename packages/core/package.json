@@ -2380,6 +2380,10 @@
             "types": "./dist/hooks/use-highlighted-code.d.ts",
             "import": "./dist/hooks/use-highlighted-code.js"
         },
+        "./hooks/use-keep-focus": {
+            "types": "./dist/hooks/use-keep-focus.d.ts",
+            "import": "./dist/hooks/use-keep-focus.js"
+        },
         "./hooks/use-mobile": {
             "types": "./dist/hooks/use-mobile.d.ts",
             "import": "./dist/hooks/use-mobile.js"

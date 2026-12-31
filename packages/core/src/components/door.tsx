@@ -3,6 +3,7 @@
 import { ArrowRight, CircleAlert, Eye, EyeOff } from 'lucide-react'
 import { useRef, useState, type CSSProperties, type FocusEvent, type ReactNode } from 'react'
 
+import { useKeepFocus } from '../hooks/use-keep-focus'
 import { useThemeName } from '../hooks/use-theme-name'
 import { cn } from '../lib/cn'
 import { useTrafficLights, type DesktopWindow } from '../lib/desktop'
@@ -259,6 +260,7 @@ export function Door({
     const windowDrag = desktop === undefined ? undefined : ''
     const lights = useTrafficLights(desktop)
     useDesktopFullscreen(desktop)
+    useKeepFocus()
     const maxBrand = () => Math.max(BRAND_MIN, (root.current?.offsetWidth ?? BRAND_MIN + FORM_ROOM) - FORM_ROOM)
     const firstFact = facts[0]
 
