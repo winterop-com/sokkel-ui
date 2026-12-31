@@ -27,6 +27,8 @@ export const VIDEO_PLAYER_WORDS: VideoPlayerWords = {
     exitFullscreen: 'Exit fullscreen',
     back: 'Back 10 seconds',
     forward: 'Forward 10 seconds',
+    previous: 'Previous',
+    next: 'Next',
     retrying: 'Trying again',
     failed: 'The video could not be played',
     unsupported: 'This video cannot be played in this browser',
