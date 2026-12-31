@@ -142,7 +142,9 @@ export function Position({
 }: PositionProps) {
     const valueText = (value: number) => `${formatTime(value)} / ${formatTime(duration)}`
     const broad = height >= 64
-    const time = size === 'lg' ? 'w-14' : 'w-11'
+    // By the length, so that the slider stays where it is while the time goes past an hour.
+    const hours = duration >= 3600
+    const time = cn('shrink-0 whitespace-nowrap', size === 'lg' ? (hours ? 'w-20' : 'w-14') : hours ? 'w-17' : 'w-11')
     return (
         <div
             className={cn(
@@ -153,7 +155,7 @@ export function Position({
                 className,
             )}
         >
-            <span className={cn(time, 'shrink-0 text-right')}>{formatTime(at)}</span>
+            <span className={cn(time, 'text-right')}>{formatTime(at)}</span>
             {waveform === undefined ? (
                 <MediaSlider
                     tone={tone}
@@ -186,7 +188,7 @@ export function Position({
                     className="min-w-0 flex-1 aria-disabled:opacity-disabled"
                 />
             )}
-            <span className={cn(time, 'shrink-0', tone === 'overlay' && 'text-terminal-muted')}>{formatRemaining(at, duration)}</span>
+            <span className={cn(time, tone === 'overlay' && 'text-terminal-muted')}>{formatRemaining(at, duration)}</span>
         </div>
     )
 }

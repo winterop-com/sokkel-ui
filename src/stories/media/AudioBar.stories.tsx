@@ -429,6 +429,27 @@ export const LiveRadio: StoryObj = { name: 'Live radio', render: () => <Radio />
  */
 export const Audiobook: StoryObj = { render: () => <Book /> }
 
+/** A recording of an hour and 42 minutes: the times beside the slider have space for the hours. */
+export const LongRecording: StoryObj = {
+    name: 'Long recording',
+    render: () => (
+        <Foot>
+            <MediaBar
+                title="Two harbors, one tide table"
+                artist="Grace"
+                artwork={<Artwork cover={BOOK.cover} />}
+                playing={false}
+                onPlayingChange={() => {}}
+                position={0}
+                duration={6161}
+                onSeek={() => {}}
+                volume={0.8}
+                onVolumeChange={() => {}}
+            />
+        </Foot>
+    ),
+}
+
 /**
  * The default layout, `rows`, at each height. Up to 96 pixels it is the one line; from there the
  * cover spans two rows, what plays, the transport and the volume in the top one over a waveform

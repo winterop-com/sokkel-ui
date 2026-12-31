@@ -14,3 +14,5 @@ release and empties it.
 - The keyboard focus is no longer lost when a press removes or replaces the control: the edge of the rail, Clear on a
   `FilterChip`, Remove on a file, a track or a filter, a banner's Dismiss, the folds of a `DockLayout`, Undo and Redo in
   the `PipelineEditor`, and many more. A button that is disabled only while it saves gets the focus back.
+- `Position`, `MediaBar` and `VideoPlayer`: the times of a recording of an hour or more have enough space. Before,
+  they went over the slider.
