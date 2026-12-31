@@ -113,3 +113,13 @@ test('the keyboard stays near a control that goes away', async ({ page }) => {
     await page.keyboard.up('Enter')
     await expect(page.locator(':focus')).toHaveCount(1)
 })
+
+test('the times beside the slider of a recording of some hours are whole', async ({ page }) => {
+    await open(page, 'media-audio-bar--long-recording')
+    const times = page.locator('span').filter({ hasText: /^−?\d+:\d\d:\d\d$/ })
+    await expect(times.first()).toBeVisible()
+    const cut = await times.evaluateAll((all) =>
+        all.filter((one) => one.scrollWidth > one.clientWidth || one.clientHeight > 24).map((one) => one.textContent),
+    )
+    expect(cut).toEqual([])
+})
