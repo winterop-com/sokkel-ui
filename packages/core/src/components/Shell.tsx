@@ -22,6 +22,8 @@ import { createPortal } from 'react-dom'
 import { cn } from '../lib/cn'
 import { CommandRegistry, useCommandRegistry } from '../hooks/use-commands'
 import { useIsMobile, useMedia } from '../hooks/use-mobile'
+import { useKeepFocus } from '../hooks/use-keep-focus'
+import { forgetFocus } from '../hooks/use-keep-focus.shared'
 import { useOverlay } from '../hooks/use-overlay'
 import { useScrollStop } from '../hooks/use-scroll-stop'
 import { SCROLL_STOP } from '../hooks/use-scroll-stop.shared'
@@ -568,10 +570,16 @@ export function Shell({
     const [page, setPage] = useState<HTMLElement | null>(null)
     // The headings shown as the route changes are read before the new page draws, so none is taken for the new one's.
     useEffect(watchInput, [])
+    useKeepFocus()
     // So is what has the focus, so a part of the new page that takes it before the heading shows keeps it.
     const [moved, setMoved] = useState<[Key | undefined, HeadingMarks?, (Element | null)?]>([routeKey])
     if (moved[0] !== routeKey) setMoved([routeKey, headingMarks(page), focusedNow()])
-    useEffect(() => (page && moved[1] ? awaitHeading(page, moved[1], undefined, moved[2]) : undefined), [moved, page])
+    useEffect(() => {
+        if (!page || !moved[1]) return undefined
+        // The heading of the new page gets the focus, not the control nearest to the one that opened it.
+        forgetFocus()
+        return awaitHeading(page, moved[1], undefined, moved[2])
+    }, [moved, page])
 
     const toggle = hasPanel && !stripping && (
         <button

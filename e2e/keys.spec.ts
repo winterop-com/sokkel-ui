@@ -88,3 +88,28 @@ test('the current screen keeps its place in a narrow trail, and a crumb that is 
     await harbor.blur()
     expect((await shown(170)).seen).toEqual([false, true, true])
 })
+
+test('the keyboard stays near a control that goes away', async ({ page }) => {
+    // Enter as a person presses it: the key down, a moment, and the key up.
+    const enter = () => page.keyboard.press('Enter', { delay: 50 })
+    await open(page, 'patterns-data-filter-chip--chosen')
+    await page.keyboard.press('Tab')
+    const clear = page.getByRole('button', { name: /^Clear/ }).first()
+    const chip = page.locator('[data-slot="filter-chip"]').filter({ has: clear }).first()
+    const first = await chip.evaluateHandle((node) => node)
+    await clear.focus()
+    await enter()
+    await expect.poll(() => first.evaluate((node) => node?.contains(document.activeElement))).toBe(true)
+
+    // Enter that stays down does not press the button that gets the focus after it.
+    await open(page, 'primitives-inputs-file-field--chosen')
+    await page.keyboard.press('Tab')
+    const remove = page.getByRole('button', { name: /^Remove/ })
+    const files = await remove.count()
+    await remove.first().focus()
+    await page.keyboard.down('Enter')
+    for (let n = 0; n < 5; n++) await page.keyboard.down('Enter')
+    await expect(remove).toHaveCount(files - 1)
+    await page.keyboard.up('Enter')
+    await expect(page.locator(':focus')).toHaveCount(1)
+})

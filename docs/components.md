@@ -26,6 +26,8 @@ Commands, keys and settings:
 
 - `useCommands` (`hooks/use-commands`) adds a screen's own groups to the palette while the screen is mounted.
 - `useShortcuts` (`hooks/use-shortcuts`) binds the keys of a screen. `ShortcutsDialog` lists them.
+- `useKeepFocus` (`hooks/use-keep-focus`) gives the focus to the nearest control when the one that has it goes away.
+  `Shell`, `SignIn`, `SignUp` and `Setup` use it already.
 - `useOverlay`, `useScrollMemory` and `useReducedMotion` are also in `hooks/`.
 - Settings are a `SettingsDialog` over the page that opened it. It has a route of its own (`#/settings`)
   through `useOverlayRoute` (`hooks/use-overlay-route`).

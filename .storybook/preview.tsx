@@ -6,6 +6,7 @@ import './candidates.css'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 
+import { useKeepFocus } from '@winterop-com/sokkel-ui/hooks/use-keep-focus'
 import { applyAppearance, CORNERS, FACES, THEMES } from '@winterop-com/sokkel-ui/lib/appearance'
 import { fromGlobals } from '../src/stories/themes/themes'
 import candidates from './candidates.json'
@@ -35,6 +36,12 @@ const withLook: Decorator = (Story, context) => {
  * centers the story in a column with room between its parts, for a sheet of variants. Without
  * either the story fills the canvas itself, as an app's shell does.
  */
+/** The focus stays near a control that goes away, as in an app with a `Shell`. */
+const withKeptFocus: Decorator = (Story) => {
+    useKeepFocus()
+    return <Story />
+}
+
 const withFrame: Decorator = (Story, context) => {
     const frame = context.parameters.frame as 'padded' | 'column' | undefined
     if (frame !== 'padded' && frame !== 'column') return <Story />
@@ -194,7 +201,7 @@ const preview: Preview = {
         motion: 'system',
         dragRegions: 'off',
     },
-    decorators: [withDesktopWindow, withFrame, withLook],
+    decorators: [withKeptFocus, withDesktopWindow, withFrame, withLook],
 }
 
 export default preview
