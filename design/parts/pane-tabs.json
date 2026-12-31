@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "3add504"},
+        "sokkel-ui": {"state": "built", "as_of": "7792bee"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "0bab1c0",
@@ -15,7 +15,7 @@
             "as_of": "9a69666",
             "note": "It has the strip and heavy rule, counts, close, icons mode, actions, add, more and end columns. It follows its cells note. A middle click on a closable tab, or a press on its x, closes it. The middle click works if the terminal reports the middle button (c79). renderTab (c80) is render_with, which gives the app each drawn tab with its cells. A drag that starts on a tab goes to the app after the pointer leaves the pressed cell (Carry while it moves, Drop where it is let go). The strip keeps the drag until the release. The code that wraps the tabs decides what the drag does: parts/dock-layout moves a tab with it (c84)."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "d249796"}
     },
     "summary": "A pane's own tab strip, for any side of a workspace. The tabs are in small capitals, and the shown one is in the foreground over a line in the primary ink. At the strip's end are an add button, a more button with the pane's menu, and the app's own end controls. The part keeps which tab shows. It draws the shown tab's content under it as their tabpanel, or it works with a panel that the app draws. side-panel has it as the head of its tabs, and dock's tabs form is this part at the bottom.",
     "sources": {
