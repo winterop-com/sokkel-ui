@@ -132,6 +132,7 @@ export function DocumentTabs({ tabs, active, onActiveChange, onRemove, end, clas
                                 type="button"
                                 role="tab"
                                 aria-selected={shown}
+                                aria-keyshortcuts={onRemove === undefined ? undefined : 'Delete'}
                                 tabIndex={shown || (active === null && index === 0) ? 0 : -1}
                                 className={cn(
                                     'flex h-full min-w-0 flex-1 items-center gap-1.5 ps-3 outline-none focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset',

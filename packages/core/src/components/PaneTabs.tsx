@@ -214,6 +214,7 @@ export function PaneTabs({
                             disabled: off,
                             id: paneTabId(panel, tab.id),
                             'aria-controls': panel,
+                            'aria-keyshortcuts': tab.closable === true && onRemove !== undefined ? 'Delete' : undefined,
                             onKeyDown: (event: KeyboardEvent) => removeKey(event, tab),
                             className: cn(
                                 TAB_CLASS,

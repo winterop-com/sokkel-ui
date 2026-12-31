@@ -75,6 +75,7 @@ describe.each([
     it.each(['Delete', 'Backspace'])('goes on %s, and the tab shown next has the focus', async (key) => {
         await draw(<Strip pane={pane} />)
         act(() => named('harbor')?.focus())
+        expect(document.activeElement?.getAttribute('aria-keyshortcuts')).toBe('Delete')
         await press(key)
         expect(tabs().map((tab) => tab.textContent?.trim())).toEqual(['tides', 'quay'])
         expect(document.activeElement).toBe(named('quay'))

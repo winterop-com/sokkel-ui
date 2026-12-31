@@ -14,3 +14,5 @@ release and empties it.
 - `DocumentTabs`: Delete or Backspace closes the tab that has the focus. Before, a person without a pointer could not
   close a tab.
 - `DocumentTabs` and `PaneTabs`: when a key closes a tab, the tab shown next gets the focus. Before, the focus was lost.
+  A screen reader now tells the key (`aria-keyshortcuts`).
+- `SignUp`: the link to sign in always has an underline. Before, only its color made it different from the text.
