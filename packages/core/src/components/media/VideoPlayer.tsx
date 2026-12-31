@@ -1,6 +1,18 @@
 'use client'
 
-import { AudioLines, Ellipsis, Maximize, Minimize, PictureInPicture2, Play, RefreshCw, RotateCcw, RotateCw } from 'lucide-react'
+import {
+    AudioLines,
+    Ellipsis,
+    Maximize,
+    Minimize,
+    PictureInPicture2,
+    Play,
+    RefreshCw,
+    RotateCcw,
+    RotateCw,
+    SkipBack,
+    SkipForward,
+} from 'lucide-react'
 import {
     useCallback,
     useContext,
@@ -142,6 +154,9 @@ export interface VideoPlayerWords {
     exitFullscreen: string
     back: string
     forward: string
+    /** The names of the buttons for the previous and the next video. */
+    previous: string
+    next: string
     /** The text over the picture while the player tries again after a stall or an error. */
     retrying: string
     /** The text over the picture after all the tries have failed. */
@@ -301,6 +316,15 @@ export interface VideoPlayerProps {
      */
     onError?: (error: VideoError) => void
     onFullscreenChange?: (fullscreen: boolean) => void
+    /**
+     * Called on a press of previous, for the app to play the video before this one. With `onPrevious`
+     * or `onNext`, both buttons are beside play, also in a narrow player and on a live feed. The one
+     * without a handler is disabled, for example at the end of a list. A player narrower than 288
+     * then has no skip buttons.
+     */
+    onPrevious?: () => void
+    /** Called on a press of next, for the app to play the video after this one. */
+    onNext?: () => void
     /**
      * The number of new tries after a stall or an error before the player shows a failure. The
      * player waits one second before the first try, and twice as long before each next one. It
@@ -528,6 +552,8 @@ export function VideoPlayer({
     onEnded,
     onError,
     onFullscreenChange,
+    onPrevious,
+    onNext,
     retries = 3,
     stallAfter = 8000,
     overlay,
@@ -548,6 +574,9 @@ export function VideoPlayer({
     const video = useRef<HTMLVideoElement | null>(null)
     const controls = useRef<HTMLDivElement | null>(null)
     const covered = cover !== undefined && cover !== null && cover !== false
+    const stepping = onPrevious !== undefined || onNext !== undefined
+    // Five buttons of a finger's size do not fit in a very narrow player. The position and the arrow keys still seek there.
+    const skips = stepping ? 'hidden @2xs:inline-flex' : undefined
     const bare = !useContext(VideoControlsContext)
     const [state, setState] = useState<Playback>({
         playing: false,
@@ -1534,13 +1563,28 @@ export function VideoPlayer({
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
                             {!live && (
-                                <TransportButton tone="overlay" label={words.back} onClick={() => seekTo(at - SKIP)}>
+                                <TransportButton tone="overlay" label={words.back} onClick={() => seekTo(at - SKIP)} className={skips}>
                                     <RotateCcw aria-hidden />
                                 </TransportButton>
                             )}
+                            {stepping && (
+                                <TransportButton
+                                    tone="overlay"
+                                    label={words.previous}
+                                    onClick={onPrevious}
+                                    disabled={onPrevious === undefined}
+                                >
+                                    <SkipBack className="fill-current" aria-hidden />
+                                </TransportButton>
+                            )}
                             {!live && <PlayButton tone="overlay" playing={state.playing} onToggle={toggle} words={words} />}
+                            {stepping && (
+                                <TransportButton tone="overlay" label={words.next} onClick={onNext} disabled={onNext === undefined}>
+                                    <SkipForward className="fill-current" aria-hidden />
+                                </TransportButton>
+                            )}
                             {!live && (
-                                <TransportButton tone="overlay" label={words.forward} onClick={() => seekTo(at + SKIP)}>
+                                <TransportButton tone="overlay" label={words.forward} onClick={() => seekTo(at + SKIP)} className={skips}>
                                     <RotateCw aria-hidden />
                                 </TransportButton>
                             )}

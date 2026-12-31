@@ -3,6 +3,7 @@
 import { X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
+import { useFocusAfterClose } from '../hooks/use-focus-after-close'
 import { cn } from '../lib/cn'
 import { useWords } from '../lib/words'
 import { DOCUMENT_TABS_PART } from './DocumentTabs.shared'
@@ -35,7 +36,7 @@ export interface DocumentTabsProps {
     /** The tab shown, or null for none. */
     active: string | null
     onActiveChange: (id: string) => void
-    /** Closes a tab, from its close button or a middle click. Without it, tabs have no close button. */
+    /** Closes a tab, from its close button, a middle click, or Delete or Backspace on the tab. Without it, tabs have no close button. */
     onRemove?: (id: string) => void
     /** Controls at the strip's end that do not scroll with the tabs, such as a new document or a menu of recent documents. */
     end?: ReactNode
@@ -49,13 +50,17 @@ export interface DocumentTabsProps {
  * the close button until the pointer is on the tab. The shown tab has the background of the content
  * and joins it, under a line in the primary ink.
  *
- * A middle click closes a tab. The arrow keys, Home and End move along the strip and show the tab
+ * A middle click closes a tab, and so does Delete or Backspace on it. The arrow keys, Home and End move along the strip and show the tab
  * that they reach. If the tabs do not fit, the strip scrolls sideways and keeps the shown tab in
  * view. `end` stays at the strip's end.
  */
 export function DocumentTabs({ tabs, active, onActiveChange, onRemove, end, className, words: given }: DocumentTabsProps) {
     const words = useWords(DOCUMENT_TABS_PART, given)
     const strip = useRef<HTMLDivElement>(null)
+    const closing = useFocusAfterClose(
+        strip,
+        tabs.map((tab) => tab.id),
+    )
 
     // The shown tab is scrolled into view as it changes, opened from elsewhere or reached by the keys.
     useEffect(() => {
@@ -66,6 +71,12 @@ export function DocumentTabs({ tabs, active, onActiveChange, onRemove, end, clas
     }, [active, tabs.length])
 
     const move = (event: KeyboardEvent, index: number) => {
+        if ((event.key === 'Delete' || event.key === 'Backspace') && onRemove !== undefined) {
+            event.preventDefault()
+            closing(tabs[index].id)
+            onRemove(tabs[index].id)
+            return
+        }
         const to =
             event.key === 'ArrowRight'
                 ? Math.min(tabs.length - 1, index + 1)
@@ -121,6 +132,7 @@ export function DocumentTabs({ tabs, active, onActiveChange, onRemove, end, clas
                                 type="button"
                                 role="tab"
                                 aria-selected={shown}
+                                aria-keyshortcuts={onRemove === undefined ? undefined : 'Delete'}
                                 tabIndex={shown || (active === null && index === 0) ? 0 : -1}
                                 className={cn(
                                     'flex h-full min-w-0 flex-1 items-center gap-1.5 ps-3 outline-none focus-visible:ring-focus focus-visible:ring-ring focus-visible:ring-inset',

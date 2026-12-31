@@ -2,8 +2,9 @@
 
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import { MoreHorizontal, Plus, X, type LucideIcon } from 'lucide-react'
-import { Fragment, useId, useLayoutEffect, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
+import { Fragment, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
 
+import { useFocusAfterClose } from '../hooks/use-focus-after-close'
 import { cn } from '../lib/cn'
 import { useWords } from '../lib/words'
 import { Button } from './ui/button'
@@ -165,9 +166,15 @@ export function PaneTabs({
     const remove = (tab: PaneTab) => {
         if (tab.closable === true) onRemove?.(tab.id)
     }
+    const list = useRef<HTMLDivElement>(null)
+    const closing = useFocusAfterClose(
+        list,
+        tabs.map((tab) => tab.id),
+    )
     const removeKey = (event: KeyboardEvent, tab: PaneTab) => {
         if ((event.key !== 'Delete' && event.key !== 'Backspace') || tab.closable !== true || onRemove === undefined) return
         event.preventDefault()
+        closing(tab.id)
         onRemove(tab.id)
     }
     const strip = (
@@ -192,6 +199,7 @@ export function PaneTabs({
                     </div>
                 )}
                 <TabsPrimitive.List
+                    ref={list}
                     aria-label={label}
                     className={cn('flex min-w-0 items-stretch gap-0.5', !fits.measured && 'no-scrollbar overflow-x-auto')}
                 >
@@ -206,6 +214,7 @@ export function PaneTabs({
                             disabled: off,
                             id: paneTabId(panel, tab.id),
                             'aria-controls': panel,
+                            'aria-keyshortcuts': tab.closable === true && onRemove !== undefined ? 'Delete' : undefined,
                             onKeyDown: (event: KeyboardEvent) => removeKey(event, tab),
                             className: cn(
                                 TAB_CLASS,

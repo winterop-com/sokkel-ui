@@ -74,6 +74,35 @@ describe('VideoPlayer with renditions and the buttons of the app', () => {
     })
 })
 
+describe('VideoPlayer in a list of videos', () => {
+    const buttons = (html: string) => [...html.matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*>/g)]
+    const named = (html: string, name: string) => buttons(html).find((button) => button[1] === name)?.[0]
+
+    it('has no previous and no next without a handler', () => {
+        const html = renderToStaticMarkup(<VideoPlayer src={CLIP} defaultControlsVisible />)
+        expect(named(html, 'Previous')).toBeUndefined()
+        expect(named(html, 'Next')).toBeUndefined()
+    })
+
+    it('has both beside play with one handler, and the one without is disabled', () => {
+        const html = renderToStaticMarkup(<VideoPlayer src={CLIP} defaultControlsVisible onNext={() => undefined} />)
+        const names = buttons(html).map((button) => button[1])
+        const at = names.indexOf('Previous')
+        expect(names.slice(at - 1, at + 4)).toEqual(['Back 10 seconds', 'Previous', 'Play', 'Next', 'Forward 10 seconds'])
+        expect(named(html, 'Previous')).toContain('disabled')
+        expect(named(html, 'Next')).not.toContain('disabled=""')
+    })
+
+    it('keeps them on a live feed, which has no skips and no play', () => {
+        const html = renderToStaticMarkup(
+            <VideoPlayer src={CLIP} live defaultControlsVisible onPrevious={() => undefined} onNext={() => undefined} />,
+        )
+        expect(named(html, 'Previous')).toBeDefined()
+        expect(named(html, 'Next')).toBeDefined()
+        expect(named(html, 'Back 10 seconds')).toBeUndefined()
+    })
+})
+
 describe('VideoPlayer with sound tracks', () => {
     const soundTracks = [
         { value: 'en', label: 'English', detail: '5.1' },

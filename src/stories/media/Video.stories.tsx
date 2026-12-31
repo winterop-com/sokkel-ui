@@ -164,6 +164,30 @@ function Tuned() {
     )
 }
 
+/** Three parts of one clip, as the files of a folder. */
+const FILES = [
+    { title: 'Coastline at sunrise', src: `${clip}#t=4` },
+    { title: 'Coastline at noon', src: `${clip}#t=24` },
+    { title: 'Coastline in the evening', src: `${clip}#t=72` },
+]
+
+function InAList({ width }: { width?: number }) {
+    const [at, setAt] = useState(1)
+    return (
+        <div data-player={width ?? 'wide'} className="max-w-full" style={{ width }}>
+            <VideoPlayer
+                src={FILES[at].src}
+                preload="auto"
+                defaultControlsVisible
+                title={FILES[at].title}
+                tracks={ENGLISH}
+                onPrevious={at === 0 ? undefined : () => setAt(at - 1)}
+                onNext={at === FILES.length - 1 ? undefined : () => setAt(at + 1)}
+            />
+        </div>
+    )
+}
+
 /** What the viewer has chosen for captions, as the store keeps it, one fact each. */
 function Kept({ store }: { store: Store<Partial<CaptionSettings>> }) {
     const settings = captionSettings(useStore(store), { size: 0.5 })
@@ -535,6 +559,24 @@ export const Resume: StoryObj = { render: () => <Resumed /> }
  * and no button lies over another.
  */
 export const SpeedAndQuality: StoryObj = { name: 'Speed and quality', render: () => <Tuned /> }
+
+/**
+ * In a list, such as the files of a folder: `onPrevious` and `onNext` put a button on each side of
+ * play. At an end of the list, the button without a handler is disabled. The narrow players (360 and
+ * 240) keep both, and the rest of the controls goes to a second line.
+ */
+export const PreviousAndNext: StoryObj = {
+    name: 'Previous and next',
+    render: () => (
+        <div className="min-h-svh bg-background p-4 text-foreground sm:p-8">
+            <Stack gap="lg">
+                <InAList />
+                <InAList width={360} />
+                <InAList width={240} />
+            </Stack>
+        </div>
+    ),
+}
 
 /**
  * Driven from outside: `keys={false}` leaves every key to the app, whose own controls and keys, bound
