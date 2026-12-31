@@ -123,3 +123,13 @@ test('the times beside the slider of a recording of some hours are whole', async
     )
     expect(cut).toEqual([])
 })
+
+test('in a narrow window, the keyboard goes on in the mail that replaces the list', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 })
+    await open(page, 'apps-mail--bulk-selection')
+    const mail = page.locator('button').filter({ hasText: 'Harbor launch checklist' }).first()
+    await mail.focus()
+    await page.keyboard.press('Enter')
+    await expect(mail).toBeHidden()
+    await expect(page.locator('button:focus, a:focus')).toBeVisible()
+})

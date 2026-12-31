@@ -21,7 +21,7 @@ beforeAll(() => {
 // The test page has no layout: a control is as far down as its data-y says.
 beforeEach(() => {
     vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(function (this: HTMLElement) {
-        return [{}] as unknown as DOMRectList
+        return (this.closest('.hidden') === null ? [{}] : []) as unknown as DOMRectList
     })
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
         const y = Number(this.dataset.y ?? 0)
@@ -104,6 +104,25 @@ function Asks() {
     )
 }
 
+/** A list that a narrow window replaces with the open row, by a class. */
+function Mail() {
+    const [open, setOpen] = useState(false)
+    return (
+        <div>
+            <div className={open ? 'hidden' : undefined}>
+                <button type="button" onClick={() => setOpen(true)}>
+                    Harbor launch
+                </button>
+            </div>
+            {open && (
+                <button type="button" onClick={() => setOpen(false)}>
+                    Back
+                </button>
+            )}
+        </div>
+    )
+}
+
 let saved = () => {}
 
 /** A form that is off while it saves. */
@@ -178,6 +197,20 @@ describe('useKeepFocus', () => {
         expect(now()).toBe('Open')
         await enter('Open')
         expect(now()).toBe('Fold')
+    })
+
+    it('goes on from a control that a class hides, and leaves one that only lost the focus', async () => {
+        await draw(<Mail />)
+        await enter('Harbor launch')
+        // A browser takes the focus from an element that is not drawn anymore.
+        act(() => button('Harbor launch')?.blur())
+        await later()
+        expect(now()).toBe('Back')
+        await enter('Back')
+        expect(now()).toBe('Harbor launch')
+        act(() => button('Harbor launch')?.blur())
+        await later()
+        expect(now()).toBe('nothing')
     })
 
     it('moves nothing after a press with a pointer', async () => {
