@@ -10,6 +10,9 @@ export function isGone(element: HTMLElement): boolean {
     return !element.isConnected || element.matches(':disabled') || element.closest('[inert], [hidden]') !== null
 }
 
+/** Whether an element has a place on the page. Without one, a style hides it or an area around it. */
+export const isDrawn = (element: HTMLElement): boolean => element.getClientRects().length > 0
+
 /** Whether a person types text in an element. */
 export function isText(element: HTMLElement): boolean {
     if (element instanceof HTMLInputElement)
@@ -23,7 +26,7 @@ function isStop(element: HTMLElement): boolean {
         element.tabIndex >= 0 &&
         !isGone(element) &&
         element.closest('[aria-hidden="true"]') === null &&
-        element.getClientRects().length > 0 &&
+        isDrawn(element) &&
         getComputedStyle(element).visibility !== 'hidden'
     )
 }

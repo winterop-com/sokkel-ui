@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 
-import { after, forgetFocus, isGone, isText, kept, under } from './use-keep-focus.shared'
+import { after, forgetFocus, isDrawn, isGone, isText, kept, under } from './use-keep-focus.shared'
 
 /** How long a disabled control can come back before the focus moves on, in milliseconds. Save is off while it saves. */
 const COMES_BACK = 500
@@ -23,20 +23,23 @@ function keep(): () => void {
     let down = false
     // A control that went off, and the one that has the focus in its place until the next key.
     let away: { element: HTMLElement; at: HTMLElement | undefined } | undefined
+    // A control that a style hides, as a list that a narrow window replaces with its open row. No observer sees that.
+    let unseen: HTMLElement | undefined
+    const isLost = (element: HTMLElement) => element === unseen || isGone(element)
 
     const move = () => {
         kept.timer = undefined
         const lost = kept.held
-        if (lost === undefined || down || !isGone(lost.element)) return
+        if (lost === undefined || down || !isLost(lost.element)) return
         const now = focused()
         if (now !== undefined && now !== lost.element) return
         kept.held = undefined
         const at = after(lost)
         at?.focus({ preventScroll: true })
-        away = lost.element.isConnected ? { element: lost.element, at } : undefined
+        away = lost.element.isConnected && isGone(lost.element) ? { element: lost.element, at } : undefined
     }
     const settle = () => {
-        if (kept.held === undefined || down || kept.timer !== undefined || !isGone(kept.held.element)) return
+        if (kept.held === undefined || down || kept.timer !== undefined || !isLost(kept.held.element)) return
         kept.timer = setTimeout(move, kept.held.element.matches(':disabled') ? COMES_BACK : SETTLE)
     }
     const changes = new MutationObserver(() => {
@@ -44,7 +47,7 @@ function keep(): () => void {
             const { element, at } = away
             away = undefined
             if (focused() === at) element.focus({ preventScroll: true })
-        } else if (kept.held !== undefined && kept.timer !== undefined && !isGone(kept.held.element)) {
+        } else if (kept.held !== undefined && kept.timer !== undefined && !isLost(kept.held.element)) {
             // It came back in time. A browser can take the focus from a disabled control.
             clearTimeout(kept.timer)
             kept.timer = undefined
@@ -53,6 +56,7 @@ function keep(): () => void {
     })
     const release = () => {
         forgetFocus()
+        unseen = undefined
         away = undefined
         changes.disconnect()
     }
@@ -65,6 +69,7 @@ function keep(): () => void {
         for (let area = element.parentElement; area !== null; area = area.parentElement) around.push(area)
         const last = kept.held
         forgetFocus()
+        unseen = undefined
         away = undefined
         changes.observe(document.body, {
             subtree: true,
@@ -92,12 +97,16 @@ function keep(): () => void {
         byKeys = false
         release()
     })
-    // A control that only loses the focus, as a field does on Escape, is not held anymore.
+    // A control that only loses the focus, as a field does on Escape, is not held anymore. One that a style hides is.
     listen('focusout', (event) => {
         const left = event.target
         if (event.relatedTarget !== null) return
         setTimeout(() => {
-            if (kept.held?.element === left && !isGone(kept.held.element) && focused() === undefined && document.hasFocus()) release()
+            const element = kept.held?.element
+            if (element === undefined || element !== left || isGone(element) || focused() !== undefined || !document.hasFocus()) return
+            if (isDrawn(element)) return release()
+            unseen = element
+            settle()
         })
     })
     // The key up goes to another window when the reader leaves this one with a key down.
