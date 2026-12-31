@@ -6,7 +6,9 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.47.1** is the latest release (2026-12-30), a patch on the 0.47 train. The current page keeps its place in
+- **0.47.2** is the latest release (2026-12-31), a patch on the 0.47 train. A video player steps to the previous and
+  the next video, and a key closes a document tab. Contract 0.47.2.
+- **0.47.1** (2026-12-30) is a patch on the 0.47 train. The current page keeps its place in
   a very narrow trail, and the command palette is ready before it first opens. Contract 0.47.1.
 - **0.47.0** (2026-12-30) starts the 0.47 train. The roles and names for a screen
   reader are corrected, and some of them changed. `VideoPlayer` has a menu of sound tracks, and `Toaster` has a
