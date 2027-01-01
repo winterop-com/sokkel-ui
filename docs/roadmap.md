@@ -6,8 +6,8 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.49.1** is the latest release (2027-01-01), a patch on the 0.49 train. In a desktop window, the rail starts 264 wide
-  and not 240, so that the name of the app has room after the window's buttons. Contract 0.49.1.
+- **0.49.2** is the latest release (2027-01-01), a patch on the 0.49 train. Code has colors for 20 more languages, and a
+  closed side panel of the `Shell` has no shadow. Contract 0.49.1.
 - **0.49.0** (2027-01-01) started the 0.49 train. Each app has one sidebar button at the start
   of its window, and no logo there. A count over an icon of a collapsed rail is gray, and in the critical color only if
   the app asks for it. Breaking: `collapseWith` of `Rail` is gone. Contract 0.49.0.
