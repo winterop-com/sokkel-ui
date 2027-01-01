@@ -9,7 +9,6 @@ import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { DraggableTrackList, type Track } from '@winterop-com/sokkel-ui-media/DraggableTrackList'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 interface Song {
     id: string
@@ -80,7 +79,7 @@ export const OntoPlaylist: StoryObj = {
         return (
             <RailDrops>
                 <Row gap="none" align="stretch" className="h-svh bg-background">
-                    <Rail mark={<TidevannMark />} name="Music" groups={groups} />
+                    <Rail name="Music" groups={groups} />
                     <Stack gap="md" className="min-w-0 flex-1 overflow-auto p-4 sm:p-8">
                         <PageHeader title="Open Water" />
                         <DraggableTrackList

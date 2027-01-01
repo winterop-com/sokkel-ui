@@ -18,7 +18,6 @@ import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Kbd } from '@winterop-com/sokkel-ui/primitives/kbd'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * Keys a screen binds with `useShortcuts` while it is mounted, answered by the `Shell` around it:
@@ -190,14 +189,7 @@ function KeysFrame({ dialog = false, palette = false }: { dialog?: boolean; pale
                 shortcuts={APP_KEYS}
                 shortcutsOpen={keysOpen}
                 onShortcutsOpenChange={setKeysOpen}
-                rail={
-                    <Rail
-                        mark={<TidevannMark />}
-                        name="Tidevann"
-                        groups={placesAt(place)}
-                        foot={<AccountMenu name="ada" where="tidevann.example.org" />}
-                    />
-                }
+                rail={<Rail name="Tidevann" groups={placesAt(place)} foot={<AccountMenu name="ada" where="tidevann.example.org" />} />}
                 top={
                     <TopBar
                         trail={

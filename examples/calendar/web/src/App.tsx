@@ -19,7 +19,6 @@ import { useEffect, useState } from 'react'
 
 import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { EventDialog, type NewAt } from './EventDialog'
 import { changeTimes, deleteEvent, REPLY_WORDS, shownEvents, type Shown } from './model'
@@ -235,7 +234,6 @@ function Calendar({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 route={overlay.route.join('/')}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/"
                         name="Calendar"
                         groups={groups}

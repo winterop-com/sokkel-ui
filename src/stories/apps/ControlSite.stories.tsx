@@ -339,7 +339,6 @@ function Frame({
                 <Shell
                     rail={
                         <Rail
-                            mark={<TidevannMark />}
                             markHref="#"
                             name="Control site"
                             groups={GROUPS(active, open)}

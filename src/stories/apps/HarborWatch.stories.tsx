@@ -57,7 +57,6 @@ import {
 } from '@winterop-com/sokkel-ui-tracking/simulate'
 import { KNOT, type Track as Contact } from '@winterop-com/sokkel-ui-tracking/track'
 import { clockTime, useSimClock, type StoryClock } from '../fixtures/simulation'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { motionOf, type WatchTask } from '../fixtures/watch'
 import { HARBOR_RINGS, objectiveLinks, RADAR_CONES, WATCH_CAMERA, ZONES } from '../map/tracks'
 
@@ -197,12 +196,7 @@ function Frame({
         <TooltipProvider>
             <Shell
                 rail={
-                    <Rail
-                        mark={<TidevannMark />}
-                        name="Harbor watch"
-                        groups={groups(place, open)}
-                        foot={<AccountMenu name="ada" where="tidevann.example.org" />}
-                    />
+                    <Rail name="Harbor watch" groups={groups(place, open)} foot={<AccountMenu name="ada" where="tidevann.example.org" />} />
                 }
                 top={
                     <TopBar

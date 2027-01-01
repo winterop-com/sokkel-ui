@@ -292,7 +292,6 @@ export function ModelsApp({ frame }: { frame: Frame }) {
             onPanelOpenChange={setPanelOpen}
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     markHref="#/library"
                     name="Models"
                     groups={groups}

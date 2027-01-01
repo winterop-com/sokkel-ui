@@ -154,15 +154,7 @@ function TrafficPage() {
     ]
     return (
         <Shell
-            rail={
-                <Rail
-                    mark={<TidevannMark />}
-                    markHref="#"
-                    name="Departures"
-                    groups={groups}
-                    foot={<AccountMenu name="ada" where="tidevann.example.org" />}
-                />
-            }
+            rail={<Rail markHref="#" name="Departures" groups={groups} foot={<AccountMenu name="ada" where="tidevann.example.org" />} />}
             top={<TopBar trail={[{ label: 'Departures', href: '#' }, { label: 'Traffic' }]} />}
         >
             <Page>

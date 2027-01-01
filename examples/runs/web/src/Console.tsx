@@ -11,7 +11,6 @@ import { CalendarClock, LayoutDashboard, ListChecks, LogOut, Play, Settings, Wor
 import { lazy, Suspense, useEffect } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { useActions } from './actions'
@@ -142,7 +141,6 @@ export function Console({ frame }: { frame: Frame }) {
             route={settings.route.join('/')}
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     markHref="#/"
                     name="Tidevann"
                     groups={groups}

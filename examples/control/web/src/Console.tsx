@@ -14,7 +14,6 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { BellOff, Map as MapIcon, MonitorPlay, Radio, Settings as SettingsIcon } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { Operator, OperatorPanel } from './pages/Operator'
@@ -163,7 +162,6 @@ export function Console({ frame }: { frame: Frame }) {
                 }
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/operator"
                         name="Control site"
                         groups={groups}

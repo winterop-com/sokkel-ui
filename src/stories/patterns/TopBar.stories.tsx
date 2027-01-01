@@ -3,15 +3,16 @@ import { CalendarClock, Pause, Play, StepForward, Workflow } from 'lucide-react'
 import { useState } from 'react'
 
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
-import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
+import { Fill, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { placeCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { Section, Surface } from '@winterop-com/sokkel-ui/Section'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
+import { SubNav } from '@winterop-com/sokkel-ui/SubNav'
 import { TopBar, type TopBarProps } from '@winterop-com/sokkel-ui/TopBar'
-import { TidevannMark } from '../fixtures/TidevannMark'
+import { Tree } from '@winterop-com/sokkel-ui/Tree'
 
 /**
  * The shell's top bar: the trail to the current screen at its start and the palette's button at its
@@ -35,10 +36,7 @@ const PLACES: RailGroup[] = [
 function Frame(props: TopBarProps) {
     return (
         <TooltipProvider>
-            <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={PLACES} />}
-                top={<TopBar onSearch={() => undefined} {...props} />}
-            >
+            <Shell rail={<Rail name="Tidevann" groups={PLACES} />} top={<TopBar onSearch={() => undefined} {...props} />}>
                 <Page>
                     <PageHeader title="Run 1842" description="nightly-export, started by ada at 02:00." />
                 </Page>
@@ -93,6 +91,46 @@ export const NarrowTrail: StoryObj = {
     ),
 }
 
+function WithSidebar() {
+    const [open, setOpen] = useState(true)
+    return (
+        <TooltipProvider>
+            <Shell
+                rail={null}
+                railMode="none"
+                top={
+                    <TopBar
+                        sidebar={{ open, onOpenChange: setOpen }}
+                        trail={[{ label: 'harbor', href: '#' }, { label: 'Nightly export' }]}
+                        onSearch={() => undefined}
+                    />
+                }
+            >
+                <Row gap="none" align="stretch" className="h-full">
+                    <SubNav label="Pages" title="Pages" from="md" open={open} onOpenChange={setOpen}>
+                        <Tree
+                            label="Pages"
+                            nodes={[
+                                { id: 'nightly-export', label: 'Nightly export' },
+                                { id: 'import-orders', label: 'Import orders' },
+                            ]}
+                            selected={['nightly-export']}
+                        />
+                    </SubNav>
+                    <Fill>
+                        <Page>
+                            <PageHeader title="Nightly export" description="What the job does, step by step." />
+                        </Page>
+                    </Fill>
+                </Row>
+            </Shell>
+        </TooltipProvider>
+    )
+}
+
+/** The sidebar button at the start of the bar (`sidebar`), in a frame without a rail. Mod+B presses it. */
+export const Sidebar: StoryObj = { render: () => <WithSidebar /> }
+
 /** Play, pause and step, the play button pressed while the scene plays. */
 function PlayControls() {
     const [playing, setPlaying] = useState(false)
@@ -127,7 +165,7 @@ export const Specimen: StoryObj = {
     render: () => (
         <TooltipProvider>
             <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={PLACES} />}
+                rail={<Rail name="Tidevann" groups={PLACES} />}
                 palette={placeCommands(PLACES, () => undefined)}
                 top={<TopBar trail={[{ label: 'harbor', href: '#' }, { label: 'Parts' }]} />}
             >

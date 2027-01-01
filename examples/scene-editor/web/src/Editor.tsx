@@ -1,7 +1,7 @@
 import type { SceneCanvasHandle, SceneTransform } from '@winterop-com/sokkel-ui-scene/SceneCanvas'
 import type { SceneTool } from '@winterop-com/sokkel-ui-scene/TransformTools'
 import type { PaletteGroup } from '@winterop-com/sokkel-ui/CommandPalette'
-import { DockLayout, type DockLayoutInput, type DockPanel } from '@winterop-com/sokkel-ui/DockLayout'
+import { DockLayout, useDockLayout, type DockLayoutInput, type DockPanel } from '@winterop-com/sokkel-ui/DockLayout'
 import { DocumentTabs, type DocumentTab } from '@winterop-com/sokkel-ui/DocumentTabs'
 import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
@@ -35,7 +35,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { savingNote, useSaving } from 'tidevann-shared/backend'
 import type { Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { answerAll } from './assistant'
 import { prefs as prefsStore, scenes, scripts as scriptStore } from './collections'
@@ -65,6 +64,8 @@ import { usePlayer } from './play'
 
 /** How long the scene waits after the last change before it is saved, in milliseconds. */
 const SAVE_AFTER = 600
+
+const PANELS = ['hierarchy', 'chat', 'inspector', 'project', 'console']
 
 const LAYOUT: DockLayoutInput = {
     left: { panels: ['hierarchy', 'chat'], active: 'hierarchy' },
@@ -322,6 +323,8 @@ export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts
         { id: 'console', title: 'Console', icon: ScrollText, content: <Console lines={lines} onClear={() => setLines([])} /> },
     ]
 
+    const dock = useDockLayout({ id: 'scene-editor', panels: PANELS, defaultValue: LAYOUT })
+
     const palette: PaletteGroup[] = [
         {
             title: 'Scene',
@@ -358,7 +361,7 @@ export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts
             route="scene"
             top={
                 <TopBar
-                    mark={<TidevannMark />}
+                    sidebar={dock.toggle('left')}
                     trail={[{ label: 'harbor', href: '#/' }, { label: scene.name }]}
                     center={
                         <Row gap="2xs">
@@ -426,7 +429,7 @@ export function Editor({ scene, scripts, prefs, frame }: { scene: Scene; scripts
                 </StatusLine>
             }
         >
-            <DockLayout id="scene-editor" panels={panels} defaultValue={LAYOUT} bottomSpan="full">
+            <DockLayout panels={panels} value={dock.value} onValueChange={dock.onValueChange} toggleOutside={['left']} bottomSpan="full">
                 <Stack gap="none" className="h-full">
                     <DocumentTabs tabs={documents} active={active} onActiveChange={setActive} onRemove={close} />
                     <Fill>

@@ -41,8 +41,15 @@ export function useShortcutRegistry(): ShortcutRegistryHandle {
  *
  * `deps` lists the values that the bindings depend on, as for `useMemo`. When one changes, the hook sets the bindings
  * again, in the same place. For the same keys, the binding of a screen comes before that of the shell.
+ *
+ * With `fallback`, the bindings are last, as those of the shell. Use it in a part that an app can put on a screen with
+ * its own binding for the same keys. That binding then wins.
  */
-export function useShortcuts(bindings: readonly KeyBinding[], deps: DependencyList): void {
+export function useShortcuts(
+    bindings: readonly KeyBinding[],
+    deps: DependencyList,
+    { fallback = false }: { fallback?: boolean } = {},
+): void {
     const registry = useShortcutRegistry()
     const own = useContext(ShortcutRegistry) !== undefined
     const key = useId()
@@ -55,8 +62,8 @@ export function useShortcuts(bindings: readonly KeyBinding[], deps: DependencyLi
         }
     }, [registry, own, key])
     useEffect(() => {
-        registry.set(key, bindings)
-    }, [registry, key, ...deps])
+        registry.set(key, bindings, { fallback })
+    }, [registry, key, fallback, ...deps])
 }
 
 /** Every key in the registry at this place, in the order of the shortcuts dialog. The list follows the changes. */

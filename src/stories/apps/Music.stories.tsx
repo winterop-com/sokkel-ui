@@ -52,7 +52,6 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { Artwork, type ArtworkCover } from '@winterop-com/sokkel-ui-media/Artwork'
 import { routerLink } from '../fixtures/router'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import captions from '../media/fixtures/captions.vtt?url'
 import clip from '../media/fixtures/clip.webm?url'
 import { waveformOf } from '../media/fixtures/waveform'
@@ -815,7 +814,6 @@ function MusicApp({ view, player, fullscreen = false }: { view: View; player?: n
                 <Shell
                     rail={
                         <Rail
-                            mark={<TidevannMark />}
                             name="Tidevann"
                             groups={groups(view, undefined, playlists)}
                             collapsed={collapsed}
@@ -1054,7 +1052,6 @@ function LibraryApp({ collapsed: start = false, drawer = false }: { collapsed?: 
                     rail={
                         <LinkProvider render={routerLink((href) => go(href.slice(1)))}>
                             <Rail
-                                mark={<TidevannMark />}
                                 name="Tidevann"
                                 groups={groups('library', place, playlists)}
                                 collapsed={collapsed}

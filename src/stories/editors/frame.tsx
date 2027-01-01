@@ -8,7 +8,6 @@ import { Shell } from '@winterop-com/sokkel-ui/Shell'
 import { TopBar, type Crumb } from '@winterop-com/sokkel-ui/TopBar'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /** The places of Tidevann's editing app, one per editor story. */
 export type EditorPlace = 'pipelines' | 'schemas' | 'query' | 'runs' | 'shared'
@@ -36,7 +35,6 @@ export function EditorApp({ place, trail, children }: { place: EditorPlace; trai
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={groups(place)}
                         collapsed={collapsed}

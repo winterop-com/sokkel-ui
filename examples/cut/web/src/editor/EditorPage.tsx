@@ -2,9 +2,11 @@ import { CLIP_TIMELINE_WORDS, CLIP_TIMELINE_ZOOM, ClipTimeline, zoomStep, type T
 import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
-import { DockLayout, type DockLayoutInput } from '@winterop-com/sokkel-ui/DockLayout'
-import { useRailMode } from '@winterop-com/sokkel-ui/Shell'
+import { DockLayout, useDockLayout, type DockLayoutInput } from '@winterop-com/sokkel-ui/DockLayout'
+import { ShellTop, useRailMode } from '@winterop-com/sokkel-ui/Shell'
+import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { DragDrop } from '@winterop-com/sokkel-ui/DragDrop'
+import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { toast } from '@winterop-com/sokkel-ui/primitives/toast'
 import {
     Clapperboard,
@@ -16,6 +18,7 @@ import {
     PencilLine,
     Redo2,
     Scissors,
+    Settings2,
     SlidersHorizontal,
     Trash2,
     Type,
@@ -72,6 +75,7 @@ function timelineClip(clip: Clip): TimelineClip {
 }
 
 /** The editor's panes: the media on the left, the inspector on the right and the timeline across the bottom, under all three. */
+const CUT_PANELS = ['media', 'inspector', 'timeline']
 const CUT_LAYOUT: DockLayoutInput = {
     left: { panels: ['media'], size: 320 },
     right: { panels: ['inspector'], size: 320 },
@@ -125,7 +129,8 @@ export function EditorPage({
     onDuplicate: () => void
     onDelete: () => void
 }) {
-    useRailMode('collapsed')
+    useRailMode('none')
+    const dock = useDockLayout({ id: 'cut-editor', panels: CUT_PANELS, defaultValue: CUT_LAYOUT })
     const [initial] = useState<Edit>(() => ({ tracks: project.tracks, clips: project.clips }))
     const history = useEditHistory(initial)
     const { edit, apply } = history
@@ -300,6 +305,21 @@ export function EditorPage({
 
     return (
         <>
+            <ShellTop>
+                <TopBar
+                    sidebar={dock.toggle('left')}
+                    trail={[
+                        { label: 'Tidevann', href: '#/' },
+                        { label: 'Projects', href: '#/projects' },
+                    ]}
+                    trailEnds="ancestor"
+                    actions={
+                        <IconButton label="Settings" variant="ghost" size="sm" onClick={() => navigate('/settings')}>
+                            <Settings2 aria-hidden />
+                        </IconButton>
+                    }
+                />
+            </ShellTop>
             <PageHeader
                 title={project.name}
                 items={[
@@ -331,7 +351,6 @@ export function EditorPage({
             />
             <DragDrop>
                 <DockLayout
-                    id="cut-editor"
                     className="min-h-0 flex-1"
                     bottomSpan="full"
                     panels={[
@@ -355,7 +374,9 @@ export function EditorPage({
                         },
                         { id: 'timeline', title: 'Timeline', icon: ChartGantt, content: timeline, actions: timelineActions },
                     ]}
-                    defaultValue={CUT_LAYOUT}
+                    value={dock.value}
+                    onValueChange={dock.onValueChange}
+                    toggleOutside={['left']}
                 >
                     <Preview
                         edit={edit}

@@ -16,7 +16,6 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { tuneAlerts } from './alerts'
 import { alerts as alertsStore, prefs as prefsStore } from './collections'
@@ -237,7 +236,6 @@ export function Home({ frame }: { frame: Frame }) {
             route={route.join('/')}
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     markHref="#/"
                     name="Tidevann"
                     groups={groups}

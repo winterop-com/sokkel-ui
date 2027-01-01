@@ -303,7 +303,6 @@ export function Studio({ frame }: { frame: Frame }) {
             route={settings.route.join('/')}
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     markHref="#/"
                     name="Studio"
                     groups={groups}

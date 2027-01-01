@@ -54,7 +54,6 @@ import { Switch } from '@winterop-com/sokkel-ui/primitives/switch'
 import { Tabs, TabsList, TabsTrigger } from '@winterop-com/sokkel-ui/primitives/tabs'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { STEP_COLORS, STEP_ROWS } from '../fixtures/dayRows'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { CORNERS, TYPEFACES } from '@winterop-com/sokkel-ui/lib/appearance'
 import { applyToDocument, fromGlobals, TOOLBAR_THEMES as THEMES, toGlobals } from './themes'
 import { Columns, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
@@ -431,7 +430,6 @@ function App({ globals }: { globals: Record<string, unknown> }) {
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={GROUPS}
                         collapsed={collapsed}

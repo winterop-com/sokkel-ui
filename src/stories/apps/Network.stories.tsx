@@ -32,7 +32,6 @@ import { flowTracks, type ConnectionFlow, type FlowGroup } from '@winterop-com/s
 import { networkPlace } from '@winterop-com/sokkel-ui-tracking/simulate'
 import { NETWORK_HOME, NETWORK_NOW, networkHistory, type NetworkSnapshot } from '../fixtures/network'
 import { useSimClock, type StoryClock } from '../fixtures/simulation'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /** The host the Host story opens on: the one the shell's session out is to, which stays connected. */
 const PICKED_HOST = '203.0.113.37'
@@ -194,7 +193,6 @@ function Frame({
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={groupsFor(page)}
                         foot={<AccountMenu name="ada" where="tidevann.example.org" local onSettings={() => undefined} />}

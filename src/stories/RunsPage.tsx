@@ -34,7 +34,6 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { DropdownMenuItem } from '@winterop-com/sokkel-ui/primitives/dropdown-menu'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { JOB_OPTIONS, STATUS_OPTIONS } from './fixtures/filters'
-import { TidevannMark } from './fixtures/TidevannMark'
 
 /**
  * A list page built from the library's parts, as an app builds one: the rail and top bar, a page
@@ -155,7 +154,7 @@ export function RunsPage() {
     return (
         <TooltipProvider>
             <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={GROUPS} />}
+                rail={<Rail name="Tidevann" groups={GROUPS} />}
                 top={<TopBar trail={[{ label: 'Tidevann', href: '#' }, { label: 'Runs' }]} />}
             >
                 <Page className="h-full">

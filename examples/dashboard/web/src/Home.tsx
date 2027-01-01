@@ -17,7 +17,6 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { createDashboard, deleteDashboard, duplicateDashboard, inOrder, renameDashboard } from './actions'
@@ -207,7 +206,6 @@ export function Home({ frame }: { frame: Frame }) {
                 route={route.join('/')}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/"
                         name="Tidevann"
                         groups={groups}

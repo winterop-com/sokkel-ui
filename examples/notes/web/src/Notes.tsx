@@ -316,7 +316,6 @@ export function Notes({ frame }: { frame: Frame }) {
                 shortcuts={[]}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/notes"
                         name="Notes"
                         groups={groups}

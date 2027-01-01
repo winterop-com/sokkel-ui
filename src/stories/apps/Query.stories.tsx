@@ -17,7 +17,6 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { Kbd } from '@winterop-com/sokkel-ui/primitives/kbd'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * A query playground in the library's frame: the runs and jobs as JSON in one pane, which a JSON
@@ -323,7 +322,6 @@ function QueryApp({ view }: { view: View }) {
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={groups(view)}
                         defaultExpanded={['queries']}

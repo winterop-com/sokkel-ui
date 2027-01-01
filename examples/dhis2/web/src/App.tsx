@@ -320,7 +320,6 @@ export function App() {
                             contentKey={route.slice(0, 2).join('/')}
                             rail={
                                 <Rail
-                                    mark={<TidevannMark />}
                                     markHref="#/"
                                     name="DHIS2 Workbench"
                                     groups={groups}

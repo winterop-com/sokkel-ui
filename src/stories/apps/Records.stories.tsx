@@ -68,7 +68,6 @@ import {
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { PEOPLE_OPTIONS } from '../fixtures/filters'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { NUMBER, regionName, regions } from '../map/data'
 import { Columns, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { TableOfContents } from '@winterop-com/sokkel-ui/TableOfContents'
@@ -1115,7 +1114,6 @@ function RecordsApp({ view, foot, children }: { view: View; foot?: ReactNode; ch
                 foot={foot}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={groups(view)}
                         collapsed={collapsed}

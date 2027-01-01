@@ -28,7 +28,6 @@ import { VideoFollow } from '@winterop-com/sokkel-ui/VideoFollow'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { STREET_DETECTIONS } from '../fixtures/detections'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import clip from '../media/fixtures/clip.webm?url'
 import frame2 from '../media/fixtures/street-2.jpg?url'
 import frame4 from '../media/fixtures/street-4.jpg?url'
@@ -202,15 +201,7 @@ function Frame({ place, camera, panel, children }: { place: Place; camera?: stri
     ]
     return (
         <Shell
-            rail={
-                <Rail
-                    mark={<TidevannMark />}
-                    markHref="#"
-                    name="Camera watch"
-                    groups={groups}
-                    foot={<AccountMenu name="ada" where="tidevann.example.org" />}
-                />
-            }
+            rail={<Rail markHref="#" name="Camera watch" groups={groups} foot={<AccountMenu name="ada" where="tidevann.example.org" />} />}
             top={<TopBar trail={trail} actions={<NotificationInbox notices={NOTICES} />} />}
             panel={panel}
             foot={

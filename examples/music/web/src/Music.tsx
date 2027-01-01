@@ -36,7 +36,6 @@ import {
 import { useState } from 'react'
 
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { ALBUM_BY_ID, ALBUMS, ARTIST_BY_ID, ARTISTS, albumsOfArtist, SONGS, songOf, songsOfAlbum } from './catalog'
@@ -439,7 +438,6 @@ export function Music({ frame }: { frame: Frame }) {
                 onPanelOpenChange={(queueOpen) => setSettings({ queueOpen })}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/albums"
                         name="Music"
                         groups={groups}

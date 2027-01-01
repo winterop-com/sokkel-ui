@@ -52,7 +52,6 @@ import { SortableGrid, SortableGrip } from '@winterop-com/sokkel-ui/Sortable'
 import { moveTreeNode, Tree, type TreeNode } from '@winterop-com/sokkel-ui/Tree'
 import { PEOPLE_OPTIONS, PROJECT_OPTIONS, STATUS_OPTIONS } from '../fixtures/filters'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /**
@@ -762,7 +761,6 @@ function PlaygroundApp({ view, children }: { view: View; children: ReactNode }) 
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={groups(view)}
                         defaultExpanded={['prompts']}

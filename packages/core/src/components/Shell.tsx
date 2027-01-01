@@ -56,6 +56,7 @@ import {
     ShellScroller,
     ShellShortcuts,
     ShellHeadSlot,
+    ShellTopBar,
     ShellTopSlot,
     ShellTrail,
     ShellTrailAsk,
@@ -614,9 +615,10 @@ export function Shell({
             </div>
         </div>
     )
+    const topped = top !== undefined || topShown !== undefined
     const content = (
         <div className="flex min-w-0 flex-1 flex-col">
-            {(top !== undefined || topShown !== undefined) && (
+            {topped && (
                 <header
                     data-window-drag={desktop === undefined ? undefined : ''}
                     className={cn(
@@ -624,8 +626,9 @@ export function Shell({
                         hasPanel && !(open && wide) && !stripping && 'pr-12',
                         // The room for the window's buttons is the rail's to leave where a rail shows, and
                         // the top bar's where none does or a collapsed rail or a strip is narrower than it.
+                        // Beside a collapsed rail it also leaves room for the rail's button, and eases with the rail's width.
                         lights &&
-                            'ps-(--spacing-traffic-lights) md:group-has-[[data-shell-rail]>aside]/shell:ps-3 md:group-has-[[data-shell-rail]>aside[data-collapsed]:not([data-under-lights])]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-3.5rem-1px))] md:group-has-[[data-shell-rail]>aside[data-variant=strip]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-4.5rem))]',
+                            'ps-(--spacing-traffic-lights) transition-[padding-inline-start] duration-base md:group-has-[[data-shell-rail]>aside]/shell:ps-3 md:group-has-[[data-shell-rail]>aside[data-collapsed]:not([data-under-lights])]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-3.5rem-1px))] md:group-has-[[data-shell-rail]>aside[data-collapsed][data-under-lights]]/shell:ps-[calc(var(--spacing-traffic-lights)-2.5rem-1px)] md:group-has-[[data-shell-rail]>aside[data-variant=strip]]/shell:ps-[max(0.75rem,calc(var(--spacing-traffic-lights)-4.5rem))]',
                     )}
                 >
                     {!railNone && (
@@ -635,7 +638,7 @@ export function Shell({
                             title={words.menu}
                             aria-expanded={drawer}
                             className={cn(
-                                // As the rail's collapse control: the hover's ground and ink, and the button's own focus look.
+                                // As the rail's sidebar button: the hover's ground and ink, and the button's own focus look.
                                 'flex size-(--density-control) items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid max-md:size-finger max-md:focus-visible:outline-offset-focus-inset',
                                 !railHidden && 'md:hidden',
                             )}
@@ -809,7 +812,9 @@ export function Shell({
             {toggle}
             {!railHidden && (
                 <div data-shell-rail className="col-start-1 row-start-1 hidden min-h-0 md:flex">
-                    <ShellFootCell value={footed ? footCell : null}>{rail}</ShellFootCell>
+                    <ShellTopBar value={topped}>
+                        <ShellFootCell value={footed ? footCell : null}>{rail}</ShellFootCell>
+                    </ShellTopBar>
                 </div>
             )}
             {drawn}

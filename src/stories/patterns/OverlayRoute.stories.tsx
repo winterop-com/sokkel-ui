@@ -14,7 +14,6 @@ import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { Switch } from '@winterop-com/sokkel-ui/primitives/switch'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { routerLink } from '../fixtures/router'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * `useOverlayRoute` puts an app's Settings on a route of its own (`#/settings`) while the page stays
@@ -93,7 +92,7 @@ function RunsApp({ start }: { start: string }) {
         <LinkProvider render={routerLink(history.go)}>
             <TooltipProvider>
                 <Shell
-                    rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={places} />}
+                    rail={<Rail name="Tidevann" groups={places} />}
                     top={<TopBar trail={[{ label: place === 'jobs' ? 'Jobs' : 'Runs' }]} palette={false} />}
                 >
                     <Page>

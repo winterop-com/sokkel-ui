@@ -36,7 +36,6 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { useIsMobile } from '@winterop-com/sokkel-ui/hooks/use-mobile'
 import type { KindColor } from '@winterop-com/sokkel-ui/lib/kind'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { DayStrip } from '@winterop-com/sokkel-ui/calendar/DayStrip'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
@@ -329,7 +328,6 @@ function CalendarApp({ view: initialView = 'week', open = null }: { view?: View;
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={GROUPS}
                         collapsed={collapsed}

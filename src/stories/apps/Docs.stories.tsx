@@ -29,7 +29,6 @@ import { NativeSelect, NativeSelectOption } from '@winterop-com/sokkel-ui/primit
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { GroupLabel } from '@winterop-com/sokkel-ui/GroupLabel'
 
@@ -418,7 +417,6 @@ function DocsApp({ mode: initialMode = 'read', guide = false }: { mode?: 'read' 
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={GROUPS}
                         collapsed={collapsed}

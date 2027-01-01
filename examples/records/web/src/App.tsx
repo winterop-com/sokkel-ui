@@ -416,7 +416,6 @@ export function App() {
                         }
                         rail={
                             <Rail
-                                mark={<TidevannMark />}
                                 markHref="#/"
                                 name="Records"
                                 groups={groups}

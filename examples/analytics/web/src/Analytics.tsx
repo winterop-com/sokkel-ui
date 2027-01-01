@@ -28,7 +28,6 @@ import { useMemo } from 'react'
 
 import { useCollection } from 'tidevann-shared/backend'
 import type { Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { funnels, invoiceViews, reports } from './collections'
 import { EVERYONE, levels } from './metrics'
@@ -243,7 +242,6 @@ export function Analytics({ frame }: { frame: Frame }) {
             route={shown.path.join('/')}
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     markHref={href('')}
                     name={prefs.workspace}
                     groups={groups}

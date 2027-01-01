@@ -31,7 +31,6 @@ import { PointLayer } from '@winterop-com/sokkel-ui-maps/PointLayer'
 import { AREA_EMPHASIS, HIGHLIGHT_COLOR, SELECTION_COLOR } from '@winterop-com/sokkel-ui-maps/scale'
 import { NUMBER, figures, places, regionName, regions, sites } from '../map/data'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * Tidevann's sites page: where each project's jobs run, as a hierarchy of the country, its regions
@@ -265,7 +264,6 @@ function SitesApp({ initial = COUNTRY, offerBasemaps = true }: { initial?: strin
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={GROUPS}
                         collapsed={collapsed}

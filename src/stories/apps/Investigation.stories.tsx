@@ -18,7 +18,6 @@ import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { Card, CardContent } from '@winterop-com/sokkel-ui/primitives/card'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { NetworkGraph, type NetworkLink, type NetworkNode } from '@winterop-com/sokkel-ui-graph/NetworkGraph'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * An investigation from open sources, as Tidevann's watch keeps one: what was found and where, each
@@ -142,13 +141,7 @@ function Frame({ place, children, panel }: { place: 'case' | 'sources'; children
     return (
         <Shell
             rail={
-                <Rail
-                    mark={<TidevannMark />}
-                    markHref="#"
-                    name="Investigation"
-                    groups={groups}
-                    foot={<AccountMenu name="grace" where="tidevann.example.org" />}
-                />
+                <Rail markHref="#" name="Investigation" groups={groups} foot={<AccountMenu name="grace" where="tidevann.example.org" />} />
             }
             top={
                 <TopBar trail={[{ label: 'Investigation', href: '#' }, { label: place === 'case' ? 'A vessel off harbor' : 'Sources' }]} />

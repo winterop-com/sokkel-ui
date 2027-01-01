@@ -2058,6 +2058,7 @@ const RAILS = once(() => ({
     expanded: rail(),
     collapsed: rail({ collapsed: true }),
     strip: rail({ variant: 'strip' }),
+    iconStrip: rail({ variant: 'strip', labels: false }),
 }))
 /** An expanded entry's row, by its label: the row that draws the start bar. */
 const railRow = (elements: El[], label: string) =>
@@ -2074,9 +2075,6 @@ const railMark = (elements: El[]) =>
     elements.find((element) => element.tag === 'span' && classesOf(element).includes('size-8') && classesOf(element).includes('bg-primary'))
 const collapseControl = (elements: El[]) =>
     elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] === RAIL_WORDS.collapse)
-/** A collapsed rail's mark, the control that expands it. */
-const expandControl = (elements: El[]) =>
-    elements.find((element) => element.tag === 'button' && element.attrs['aria-label'] === RAIL_WORDS.expand)
 const groupTitle = (elements: El[]) => byText(elements, 'p', 'Operate')
 const railEdge = (elements: El[]) => elements.find((element) => element.attrs.role === 'separator')
 /** The text of a markup string: its tags taken away until none is left, so a tag a removal joins up goes too. */
@@ -2130,15 +2128,14 @@ const RAIL_ADAPTER: Adapter = {
         activeStyle: propValues(RAIL, 'RailProps', 'activeStyle'),
         variant: propValues(RAIL, 'RailProps', 'variant'),
         view: propValues(RAIL, 'RailProps', 'view'),
-        collapseWith: propValues(RAIL, 'RailProps', 'collapseWith'),
     },
     size: (size, key) => {
-        const { expanded, collapsed, strip } = RAILS()
+        const { expanded, collapsed, strip, iconStrip } = RAILS()
         // An expanded row's pad is its start bar and its start pad against its end pad, which `more` reads.
         if (key === 'padX' && (size === 'entry' || size === 'describedEntry')) return skip('read in more: the bar and pl against pr')
         const drawn: Record<string, [El[], El | undefined]> = {
             head: [expanded, railHead(expanded)],
-            mark: [expanded, railMark(expanded)],
+            mark: [iconStrip, railMark(iconStrip)],
             collapse: [expanded, collapseControl(expanded)],
             entry: [expanded, railRow(expanded, 'Schedules')],
             describedEntry: (() => {
@@ -2169,7 +2166,7 @@ const RAIL_ADAPTER: Adapter = {
         return key === 'icon' ? pieceWhere(iconOf(elements, element)) : pieceWhere(element)
     },
     paint: (_, name, state) => {
-        const { expanded, collapsed, strip } = RAILS()
+        const { expanded, collapsed, strip, iconStrip } = RAILS()
         const active = state.startsWith('active')
         switch (name) {
             case 'frame':
@@ -2180,7 +2177,7 @@ const RAIL_ADAPTER: Adapter = {
             case 'head':
                 return at(railHead(expanded), state)
             case 'mark':
-                return at(state === 'focus' ? expandControl(collapsed) : railMark(expanded), state)
+                return at(state === 'focus' ? iconStrip.find((element) => element.tag === 'a') : railMark(iconStrip), state)
             case 'name':
                 return at(byText(expanded, 'span', 'Tidevann'), state)
             case 'home':
@@ -2283,10 +2280,18 @@ const RAIL_ADAPTER: Adapter = {
             const elements = RAILS().expanded
             const home = elements.find((element) => element.tag === 'a' && element.parent === railHead(elements))
             const entry = railRow(elements, 'Schedules')
-            const reached = [home, collapseControl(elements), entry, railEdge(elements)].every(focusable)
+            const reached = [collapseControl(elements), home, entry, railEdge(elements)].every(focusable)
             return reached && entry?.tag === 'a' && entry.attrs.href !== undefined
                 ? true
-                : 'the home link, the collapse control, an entry or the edge is out of the tab order'
+                : 'the sidebar button, the home link, an entry or the edge is out of the tab order'
+        },
+        toggle: () => {
+            const said: boolean[] = []
+            for (const collapsed of [false, true])
+                liveRail({ collapsed, onCollapsedChange: (next) => said.push(next) }, (box) =>
+                    press(box.querySelector('aside'), 'b', { ctrlKey: true }),
+                )
+            return said.join(' ') === 'true false' ? true : 'Mod+B does not press the sidebar button'
         },
         enter: () => {
             const { expanded: elements, collapsed } = RAILS()
@@ -2518,6 +2523,8 @@ const TOP_BAR_ADAPTER: Adapter = {
         search: 'TOP_BAR_WORDS.search',
         palette: 'TOP_BAR_WORDS.palette',
         trail: 'TOP_BAR_WORDS.trail',
+        hideSidebar: 'TOP_BAR_WORDS.hideSidebar',
+        showSidebar: 'TOP_BAR_WORDS.showSidebar',
     },
     options: { trailEnds: propValues(TOP_BAR, 'TopBarProps', 'trailEnds') },
     size: (size, key) => {

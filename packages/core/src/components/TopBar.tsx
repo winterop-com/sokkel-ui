@@ -7,6 +7,7 @@ import { cn } from '../lib/cn'
 import { shortcutLabel } from '../lib/keys'
 import { Link } from './Link'
 import { ShellPalette, ShellTrail } from './shell-context'
+import { SidebarButton } from './SidebarButton'
 import { Kbd } from './ui/kbd'
 import { useWords } from '../lib/words'
 import { TOP_BAR_PART } from './TopBar.shared'
@@ -40,7 +41,15 @@ export interface TopBarProps {
      *   phone, only the last crumb shows, as the way back, after a chevron that points back.
      */
     trailEnds?: TrailEnd
-    /** The app's mark before the trail, for a screen without the rail that usually shows it. */
+    /**
+     * The sidebar button at the start of the bar, before the trail, for a frame without a rail, such
+     * as an editor. `open` tells whether the sidebar shows, and a press asks for the other state. An
+     * example is the left pane of a `DockLayout` with `toggleOutside={['left']}`. Mod+B presses the
+     * button, as in `Rail`. Do not use it beside a rail, which has the button itself. Below `md`, the
+     * button does not show.
+     */
+    sidebar?: { open: boolean; onOpenChange: (open: boolean) => void }
+    /** The app's mark before the trail, for a screen without `Shell` (`AppBar`). An editor does not use it. */
     mark?: ReactNode
     /**
      * Opens the command palette from the button at the end of the bar. In a `Shell` with a `palette`,
@@ -82,6 +91,10 @@ export interface TopBarWords {
     /** The button of the palette beside a search field. */
     palette: string
     trail: string
+    /** The sidebar button while the sidebar is open. */
+    hideSidebar: string
+    /** The sidebar button while the sidebar is closed. */
+    showSidebar: string
 }
 
 /** A crumb that leads back up: quiet until the pointer is over it, and the button's own focus look on keyboard focus. */
@@ -95,14 +108,15 @@ const CRUMB_LINK =
  * its last step, and the button of the palette becomes an icon with the size for a finger.
  *
  * With `trailEnds="ancestor"`, the trail has only the screens above the current one, and every crumb is
- * a link. On a phone, its last crumb is the way back. `mark` puts the app's mark first where no rail
- * shows it. For a screen without `Shell`, use `AppBar`, which is the bar itself. As `top` of `Shell`,
+ * a link. On a phone, its last crumb is the way back. `sidebar` puts the sidebar button first in a
+ * frame without a rail. For a screen without `Shell`, use `AppBar`, which is the bar itself. As `top` of `Shell`,
  * it shows the trail that a mounted screen gives with `useShellTrail` in place of its own. It keeps its
  * search, palette button and actions.
  */
 export function TopBar({
     trail: ownTrail = [],
     trailEnds: ownEnds = 'current',
+    sidebar,
     mark,
     onSearch,
     palette = true,
@@ -121,6 +135,14 @@ export function TopBar({
     const shortcut = shortcutGiven ?? (shellPalette === undefined ? undefined : shortcutLabel('k'))
     const start = (
         <>
+            {sidebar !== undefined && (
+                <SidebarButton
+                    open={sidebar.open}
+                    onOpenChange={sidebar.onOpenChange}
+                    label={sidebar.open ? words.hideSidebar : words.showSidebar}
+                    className="-me-1 max-md:hidden"
+                />
+            )}
             {mark !== undefined && (
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
                     {mark}

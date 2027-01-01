@@ -16,7 +16,6 @@ import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { countFacets, filterGroups, type SearchChosen } from '@winterop-com/sokkel-ui/lib/search'
 import { searchTidevann } from '../fixtures/search'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * One search for any page, built on the search field: results open under it as words are typed,
@@ -234,7 +233,7 @@ export const InTopBar: StoryObj = {
     render: () => (
         <TooltipProvider>
             <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={PLACES} />}
+                rail={<Rail name="Tidevann" groups={PLACES} />}
                 top={
                     <TopBar
                         trail={[{ label: 'Tidevann', href: '#' }, { label: 'Runs' }]}
@@ -328,7 +327,7 @@ export const ResultsPage: StoryObj = {
         return (
             <TooltipProvider>
                 <Shell
-                    rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={PLACES} />}
+                    rail={<Rail name="Tidevann" groups={PLACES} />}
                     top={<TopBar trail={[{ label: 'Tidevann', href: '#' }, { label: 'Search' }]} />}
                 >
                     <Page>

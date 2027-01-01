@@ -14,7 +14,6 @@ import { StatusChip, type Status } from '@winterop-com/sokkel-ui/StatusChip'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { PipelineGraph, type PipelineStep } from '@winterop-com/sokkel-ui-graph/PipelineGraph'
 import { RunGraph, type RunStep } from '@winterop-com/sokkel-ui-graph/RunGraph'
-import { TidevannMark } from './fixtures/TidevannMark'
 import { Columns, Split, Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /**
@@ -180,7 +179,7 @@ function Overview({ layout }: { layout: 'flat' | 'boxed' | 'hybrid' }) {
         )
     return (
         <Shell
-            rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={GROUPS} onCollapsedChange={() => {}} />}
+            rail={<Rail name="Tidevann" groups={GROUPS} onCollapsedChange={() => {}} />}
             top={
                 <TopBar
                     trail={[{ label: 'Jobs' }]}

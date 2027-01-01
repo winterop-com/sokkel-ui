@@ -294,7 +294,6 @@ function BodyRail({ above = false }: { above?: boolean }) {
         <Frame>
             <LinkProvider render={routerLink((href) => setPlace(href.slice(1)))}>
                 <Rail
-                    mark={<TidevannMark />}
                     name="Tidevann"
                     groups={navAt(place)}
                     onCollapsedChange={() => undefined}
@@ -621,19 +620,17 @@ function EditorRibbonRail() {
  */
 export const EditorRibbon: StoryObj = { name: 'Editor ribbon', render: () => <EditorRibbonRail /> }
 
-/** The navigation, collapsing and expanding as it is asked to, its mark and name a link home. */
-function Navigation({ collapsed: start, collapseWith }: { collapsed: boolean; collapseWith?: 'button' | 'mark' }) {
+/** The navigation, which collapses and expands with its button. Its name is a link home. */
+function Navigation({ collapsed: start }: { collapsed: boolean }) {
     const [collapsed, setCollapsed] = useState(start)
     return (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 markHref="#"
                 groups={NAV}
                 collapsed={collapsed}
                 onCollapsedChange={setCollapsed}
-                collapseWith={collapseWith}
                 foot={<AccountMenu name="ada" where="tidevann.example.org" collapsed={collapsed} onSettings={() => undefined} />}
             />
         </Frame>
@@ -642,7 +639,7 @@ function Navigation({ collapsed: start, collapseWith }: { collapsed: boolean; co
 
 /**
  * The navigation collapsed to icons, for comparison: counts over the icons and a dot on Jobs, each
- * entry named in a tooltip. The mark expands it; so does pulling its right edge outward, the rail
+ * entry named in a tooltip. The sidebar button expands it; so does pulling its right edge outward, the rail
  * following the pointer and keeping the width it is let go at, and Enter or the right arrow on the
  * edge.
  */
@@ -658,7 +655,6 @@ export const CollapsedOverflow: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 markHref="#"
                 groups={MANY}
@@ -672,23 +668,16 @@ export const CollapsedOverflow: StoryObj = {
 
 /**
  * The navigation expanded, for comparison: titled groups, the active entry's accent bar, counts at
- * the rows' ends and a dot on Jobs. The mark and the name are a link to the app's home.
+ * the rows' ends and a dot on Jobs. The sidebar button is first in the head, and Mod+B presses it. The
+ * name is a link to the app's home.
  */
 export const Expanded: StoryObj = { render: () => <Navigation collapsed={false} /> }
-
-/**
- * The mark as the one toggle (`collapseWith="mark"`): expanded, the mark collapses the rail and shows
- * the collapse icon under the pointer, the name alone leads home, and no button stands at the head's
- * end; collapsed, the mark expands it again.
- */
-export const MarkToggle: StoryObj = { name: 'Mark toggle', render: () => <Navigation collapsed={false} collapseWith="mark" /> }
 
 /** Each place with a second line saying what it holds, Runs active with its count level with the label, and Services' line wrapping in a narrow rail. */
 export const Described: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 groups={DESCRIBED}
                 onCollapsedChange={() => undefined}
@@ -703,7 +692,6 @@ export const Nested: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 groups={NESTED}
                 onCollapsedChange={() => undefined}
@@ -719,7 +707,6 @@ export const TextOnly: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 groups={TEXT}
                 defaultExpanded={['evaluate']}
@@ -736,7 +723,6 @@ export const NestedCollapsed: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 groups={NESTED}
                 collapsed
@@ -760,7 +746,6 @@ export const SentenceTitles: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 groups={SENTENCE}
                 onCollapsedChange={() => undefined}
@@ -819,7 +804,6 @@ export const OpenIcons: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 groups={FOLDERS}
                 defaultExpanded={['juniper']}
@@ -847,7 +831,6 @@ export const EntryMenus: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 groups={NAV}
                 actions={placeMenu}
@@ -864,7 +847,6 @@ export const ActiveWash: StoryObj = {
     render: () => (
         <Frame>
             <Rail
-                mark={<TidevannMark />}
                 name="Tidevann"
                 groups={NAV}
                 activeStyle="wash"
@@ -898,7 +880,6 @@ export const Reordered: StoryObj = {
             <RailDrops>
                 <Frame>
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         markHref="#"
                         groups={groups}
@@ -1042,7 +1023,6 @@ export const ChatSidebar: StoryObj = {
             <Frame>
                 <LinkProvider render={routerLink((href) => setShown(href.slice(1)))}>
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         markHref="#new"
                         groups={groups}

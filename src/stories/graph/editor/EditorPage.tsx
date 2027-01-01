@@ -10,7 +10,6 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { useIsMobile } from '@winterop-com/sokkel-ui/hooks/use-mobile'
 import { Fill, Row } from '@winterop-com/sokkel-ui/Layout'
-import { TidevannMark } from '../../fixtures/TidevannMark'
 import { NIGHTLY_DOC } from './documents'
 import { EditorCanvas, EditorPalette, StepPanel } from './Editor'
 import { usePipelineEditor } from './use-editor'
@@ -60,15 +59,7 @@ export function EditorPage() {
     return (
         <TooltipProvider>
             <Shell
-                rail={
-                    <Rail
-                        mark={<TidevannMark />}
-                        name="Tidevann"
-                        groups={GROUPS}
-                        collapsed={railCollapsed}
-                        onCollapsedChange={setRailCollapsed}
-                    />
-                }
+                rail={<Rail name="Tidevann" groups={GROUPS} collapsed={railCollapsed} onCollapsedChange={setRailCollapsed} />}
                 top={
                     <TopBar
                         trail={[

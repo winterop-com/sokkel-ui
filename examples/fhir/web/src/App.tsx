@@ -358,7 +358,6 @@ export function App() {
                         panel={panel}
                         rail={
                             <Rail
-                                mark={<TidevannMark />}
                                 markHref="#/"
                                 name="FHIR Workbench"
                                 groups={groups}

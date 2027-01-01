@@ -66,7 +66,6 @@ import { Settings } from './Settings'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
-import { TidevannMark } from 'tidevann-shared/mark'
 
 interface List {
     id: string
@@ -419,7 +418,6 @@ export function TasksDemo({ frame }: { frame: Frame }) {
             route={label}
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     markHref="#/"
                     name="Tasks"
                     groups={groups}

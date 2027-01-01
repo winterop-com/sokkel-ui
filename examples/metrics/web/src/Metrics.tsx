@@ -17,7 +17,6 @@ import { useMemo, useState } from 'react'
 
 import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { readings, type RuleReading, useAlerting } from './alerting'
 import { AlertsPage } from './Alerts'
@@ -248,7 +247,6 @@ export function MetricsApp({ frame }: { frame: Frame }) {
                     route={place.path.join('/')}
                     rail={
                         <Rail
-                            mark={<TidevannMark />}
                             markHref="#/dashboards"
                             name="Metrics"
                             groups={groups}
