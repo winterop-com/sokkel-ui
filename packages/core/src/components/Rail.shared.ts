@@ -40,11 +40,12 @@ export const RAIL_MESSAGES: WordMessages<RailWords> = {
 }
 
 /**
- * The rail's widths in pixels: 240 at the start, and 200 to 360 with a drag of its edge. An app
+ * The rail's widths in pixels: 240 at the start (264 in a desktop window that has the system's
+ * buttons over the rail), and 200 to 360 with a drag of its edge. An app
  * that keeps the width itself (`size` with `onSizeChange`, stored for each reader) starts from
  * `RAIL_SIZE.default`.
  */
-export const RAIL_SIZE: Readonly<RailSize> = { default: 240, min: 200, max: 360 }
+export const RAIL_SIZE: Readonly<RailSize> = { default: 240, desktop: 264, min: 200, max: 360 }
 
 /**
  * The unfolded parents after the shown place has changed. The function adds each parent that is

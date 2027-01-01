@@ -22,7 +22,7 @@ import { createPortal } from 'react-dom'
 
 import { useWords } from '../lib/words'
 import { cn } from '../lib/cn'
-import { useTrafficLights } from '../lib/desktop'
+import { hasTrafficLights, useTrafficLights } from '../lib/desktop'
 import { usePanelSize } from '../hooks/use-panel-size'
 import { DragPartsContext } from './drag-parts'
 import {
@@ -188,6 +188,8 @@ export interface RailWords {
 /** The expanded rail's width in pixels: at the start, and the minimum and maximum for a drag of its edge. */
 export interface RailSize {
     default: number
+    /** At the start in a desktop window that has the system's buttons over the rail. */
+    desktop: number
     min: number
     max: number
 }
@@ -227,7 +229,10 @@ export interface RailProps {
     minSize?: number
     /** The maximum width for a drag of the edge. The default is `RAIL_SIZE.max`. */
     maxSize?: number
-    /** The expanded width that the rail starts at. A double click on the edge returns to it. The default is `RAIL_SIZE.default`. */
+    /**
+     * The expanded width that the rail starts at. A double click on the edge returns to it. The default is
+     * `RAIL_SIZE.default`, or `RAIL_SIZE.desktop` in a desktop window with `trafficLights`.
+     */
     defaultSize?: number
     words?: Partial<RailWords>
     /** The ids of the unfolded parents, when the app controls them with `onExpandedChange`. */
@@ -405,7 +410,7 @@ export function Rail({
     resizable = true,
     minSize = RAIL_SIZE.min,
     maxSize = RAIL_SIZE.max,
-    defaultSize = RAIL_SIZE.default,
+    defaultSize,
     words: given,
     expanded,
     onExpandedChange,
@@ -499,6 +504,10 @@ export function Rail({
         </div>
     )
     const lights = useTrafficLights(desktop)
+    // The window's buttons and the sidebar button come before the name. The same in full screen, so that the page keeps its width.
+    const rest =
+        defaultSize ??
+        Math.min(maxSize, hasTrafficLights({ trafficLights: desktop?.trafficLights }) ? RAIL_SIZE.desktop : RAIL_SIZE.default)
     const drag = desktop === undefined ? undefined : ''
     const SortGroup = useContext(DragPartsContext).railGroup
     const unread = words.unread
@@ -535,8 +544,8 @@ export function Rail({
     const held = usePanelSize({
         size,
         onSizeChange,
-        rest: defaultSize,
-        fallback: defaultSize,
+        rest,
+        fallback: rest,
         min: minSize,
         max: maxSize,
     })
