@@ -2410,7 +2410,9 @@ const RAIL_ADAPTER: Adapter = {
             ...pads,
             ...layoutChecks('rail', {
                 // The widths are RAIL_SIZE's, which the rail's props default to.
-                width: () => (/defaultSize = RAIL_SIZE\.default,/.test(RAIL) ? String(RAIL_SIZE.default) : undefined),
+                width: () => (/: RAIL_SIZE\.default\)\n/.test(RAIL) ? String(RAIL_SIZE.default) : undefined),
+                desktopWidth: () =>
+                    /hasTrafficLights\(\{[^}]*\}\) \? RAIL_SIZE\.desktop/.test(RAIL) ? String(RAIL_SIZE.desktop) : undefined,
                 minWidth: () => (/minSize = RAIL_SIZE\.min,/.test(RAIL) ? String(RAIL_SIZE.min) : undefined),
                 maxWidth: () => (/maxSize = RAIL_SIZE\.max,/.test(RAIL) ? String(RAIL_SIZE.max) : undefined),
                 collapsedWidth: () => {

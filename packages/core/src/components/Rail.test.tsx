@@ -2,6 +2,7 @@ import { Disc3, Folder, FolderOpen, Radio } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import type { DesktopWindow } from '../lib/desktop'
 import { Rail, RAIL_SIZE, RailTabs, railShows, railViewAfter, type RailBody, type RailGroup, type RailProps, type RailState } from './Rail'
 import { railTabs, samePlaces } from './Rail.shared'
 import { ShellDesktop, ShellDrawer, ShellTopBar } from './shell-context'
@@ -162,9 +163,25 @@ describe('Rail collapsed', () => {
 
 describe('RAIL_SIZE', () => {
     it('holds the widths the rail starts at and drags between, which its props default to', () => {
-        expect(RAIL_SIZE).toEqual({ default: 240, min: 200, max: 360 })
+        expect(RAIL_SIZE).toEqual({ default: 240, desktop: 264, min: 200, max: 360 })
         const html = renderToStaticMarkup(<Rail name="Tidevann" groups={GROUPS} />)
         expect(html).toContain(`${RAIL_SIZE.default}px`)
+    })
+
+    it("is wider in a desktop window with the system's buttons, also in full screen", () => {
+        const width = (desktop: DesktopWindow, more: Partial<RailProps> = {}) => {
+            const html = renderToStaticMarkup(
+                <ShellDesktop value={desktop}>
+                    <Rail name="Tidevann" groups={GROUPS} {...more} />
+                </ShellDesktop>,
+            )
+            return /width:(\d+)px/.exec(html)?.[1]
+        }
+        expect(width({})).toBe('240')
+        expect(width({ trafficLights: true })).toBe('264')
+        expect(width({ trafficLights: true, fullscreen: true })).toBe('264')
+        expect(width({ trafficLights: true }, { defaultSize: 220 })).toBe('220')
+        expect(width({ trafficLights: true }, { maxSize: 250 })).toBe('250')
     })
 })
 

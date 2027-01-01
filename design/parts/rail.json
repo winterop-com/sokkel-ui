@@ -136,7 +136,7 @@
         "size": {
             "type": "length",
             "default": 240,
-            "does": "The expanded width. The rail keeps it, from defaultSize, unless the app keeps it with onSizeChange. A drag stops at minSize 200 and maxSize 360.",
+            "does": "The expanded width. The rail keeps it, from defaultSize (264 in a desktop window with the window's buttons), unless the app keeps it with onSizeChange. A drag stops at minSize 200 and maxSize 360.",
             "sokkel-ui": "size, onSizeChange, defaultSize, minSize, maxSize"
         },
         "expanded": {
@@ -293,7 +293,11 @@
     "layout": {
         "width": {
             "value": 240,
-            "note": "The default width when expanded (defaultSize, RAIL_SIZE.default). A double click on the edge or Enter sets it again. RAIL_SIZE has 240, 200 and 360, for an app that keeps the width itself."
+            "note": "The default width when expanded (defaultSize, RAIL_SIZE.default). A double click on the edge or Enter sets it again. RAIL_SIZE has 240, 264, 200 and 360, for an app that keeps the width itself."
+        },
+        "desktopWidth": {
+            "value": 264,
+            "note": "The default width in a desktop window with the window's buttons over the rail (RAIL_SIZE.desktop). The buttons and the sidebar button come before the name. It stays the same when that window is in full screen."
         },
         "minWidth": 200,
         "maxWidth": 360,
