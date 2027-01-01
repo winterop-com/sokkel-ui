@@ -158,7 +158,7 @@ export interface FilePreviewProps {
     src?: string
     /** The contents of a table, or of a JSON, text or code file. */
     text?: string
-    /** The language for the highlighting of text or code. Without it, the extension of the name decides. */
+    /** The language for the highlighting of text or code. Without it, the extension of the name decides, or the full name of a file such as `Dockerfile`. */
     language?: string
     /** The number of CSV rows that the table shows. The preview does not read the rest of the file. */
     maxRows?: number
@@ -226,7 +226,7 @@ export function FilePreview({
             return (
                 <Code
                     value={text}
-                    language={language ?? /\.(\w+)$/.exec(name)?.[1] ?? 'text'}
+                    language={language ?? /\.(\w+)$/.exec(name)?.[1] ?? name}
                     title={name}
                     size="sm"
                     lineNumbers
