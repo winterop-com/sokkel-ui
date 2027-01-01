@@ -375,6 +375,19 @@ describe('Rail strip without labels', () => {
     it('puts a count over the icon, as the collapsed rail does', () => {
         expect(strip()).toMatch(/aria-label="Saved 3"[\s\S]*?ring-sidebar[^>]*>3</)
     })
+
+    it('has a gray count, and the critical color only for an entry that asks for it', () => {
+        const counted = (countTone?: 'quiet' | 'critical') =>
+            strip({
+                groups: [{ id: 'more', entries: [{ id: 'saved', label: 'Saved', icon: Radio, href: '#saved', count: 3, countTone }] }],
+            })
+        for (const html of [counted(), counted('quiet')]) {
+            expect(html).toContain('bg-muted-foreground')
+            expect(html).not.toContain('bg-critical')
+        }
+        expect(counted('critical')).toContain('bg-critical')
+        expect(counted('critical')).not.toContain('bg-muted-foreground')
+    })
 })
 
 describe('RailTabs', () => {

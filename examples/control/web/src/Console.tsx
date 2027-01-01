@@ -74,6 +74,7 @@ export function Console({ frame }: { frame: Frame }) {
                     href: '#/sources',
                     description: 'Each source, its checks and its history',
                     count: open.length > 0 ? open.length : undefined,
+                    countTone: 'critical',
                 },
                 { id: 'wall', label: 'Wall', icon: MonitorPlay, href: '#/wall', description: 'The site for a screen on a wall' },
             ],
