@@ -50,7 +50,7 @@ function Departures({ frame }: { frame: ReturnType<typeof useFrame> }) {
                     href: '#/traffic',
                     description: 'Incidents and work',
                     count: affecting > 0 ? affecting : undefined,
-                    countTone: 'critical',
+                    countTone: 'critical' as const,
                     active: place === 'traffic',
                 },
                 { id: 'lines', label: 'Lines', icon: Route, href: '#/lines', description: 'Where each runs', active: place === 'lines' },

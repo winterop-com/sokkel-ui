@@ -38,7 +38,7 @@ import {
 import { SidebarButton } from './SidebarButton'
 import { HEAD_BUTTON } from './SidebarButton.shared'
 import { ResizeHandle } from './ResizeHandle'
-import { Count, type CountTone } from './Count'
+import { Count } from './Count'
 import { Dot } from './Dot'
 import { GroupLabel } from './GroupLabel'
 import { Link, type LinkProps } from './Link'
@@ -104,7 +104,7 @@ export interface RailEntry {
      * How the count looks over the icon, in a collapsed rail and a strip. `quiet`, the default, is a gray badge, for a
      * total and for things that wait. `critical` is for something wrong that a person must look at, such as open alerts.
      */
-    countTone?: CountTone
+    countTone?: 'quiet' | 'critical'
     /** There is something new without a number. A small dot shows in the place of a count. If there is a count, the count shows. */
     unread?: boolean
     /** The color of a dot that replaces the icon, for a label or a tag. It is a CSS color, such as a token. */
@@ -1094,7 +1094,7 @@ function Corner({ entry, unread, dot = 'top-1 right-1' }: { entry: RailEntry; un
             // The own gray of the quiet tone is almost the ground of the rail.
             className={cn(
                 'absolute -top-1 -right-1.5 ring-2 ring-sidebar',
-                entry.countTone !== 'critical' && 'bg-muted-foreground text-sidebar',
+                entry.countTone !== 'critical' && 'bg-muted-foreground font-semibold text-sidebar',
             )}
         />
     ) : (

@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "762227e"},
+        "sokkel-ui": {"state": "built", "as_of": "6ceb652"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ed5558c",
@@ -54,7 +54,8 @@
         "entryIcon": "The mark of an expanded entry: its icon, color dot or nothing, in the row's ink. It is in the accent only while the entry is a press that is on. An unfolded parent with an openIcon draws that in the place of its icon.",
         "description": "An entry's second line, under its label, which tells what the place has. It wraps.",
         "count": "How many wait at a place, at the expanded row's end.",
-        "cornerCount": "A count at an icon's upper corner, in a collapsed rail and a strip, with a ring in the rail's ground around it.",
+        "cornerCount": "A count at an icon's upper corner, in a collapsed rail and a strip, with a ring in the rail's ground around it. It is quiet, because most counts are only totals. With countTone critical it is alertCount.",
+        "alertCount": "The cornerCount of an entry with countTone critical: something is wrong, and a person must look at it. At the end of an expanded row, the count looks the same in both tones.",
         "unreadDot": "Something new at a place, without a number: a dot in the place of a count.",
         "chevron": "A parent's fold mark at its row's end, turned while its entries are unfolded under it. A parent with an openIcon draws none, because its icon is the fold mark.",
         "chevronButton": "The chevron's own button, for a parent that has a page of its own. A parent without one folds on a press anywhere on its row.",
@@ -81,8 +82,13 @@
     "options": {
         "groups": {
             "type": "rows",
-            "does": "The places: [{ id, title?, titleStyle?, entries, onReorder? }], each entry { id, label, description?, icon?, openIcon?, href?, onSelect?, active?, count?, unread?, dot?, keywords?, entries?, drop? }. They are data, the same on every target, and the palette lists them too. An entry with onSelect in place of href is a press, not a place: a button that changes no address. openIcon is a parent's icon while unfolded (titleStyle and openIcon are their own options below).",
+            "does": "The places: [{ id, title?, titleStyle?, entries, onReorder? }], each entry { id, label, description?, icon?, openIcon?, href?, onSelect?, active?, count?, countTone?, unread?, dot?, keywords?, entries?, drop? }. They are data, the same on every target, and the palette lists them too. An entry with onSelect in place of href is a press, not a place: a button that changes no address. openIcon is a parent's icon while unfolded (titleStyle, countTone and openIcon are their own options below).",
             "sokkel-ui": "Rail groups (RailGroup, RailEntry)"
+        },
+        "countTone": {
+            "values": ["quiet", "critical"],
+            "default": "quiet",
+            "does": "On an entry: how its count over the icon looks, in a collapsed rail and a strip. quiet is a gray badge, for a total and for things that wait. critical is a badge in the critical color, only for something wrong that a person must look at, such as open alerts or failed sources."
         },
         "titleStyle": {
             "values": ["caps", "sentence"],
@@ -612,11 +618,20 @@
         },
         "cornerCount": {
             "rest": {
+                "ground": "muted-foreground",
+                "ink": "sidebar",
+                "weight": 500,
+                "ring": {"color": "sidebar", "width": 2},
+                "note": "The ring in the rail's ground separates it from the icon. The pair keeps a contrast of 4.5 in every theme. A lighter gray does not."
+            }
+        },
+        "alertCount": {
+            "rest": {
                 "ground": "critical",
                 "ink": "critical-foreground",
                 "weight": 500,
                 "ring": {"color": "sidebar", "width": 2},
-                "note": "The ring in the rail's ground separates it from the icon."
+                "note": "With countTone critical, in the place of cornerCount."
             }
         },
         "unreadDot": {

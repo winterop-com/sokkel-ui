@@ -122,7 +122,7 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                     href: '#/alerts',
                     description: 'What the zones raised',
                     count: open.length > 0 ? open.length : undefined,
-                    countTone: 'critical',
+                    countTone: 'critical' as const,
                     active: place === 'alerts',
                 },
                 {

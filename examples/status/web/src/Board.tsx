@@ -111,7 +111,7 @@ export function Board({ frame }: { frame: Frame }) {
                     href: '#/incidents',
                     description: 'Open and past',
                     count: open.length > 0 ? open.length : undefined,
-                    countTone: 'critical',
+                    countTone: 'critical' as const,
                 },
                 {
                     id: 'services',

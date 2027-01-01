@@ -140,7 +140,7 @@ export function Home({ frame }: { frame: Frame }) {
                     href: '#/alerts',
                     active: page === 'alerts',
                     count: openAlerts,
-                    countTone: 'critical',
+                    countTone: 'critical' as const,
                 },
             ],
         },
