@@ -100,6 +100,11 @@ export interface RailEntry {
     active?: boolean
     /** The number of waiting items, such as unread messages. It is at the row's end, or over the icon in a collapsed rail or a strip. */
     count?: number
+    /**
+     * How the count looks over the icon, in a collapsed rail and a strip. `quiet`, the default, is a gray badge, for a
+     * total and for things that wait. `critical` is for something wrong that a person must look at, such as open alerts.
+     */
+    countTone?: 'quiet' | 'critical'
     /** There is something new without a number. A small dot shows in the place of a count. If there is a count, the count shows. */
     unread?: boolean
     /** The color of a dot that replaces the icon, for a label or a tag. It is a CSS color, such as a token. */
@@ -1081,7 +1086,17 @@ function Tip({ entry }: { entry: RailEntry }) {
 /** What stands at an icon's corner: the entry's count, or else its unread dot, placed by `dot`. */
 function Corner({ entry, unread, dot = 'top-1 right-1' }: { entry: RailEntry; unread: string; dot?: string }) {
     return entry.count !== undefined && entry.count > 0 ? (
-        <Count value={entry.count} size="sm" shape="round" className="absolute -top-1 -right-1.5 ring-2 ring-sidebar" />
+        <Count
+            value={entry.count}
+            size="sm"
+            shape="round"
+            tone={entry.countTone ?? 'quiet'}
+            // The own gray of the quiet tone is almost the ground of the rail.
+            className={cn(
+                'absolute -top-1 -right-1.5 ring-2 ring-sidebar',
+                entry.countTone !== 'critical' && 'bg-muted-foreground font-semibold text-sidebar',
+            )}
+        />
     ) : (
         entry.unread === true && <UnreadDot label={unread} className={cn('absolute', dot)} />
     )

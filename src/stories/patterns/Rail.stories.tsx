@@ -124,7 +124,7 @@ const NAV: RailGroup[] = [
         entries: [
             { id: 'jobs', label: 'Jobs', icon: Workflow, href: '#', unread: true },
             { id: 'services', label: 'Services', icon: Server, href: '#', count: 12 },
-            { id: 'webhooks', label: 'Webhooks', icon: Webhook, href: '#' },
+            { id: 'webhooks', label: 'Webhooks', icon: Webhook, href: '#', count: 2, countTone: 'critical' },
         ],
     },
     { id: 'learn', title: 'Learn', entries: [{ id: 'docs', label: 'Docs', icon: BookOpen, href: '#' }] },

@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "605fa16"},
+        "sokkel-ui": {"state": "built", "as_of": "6ceb652"},
         "sokkel-egui": {
             "state": "built",
             "as_of": "7cd68d3",
@@ -300,11 +300,19 @@
             "when": "the palette's button has focus"
         }
     ],
-    "words": {"search": "Search", "palette": "Open the command palette", "trail": "Where you are"},
+    "words": {
+        "search": "Search",
+        "palette": "Open the command palette",
+        "trail": "Where you are",
+        "hideSidebar": "Hide the sidebar",
+        "showSidebar": "Show the sidebar"
+    },
     "messages": {
         "search": {"id": "topBar.search", "en": "Search"},
         "palette": {"id": "topBar.palette", "en": "Open the command palette"},
-        "trail": {"id": "topBar.trail", "en": "Where you are"}
+        "trail": {"id": "topBar.trail", "en": "Where you are"},
+        "hideSidebar": {"id": "topBar.hideSidebar", "en": "Hide the sidebar"},
+        "showSidebar": {"id": "topBar.showSidebar", "en": "Show the sidebar"}
     },
     "appText": {
         "trail": "Every crumb's label.",

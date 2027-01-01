@@ -140,6 +140,7 @@ export function MetricsApp({ frame }: { frame: Frame }) {
                     href: '#/alerts',
                     active: section === 'alerts',
                     count: firing > 0 ? firing : undefined,
+                    countTone: 'critical' as const,
                 },
             ],
         },

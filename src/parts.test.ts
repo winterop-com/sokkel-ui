@@ -1975,6 +1975,11 @@ const PRESSED: RailGroup[] = [
     },
 ]
 
+/** A place whose count is of things that are wrong. */
+const ALERTS: RailGroup[] = [
+    { id: 'watch', entries: [{ id: 'alerts', label: 'Alerts', icon: Server, href: '#/alerts', count: 2, countTone: 'critical' }] },
+]
+
 const HOLDING: RailGroup[] = [
     {
         id: 'build',
@@ -2125,6 +2130,7 @@ const RAIL_ADAPTER: Adapter = {
     },
     options: {
         titleStyle: propValues(RAIL, 'RailGroup', 'titleStyle'),
+        countTone: propValues(RAIL, 'RailEntry', 'countTone'),
         activeStyle: propValues(RAIL, 'RailProps', 'activeStyle'),
         variant: propValues(RAIL, 'RailProps', 'variant'),
         view: propValues(RAIL, 'RailProps', 'view'),
@@ -2216,6 +2222,11 @@ const RAIL_ADAPTER: Adapter = {
             case 'cornerCount':
                 return at(
                     collapsed.find((element) => element.attrs['data-tone'] !== undefined),
+                    state,
+                )
+            case 'alertCount':
+                return at(
+                    rail({ groups: ALERTS, collapsed: true }).find((element) => element.attrs['data-tone'] !== undefined),
                     state,
                 )
             case 'unreadDot':

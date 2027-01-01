@@ -11,6 +11,11 @@ release and empties it.
 - `TopBarWords` has two more words, `hideSidebar` and `showSidebar`. An app that gives all the words of the type
   translates them too.
 
+## Changed
+
+- `Rail` and its `strip`: a count over an icon is gray. Before, each count was in the critical color, also a plain total.
+  For something wrong that a person must look at, give the entry `countTone: 'critical'`.
+
 ## New
 
 - `Rail`: Mod+B presses the sidebar button, also while the user types in an input. An editor of rich text keeps the keys,
