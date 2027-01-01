@@ -6,7 +6,10 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.48.0** is the latest release (2027-01-01) and starts the 0.48 train. The packages are the same as in 0.47.3.
+- **0.49.0** is the latest release (2027-01-01) and starts the 0.49 train. Each app has one sidebar button at the start
+  of its window, and no logo there. A count over an icon of a collapsed rail is gray, and in the critical color only if
+  the app asks for it. Breaking: `collapseWith` of `Rail` is gone. Contract 0.49.0.
+- **0.48.0** (2027-01-01) started the 0.48 train. The packages are the same as in 0.47.3.
   The train gives the native renderer a new version of its text fields. Contract 0.48.0.
 - **0.47.3** (2027-01-01) is a patch on the 0.47 train. The keyboard focus stays near a control
   that goes away, and the palette takes the first letters. Contract 0.47.2.
