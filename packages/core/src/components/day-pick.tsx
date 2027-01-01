@@ -1,14 +1,12 @@
 'use client'
 
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 
 import { dateOf, isoDate } from '../lib/dates'
 import { Spinner } from './ui/spinner'
-import { loadCalendar } from './day-pick.shared'
+import { Calendar } from './day-pick.shared'
 
 export { prefetchCalendar } from './day-pick.shared'
-
-const Calendar = lazy(() => loadCalendar().then((module) => ({ default: module.Calendar })))
 
 export interface DayPickProps {
     /** The chosen day, as `YYYY-MM-DD`. */

@@ -17,3 +17,5 @@ release and empties it.
   works for a control that a class hides, as a mail list in a narrow window when a mail opens.
 - `Position`, `MediaBar` and `VideoPlayer`: the times of a recording of an hour or more have enough space. Before,
   they went over the slider.
+- `Shell`: the palette takes the letters that a person types directly after its first opening. Before, the first 300 ms
+  of typing were lost. `DateField`, `DateTimeField` and `TimeRangePicker` also open their calendar without that wait.

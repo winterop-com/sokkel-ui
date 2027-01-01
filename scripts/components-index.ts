@@ -158,6 +158,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'hooks/use-scroll-stop': 'the tab stop of a scroller with nothing in it to focus, for `Shell`, `Section` and `Inspector`',
         'hooks/use-scroll-stop.shared': SHARED,
         'lib/css-pixels': 'a length token in pixels, for a part that hands a size to an engine',
+        'lib/early': 'the palette and the calendar, which load before they open and then draw at once',
         'lib/durations':
             'the waits in ms that tokens.json defines, which `useBusyRelease`, `useSearch` and a tooltip that takes a tap read',
         'lib/edit': "the edit cycle `InlineEdit` and `DataTable`'s editable cells share; their types are exported by both",
