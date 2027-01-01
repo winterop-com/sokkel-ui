@@ -110,7 +110,10 @@
             "default": false,
             "does": "The rail is narrowed to its icons. The app keeps this, and onCollapsedChange tells the app of the reader's change. Without onCollapsedChange, the rail draws no sidebar button."
         },
-        "mark": {"type": "node", "does": "In a strip: the app's or the workspace's mark on its tile. A nav rail does not draw it."},
+        "mark": {
+            "type": "node",
+            "does": "In a strip: the app's or the workspace's mark on its tile. A nav rail does not draw it."
+        },
         "markHref": {
             "type": "text",
             "does": "Makes the expanded head's name a link to the app's home. It does the same for a strip's tile, with or without labels."
@@ -703,7 +706,12 @@
             "keys": ["Tab"],
             "does": "Reaches the sidebar button, the home link, each entry, each entry's more button after it, and the edge. For a parent, it reaches its row, or its link and its chevron or fold button."
         },
-        {"id": "toggle", "keys": ["Mod+B"], "does": "Presses the sidebar button.", "when": "a rail with onCollapsedChange in the frame. It is quiet in an editor of rich text, where the keys make text bold. A binding of the app's own comes first"},
+        {
+            "id": "toggle",
+            "keys": ["Mod+B"],
+            "does": "Presses the sidebar button.",
+            "when": "a rail with onCollapsedChange in the frame. It is quiet in an editor of rich text, where the keys make text bold. A binding of the app's own comes first"
+        },
         {
             "id": "enter",
             "keys": ["Enter"],
