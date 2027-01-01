@@ -64,7 +64,7 @@
             "default": "current",
             "does": "current: the last crumb is the current screen, in plain words marked as the page. On a phone it is the only crumb shown. ancestor: the trail has only the screens above, and the page heading names the current one. Every crumb with an href is a link, and a chevron is after the last. On a phone, only the last crumb shows, as the way back."
         },
-        "sidebar": {"type": "rows", "does": "{ open, onOpenChange }: the sidebar button of a frame without a rail. open tells whether the sidebar shows, such as the start pane of parts/dock-layout. Mod+B presses it. Do not use it in a shell with a rail, which has the button itself."},
+        "sidebar": {"type": "rows", "does": "{ open, onOpenChange }: the sidebar button of a frame without a rail. open tells whether the sidebar shows, such as the start pane of parts/dock-layout. Mod+B presses it. Below 768 the button and its keys are not there, because the dock shows its side panes as strips. Do not use it in a shell with a rail, which has the button itself."},
         "mark": {"type": "node", "does": "The app's mark before the rest, for a screen without the shell."},
         "search": {
             "type": "node",

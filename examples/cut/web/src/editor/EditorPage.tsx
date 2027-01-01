@@ -1,4 +1,5 @@
 import { CLIP_TIMELINE_WORDS, CLIP_TIMELINE_ZOOM, ClipTimeline, zoomStep, type TimelineClip } from '@winterop-com/sokkel-ui/ClipTimeline'
+import { useIsMobile } from '@winterop-com/sokkel-ui/hooks/use-mobile'
 import { useShortcuts } from '@winterop-com/sokkel-ui/hooks/use-shortcuts'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { PageHeader } from '@winterop-com/sokkel-ui/PageHeader'
@@ -74,8 +75,9 @@ function timelineClip(clip: Clip): TimelineClip {
     }
 }
 
-/** The editor's panes: the media on the left, the inspector on the right and the timeline across the bottom, under all three. */
 const CUT_PANELS = ['media', 'inspector', 'timeline']
+
+/** The editor's panes: the media on the left, the inspector on the right and the timeline across the bottom, under all three. */
 const CUT_LAYOUT: DockLayoutInput = {
     left: { panels: ['media'], size: 320 },
     right: { panels: ['inspector'], size: 320 },
@@ -129,7 +131,9 @@ export function EditorPage({
     onDuplicate: () => void
     onDelete: () => void
 }) {
-    useRailMode('none')
+    // On a phone the rail is the drawer behind the menu button, the way back to the projects.
+    const phone = useIsMobile()
+    useRailMode(phone ? undefined : 'none')
     const dock = useDockLayout({ id: 'cut-editor', panels: CUT_PANELS, defaultValue: CUT_LAYOUT })
     const [initial] = useState<Edit>(() => ({ tracks: project.tracks, clips: project.clips }))
     const history = useEditHistory(initial)
@@ -308,11 +312,7 @@ export function EditorPage({
             <ShellTop>
                 <TopBar
                     sidebar={dock.toggle('left')}
-                    trail={[
-                        { label: 'Tidevann', href: '#/' },
-                        { label: 'Projects', href: '#/projects' },
-                    ]}
-                    trailEnds="ancestor"
+                    trail={[{ label: 'Tidevann', href: '#/' }, { label: 'Projects', href: '#/projects' }, { label: project.name }]}
                     actions={
                         <IconButton label="Settings" variant="ghost" size="sm" onClick={() => navigate('/settings')}>
                             <Settings2 aria-hidden />

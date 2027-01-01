@@ -178,10 +178,12 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                         markHref="#/watch"
                         name="Harbor watch"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

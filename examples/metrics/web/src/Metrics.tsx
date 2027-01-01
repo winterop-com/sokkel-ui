@@ -250,10 +250,12 @@ export function MetricsApp({ frame }: { frame: Frame }) {
                             markHref="#/dashboards"
                             name="Metrics"
                             groups={groups}
+                            {...frame.rail}
                             foot={
                                 <AccountMenu
                                     name="ada"
                                     where="tidevann.example.org"
+                                    collapsed={frame.rail.collapsed}
                                     onSettings={() => go('/settings')}
                                     onAppearance={() => go(APPEARANCE)}
                                 />

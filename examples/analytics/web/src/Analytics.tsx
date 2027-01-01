@@ -245,10 +245,12 @@ export function Analytics({ frame }: { frame: Frame }) {
                     markHref={href('')}
                     name={prefs.workspace}
                     groups={groups}
+                    {...frame.rail}
                     foot={
                         <AccountMenu
                             name="ada"
                             where="tidevann.example.org"
+                            collapsed={frame.rail.collapsed}
                             local
                             onSettings={() => go(href('settings'))}
                             onAppearance={() => go(href('settings/appearance'))}

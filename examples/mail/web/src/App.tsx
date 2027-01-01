@@ -229,10 +229,12 @@ function Mail({ frame }: { frame: ReturnType<typeof useFrame> }) {
                             markHref="#/inbox"
                             name="Mail"
                             groups={groups}
+                            {...frame.rail}
                             foot={
                                 <AccountMenu
                                     name="ada"
                                     where="ada@example.org"
+                                    collapsed={frame.rail.collapsed}
                                     onSettings={() => navigate('/settings')}
                                     onAppearance={() => navigate(APPEARANCE)}
                                     onShortcuts={() => setShortcutsOpen(true)}

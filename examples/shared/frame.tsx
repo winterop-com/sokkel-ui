@@ -1,6 +1,7 @@
 import type { PaletteGroup } from '@winterop-com/sokkel-ui/CommandPalette'
 import { ConfirmDialog } from '@winterop-com/sokkel-ui/DialogShell'
 import { useAppearance, type AppearanceState } from '@winterop-com/sokkel-ui/hooks/use-appearance'
+import { useStored } from '@winterop-com/sokkel-ui/hooks/use-stored'
 import { THEMES, type ThemeOption } from '@winterop-com/sokkel-ui/lib/appearance'
 import { appearanceCommands } from '@winterop-com/sokkel-ui/lib/commands'
 import type { DesktopWindow } from '@winterop-com/sokkel-ui/lib/desktop'
@@ -19,6 +20,8 @@ export interface Frame {
     appearance: AppearanceState
     /** The hash route's parts: `#/today` is `['today']`. */
     route: readonly string[]
+    /** Whether the rail shows only its icons, kept over a reload. Spread it on the example's `Rail`. */
+    rail: { collapsed: boolean; onCollapsedChange: (collapsed: boolean) => void }
     /** The themes the example carries the styles of, the only ones its palette and its Settings offer. */
     themes: readonly ThemeOption[]
     /** Asks whether to reset the demo data, and resets it and loads the page again on yes. */
@@ -54,6 +57,7 @@ export function useFrame(carried: readonly string[] = BASE): Frame {
     const appearance = useAppearance()
     const desktop = useDesktopWindow()
     const { settings, setSettings } = appearance
+    const [collapsed, onCollapsedChange] = useStored('rail-collapsed', false)
     const [resetting, setResetting] = useState(false)
     const [busy, setBusy] = useState(false)
     const askReset = useCallback(() => setResetting(true), [])
@@ -87,5 +91,6 @@ export function useFrame(carried: readonly string[] = BASE): Frame {
             }}
         />
     )
-    return { palette, desktop, appearance, route, themes, askReset, dialogs }
+    const rail = { collapsed, onCollapsedChange }
+    return { palette, desktop, appearance, route, rail, themes, askReset, dialogs }
 }

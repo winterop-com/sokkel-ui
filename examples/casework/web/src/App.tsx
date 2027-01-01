@@ -255,10 +255,12 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
                         markHref="#/cases"
                         name="Casework"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

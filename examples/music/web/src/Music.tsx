@@ -149,7 +149,6 @@ export function Music({ frame }: { frame: Frame }) {
     const lists = useRows(playlists)
     const stars = useRows(favorites)
     const kept = useRows(downloads)
-    const [collapsed, setCollapsed] = useState(false)
     const [fullscreen, setFullscreen] = useState(false)
     // While a song is dragged the rail shows its places, so its playlists are there to drop on.
     const [carrying, setCarrying] = useState(false)
@@ -441,15 +440,14 @@ export function Music({ frame }: { frame: Frame }) {
                         markHref="#/albums"
                         name="Music"
                         groups={groups}
-                        collapsed={collapsed}
-                        onCollapsedChange={setCollapsed}
+                        {...frame.rail}
                         body={body}
                         view={carrying ? 'places' : undefined}
                         foot={
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
-                                collapsed={collapsed}
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                                 local

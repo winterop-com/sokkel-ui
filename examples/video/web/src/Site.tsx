@@ -288,10 +288,12 @@ export function Site({ frame }: { frame: Frame }) {
                     markHref="#/"
                     name="Video"
                     groups={groups}
+                    {...frame.rail}
                     foot={
                         <AccountMenu
                             name="ada"
                             where="tidevann.example.org"
+                            collapsed={frame.rail.collapsed}
                             local
                             onSettings={() => navigate('/settings')}
                             onAppearance={() => navigate(APPEARANCE)}

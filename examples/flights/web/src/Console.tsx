@@ -239,10 +239,12 @@ export function Console({ frame }: { frame: Frame }) {
                         markHref="#/map"
                         name="Flight watch"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

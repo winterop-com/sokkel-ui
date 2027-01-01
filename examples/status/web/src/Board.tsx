@@ -273,10 +273,12 @@ export function Board({ frame }: { frame: Frame }) {
                         markHref="#/"
                         name="Status"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                                 onSignOut={() => navigate('/public')}

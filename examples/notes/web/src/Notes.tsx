@@ -319,6 +319,7 @@ export function Notes({ frame }: { frame: Frame }) {
                         markHref="#/notes"
                         name="Notes"
                         groups={groups}
+                        {...frame.rail}
                         body={{
                             title: 'Vault',
                             places: 'above',
@@ -364,6 +365,7 @@ export function Notes({ frame }: { frame: Frame }) {
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                                 onSignOut={() => navigate('/notes')}

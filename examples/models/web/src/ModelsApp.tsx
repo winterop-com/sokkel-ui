@@ -295,10 +295,12 @@ export function ModelsApp({ frame }: { frame: Frame }) {
                     markHref="#/library"
                     name="Models"
                     groups={groups}
+                    {...frame.rail}
                     foot={
                         <AccountMenu
                             name="ada"
                             where="tidevann.example.org"
+                            collapsed={frame.rail.collapsed}
                             local
                             onSettings={() => navigate('/settings')}
                             onAppearance={() => navigate(APPEARANCE)}

@@ -144,10 +144,12 @@ export function Console({ frame }: { frame: Frame }) {
                     markHref="#/"
                     name="Tidevann"
                     groups={groups}
+                    {...frame.rail}
                     foot={
                         <AccountMenu
                             name={me}
                             where="tidevann.example.org"
+                            collapsed={frame.rail.collapsed}
                             onSettings={() => navigate('/settings')}
                             onAppearance={() => navigate(APPEARANCE)}
                             onSignOut={() => void setPrefs({ user: null })}

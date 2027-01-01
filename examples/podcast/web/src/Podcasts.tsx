@@ -336,10 +336,12 @@ export function Podcasts({ frame }: { frame: Frame }) {
                         markHref="#/home"
                         name="Podcasts"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                                 onSignOut={() => navigate('/home')}

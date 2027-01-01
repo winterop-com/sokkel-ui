@@ -361,10 +361,12 @@ export function App() {
                                 markHref="#/"
                                 name="FHIR Workbench"
                                 groups={groups}
+                                {...frame.rail}
                                 foot={
                                     <AccountMenu
                                         name={ME}
                                         where={SERVER.address}
+                                        collapsed={frame.rail.collapsed}
                                         local
                                         onSettings={() => openSettings()}
                                         onAppearance={() => openSettings('appearance')}

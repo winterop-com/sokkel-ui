@@ -165,10 +165,12 @@ export function Console({ frame }: { frame: Frame }) {
                         markHref="#/operator"
                         name="Control site"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />
