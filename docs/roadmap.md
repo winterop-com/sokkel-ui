@@ -6,7 +6,9 @@ ships, move it to `plan.md`.
 
 ## Where it stands
 
-- **0.47.2** is the latest release (2026-12-31), a patch on the 0.47 train. A video player steps to the previous and
+- **0.47.3** is the latest release (2027-01-01), a patch on the 0.47 train. The keyboard focus stays near a control
+  that goes away, and the palette takes the first letters. Contract 0.47.2.
+- **0.47.2** (2026-12-31) is a patch on the 0.47 train. A video player steps to the previous and
   the next video, and a key closes a document tab. Contract 0.47.2.
 - **0.47.1** (2026-12-30) is a patch on the 0.47 train. The current page keeps its place in
   a very narrow trail, and the command palette is ready before it first opens. Contract 0.47.1.
