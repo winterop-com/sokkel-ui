@@ -15,7 +15,7 @@
             "as_of": "9a69666",
             "note": "It has panes with tab strips, resize edges, folded strips, the add and pane menus, and maximize. It has a tab carried from the keyboard, drop edges, the phone's form, and the layout as data with reduce. The rest follows its cells note (c84). The pointer drags a tab from its strip (pane tabs' Carry and Drop) to a tab, an open pane, a strip or a drop edge. Over none of these, or on Escape, the tab goes back to its place. The status line is the tab's copy (only its title over none). A double click on a tab maximizes its pane or restores it. A double click on an edge gives the pane its side's default size. The layout is kept under an id where the app keeps its look (app::read_dock_layout and write_dock_layout: dock-layout.<id> in layout.json, DockValue::to_json and from_json in the web's shape)."
         },
-        "sokkel-gpui": {"state": "built", "as_of": "e224d77"}
+        "sokkel-gpui": {"state": "built", "as_of": "7ef9d91"}
     },
     "summary": "The workspace of an editor: panes on the left, the right and the bottom around the documents. Each pane is a pane-tabs strip of panels. A person can fold a pane to a strip of its panels' icons at its edge, and can drag a pane's edge to resize it. A person can drag a tab onto another pane or onto an empty pane's edge. A double click on a tab gives its pane the whole workspace until Escape. A person can close a panel, and the add button brings it back. The pane menu does every move without a drag. The layout is plain data that the app can keep, or that the part can remember by id. The part has no floating windows, and it does not split a pane into new panes.",
     "sources": {
