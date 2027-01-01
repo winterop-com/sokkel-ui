@@ -18,6 +18,16 @@ describe('cn', () => {
         expect(cn('text-stat', 'text-display')).toBe('text-display')
     })
 
+    it('lets a later shadow win over each shadow the tokens define', () => {
+        const css = readFileSync(join(import.meta.dirname, '../styles/tokens.css'), 'utf8')
+        const names = [...new Set([...css.matchAll(/--shadow-([a-z]+):/g)].map((found) => found[1]))]
+        expect(names).toContain('pop')
+        for (const name of names) {
+            expect(cn(`shadow-${String(name)}`, 'shadow-none')).toBe('shadow-none')
+            expect(cn('shadow-none', `shadow-${String(name)}`)).toBe(`shadow-${String(name)}`)
+        }
+    })
+
     it('knows every text size the tokens define, so none is dropped beside a color', () => {
         const css = readFileSync(join(import.meta.dirname, '../styles/tokens.css'), 'utf8')
         const sizes = [...new Set([...css.matchAll(/^\s*--text-([a-z0-9]+(?:-[a-z0-9]+)*):/gm)].map((match) => match[1]))]
