@@ -30,6 +30,7 @@ import { SCROLL_STOP } from '../hooks/use-scroll-stop.shared'
 import { ShortcutRegistry } from '../hooks/use-shortcuts'
 import { useTrafficLights, type DesktopWindow } from '../lib/desktop'
 import { trafficLightsStyle, windowPressHandler } from '../lib/desktop.shared'
+import { early } from '../lib/early'
 import { useDesktopFullscreen } from '../lib/fullscreen'
 import type { ShortcutGroup } from '../lib/shortcut-groups'
 import { createShortcutRegistry, paletteMayOpen, type KeyBinding } from '../lib/shortcuts'
@@ -82,8 +83,10 @@ export type { ShortcutGroup } from '../lib/shortcut-groups'
 export type { RailMode } from './shell-context'
 
 // The palette loads after the first paint and the shortcuts load when they first open, so an app's start carries neither.
-const loadPalette = () => import('./CommandPalette')
-const CommandPalette = lazy(() => loadPalette().then((module) => ({ default: module.CommandPalette })))
+const { load: loadPalette, Part: CommandPalette } = early(
+    () => import('./CommandPalette'),
+    (module) => module.CommandPalette,
+)
 const ShortcutsDialog = lazy(() => import('./ShortcutsDialog').then((module) => ({ default: module.ShortcutsDialog })))
 
 export interface ShellProps {

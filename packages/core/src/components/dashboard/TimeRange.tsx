@@ -1,7 +1,7 @@
 'use client'
 
 import { CalendarRange, ChevronDown, Pause, Play, RefreshCw } from 'lucide-react'
-import { lazy, Suspense, useId, useRef, useState } from 'react'
+import { Suspense, useId, useRef, useState } from 'react'
 import type { DateRange } from 'react-day-picker'
 
 import { cn } from '../../lib/cn'
@@ -9,6 +9,7 @@ import { Button } from '../ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '../ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Spinner } from '../ui/spinner'
+import { early } from '../../lib/early'
 import { useLocale, useWords } from '../../lib/words'
 import {
     DEFAULT_PRESETS,
@@ -52,11 +53,15 @@ export {
 } from './TimeRange.shared'
 
 /** The calendar and its date library, fetched when the picker is first pointed at, focused or opened. */
-const loadCalendar = () => import('../ui/calendar')
-const Calendar = lazy(() => loadCalendar().then((module) => ({ default: module.Calendar })))
+const { load: loadCalendar, Part: Calendar } = early(
+    () => import('../ui/calendar'),
+    (module) => module.Calendar,
+)
 /** The fields a custom range's times are typed in, fetched with the calendar by a picker that takes times. */
-const loadTimes = () => import('./range-times')
-const RangeTimes = lazy(() => loadTimes().then((module) => ({ default: module.RangeTimes })))
+const { load: loadTimes, Part: RangeTimes } = early(
+    () => import('./range-times'),
+    (module) => module.RangeTimes,
+)
 
 /**
  * A range of a dashboard with a name. A relative range, such as the last hour or the last 7 days, ends

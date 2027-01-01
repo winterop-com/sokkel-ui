@@ -21,6 +21,14 @@ test('the palette is ready before its first opening, so nothing that a person ty
     await expect(palette.locator(':focus')).toBeVisible()
 })
 
+test('the palette takes the letters that a person types directly after its first opening', async ({ page }) => {
+    await open(page, 'patterns-frame-shell--search-results-story')
+    await page.waitForLoadState('networkidle')
+    await page.keyboard.press('Control+k')
+    await page.keyboard.type('runs', { delay: 30 })
+    await expect(page.getByRole('dialog', { name: 'Command palette' }).getByRole('combobox')).toHaveValue('runs')
+})
+
 test("the search's results stay closed when the palette gives focus back to the search", async ({ page }) => {
     await open(page, 'patterns-frame-shell--search-results-story')
     const search = page.getByRole('combobox', { name: 'Search' })
