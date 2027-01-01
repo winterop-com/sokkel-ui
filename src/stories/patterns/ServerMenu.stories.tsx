@@ -12,7 +12,6 @@ import { ServerMenu, type ServerCheck, type ServerMenuProps, type ServerState } 
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
 import { StatusChip, type StatusMap } from '@winterop-com/sokkel-ui/StatusChip'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * The server an app talks to, at the end of the top bar: its state as a dot, its name and the
@@ -81,7 +80,7 @@ function App({
     return (
         <TooltipProvider>
             <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={GROUPS} />}
+                rail={<Rail name="Tidevann" groups={GROUPS} />}
                 top={
                     <TopBar
                         onSearch={() => undefined}
@@ -171,7 +170,7 @@ function Pressed() {
     return (
         <TooltipProvider>
             <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={GROUPS} />}
+                rail={<Rail name="Tidevann" groups={GROUPS} />}
                 top={
                     <TopBar
                         onSearch={() => undefined}

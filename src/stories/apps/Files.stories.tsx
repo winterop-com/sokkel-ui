@@ -39,7 +39,6 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Input } from '@winterop-com/sokkel-ui/primitives/input'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { CHART, FIELD, HARBOR_DUSK, LIGHTHOUSE, PINES } from '../fixtures/photos'
 import { Row } from '@winterop-com/sokkel-ui/Layout'
 import { moveItem } from '@winterop-com/sokkel-ui/lib/reorder'
@@ -564,7 +563,6 @@ function FilesApp({
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={GROUPS}
                         collapsed={collapsed}

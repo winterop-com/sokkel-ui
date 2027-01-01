@@ -165,6 +165,13 @@ export interface DockLayoutProps {
      * as the timeline or console of a video or 3D editor.
      */
     bottomSpan?: DockBottomSpan
+    /**
+     * The sides whose fold button and open button the app draws in another place, such as `['left']`
+     * with `sidebar` of `TopBar`. The layout then does not draw those two buttons for the side. The
+     * strip of the folded pane keeps a button for each panel, and the pane menu keeps its fold entry.
+     * On a phone, a side pane opens over the documents and keeps its own buttons.
+     */
+    toggleOutside?: readonly DockSide[]
     /** The documents, with the panes around them. */
     children?: ReactNode
     className?: string
@@ -187,6 +194,54 @@ function useOwnLayout(id: string | undefined): [DockLayoutInput | undefined, (la
         else writeStored(key, JSON.stringify(layout))
     }
     return [key === null ? own : kept, set]
+}
+
+export interface DockLayoutOptions {
+    /** The ids of all the panels that the layout can have. */
+    panels: readonly string[]
+    /** The layout at the start when nothing is stored under `id`. Without it, all panels are in the left pane. */
+    defaultValue?: DockLayoutInput
+    /** Stores the layout under this name in the browser's storage, as `id` of `DockLayout`. */
+    id?: string
+}
+
+/** Whether a pane shows, and the change of that, in the shape that `sidebar` of `TopBar` takes. */
+export interface DockToggle {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+}
+
+/** A layout that an app holds: the two props of `DockLayout`, and the button of each pane. */
+export interface DockLayoutState {
+    value: DockLayoutValue
+    onValueChange: (value: DockLayoutValue) => void
+    /**
+     * Opens and folds the pane of a side from outside the layout. While another pane is maximized, this
+     * one is not open, and opening it restores the other. An empty pane has no toggle.
+     */
+    toggle: (side: DockSide) => DockToggle | undefined
+}
+
+/**
+ * Holds a layout for an app that folds a pane from outside `DockLayout`, such as an editor with its
+ * sidebar button in the top bar. Give `value` and `onValueChange` to `DockLayout`, and `toggle('left')`
+ * to `sidebar` of `TopBar`. Also give `toggleOutside={['left']}` to `DockLayout`, so that the button is
+ * there only once. With an `id`, the browser keeps the layout, as `DockLayout` does itself.
+ */
+export function useDockLayout({ panels, defaultValue, id }: DockLayoutOptions): DockLayoutState {
+    const [own, setOwn] = useOwnLayout(id)
+    const value = dockLayout(own ?? defaultValue, panels)
+    const toggle = (side: DockSide): DockToggle | undefined => {
+        if (value[side].panels.length === 0) return undefined
+        return {
+            open: !value[side].folded && (value.maximized === null || value.maximized === side),
+            onOpenChange: (open) => {
+                const clear = open && value.maximized !== side ? dockLayoutReduce(value, { type: 'maximize', side: null }) : value
+                setOwn(dockLayoutReduce(clear, { type: 'fold', side, folded: !open }))
+            },
+        }
+    }
+    return { value, onValueChange: setOwn, toggle }
 }
 
 /** The layout's own size in pixels, measured as it is drawn and again whenever it resizes. */
@@ -254,6 +309,10 @@ const DOCUMENTS_MIN = 160
  * `bottomSpan="full"` puts the bottom pane across the full workspace, under the side panes. The
  * side panes are then beside the documents only, as in a video editor with a timeline.
  *
+ * `toggleOutside` leaves out the fold button and the open button of a side that the app folds from
+ * another place. An editor does this for the left pane, with `sidebar` of `TopBar` and
+ * `useDockLayout`, which holds the layout for both.
+ *
  * On a phone, the side panes are folded at their edges, whatever the layout contains. An open pane
  * covers the documents, so the page never scrolls sideways. Escape or a press beside the pane folds
  * it again.
@@ -265,6 +324,7 @@ export function DockLayout({
     onValueChange,
     id,
     bottomSpan = 'documents',
+    toggleOutside,
     children,
     className,
     words: given,
@@ -296,6 +356,9 @@ export function DockLayout({
     // On a phone a side pane is a strip, and the one opened stands over the documents.
     const overlaid = phone && over !== null && maximized === null && layout[over].panels.length > 0 ? over : null
     const foldedNow = (side: DockSide) => (phone && side !== 'bottom' ? overlaid !== side : layout[side].folded)
+
+    // On a phone a side pane opens over the documents, which no control outside knows of.
+    const outside = (side: DockSide) => toggleOutside?.includes(side) === true && !(phone && side !== 'bottom')
 
     const fold = (side: DockSide) => {
         if (phone && side !== 'bottom' && maximized !== side) setOver(null)
@@ -348,7 +411,9 @@ export function DockLayout({
                     pane={pane}
                     byId={byId}
                     name={words[side]}
-                    openLabel={side === 'left' ? words.openLeft : side === 'right' ? words.openRight : words.openBottom}
+                    openLabel={
+                        outside(side) ? undefined : side === 'left' ? words.openLeft : side === 'right' ? words.openRight : words.openBottom
+                    }
                     onOpen={(panel) => open(side, panel)}
                 />
             ) : null
@@ -366,6 +431,7 @@ export function DockLayout({
                 size={fill ? undefined : overlaid === side ? Math.min(layout[side].size, room.width - 48) : sizeOf(side)}
                 most={mostOf(side)}
                 phone={phone}
+                foldOutside={outside(side)}
                 dispatch={dispatch}
                 onFold={() => fold(side)}
                 onMaximize={maximize}
@@ -487,13 +553,15 @@ interface PaneProps {
     /** The most size the pane's edge drags it to. */
     most: number
     phone: boolean
+    /** Whether the app draws the fold button elsewhere. */
+    foldOutside: boolean
     dispatch: (action: DockAction) => void
     onFold: () => void
     onMaximize: (side: DockSide | null) => void
 }
 
 /** One open pane: its tab strip with the add, menu and fold or restore buttons, the shown panel, and its resize edge. */
-function Pane({ side, kind, layout, byId, words, fill, overlay, size, most, phone, dispatch, onFold, onMaximize }: PaneProps) {
+function Pane({ side, kind, layout, byId, words, fill, overlay, size, most, phone, foldOutside, dispatch, onFold, onMaximize }: PaneProps) {
     const pane = layout[side]
     const element = useRef<HTMLElement | null>(null)
     const target = useDropTarget({ id: `${kind}:pane:${side}`, data: { kind, label: words[side], value: { side } satisfies Carried } })
@@ -559,7 +627,7 @@ function Pane({ side, kind, layout, byId, words, fill, overlay, size, most, phon
         >
             <Minimize2 aria-hidden />
         </Button>
-    ) : (
+    ) : foldOutside ? undefined : (
         <Button
             type="button"
             variant="ghost"
@@ -706,11 +774,12 @@ interface FoldedStripProps {
     pane: DockPane
     byId: Map<string, DockPanel>
     name: string
-    openLabel: string
+    /** The open button's name; undefined where the app draws the button elsewhere. */
+    openLabel: string | undefined
     onOpen: (panel?: string) => void
 }
 
-/** A folded pane: its open button and a button for each of its panels, at its edge. */
+/** A folded pane: its open button, unless the app draws it elsewhere, and a button for each of its panels, at its edge. */
 function FoldedStrip({ side, kind, pane, byId, name, openLabel, onOpen }: FoldedStripProps) {
     const target = useDropTarget({ id: `${kind}:pane:${side}`, data: { kind, label: name, value: { side } satisfies Carried } })
     const across = side === 'bottom'
@@ -732,18 +801,20 @@ function FoldedStrip({ side, kind, pane, byId, name, openLabel, onOpen }: Folded
                 target.over && 'bg-hover outline-2 -outline-offset-2 outline-ring outline-solid',
             )}
         >
-            <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                square
-                aria-label={openLabel}
-                title={openLabel}
-                className="text-muted-foreground"
-                onClick={() => onOpen()}
-            >
-                <OpenIcon aria-hidden />
-            </Button>
+            {openLabel !== undefined && (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    square
+                    aria-label={openLabel}
+                    title={openLabel}
+                    className="text-muted-foreground"
+                    onClick={() => onOpen()}
+                >
+                    <OpenIcon aria-hidden />
+                </Button>
+            )}
             {pane.panels.map((id) => {
                 const panel = byId.get(id)
                 return panel === undefined ? null : <StripTab key={id} kind={kind} side={side} panel={panel} onOpen={() => onOpen(id)} />

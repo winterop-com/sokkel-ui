@@ -51,7 +51,6 @@ import type { KindColor } from '@winterop-com/sokkel-ui/lib/kind'
 import { Artwork, type ArtworkCover } from '@winterop-com/sokkel-ui-media/Artwork'
 import { pictureOf } from '../fixtures/portraits'
 import { RECENT_EMOJI } from '../fixtures/reactions'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import captions from '../media/fixtures/captions.vtt?url'
 import clip from '../media/fixtures/clip.webm?url'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
@@ -650,7 +649,6 @@ function VideoApp({ view }: { view: View }) {
                 <Shell
                     rail={
                         <Rail
-                            mark={<TidevannMark />}
                             name="Tidevann"
                             groups={groups(view, lists)}
                             collapsed={collapsed}

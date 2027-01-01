@@ -45,7 +45,6 @@ import { LIGHTHOUSE_TRANSFORM, SCENE_ASSETS, SCENE_CONSOLE, SCENE_NODES, SCENE_S
 import { routerLink } from '../fixtures/router'
 import { runPanelTabs } from '../fixtures/runPanel'
 import { JOBS, makeRuns, PROJECTS, startedAt, STEPS, type TableRun } from '../fixtures/tableRuns'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import clip from '../media/fixtures/clip.webm?url'
 
 /**
@@ -420,7 +419,6 @@ function Frame({
                 rail={
                     <LinkProvider render={routerLink(go)}>
                         <Rail
-                            mark={<TidevannMark />}
                             name="Tidevann"
                             markHref="#runs"
                             groups={placesAt(place)}
@@ -624,7 +622,8 @@ const PANE_MENU = (
 )
 
 /** A scene editor's frame, built from the library's parts alone. */
-function EditorFrame() {
+function EditorFrame({ desktop = false }: { desktop?: boolean }) {
+    const [open, setOpen] = useState(true)
     const [selected, setSelected] = useState<string[]>(['lighthouse'])
     const [docked, setDocked] = useState(true)
     return (
@@ -632,9 +631,10 @@ function EditorFrame() {
             <Shell
                 rail={null}
                 railMode="none"
+                desktop={desktop ? { trafficLights: true } : undefined}
                 top={
                     <TopBar
-                        mark={<TidevannMark />}
+                        sidebar={{ open, onOpenChange: setOpen }}
                         trail={[{ label: 'harbor', href: '#' }, { label: 'Pier scene' }]}
                         center={<PlayControls />}
                         palette={false}
@@ -642,51 +642,53 @@ function EditorFrame() {
                 }
             >
                 <Row gap="none" align="stretch" className="h-full">
-                    <SidePanel
-                        side="left"
-                        defaultSize={320}
-                        defaultActive="hierarchy"
-                        onAdd={() => undefined}
-                        menu={PANE_MENU}
-                        tabs={[
-                            {
-                                id: 'chat',
-                                label: 'Chat',
-                                content: (
-                                    <PanelSection title="Chat">
-                                        <DescriptionList
-                                            size="sm"
-                                            items={[{ term: 'Asked', value: 'Make the beam sweep slower at night' }]}
+                    {open && (
+                        <SidePanel
+                            side="left"
+                            defaultSize={320}
+                            defaultActive="hierarchy"
+                            onAdd={() => undefined}
+                            menu={PANE_MENU}
+                            tabs={[
+                                {
+                                    id: 'chat',
+                                    label: 'Chat',
+                                    content: (
+                                        <PanelSection title="Chat">
+                                            <DescriptionList
+                                                size="sm"
+                                                items={[{ term: 'Asked', value: 'Make the beam sweep slower at night' }]}
+                                            />
+                                        </PanelSection>
+                                    ),
+                                },
+                                {
+                                    id: 'hierarchy',
+                                    label: 'Hierarchy',
+                                    content: (
+                                        <Tree
+                                            label="Hierarchy"
+                                            nodes={SCENE_NODES}
+                                            selectionMode="multiple"
+                                            selectionBehavior="replace"
+                                            selected={selected}
+                                            onSelectedChange={setSelected}
+                                            defaultExpanded={['pier-scene', 'lighthouse']}
                                         />
-                                    </PanelSection>
-                                ),
-                            },
-                            {
-                                id: 'hierarchy',
-                                label: 'Hierarchy',
-                                content: (
-                                    <Tree
-                                        label="Hierarchy"
-                                        nodes={SCENE_NODES}
-                                        selectionMode="multiple"
-                                        selectionBehavior="replace"
-                                        selected={selected}
-                                        onSelectedChange={setSelected}
-                                        defaultExpanded={['pier-scene', 'lighthouse']}
-                                    />
-                                ),
-                            },
-                            {
-                                id: 'tweaks',
-                                label: 'Tweaks',
-                                content: (
-                                    <PanelSection title="Tweaks">
-                                        <DescriptionList size="sm" items={SCENE_TWEAKS} />
-                                    </PanelSection>
-                                ),
-                            },
-                        ]}
-                    />
+                                    ),
+                                },
+                                {
+                                    id: 'tweaks',
+                                    label: 'Tweaks',
+                                    content: (
+                                        <PanelSection title="Tweaks">
+                                            <DescriptionList size="sm" items={SCENE_TWEAKS} />
+                                        </PanelSection>
+                                    ),
+                                },
+                            ]}
+                        />
+                    )}
                     <Fill>
                         <Stack gap="none" className="h-full">
                             <Fill>
@@ -745,9 +747,16 @@ function EditorFrame() {
  * A scene editor's frame: no rail and no menu button (`railMode="none"`), play controls in the top
  * bar's `center`, a left panel with Chat, Hierarchy and Tweaks and a right one with Inspector and
  * Scene, each a pane's tab strip with add or more buttons, and a dock with Project and Console tabs
- * under the viewport.
+ * under the viewport. The sidebar button at the start of the top bar (`sidebar`) hides the left panel.
  */
 export const EditorFrameStory: StoryObj = { name: 'Editor frame', render: () => <EditorFrame /> }
+
+/** The editor's frame in a desktop window. The sidebar button is just after the window's buttons, where a rail has it. */
+export const DesktopEditor: StoryObj = {
+    name: 'Desktop editor',
+    parameters: { desktopWindow: true },
+    render: () => <EditorFrame desktop />,
+}
 
 /**
  * A screen that states only its trail with `useShellTrail`: the run's screen puts its trail, ending
@@ -777,7 +786,16 @@ export const ScreenHead: StoryObj = { name: 'Screen head', render: () => <Frame 
  */
 export const ScreenPanel: StoryObj = { name: 'Screen panel', render: () => <Frame screenPanel /> }
 
-function DesktopFrame({ collapsed: start = false, player = false }: { collapsed?: boolean; player?: boolean }) {
+function DesktopFrame({
+    collapsed: start = false,
+    player = false,
+    bare = false,
+}: {
+    collapsed?: boolean
+    player?: boolean
+    /** Whether the shell has no top bar. */
+    bare?: boolean
+}) {
     const [collapsed, setCollapsed] = useState(start)
     const [moves, setMoves] = useState({ drag: 0, zoom: 0 })
     // The window's own full screen, as a desktop shell's call would put it, and as the app follows it.
@@ -794,7 +812,6 @@ function DesktopFrame({ collapsed: start = false, player = false }: { collapsed?
                 palette={placeCommands(GROUPS, () => undefined)}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={placesAt('runs')}
                         collapsed={collapsed}
@@ -803,14 +820,16 @@ function DesktopFrame({ collapsed: start = false, player = false }: { collapsed?
                     />
                 }
                 top={
-                    <TopBar
-                        trail={[{ label: 'harbor', href: '#' }, { label: 'Runs' }]}
-                        actions={
-                            <Button size="sm" variant="outline">
-                                Run now
-                            </Button>
-                        }
-                    />
+                    bare ? undefined : (
+                        <TopBar
+                            trail={[{ label: 'harbor', href: '#' }, { label: 'Runs' }]}
+                            actions={
+                                <Button size="sm" variant="outline">
+                                    Run now
+                                </Button>
+                            }
+                        />
+                    )
                 }
                 foot={
                     <StatusLine note="Connected to api.example.org">
@@ -839,20 +858,29 @@ function DesktopFrame({ collapsed: start = false, player = false }: { collapsed?
  * The frame in a desktop window whose native title bar is hidden. The story draws the window's
  * buttons where macOS puts them and outlines the strip that moves the window: the rail's head and
  * the top bar. Pressing the strip outside its controls counts a move in the status line, as
- * `onWindowDrag` would start one, and a double click counts a zoom. The rail's head
- * leaves room for the window's buttons, the rail's collapse button right after them in both states,
- * and the mark and name stand just below it.
+ * `onWindowDrag` would start one, and a double click counts a zoom. The sidebar button is just after
+ * the window's buttons, and the name is after it.
  */
 export const Desktop: StoryObj = { parameters: { desktopWindow: true }, render: () => <DesktopFrame /> }
 
 /**
- * A collapsed rail is narrower than the buttons and its own collapse button after them: they stand
- * over the top bar's start, which leaves what is left of the room, the rail's edge undrawn there.
+ * A collapsed rail is as wide as the window's buttons, and its icons are centered under them. The
+ * sidebar button keeps its place, which is now over the start of the top bar. The bar leaves room for it.
  */
 export const CollapsedRail: StoryObj = {
     name: 'Collapsed rail',
     parameters: { desktopWindow: true },
     render: () => <DesktopFrame collapsed />,
+}
+
+/**
+ * A shell without a top bar, in a desktop window. The sidebar button and the name are in a row below
+ * the head, so that the button of a collapsed rail is never over the page.
+ */
+export const DesktopNoTopBar: StoryObj = {
+    name: 'Desktop, no top bar',
+    parameters: { desktopWindow: true },
+    render: () => <DesktopFrame bare />,
 }
 
 /**

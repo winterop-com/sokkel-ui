@@ -6,7 +6,6 @@ import { Row } from '@winterop-com/sokkel-ui/Layout'
 import { Rail, type RailGroup } from '@winterop-com/sokkel-ui/Rail'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * The account in the rail's foot: who is signed in and where, and the menu that opens upward from
@@ -33,13 +32,7 @@ function Foot({ railSize, ...props }: AccountMenuProps & { railSize?: number }) 
     return (
         <TooltipProvider>
             <Row gap="none" align="stretch" className="h-svh bg-background">
-                <Rail
-                    mark={<TidevannMark />}
-                    name="Tidevann"
-                    groups={PLACES}
-                    defaultSize={railSize}
-                    foot={<AccountMenu {...props} defaultOpen />}
-                />
+                <Rail name="Tidevann" groups={PLACES} defaultSize={railSize} foot={<AccountMenu {...props} defaultOpen />} />
             </Row>
         </TooltipProvider>
     )

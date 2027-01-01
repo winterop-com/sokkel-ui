@@ -17,7 +17,6 @@ import { Hexagon, ListChecks, Moon, Pause, Play, Plus, Radar, ScrollText, Settin
 import { useEffect, useRef, useState } from 'react'
 
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { isOpen, ME } from './data'
 import { formatClock } from './format'
@@ -176,14 +175,15 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 bottom={place === 'watch' && !missing ? <WatchTimeline /> : undefined}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/watch"
                         name="Harbor watch"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

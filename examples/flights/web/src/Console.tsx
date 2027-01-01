@@ -26,7 +26,6 @@ import {
 import { useMemo, useState } from 'react'
 
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { REGION, retryLive, setView, useFeed } from './feed'
 import { formatAltitude, nameOf, onGround } from './flights'
@@ -237,14 +236,15 @@ export function Console({ frame }: { frame: Frame }) {
                 }
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/map"
                         name="Flight watch"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

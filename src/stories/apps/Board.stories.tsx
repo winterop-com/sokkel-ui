@@ -44,7 +44,6 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { moveItem as reorder } from '@winterop-com/sokkel-ui/lib/reorder'
 import type { KindColor } from '@winterop-com/sokkel-ui/lib/kind'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { PeopleFilter } from '@winterop-com/sokkel-ui/PeopleFilter'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 
@@ -495,7 +494,6 @@ function BoardApp({
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={GROUPS}
                         collapsed={collapsed}

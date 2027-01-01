@@ -12,7 +12,6 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { Megaphone, MonitorPlay, Route, Settings as SettingsIcon, TrainFront } from 'lucide-react'
 
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { clockOf, holds, noticesFor, STATIONS, stationId, stationOf } from './sim/network'
 import { useNow } from './clock'
@@ -110,14 +109,15 @@ function Departures({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 route={overlay.route.join('/')}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/stations/harbor"
                         name="Departures"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

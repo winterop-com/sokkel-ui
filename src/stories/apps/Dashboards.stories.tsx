@@ -82,7 +82,6 @@ import {
     type Worker,
 } from '../fixtures/metrics'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * Tidevann's monitoring dashboards in the library's frame, each a screen of panels over seeded
@@ -132,7 +131,6 @@ function DashboardsApp({ board, children }: { board: Board; children: ReactNode 
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={groups(board)}
                         collapsed={collapsed}

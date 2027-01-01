@@ -33,7 +33,6 @@ import { useEffect, useState } from 'react'
 
 import { savingNote, useSaving } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { caseView, DeskProvider, seen, useDesk } from './desk'
 import { formatAgo } from './format'
@@ -253,14 +252,15 @@ function Workbench({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 panel={panel}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/cases"
                         name="Casework"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

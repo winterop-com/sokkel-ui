@@ -22,7 +22,6 @@ import { Toggle } from '@winterop-com/sokkel-ui/primitives/toggle'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { HARBOR_DUSK } from '../fixtures/photos'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * Everything `Markdown` draws, one page per kind, in the app's frame: the pages listed beside the
@@ -395,7 +394,6 @@ function MarkdownApp({
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={GROUPS}
                         collapsed={collapsed}

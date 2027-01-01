@@ -53,7 +53,6 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { routerLink } from '../fixtures/router'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { Dot } from '@winterop-com/sokkel-ui/Dot'
 import { Badge } from '@winterop-com/sokkel-ui/primitives/badge'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
@@ -799,7 +798,6 @@ function MailApp({
                     rail={
                         <LinkProvider render={link}>
                             <Rail
-                                mark={<TidevannMark />}
                                 name="Tidevann"
                                 groups={groups}
                                 collapsed={collapsed}

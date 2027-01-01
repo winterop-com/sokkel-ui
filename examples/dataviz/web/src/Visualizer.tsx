@@ -11,7 +11,6 @@ import { ChartColumn, Database, LayoutDashboard, LayoutGrid, Plus, Presentation,
 import { useEffect, useState } from 'react'
 import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 
@@ -235,14 +234,15 @@ export function Visualizer({ frame }: { frame: Frame }) {
                 route={settings.route.join('/')}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/datasets"
                         name="Visualizer"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

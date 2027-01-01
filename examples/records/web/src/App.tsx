@@ -416,14 +416,15 @@ export function App() {
                         }
                         rail={
                             <Rail
-                                mark={<TidevannMark />}
                                 markHref="#/"
                                 name="Records"
                                 groups={groups}
+                                {...frame.rail}
                                 foot={
                                     <AccountMenu
                                         name={ME}
                                         where={SERVER.address}
+                                        collapsed={frame.rail.collapsed}
                                         local
                                         onSettings={() => openSettings()}
                                         onAppearance={() => openSettings('appearance')}

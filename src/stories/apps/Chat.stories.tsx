@@ -606,7 +606,6 @@ function ChatApp({
                 <Shell
                     rail={
                         <Rail
-                            mark={<TidevannMark />}
                             name="Tidevann"
                             groups={groups}
                             collapsed={collapsed}

@@ -39,8 +39,9 @@
     },
     "anatomy": {
         "bar": "The strip over the content, as tall as the rail's head, on the sidebar ground with a rule under it. Shell's header draws it around the top bar, and AppBar draws it for a screen without the shell.",
-        "menu": "The button at the bar's start that opens the rail as the shell's drawer, below 768 or at every width while the rail is hidden. It is never there with the shell's railMode none. It is the shell's, named by the shell's words.menu, and looks like the rail's collapse control.",
-        "mark": "The app's mark on a small tile before the rest, for a screen without the rail, which otherwise shows it.",
+        "menu": "The button at the bar's start that opens the rail as the shell's drawer, below 768 or at every width while the rail is hidden. It is never there with the shell's railMode none. It is the shell's, named by the shell's words.menu, and looks like the rail's sidebar button.",
+        "sidebar": "With sidebar: the sidebar button at the bar's start, before the trail, for a frame without a rail, such as an editor's. It looks the same and is at the same place as the rail's (parts/rail, toggle). Its name is the hideSidebar or showSidebar word, and its tooltip also shows its keys.",
+        "mark": "The app's mark on a small tile before the rest, for a screen without the shell, such as one that says that there is no access. An app's frame and an editor do not draw it.",
         "search": "The app's search field at the bar's start, before the trail, so it stays in one place on every screen. / gives it the focus. Below 768, the palette's button takes its place.",
         "trail": "The crumbs to the current screen, after the search field. They take the room left, and are named by words.trail.",
         "center": "With center: the app's controls in the bar's middle, such as play controls or a mode switch, 6 apart. From 768, the bar is three columns. The outer two have equal shares, and the middle is as wide as its controls. Thus the middle is at the bar's center, whatever is at the start and the end. That is the window's center if the bar is as wide as the window (the shell's railMode none with no panel column). The start and the end are cut before they reach the middle. Below 768, the center wraps to a row of its own under the start and the end, centered. The bar becomes taller to have room for both rows (4 between them and 4 above and below). The center never overlaps them.",
@@ -63,7 +64,11 @@
             "default": "current",
             "does": "current: the last crumb is the current screen, in plain words marked as the page. On a phone it is the only crumb shown. ancestor: the trail has only the screens above, and the page heading names the current one. Every crumb with an href is a link, and a chevron is after the last. On a phone, only the last crumb shows, as the way back."
         },
-        "mark": {"type": "node", "does": "The app's mark before the rest, where no rail shows it."},
+        "sidebar": {
+            "type": "rows",
+            "does": "{ open, onOpenChange }: the sidebar button of a frame without a rail. open tells whether the sidebar shows, such as the start pane of parts/dock-layout. Mod+B presses it. Below 768 the button and its keys are not there, because the dock shows its side panes as strips. Do not use it in a shell with a rail, which has the button itself."
+        },
+        "mark": {"type": "node", "does": "The app's mark before the rest, for a screen without the shell."},
         "search": {
             "type": "node",
             "does": "A search field at the bar's start, such as SearchField or Search with its results under it."
@@ -107,7 +112,7 @@
         "trafficLights": {
             "type": "boolean",
             "default": false,
-            "does": "In a desktop window with its title bar hidden: a drag on the bar moves the window. The bar leaves spacing-traffic-lights at its start where no rail head does. A rail that collapses is never narrower than that room.",
+            "does": "In a desktop window with its title bar hidden: a drag on the bar moves the window. The bar leaves spacing-traffic-lights at its start where no rail head does. Beside a collapsed rail, it leaves room for the rail's sidebar button: the button, then 8.",
             "context": "ShellDesktop from Shell, AppBar desktop"
         }
     },
@@ -280,7 +285,7 @@
         {
             "id": "tab",
             "keys": ["Tab"],
-            "does": "Reaches the menu button, the search field, each crumb that is a link, the palette's button and the actions, in that order."
+            "does": "Reaches the menu button or the sidebar button, the search field, each crumb that is a link, the palette's button and the actions, in that order."
         },
         {
             "id": "slash",

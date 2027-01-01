@@ -581,7 +581,7 @@ export const ScreenCommands: StoryObj = {
             <Shell
                 defaultPaletteOpen
                 palette={placeCommands(PLACES, () => undefined)}
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={PLACES} />}
+                rail={<Rail name="Tidevann" groups={PLACES} />}
                 top={
                     <TopBar
                         trail={[

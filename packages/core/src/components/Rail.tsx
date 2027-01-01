@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Ellipsis, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Ellipsis, X, type LucideIcon } from 'lucide-react'
 import {
     createContext,
     Fragment,
@@ -25,7 +25,18 @@ import { cn } from '../lib/cn'
 import { useTrafficLights } from '../lib/desktop'
 import { usePanelSize } from '../hooks/use-panel-size'
 import { DragPartsContext } from './drag-parts'
-import { RailCollapsed, RailStripFoot, ShellDesktop, ShellDrawer, ShellFootCell, ShellPlaces, ShellRailMode } from './shell-context'
+import {
+    RailCollapsed,
+    RailStripFoot,
+    ShellDesktop,
+    ShellDrawer,
+    ShellFootCell,
+    ShellPlaces,
+    ShellRailMode,
+    ShellTopBar,
+} from './shell-context'
+import { SidebarButton } from './SidebarButton'
+import { HEAD_BUTTON } from './SidebarButton.shared'
 import { ResizeHandle } from './ResizeHandle'
 import { Count } from './Count'
 import { Dot } from './Dot'
@@ -177,15 +188,13 @@ export interface RailSize {
 }
 
 export interface RailProps {
-    /** The app's mark, in a small tile. In a strip, it is the workspace's tile at the top. */
+    /** The mark of the workspace or the app, in the tile at the top of a strip. A `nav` rail does not show it. */
     mark?: ReactNode
-    /** The app's name beside the mark. In a strip, it is the name of the workspace's tile. */
+    /** The app's name, in the head of the expanded rail. In a strip, it is the name of the workspace's tile. */
     name: string
     /**
-     * The address of the app's home. The mark and name of the expanded rail, and the tile of a
-     * strip (with or without labels), are links to it. With `collapseWith="mark"`, only the name is
-     * a link, because the mark is the toggle. The mark of a collapsed rail is always the control
-     * that expands it.
+     * The address of the app's home. The name in the expanded rail, and the tile of a strip (with
+     * or without labels), are links to it.
      */
     markHref?: string
     groups: RailGroup[]
@@ -198,15 +207,10 @@ export interface RailProps {
      * resize. A `nav` rail ignores this prop.
      */
     labels?: boolean
+    /** Whether the rail shows only its icons. The app controls it with `onCollapsedChange`. */
     collapsed?: boolean
+    /** Called when a person collapses or expands the rail. Without it, the rail has no button for that. */
     onCollapsedChange?: (collapsed: boolean) => void
-    /**
-     * The control that collapses the expanded rail. `button` is a control at the end of the head,
-     * and the mark and the name are one link home. `mark` makes the mark's tile the toggle in both
-     * states, and only the name is the link home. A rail with no mark, and the rail in the drawer,
-     * keep the button.
-     */
-    collapseWith?: 'button' | 'mark'
     /** The content of the rail's foot cell, usually the account control. In a strip, it is the items one above the other at its foot. */
     foot?: ReactNode
     /** The expanded width in pixels, when the app controls it with `onSizeChange`. */
@@ -268,7 +272,7 @@ export interface RailProps {
 }
 
 /**
- * The app's left navigation. It has a head with the app's mark and the collapse control, the
+ * The app's left navigation. It has a head with the sidebar button and the app's name, the
  * groups, and a foot cell. The foot cell aligns with the foot strip of the shell. In a shell with a
  * `foot`, the foot cell is in the shell's foot row, as wide as the rail. It is level with the
  * status line, under a `bottom` strip if there is one. In a shell without a `foot`, it is at the
@@ -276,12 +280,16 @@ export interface RailProps {
  *
  * In the expanded rail, an entry is its icon and its label. If it has a `description`, that is on a
  * quieter line under the label. The active entry has a thin accent bar on its left edge over a
- * light tint. A button at the end of the head collapses the rail. With `collapseWith="mark"`, there
- * is no button, and the mark's tile is the toggle in both states. It shows the panel's icon under
- * the pointer. A rail with no mark keeps the button.
+ * light tint.
+ *
+ * The sidebar button is first in the head. It collapses and expands the rail, and it is at the same
+ * place in both states. Mod+B presses it, also while the user types in an input. An app's own
+ * binding for these keys wins, and an editor of rich text keeps them. The tooltip shows the name of
+ * the button and its keys. A rail without `onCollapsedChange` has no button. A `nav` rail shows no
+ * mark.
  *
  * The collapsed rail shows only icons. The entry's label names each link and shows in a tooltip at
- * its right. A line divides the groups, and the mark itself is the control that expands the rail.
+ * its right. A line divides the groups, and only the sidebar button is in the head.
  *
  * A `strip` is the narrow column at the far left of a team chat, beside the chat's own list of
  * channels. Each entry is an icon with its short label under it, and the icon of the active one has
@@ -306,11 +314,11 @@ export interface RailProps {
  * pointer and keeps the width at the release. Enter, Space or the right arrow key on the edge also
  * expands it.
  *
- * `markHref` makes the mark and name of the expanded rail, and the tile of a strip, a link to the
- * app's home. Where the mark is the toggle, only the name is a link.
+ * `markHref` makes the name of the expanded rail, and the tile of a strip, a link to the app's home.
  *
  * In the shell's drawer on a narrow window, the rail is always expanded, also when the app gives
- * `collapsed`. Its edge does not show, and the control at the end of its head closes the drawer.
+ * `collapsed`. Its edge does not show. Its head has the name, and a button at the end that closes the
+ * drawer.
  * Below `md`, its rows have the height of a touch target (`--spacing-finger`). On a desktop, they
  * have the row height of the density.
  *
@@ -341,15 +349,16 @@ export interface RailProps {
  *
  * A screen in a `Shell` can narrow the rail to its icons while the screen is shown (`useRailMode`,
  * or the shell's `railMode`). The rail is then collapsed, whatever the app gives. The reader can
- * still expand it with its mark and its edge, until the request changes. The app's own `collapsed`
+ * still expand it with its button and its edge, until the request changes. The app's own `collapsed`
  * does not change.
  *
  * In a `Shell` with `desktop`, the rail's head is part of the window's title strip and drags the
- * window. With `trafficLights`, the head has only the window's buttons. The mark and name are in a
- * row just below it, so that a long name has the full width of the rail. The mark of a rail that
- * collapses is then its toggle in both states, as with `collapseWith="mark"`. The content of the
- * rail is centered under the buttons, collapsed or not. A strip is narrower than the buttons, and
- * its edge does not show between them.
+ * window. With `trafficLights`, the sidebar button is just after the window's buttons in both
+ * states, and the name is after it. The icons of the rail are centered under the window's buttons,
+ * collapsed or not. The button of a collapsed rail is then beside the rail, over the start of the
+ * top bar, which leaves room for it. In a shell without a top bar, the button and the name are in a
+ * row just below the head in both states. A strip is narrower than the window's buttons, and its
+ * edge does not show between them.
  *
  * With a `body`, the expanded rail shows the app's own content in place of its groups. An example
  * is a music library's tree of artists and albums. It keeps its head, width, edge and foot. A row
@@ -385,7 +394,6 @@ export function Rail({
     labels = true,
     collapsed: kept = false,
     onCollapsedChange,
-    collapseWith = 'button',
     foot,
     size,
     onSizeChange,
@@ -411,6 +419,7 @@ export function Rail({
     useEffect(() => publishPlaces?.(groups), [publishPlaces, groups])
     const footCell = useContext(ShellFootCell)
     const desktop = useContext(ShellDesktop)
+    const topped = useContext(ShellTopBar)
     const drawer = useContext(ShellDrawer)
     // A screen narrowing the rail through the shell holds it in place of the app, until the reader widens it.
     const narrowed = useContext(ShellRailMode) === 'collapsed' && drawer === undefined
@@ -543,77 +552,30 @@ export function Rail({
                 />
             </RailRows>
         )
-    // A rail that collapses under a window's buttons is collapsed by its mark, and what it holds
-    // stands centered under them in both states.
-    const under = lights && drawer === undefined && collapsible
-    // Otherwise with collapseWith="mark", in the frame, the mark's tile is the toggle and the name alone leads home.
-    const markToggles = under || (collapseWith === 'mark' && drawer === undefined && collapsible && mark !== undefined)
-    // The mark's tile expands a collapsed rail, and as the toggle collapses an expanded one, showing
-    // the panel's icon under the pointer. A press while the width eases turns it back.
-    const toggle = () => {
-        const Icon = folded ? PanelLeftOpen : PanelLeftClose
-        return (
-            <Tooltip>
-                <TooltipTrigger
-                    render={
-                        <button
-                            type="button"
-                            aria-label={folded ? words.expand : words.collapse}
-                            className={cn(
-                                'group/mark relative flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground',
-                                collapsed && !under && 'mx-auto',
-                                FOCUS,
-                            )}
-                            onClick={() => setCollapsed(!folded)}
-                        />
-                    }
-                >
-                    {mark !== undefined && <span className="group-hover/mark:opacity-0">{mark}</span>}
-                    <Icon className={cn('absolute size-4', mark !== undefined && 'opacity-0 group-hover/mark:opacity-100')} aria-hidden />
-                </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={8}>
-                    {folded ? words.expand : words.collapse}
-                </TooltipContent>
-            </Tooltip>
-        )
-    }
-    const head = (
+    const toggles = collapsible && drawer === undefined
+    // What a rail that collapses under the window's buttons holds stands centered under them in both states.
+    const under = lights && toggles
+    // With no top bar to stand on beside the collapsed rail, the button has a row of its own under the head, in both states.
+    const ownRow = under && !topped
+    // Without the button, and with no window's buttons, the name is level with the entries' icons.
+    const level = !toggles && !lights && 'ps-2'
+    const title = 'truncate text-title font-semibold tracking-tight'
+    const named = !collapsed && (
         <>
-            {mark !== undefined && !markToggles && (
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                    {mark}
-                </span>
+            {/* The button's room: it is drawn over the head, in the place that it keeps. */}
+            {toggles && <span aria-hidden className="size-8 shrink-0" />}
+            {markHref === undefined ? (
+                <span className={cn(title, level)}>{name}</span>
+            ) : (
+                renderLink(
+                    { id: 'home', label: name, href: markHref },
+                    <span className={title}>{name}</span>,
+                    cn('flex min-w-0 items-center rounded-md pe-1.5', level, FOCUS),
+                )
             )}
-            <span className="truncate text-title font-semibold tracking-tight">{name}</span>
-        </>
-    )
-    const brand = (
-        <>
-            {markToggles && toggle()}
-            {collapsed
-                ? null
-                : markHref === undefined
-                  ? head
-                  : renderLink(
-                        { id: 'home', label: name, href: markHref },
-                        head,
-                        cn('flex min-w-0 items-center gap-2 rounded-md pe-1.5', FOCUS),
-                    )}
         </>
     )
     const footPad = under && (folded ? 'px-3' : 'ps-3')
-    // In the drawer it closes the drawer; in the frame it narrows the rail.
-    const end = (drawer !== undefined || (collapsible && !markToggles)) && (
-        <button
-            type="button"
-            aria-label={drawer?.label ?? words.collapse}
-            title={drawer?.label ?? words.collapse}
-            className={HEAD_BUTTON}
-            onClick={drawer?.close ?? (() => setCollapsed(true))}
-        >
-            {drawer ? <X className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}
-        </button>
-    )
     return (
         <RailCollapsed value={narrowed ? folded : undefined}>
             <RailRows value={rows}>
@@ -627,6 +589,22 @@ export function Rail({
                         folded && (under ? UNDER_WIDTH : COLLAPSED_WIDTH),
                     )}
                 >
+                    {/* One button for both states, outside the box that clips while the width eases: it keeps its place and the focus. */}
+                    {toggles && (
+                        <SidebarButton
+                            open={!folded}
+                            onOpenChange={(open) => setCollapsed(!open)}
+                            label={folded ? words.expand : words.collapse}
+                            className={cn(
+                                // over the rail's edge, which a collapsed rail has under the button's start
+                                'absolute z-20',
+                                ownRow
+                                    ? 'start-6 top-[calc(var(--spacing-shell-top)+0.25rem)]'
+                                    : 'top-[calc((var(--spacing-shell-top)-2rem)/2)]',
+                                !ownRow && (lights ? 'start-(--spacing-traffic-lights)' : 'start-3'),
+                            )}
+                        />
+                    )}
                     {/* The window's buttons stand across the edge of a rail as narrow as this. */}
                     {lights && !under && folded && <span aria-hidden className="absolute top-0 -right-px h-shell-top w-px bg-sidebar" />}
                     <div className={cn('flex min-h-0 flex-1 flex-col', moving && 'overflow-x-clip')}>
@@ -642,23 +620,23 @@ export function Rail({
                                 data-window-drag={drag}
                                 className={cn(
                                     'flex h-shell-top shrink-0 items-center gap-2 px-3',
-                                    lights && !collapsed && 'ps-(--spacing-traffic-lights)',
+                                    lights && 'ps-(--spacing-traffic-lights)',
                                 )}
                             >
-                                {collapsed ? (
-                                    !lights && toggle()
-                                ) : (
-                                    <>
-                                        {!lights && brand}
-                                        {end}
-                                    </>
+                                {!ownRow && named}
+                                {drawer !== undefined && (
+                                    <button
+                                        type="button"
+                                        aria-label={drawer.label}
+                                        title={drawer.label}
+                                        className={cn(HEAD_BUTTON, 'ms-auto')}
+                                        onClick={drawer.close}
+                                    >
+                                        <X className="size-4" aria-hidden />
+                                    </button>
                                 )}
                             </div>
-                            {lights && (
-                                <div className={cn('flex h-10 shrink-0 items-center gap-2 px-3', under && 'ps-6')}>
-                                    {collapsed && !markToggles ? toggle() : brand}
-                                </div>
-                            )}
+                            {ownRow && <div className="flex h-10 shrink-0 items-center gap-2 ps-6 pe-3">{named}</div>}
                             {!above && bodyView}
                             <div
                                 ref={places}
@@ -860,12 +838,6 @@ function GroupRule() {
 /** The button's own focus look (`ui/button`), which every control of the rail wears: a ring outline 2 off, on keyboard focus. */
 const FOCUS =
     'outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid'
-
-/** The control at the end of the expanded rail's head: collapse, or close in the shell's drawer. */
-const HEAD_BUTTON = cn(
-    'ml-auto flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground',
-    FOCUS,
-)
 
 /** Covers the rail's edge along its head, where the window's buttons straddle it, in the rail's own ground. */
 const UNDRAWN_EDGE = 'relative after:absolute after:inset-y-0 after:-right-px after:w-px after:bg-sidebar'

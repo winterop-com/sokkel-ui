@@ -8,7 +8,7 @@ import { TransformSpace } from '@winterop-com/sokkel-ui-scene/TransformSpace'
 import { TransformTools } from '@winterop-com/sokkel-ui-scene/TransformTools'
 import { ViewportOverlay } from '@winterop-com/sokkel-ui-scene/ViewportOverlay'
 import { AssetGrid } from '@winterop-com/sokkel-ui/AssetGrid'
-import { DockLayout, type DockLayoutInput, type DockPanel } from '@winterop-com/sokkel-ui/DockLayout'
+import { DockLayout, useDockLayout, type DockLayoutInput, type DockPanel } from '@winterop-com/sokkel-ui/DockLayout'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { ComponentSection } from '@winterop-com/sokkel-ui/Inspector'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
@@ -22,7 +22,6 @@ import { VectorField } from '@winterop-com/sokkel-ui/VectorField'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { SCENE_ASSETS } from '../fixtures/editorScene'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { BEAM, HARBOR, HARBOR_CAMERA } from '../scene/harbor'
 
 /**
@@ -116,6 +115,7 @@ function TransformInspector({ object, onChange }: { object: SceneObject | undefi
 
 function SceneEditor() {
     const canvas = useRef<SceneCanvasHandle>(null)
+    const dock = useDockLayout({ panels: ['hierarchy', 'inspector', 'project', 'console'], defaultValue: LAYOUT })
     const [objects, setObjects] = useState<SceneObject[]>(SCENE)
     const [selected, setSelected] = useState<string | null>('lighthouse')
     const [snap, setSnap] = useState(false)
@@ -179,7 +179,7 @@ function SceneEditor() {
                 railMode="none"
                 top={
                     <TopBar
-                        mark={<TidevannMark />}
+                        sidebar={dock.toggle('left')}
                         trail={[{ label: 'harbor', href: '#' }, { label: 'Pier scene' }]}
                         palette={false}
                         center={
@@ -214,7 +214,13 @@ function SceneEditor() {
                     </StatusLine>
                 }
             >
-                <DockLayout panels={panels} defaultValue={LAYOUT} bottomSpan="full">
+                <DockLayout
+                    panels={panels}
+                    value={dock.value}
+                    onValueChange={dock.onValueChange}
+                    toggleOutside={['left']}
+                    bottomSpan="full"
+                >
                     <SceneCanvas
                         ref={canvas}
                         objects={objects}

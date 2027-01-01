@@ -15,7 +15,6 @@ import { useEffect, useState } from 'react'
 
 import { savingNote, useCollection, useSaving } from 'tidevann-shared/backend'
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { byUpdated, createProject, deleteProject, duplicateProject, renameProject } from './actions'
 import { prefs as prefsStore, projects } from './collections'
@@ -143,14 +142,15 @@ export function Home({ frame }: { frame: Frame }) {
             shortcuts={[]}
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     markHref="#/"
                     name="Tidevann"
                     groups={groups}
+                    {...frame.rail}
                     foot={
                         <AccountMenu
                             name="ada"
                             where="tidevann.example.org"
+                            collapsed={frame.rail.collapsed}
                             local
                             onSettings={() => navigate('/settings')}
                             onAppearance={() => navigate(APPEARANCE)}

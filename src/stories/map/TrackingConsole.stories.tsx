@@ -21,7 +21,6 @@ import { MapLegend } from '@winterop-com/sokkel-ui-maps/MapLegend'
 import { MapOverlay, MapView } from '@winterop-com/sokkel-ui-maps/MapView'
 import { TrackLayer, trackCounts, trackLegendEntries } from '@winterop-com/sokkel-ui-maps/TrackLayer'
 import { WORLD_BASEMAP } from '@winterop-com/sokkel-ui-maps/world'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { WATCH_ACTIVITY, WATCH_NOW, WATCH_TASKS, WATCH_TRACKS, motionOf } from '../fixtures/watch'
 import { WATCH_CAMERA, speedOf, useWatchClock, watchAt } from './tracks'
 
@@ -172,7 +171,7 @@ function Console() {
     return (
         <TooltipProvider>
             <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={GROUPS} />}
+                rail={<Rail name="Tidevann" groups={GROUPS} />}
                 top={<TopBar trail={[{ label: 'Tidevann', href: '#' }, { label: 'Harbor watch' }]} />}
                 panel={panel}
                 bottom={

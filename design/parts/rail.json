@@ -17,7 +17,7 @@
         },
         "sokkel-gpui": {"state": "built", "as_of": "4f1109c"}
     },
-    "summary": "The app's places, down the start of the window: a head with the mark and the name, groups of entries, and a foot cell for the account. It is expanded, collapsed to its icons, or a strip of labeled icons. Its end edge resizes it, and expands a collapsed rail when the reader pulls it outward. It also lists an app's own things (pinned items, projects as folders that open). It then has titles as written, a parent's open icon in place of its chevron, a menu on each entry, and the place shown on its wash alone. As an editor's ribbon (ribbon), the presses that switch a sidebar beside it show the selection, and no place is marked.",
+    "summary": "The app's places, down the start of the window: a head with the sidebar button and the name, groups of entries, and a foot cell for the account. It is expanded, collapsed to its icons, or a strip of labeled icons. Its end edge resizes it, and expands a collapsed rail when the reader pulls it outward. It also lists an app's own things (pinned items, projects as folders that open). It then has titles as written, a parent's open icon in place of its chevron, a menu on each entry, and the place shown on its wash alone. As an editor's ribbon (ribbon), the presses that switch a sidebar beside it show the selection, and no place is marked.",
     "sources": {
         "sokkel-ui": [
             "packages/core/src/components/Rail.tsx",
@@ -41,10 +41,11 @@
     },
     "anatomy": {
         "frame": "The rail's column, as tall as the window: the sidebar ground and a 1px edge at its end.",
-        "head": "As tall as the top bar, so the rule of the top bar ends level with it. It draws no rule of its own, in the frame or in the drawer. Expanded: the mark and the name (a link home with markHref), then the collapse control at its end. In the shell's drawer, that control is the one that closes the drawer. With trafficLights, the head has only the window's buttons. The mark (the toggle in both states) and the name (the link home) are in a row just below it. With collapseWith mark, the mark collapses the rail instead. The name alone is then the link home, and the control at the end is not there. In the drawer, and with no mark, the head is as it is without collapseWith mark. Collapsed: the mark alone, which is the control that expands the rail.",
-        "mark": "The app's mark on a square tile. Collapsed, it shows the expand icon under the pointer. Expanded, with collapseWith mark or trafficLights, it shows the collapse icon. When it is a toggle, a tooltip beside it shows its name, the rail.collapse or rail.expand word. In a strip without labels it is the head's tile, 32 square.",
-        "name": "The app's name beside the mark, cut with an ellipsis.",
-        "home": "With markHref: the mark and the name as one link to the app's home. With collapseWith mark, it is the name alone.",
+        "head": "As tall as the top bar, so the rule of the top bar ends level with it. It draws no rule of its own, in the frame or in the drawer. In the frame: the sidebar button (toggle), then the name (a link home with markHref). It has no mark. Collapsed: the button alone. With trafficLights, both come after the window's buttons. A rail without onCollapsedChange has no button, and its name is level with the entries' icons. In the shell's drawer: the name, then the control at the end that closes the drawer.",
+        "mark": "The tile of a strip, with the app's or the workspace's mark. It is a link home with markHref. It is 36 square, and 32 in a strip without labels. A nav rail draws no mark: in a desktop window the system shows which app it is, and in a browser the tab does.",
+        "toggle": "The sidebar button: the panel-left icon in both states, first in the head. It collapses and expands the rail. It is at the same place in both states, and always in view. Its name is the rail.collapse or rail.expand word, its expanded state is told, and its tooltip, below the button, also shows its keys (Mod+B). The tooltip does not show the keys if the app uses them for something else. The button is above the rail's edge, so the edge never takes a press on it. It has the paints of collapse.",
+        "name": "The app's name after the sidebar button, cut with an ellipsis. An app with several workspaces can give the name of the workspace. Collapsed, it is not drawn.",
+        "home": "With markHref: the name as a link to the app's home. In a strip, it is the tile.",
         "collapse": "The control at the expanded head's end. It narrows the rail to its icons, or in the drawer closes the drawer.",
         "groupTitle": "A group's title over its entries. It is upper case, small and tracked (titleStyle caps), or as written at the size of an entry's label (titleStyle sentence, the sentenceTitle). A group without a title is at the top.",
         "sentenceTitle": "A group's title with titleStyle sentence: as written (sentence case, as the app gives it), at the size of an entry's label, in the muted ink. It lines up with the entries' marks. It is for a list of the app's own things (pinned items, projects), not for its sections. Collapsed, it is the same rule as for a caps title.",
@@ -107,17 +108,15 @@
         "collapsed": {
             "type": "boolean",
             "default": false,
-            "does": "The rail is narrowed to its icons. The app keeps this, and onCollapsedChange tells the app of the reader's change. Without onCollapsedChange, the rail draws no collapse control."
+            "does": "The rail is narrowed to its icons. The app keeps this, and onCollapsedChange tells the app of the reader's change. Without onCollapsedChange, the rail draws no sidebar button."
         },
-        "collapseWith": {
-            "values": ["button", "mark"],
-            "default": "button",
-            "does": "What collapses the expanded rail. button is the control at the head's end. mark makes the mark's tile the toggle in both states, with the name alone as the link home and no control at the end. In the drawer, and with no mark, the head keeps its control."
+        "mark": {
+            "type": "node",
+            "does": "In a strip: the app's or the workspace's mark on its tile. A nav rail does not draw it."
         },
-        "mark": {"type": "node", "does": "The app's mark on the head's tile. In a strip, it is the workspace's tile."},
         "markHref": {
             "type": "text",
-            "does": "Makes the expanded head's mark and name (the name alone with collapseWith mark) a link to the app's home. It does the same for a strip's tile, with or without labels."
+            "does": "Makes the expanded head's name a link to the app's home. It does the same for a strip's tile, with or without labels."
         },
         "foot": {
             "type": "node",
@@ -156,7 +155,7 @@
         "narrowed": {
             "type": "boolean",
             "default": false,
-            "does": "The shell asks the rail to narrow to its icons (railMode collapsed, useRailMode, or an open panel on a window under 1280). The rail draws collapsed, whatever the app sets. Its mark and its edge widen it for the reader until this request changes.",
+            "does": "The shell asks the rail to narrow to its icons (railMode collapsed, useRailMode, or an open panel on a window under 1280). The rail draws collapsed, whatever the app sets. Its sidebar button and its edge widen it for the reader until this request changes.",
             "context": "ShellRailMode from Shell"
         },
         "inDrawer": {
@@ -174,7 +173,7 @@
         "trafficLights": {
             "type": "boolean",
             "default": false,
-            "does": "In a desktop window with its title bar hidden: the head is the window's drag region and leaves spacing-traffic-lights at its start for the window's buttons. The mark and the name are in a row just below the head, at the rail's full width, so a long name is not cut beside the buttons. In a rail that collapses, the mark is the toggle in both states, as with collapseWith mark, whatever collapseWith says. The name alone is the link home, and no control is beside the buttons. With no mark, the toggle's icon is in the mark's tile. The content of such a rail is 12 further in (layout.underLights), and collapsed the rail is 81 wide. Thus the mark and the icons are centered under the buttons in both states, and the rail's edge runs straight up past them. A strip is the same as without the buttons. In the drawer, the control that closes it is at the head's end.",
+            "does": "In a desktop window with its title bar hidden: the head is the window's drag region and leaves spacing-traffic-lights at its start for the window's buttons. The sidebar button is directly after that room in both states, so it never moves. The name is after the button. The content of a rail that collapses is 12 further in (layout.underLights), and collapsed the rail is 81 wide. Thus the icons are centered under the window's buttons in both states, and the rail's edge runs straight up past them. The button is then beside the collapsed rail, over the start of the top bar, which leaves room for it. It is still the rail's own control, so a press moves no focus. In a shell with no top bar, the button and the name are in a row 40 tall below the head in both states. A strip is the same as without the window's buttons. In full screen the window's buttons are not there, and this option is off.",
             "context": "ShellDesktop from Shell"
         },
         "activeStyle": {
@@ -361,15 +360,15 @@
         },
         "trafficLights": {
             "value": "spacing-traffic-lights",
-            "note": "The head's start pad in a desktop window with its title bar hidden. The mark and the name are in the row under it. That row is 40 tall and pads 12 across, with a gap of 8 as in the head."
+            "note": "The head's start pad in a desktop window with its title bar hidden. The sidebar button starts there, and the name is 8 after it."
         },
         "underLights": {
             "value": 12,
-            "note": "With trafficLights, in a rail that collapses: how much further in the mark, the entries, the group titles and the foot's content are, in both states. Collapsed, the rail is wider by this at each side of its icons: 81 with its edge."
+            "note": "With trafficLights, in a rail that collapses: how much further in the entries, the group titles and the foot's content are, in both states. Collapsed, the rail is wider by this at each side of its icons: 81 with its edge."
         },
         "widthEase": {
             "value": "motion-base",
-            "note": "How long the width eases as the rail collapses or expands, as far as motion allows. Meanwhile, the content of the rail does not move. It is laid out at the expanded width, and the edge passes over it. The icons replace it when the rail is as narrow as they are. The mark and each icon are at the same place in both states."
+            "note": "How long the width eases as the rail collapses or expands, as far as motion allows. Meanwhile, the content of the rail does not move. It is laid out at the expanded width, and the edge passes over it. The icons replace it when the rail is as narrow as they are. The sidebar button and each icon are at the same place in both states."
         },
         "actionsEnd": {
             "value": 4,
@@ -395,11 +394,11 @@
         "pieces": {
             "head": {
                 "rows": 1,
-                "note": "The mark and the name, with the collapse control at its end. The mark's tile is three columns, with its letter centered on the mark's ground, for both 32 and 36 px. Collapsed, and as a strip's tile with or without labels, it is alone. It is centered in the columns before the edge, with an odd column after it."
+                "note": "The sidebar button (the panel-left glyph in three columns), then the name. Collapsed, the button is alone, centered in the columns before the edge, with an odd column after it. A strip's tile is the mark: three columns, with its letter centered on the mark's ground, for both 32 and 36 px. It is centered in the same way."
             },
             "home": {
                 "rows": 1,
-                "note": "With markHref, the link home. It is the expanded head's mark and name (the name alone with collapseWith mark), or a strip's tile with or without labels. A collapsed rail's mark is still the control that expands it. The link is the rail's first Tab stop. While it has keyboard focus, focus-mark in ring is at the head row's start. Enter, Space or a press goes home. In a strip, where the name is not drawn, the status line shows it while the tile has focus (principle 23) (open questions, C29)."
+                "note": "With markHref, the link home. It is the expanded head's name, or a strip's tile with or without labels. In the head it is the Tab stop after the sidebar button. While it has keyboard focus, focus-mark in ring is at the head row's start. Enter, Space or a press goes home. In a strip, where the name is not drawn, the status line shows it while the tile has focus (principle 23) (open questions, C29)."
             },
             "entry": {
                 "rows": 1,
@@ -470,7 +469,7 @@
             "means": "Keyboard focus on the home link, a head control, an entry, a parent's fold or chevron button, an entry's more button, the strip's account or the edge. When it is on an entry with a menu, or on its more button, the button shows.",
             "reached": "Tab",
             "on": "keyboard",
-            "sokkel-ui": "focus-visible: every control of the rail draws the button's own focus look, a 2px ring outline 2 off. The controls are the home link, the head's control, the collapsed mark, an expanded, icon or strip entry, a parent's chevron or fold button, and an entry's more button. The edge shows its line."
+            "sokkel-ui": "focus-visible: every control of the rail draws the button's own focus look, a 2px ring outline 2 off. The controls are the sidebar button, the home link, a strip's tile, the drawer's close control, an expanded, icon or strip entry, a parent's chevron or fold button, and an entry's more button. The edge shows its line."
         },
         "active": {
             "means": "The entry of the place shown. A parent folded over the active entry has this state too. In a ribbon, a press while active has it instead, and no place does. When the place shown changes, the places scroll one time, as little as possible, until its entry is in view. If its parent is folded, the parent comes into view. An entry in view does not move. After that, the places stay where a person scrolls them.",
@@ -491,8 +490,8 @@
             "reached": "a press on a parent, its chevron or its fold button, ArrowRight, the active entry moving to or into it, defaultExpanded, defaultFlyout, a press on the strip's account, a press on an entry's more button or a right-click on its row"
         },
         "collapsed": {
-            "means": "The rail is narrowed to its icons. Tooltips name the icon entries, a rule is in the place of each group title, and the mark is the control that expands the rail.",
-            "reached": "collapsed, the head's collapse control, narrowed"
+            "means": "The rail is narrowed to its icons. Tooltips name the icon entries, a rule is in the place of each group title, and the sidebar button expands the rail.",
+            "reached": "collapsed, the sidebar button or its keys, narrowed"
         },
         "dragging": {"means": "The edge is being dragged.", "reached": "pointer down on the edge"},
         "docked": {
@@ -523,7 +522,7 @@
             "rest": {"ground": "primary", "ink": "primary-foreground", "radius": "radius-md"},
             "focus": {
                 "ring": {"color": "ring", "width": "focus-ring-width", "offset": "focus-ring-offset"},
-                "note": "Collapsed, the mark is the control that expands the rail. Expanded, with collapseWith mark, it collapses it."
+                "note": "A strip's tile, while it is a link home."
             }
         },
         "name": {
@@ -705,7 +704,13 @@
         {
             "id": "tab",
             "keys": ["Tab"],
-            "does": "Reaches the home link, the head's control, each entry, each entry's more button after it, and the edge. For a parent, it reaches its row, or its link and its chevron or fold button."
+            "does": "Reaches the sidebar button, the home link, each entry, each entry's more button after it, and the edge. For a parent, it reaches its row, or its link and its chevron or fold button."
+        },
+        {
+            "id": "toggle",
+            "keys": ["Mod+B"],
+            "does": "Presses the sidebar button.",
+            "when": "a rail with onCollapsedChange in the frame. It is quiet in an editor of rich text, where the keys make text bold. A binding of the app's own comes first"
         },
         {
             "id": "enter",
@@ -772,7 +777,7 @@
     },
     "samples": {"actions": [{"with": {"item": "Runs"}, "says": "Actions for Runs"}]},
     "appText": {
-        "name": "The app's name beside its mark; the name of each group without a title.",
+        "name": "The app's name in its head; the name of each group without a title.",
         "places": "Every group's title, every entry's label and description, and the keywords by which the palette finds a place.",
         "body": "A body's title and its content.",
         "actions": "Each entry's menu items, from actions."

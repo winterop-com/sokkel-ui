@@ -28,7 +28,6 @@ import {
 import { lazy, Suspense, useState } from 'react'
 
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { type Person, SERVICE_IDS, type ServiceId, SERVICES, SITE_BY_ID, SITES } from './data'
@@ -271,14 +270,15 @@ export function Board({ frame }: { frame: Frame }) {
                 banner={banner}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/"
                         name="Status"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                                 onSignOut={() => navigate('/public')}

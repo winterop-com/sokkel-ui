@@ -22,7 +22,6 @@ import { SwitchField } from '@winterop-com/sokkel-ui/SwitchField'
 import { Page, Shell } from '@winterop-com/sokkel-ui/Shell'
 import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { JOB_OPTIONS, PEOPLE_OPTIONS, STATUS_OPTIONS } from './fixtures/filters'
-import { TidevannMark } from './fixtures/TidevannMark'
 import { Columns } from '@winterop-com/sokkel-ui/Layout'
 
 /**
@@ -147,7 +146,6 @@ function Frame({
         <Shell
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     name="Tidevann"
                     groups={groups}
                     collapsed={collapsed}

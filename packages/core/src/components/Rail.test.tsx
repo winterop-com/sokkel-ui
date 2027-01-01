@@ -2,9 +2,9 @@ import { Disc3, Folder, FolderOpen, Radio } from 'lucide-react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { Rail, RAIL_SIZE, RailTabs, railShows, railViewAfter, type RailBody, type RailGroup, type RailState } from './Rail'
+import { Rail, RAIL_SIZE, RailTabs, railShows, railViewAfter, type RailBody, type RailGroup, type RailProps, type RailState } from './Rail'
 import { railTabs, samePlaces } from './Rail.shared'
-import { ShellDesktop, ShellDrawer } from './shell-context'
+import { ShellDesktop, ShellDrawer, ShellTopBar } from './shell-context'
 
 const GROUPS: RailGroup[] = [
     {
@@ -170,62 +170,78 @@ describe('RAIL_SIZE', () => {
 
 describe("Rail's head", () => {
     const head = (html: string) => /<div[^>]*h-shell-top[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? ''
-    const marked = (more: Record<string, unknown> = {}) => (
-        <Rail name="Tidevann" mark="T" markHref="#/" groups={GROUPS} onCollapsedChange={() => undefined} collapseWith="mark" {...more} />
+    const headClass = (html: string) => /<div[^>]*class="([^"]*h-shell-top[^"]*)"/.exec(html)?.[1] ?? ''
+    const toggle = (html: string) => /<button[^>]*the navigation"[^>]*>/.exec(html)?.[0] ?? ''
+    const rail = (more: Partial<RailProps> = {}) => (
+        <Rail name="Tidevann" mark="T" markHref="#/" groups={GROUPS} onCollapsedChange={() => undefined} {...more} />
     )
-
-    it('makes the mark the toggle that collapses an expanded rail, the name alone leading home', () => {
-        const html = head(renderToStaticMarkup(marked()))
-        expect(html.match(/<button/g)).toHaveLength(1)
-        expect(html).toMatch(/<button[^>]*aria-label="Collapse the navigation"[^>]*>\s*<span[^>]*>T<\/span>/)
-        expect(html).toMatch(/<a[^>]*href="#\/"[^>]*><span[^>]*>Tidevann<\/span><\/a>/)
-    })
-
-    it('makes the mark the toggle that expands a collapsed rail', () => {
-        const html = head(renderToStaticMarkup(marked({ collapsed: true })))
-        expect(html).toMatch(/<button[^>]*aria-label="Expand the navigation"/)
-        expect(html).not.toContain('href="#/"')
-    })
-
-    it("collapses from a control at the head's end by default, the mark and the name one link home", () => {
-        const html = head(renderToStaticMarkup(marked({ collapseWith: undefined })))
-        expect(html).toMatch(
-            /<a[^>]*href="#\/"[^>]*><span[^>]*>T<\/span><span[^>]*>Tidevann<\/span><\/a><button[^>]*aria-label="Collapse the navigation"/,
+    const inWindow = (more: Partial<RailProps>, topped = true) =>
+        renderToStaticMarkup(
+            <ShellDesktop value={{ trafficLights: true }}>
+                <ShellTopBar value={topped}>{rail(more)}</ShellTopBar>
+            </ShellDesktop>,
         )
+    /** The classes that place the button. */
+    const place = (html: string) => (/class="([^"]*)"/.exec(toggle(html))?.[1] ?? '').split(' ').filter((one) => /^(start|top)-/.test(one))
+
+    it('has one button, before the name, which alone leads home, and no mark', () => {
+        const html = renderToStaticMarkup(rail())
+        expect(html.match(/<button[^>]*the navigation"/g)).toHaveLength(1)
+        expect(toggle(html)).toContain('aria-label="Collapse the navigation"')
+        expect(toggle(html)).toContain('aria-expanded="true"')
+        expect(html.indexOf('<button')).toBeLessThan(html.indexOf('<a '))
+        expect(head(html)).toMatch(/^<span[^>]*size-8[^>]*><\/span><a[^>]*href="#\/"[^>]*><span[^>]*>Tidevann<\/span><\/a>$/)
+        expect(html).not.toContain('>T<')
     })
 
-    it("folds and unfolds by its mark under a window's buttons, the name leading home", () => {
-        const drawn = (collapsed: boolean) =>
-            renderToStaticMarkup(
-                <ShellDesktop value={{ trafficLights: true }}>{marked({ collapseWith: undefined, collapsed })}</ShellDesktop>,
-            )
-        for (const [html, name] of [
-            [drawn(false), 'Collapse the navigation'],
-            [drawn(true), 'Expand the navigation'],
-        ] as const) {
-            expect(html.match(/<button[^>]*the navigation"/g)).toHaveLength(1)
-            expect(html).toMatch(new RegExp(`<button[^>]*aria-label="${name}"[^>]*>\\s*<span[^>]*>T</span>`))
-            expect(head(html)).not.toContain('<button')
+    it('has only the button while collapsed, with the same icon', () => {
+        const html = renderToStaticMarkup(rail({ collapsed: true }))
+        expect(toggle(html)).toContain('aria-label="Expand the navigation"')
+        expect(toggle(html)).toContain('aria-expanded="false"')
+        expect(head(html)).toBe('')
+        for (const drawn of [html, renderToStaticMarkup(rail())]) expect(drawn).toMatch(/lucide-panel-left[ "]/)
+    })
+
+    it('keeps the button in its place in both states', () => {
+        for (const drawn of [
+            (collapsed: boolean) => renderToStaticMarkup(rail({ collapsed })),
+            (collapsed: boolean) => inWindow({ collapsed }),
+            (collapsed: boolean) => inWindow({ collapsed }, false),
+        ]) {
+            expect(place(drawn(false))).toHaveLength(2)
+            expect(place(drawn(true))).toEqual(place(drawn(false)))
         }
-        expect(drawn(false)).toMatch(/<a[^>]*href="#\/"[^>]*><span[^>]*>Tidevann<\/span><\/a>/)
-        expect(drawn(true)).not.toContain('href="#/"')
-        expect(drawn(true)).toContain('w-[calc(3.5rem+1.5rem+1px)]')
+        expect(place(renderToStaticMarkup(rail()))).toContain('start-3')
+        expect(place(inWindow({}))).toContain('start-(--spacing-traffic-lights)')
     })
 
-    it('keeps the collapse control at the end of a head with no mark', () => {
-        const html = head(renderToStaticMarkup(<Rail name="Tidevann" groups={GROUPS} onCollapsedChange={() => undefined} />))
-        expect(html).toMatch(/<span[^>]*>Tidevann<\/span><button[^>]*aria-label="Collapse the navigation"/)
+    it("puts the name after the button and the window's buttons, in the head itself", () => {
+        const html = inWindow({})
+        expect(headClass(html)).toContain('ps-(--spacing-traffic-lights)')
+        expect(head(html)).toMatch(/^<span[^>]*size-8/)
+        expect(head(html)).toContain('>Tidevann</span>')
+        expect(inWindow({ collapsed: true })).toContain('w-[calc(3.5rem+1.5rem+1px)]')
     })
 
-    it('links the mark with the name home where the rail never collapses, and in the drawer', () => {
-        const fixed = head(renderToStaticMarkup(<Rail name="Tidevann" mark="T" markHref="#/" groups={GROUPS} />))
-        expect(fixed).toMatch(/<a[^>]*href="#\/"[^>]*><span[^>]*>T<\/span><span[^>]*>Tidevann<\/span><\/a>/)
-        expect(fixed).not.toContain('<button')
-        const drawn = head(
-            renderToStaticMarkup(<ShellDrawer value={{ close: () => undefined, label: 'Close the navigation' }}>{marked()}</ShellDrawer>),
+    it('has a row of its own for the button in a window without a top bar', () => {
+        const html = inWindow({}, false)
+        expect(head(html)).toBe('')
+        expect(html).toMatch(/<div class="flex h-10[^"]*"><span[^>]*size-8[^>]*><\/span><a[^>]*href="#\/"/)
+        expect(inWindow({ collapsed: true }, false)).toMatch(/<div class="flex h-10[^"]*"><\/div>/)
+    })
+
+    it('has only the name where the rail never collapses', () => {
+        const html = renderToStaticMarkup(rail({ onCollapsedChange: undefined }))
+        expect(toggle(html)).toBe('')
+        expect(head(html)).toMatch(/^<a[^>]*href="#\/"[^>]*class="[^"]*ps-2/)
+    })
+
+    it('has the name and the button that closes the drawer in the drawer', () => {
+        const html = renderToStaticMarkup(
+            <ShellDrawer value={{ close: () => undefined, label: 'Close the navigation' }}>{rail()}</ShellDrawer>,
         )
-        expect(drawn).toMatch(/<a[^>]*href="#\/"[^>]*><span[^>]*>T<\/span>/)
-        expect(drawn).toMatch(/<button[^>]*aria-label="Close the navigation"/)
+        expect(html.match(/<button[^>]*the navigation"/g)).toHaveLength(1)
+        expect(head(html)).toMatch(/^<a[^>]*><span[^>]*>Tidevann<\/span><\/a><button[^>]*aria-label="Close the navigation"/)
     })
 })
 

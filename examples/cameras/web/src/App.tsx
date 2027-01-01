@@ -16,7 +16,6 @@ import { BellRing, Compass, Grid2x2, Images, Settings as SettingsIcon, Spline, V
 import { useEffect, useState } from 'react'
 
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { alerts, LABEL_WORDS, ME } from './data'
 import { formatAgo, formatClock } from './format'
@@ -248,14 +247,15 @@ function Board({ frame }: { frame: ReturnType<typeof useFrame> }) {
                 panel={camera !== undefined && !reviewing && !missing ? <CameraPanel id={camera.id} /> : undefined}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/wall"
                         name="Camera watch"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name={ME}
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                             />

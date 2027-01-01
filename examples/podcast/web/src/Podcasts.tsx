@@ -37,7 +37,6 @@ import {
 import { useState } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { categoryLabel, EPISODES, episodeById, SHOWS, showById } from './catalog'
@@ -334,14 +333,15 @@ export function Podcasts({ frame }: { frame: Frame }) {
                 phoneTabs={5}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/home"
                         name="Podcasts"
                         groups={groups}
+                        {...frame.rail}
                         foot={
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                                 onSignOut={() => navigate('/home')}

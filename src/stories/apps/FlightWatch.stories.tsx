@@ -45,7 +45,6 @@ import { flightRoute, flightTrails, simulateFlights } from '@winterop-com/sokkel
 import { FOOT, KNOT, type Track as Flight, type TrackAffiliation } from '@winterop-com/sokkel-ui-tracking/track'
 import { FLIGHTS_NOW } from '../fixtures/flights'
 import { clockTime, useSimClock, type StoryClock } from '../fixtures/simulation'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 const BAND_COLORS: Record<AltitudeBand, string> = {
     ground: 'var(--muted-foreground)',
@@ -192,7 +191,6 @@ function Frame({
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#"
                         name="Flight watch"
                         groups={GROUPS(active, watch.flights.length)}

@@ -32,7 +32,6 @@ import {
 import { useEffect, useState } from 'react'
 import { useCollection } from 'tidevann-shared/backend'
 import { APPEARANCE, settingsSection, useFrame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 
 import { addLabel, move, setStarred } from './actions'
@@ -227,14 +226,15 @@ function Mail({ frame }: { frame: ReturnType<typeof useFrame> }) {
                     onShortcutsOpenChange={setShortcutsOpen}
                     rail={
                         <Rail
-                            mark={<TidevannMark />}
                             markHref="#/inbox"
                             name="Mail"
                             groups={groups}
+                            {...frame.rail}
                             foot={
                                 <AccountMenu
                                     name="ada"
                                     where="ada@example.org"
+                                    collapsed={frame.rail.collapsed}
                                     onSettings={() => navigate('/settings')}
                                     onAppearance={() => navigate(APPEARANCE)}
                                     onShortcuts={() => setShortcutsOpen(true)}

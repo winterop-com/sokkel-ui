@@ -24,6 +24,12 @@ export const ShellPaletteOpen = createContext(false)
 export const ShellDesktop = createContext<DesktopWindow | undefined>(undefined)
 
 /**
+ * Whether the shell has a top bar now, beside which a collapsed rail under the window's buttons puts
+ * its button; false in a shell with none, and outside a shell.
+ */
+export const ShellTopBar = createContext(false)
+
+/**
  * The shell's drawer on a narrow window, for the rail and its foot drawn in it: they draw
  * expanded there whatever the app holds, and the rail's head closes the drawer with `label` in
  * place of collapsing; undefined outside the drawer.

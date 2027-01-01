@@ -9,7 +9,7 @@
         "engines": ["dnd-kit"],
         "start": 205.4,
         "lazy": 119.8,
-        "css": 25.1
+        "css": 25.3
     },
     "dashboard": {
         "engines": ["echarts", "dnd-kit"],
@@ -36,6 +36,6 @@
         "engines": [],
         "start": 169.9,
         "lazy": 48.8,
-        "css": 50.4
+        "css": 50.6
     }
 }

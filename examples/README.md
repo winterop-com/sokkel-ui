@@ -301,6 +301,8 @@ Nothing needs Node: every script runs its tools under bun (`bun --bun tsc`, `vit
     - `tidevann-shared/frame`: `useFrame`, which gives the look, the window, the route, the themes that
       the example carries and the shared groups of the palette. One of these is Reset demo data, which
       asks before it runs. The route is the library's `useHashRoute`.
+      `frame.rail` keeps whether the rail is collapsed, also after a reload. Spread it on the `Rail` and
+      give `frame.rail.collapsed` to the `AccountMenu`.
     - `tidevann-shared/mark`: the Tidevann mark.
     - `tidevann-shared/vite`: `pagePolicyVite`, which sets the Content Security Policy of the page, and
       the mark as its icon, from `shared/favicon.svg`. Thus an example keeps no icon of its own.

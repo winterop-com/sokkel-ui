@@ -22,7 +22,7 @@ import { useState } from 'react'
 import { AssetGrid } from '@winterop-com/sokkel-ui/AssetGrid'
 import { Code } from '@winterop-com/sokkel-ui/Code'
 import { DescriptionList } from '@winterop-com/sokkel-ui/DescriptionList'
-import { DockLayout, type DockLayoutInput, type DockLayoutValue, type DockPanel } from '@winterop-com/sokkel-ui/DockLayout'
+import { DockLayout, useDockLayout, type DockLayoutInput, type DockLayoutValue, type DockPanel } from '@winterop-com/sokkel-ui/DockLayout'
 import { DocumentTabs, type DocumentTab } from '@winterop-com/sokkel-ui/DocumentTabs'
 import { IconButton } from '@winterop-com/sokkel-ui/IconButton'
 import { ComponentSection } from '@winterop-com/sokkel-ui/Inspector'
@@ -39,7 +39,6 @@ import { Checkbox } from '@winterop-com/sokkel-ui/primitives/checkbox'
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@winterop-com/sokkel-ui/primitives/empty'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { SCENE_ASSETS, SCENE_CONSOLE, SCENE_NODES, SCENE_SETTINGS, SCENE_TWEAKS } from '../fixtures/editorScene'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * An editor's workspace: panes on the left, the right and the bottom around the documents, each a
@@ -409,20 +408,21 @@ const WORKSPACE_LAYOUT: DockLayoutInput = {
 /** A scene editor: no rail, play controls in the top bar's center, and the seven panels docked around the open documents. */
 function EditorWorkspace() {
     const panels = useWorkspacePanels()
+    const dock = useDockLayout({ panels: panels.map((panel) => panel.id), defaultValue: WORKSPACE_LAYOUT })
     return (
         <Shell
             rail={null}
             railMode="none"
             top={
                 <TopBar
-                    mark={<TidevannMark />}
+                    sidebar={dock.toggle('left')}
                     trail={[{ label: 'harbor', href: '#' }, { label: 'Pier scene' }]}
                     center={<PlayControls />}
                     palette={false}
                 />
             }
         >
-            <DockLayout panels={panels} defaultValue={WORKSPACE_LAYOUT}>
+            <DockLayout panels={panels} value={dock.value} onValueChange={dock.onValueChange} toggleOutside={['left']}>
                 <Documents />
             </DockLayout>
         </Shell>
@@ -432,6 +432,7 @@ function EditorWorkspace() {
 /**
  * A scene editor's workspace: `Shell` with `railMode="none"`, the top bar's `center` holding play
  * controls, and a dock layout with Chat, Hierarchy and Tweaks on the left, Inspector and Scene on the
- * right, and Project and Console under the documents.
+ * right, and Project and Console under the documents. The sidebar button in the top bar folds the left
+ * pane (`useDockLayout` with `toggleOutside`), whose own fold and open buttons are not drawn.
  */
 export const EditorWorkspaceStory: StoryObj = { name: 'Editor workspace', render: () => <EditorWorkspace /> }

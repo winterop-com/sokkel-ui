@@ -66,6 +66,8 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         'components/inline-edit-parts': 'the editors `InlineEdit` and the cells `tableEditing` edits share',
         'components/property-row-scrub': "where a bare field hands a `PropertyRow` its scrub handle, so the row's label scrubs it",
         'components/editor-draft': 'where an editor hands the typed field it draws its draft, so the editor holds the text typed',
+        'components/SidebarButton': 'the button that opens and closes the sidebar, in the head of `Rail` and in `TopBar` with `sidebar`',
+        'components/SidebarButton.shared': SHARED,
         'components/panel-strip':
             "the strip of a `SidePanel`'s tabs `Shell` draws on a phone with `panelStrip` and the types the context names",
         'components/panel-strip.shared': SHARED,

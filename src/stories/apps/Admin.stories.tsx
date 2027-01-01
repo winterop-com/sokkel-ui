@@ -64,7 +64,6 @@ import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { PEOPLE_OPTIONS, PERIOD_OPTIONS, PROJECT_OPTIONS } from '../fixtures/filters'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 
 /**
@@ -1303,7 +1302,6 @@ function AdminApp({ view, panel, children }: { view: View; panel?: ReactNode; ch
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={groups(view)}
                         collapsed={collapsed}

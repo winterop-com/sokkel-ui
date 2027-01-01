@@ -15,8 +15,6 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import tokens from '@winterop-com/sokkel-ui/tokens.json'
 
-import { TidevannMark } from './fixtures/TidevannMark'
-
 /**
  * The four text sizes side by side, each a column scoped with `data-text-size-scope`: the same
  * page in each, with a rail, a page header and its action, a table and its column heads, a form,
@@ -101,7 +99,7 @@ function Level({ size }: { size: Size }) {
                 <span className="text-help text-muted-foreground">{stepsOf(size)}</span>
             </Stack>
             <Row gap="none" align="stretch" className="h-80 overflow-hidden rounded-lg border">
-                <Rail mark={<TidevannMark />} name="Tidevann" groups={GROUPS} resizable={false} />
+                <Rail name="Tidevann" groups={GROUPS} resizable={false} />
                 <Stack gap="md" className="min-w-0 flex-1 p-4">
                     <PageHeader title="Runs" count="8 today" actions={<Button size="sm">Run a job</Button>} />
                     <DataTable columns={COLUMNS} rows={RUNS} rowKey={(run) => run.id} />

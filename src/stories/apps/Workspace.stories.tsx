@@ -38,7 +38,6 @@ import { Button } from '@winterop-com/sokkel-ui/primitives/button'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { JOB_OPTIONS, PEOPLE_OPTIONS, STATUS_OPTIONS } from '../fixtures/filters'
 import { pictureOf } from '../fixtures/portraits'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { fromGlobals } from '../themes/themes'
 import { Stack } from '@winterop-com/sokkel-ui/Layout'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
@@ -296,7 +295,6 @@ function Workspace({
                 defaultPaletteOpen={palette}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={GROUPS}
                         defaultExpanded={['projects']}
@@ -486,7 +484,6 @@ function NewJobPage({ layout, width, after = false }: { layout?: 'side' | 'top';
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={railAt('jobs')}
                         defaultExpanded={['projects']}
@@ -602,7 +599,6 @@ function SchedulesPage() {
             <Shell
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         name="Tidevann"
                         groups={railAt('schedules')}
                         defaultExpanded={['projects']}

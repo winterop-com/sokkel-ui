@@ -320,14 +320,15 @@ export function App() {
                             contentKey={route.slice(0, 2).join('/')}
                             rail={
                                 <Rail
-                                    mark={<TidevannMark />}
                                     markHref="#/"
                                     name="DHIS2 Workbench"
                                     groups={groups}
+                                    {...frame.rail}
                                     foot={
                                         <AccountMenu
                                             name={ME}
                                             where={SERVER.address}
+                                            collapsed={frame.rail.collapsed}
                                             local
                                             onSettings={() => openSettings()}
                                             onAppearance={() => openSettings('appearance')}

@@ -36,7 +36,6 @@ import {
 import { useState } from 'react'
 
 import { APPEARANCE, settingsSection, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { ALBUM_BY_ID, ALBUMS, ARTIST_BY_ID, ARTISTS, albumsOfArtist, SONGS, songOf, songsOfAlbum } from './catalog'
@@ -150,7 +149,6 @@ export function Music({ frame }: { frame: Frame }) {
     const lists = useRows(playlists)
     const stars = useRows(favorites)
     const kept = useRows(downloads)
-    const [collapsed, setCollapsed] = useState(false)
     const [fullscreen, setFullscreen] = useState(false)
     // While a song is dragged the rail shows its places, so its playlists are there to drop on.
     const [carrying, setCarrying] = useState(false)
@@ -439,19 +437,17 @@ export function Music({ frame }: { frame: Frame }) {
                 onPanelOpenChange={(queueOpen) => setSettings({ queueOpen })}
                 rail={
                     <Rail
-                        mark={<TidevannMark />}
                         markHref="#/albums"
                         name="Music"
                         groups={groups}
-                        collapsed={collapsed}
-                        onCollapsedChange={setCollapsed}
+                        {...frame.rail}
                         body={body}
                         view={carrying ? 'places' : undefined}
                         foot={
                             <AccountMenu
                                 name="ada"
                                 where="tidevann.example.org"
-                                collapsed={collapsed}
+                                collapsed={frame.rail.collapsed}
                                 onSettings={() => navigate('/settings')}
                                 onAppearance={() => navigate(APPEARANCE)}
                                 local

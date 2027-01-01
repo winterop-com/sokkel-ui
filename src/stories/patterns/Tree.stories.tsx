@@ -29,7 +29,6 @@ import { Columns, Row, Stack } from '@winterop-com/sokkel-ui/Layout'
 import { Rail } from '@winterop-com/sokkel-ui/Rail'
 import { SearchField } from '@winterop-com/sokkel-ui/SearchField'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
-import { TidevannMark } from '../fixtures/TidevannMark'
 import { branchIds, GEOGRAPHY_TOP, geography, loadPlace, searchPlaces, SITE_COUNT, trailOf } from '../fixtures/geography'
 
 /** A hierarchy to open a level at a time, and the field that picks from one. */
@@ -488,7 +487,6 @@ function Sheets({ cut }: { cut: 'end' | 'middle' }) {
     const [sheet, setSheet] = useState('sheet-170')
     return (
         <Rail
-            mark={<TidevannMark />}
             name="Tidevann"
             groups={[{ id: 'work', entries: [{ id: 'sheets', label: 'Sheets', icon: FileText, href: '#sheets', active: true }] }]}
             body={{
@@ -526,7 +524,6 @@ function Notes() {
     const [note, setNote] = useState('note-0')
     return (
         <Rail
-            mark={<TidevannMark />}
             name="Tidevann"
             groups={[{ id: 'work', entries: [{ id: 'notes', label: 'Notes', icon: FileText, href: '#notes', active: true }] }]}
             body={{

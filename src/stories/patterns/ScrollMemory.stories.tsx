@@ -12,7 +12,6 @@ import { StatusChip } from '@winterop-com/sokkel-ui/StatusChip'
 import { TopBar } from '@winterop-com/sokkel-ui/TopBar'
 import { TooltipProvider } from '@winterop-com/sokkel-ui/primitives/tooltip'
 import { makeRuns, startedAt, type TableRun } from '../fixtures/tableRuns'
-import { TidevannMark } from '../fixtures/TidevannMark'
 
 /**
  * `useScrollMemory` keeps where a screen's scroller was left, per key, for the session: in a
@@ -76,7 +75,7 @@ function Lists() {
     return (
         <TooltipProvider>
             <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={PLACES} />}
+                rail={<Rail name="Tidevann" groups={PLACES} />}
                 top={
                     <TopBar
                         trail={[{ label: 'Runs' }]}
@@ -138,7 +137,7 @@ function PagedLists() {
     return (
         <TooltipProvider>
             <Shell
-                rail={<Rail mark={<TidevannMark />} name="Tidevann" groups={PLACES} />}
+                rail={<Rail name="Tidevann" groups={PLACES} />}
                 top={
                     <TopBar
                         trail={[{ label: 'Runs' }]}

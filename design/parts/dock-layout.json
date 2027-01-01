@@ -65,6 +65,10 @@
             "type": "text",
             "does": "Remembers the layout under this name in the browser's storage (the app's prefix, then dock-layout. and the id). Thus the layout stays after a reload and follows another tab. It is not used while value has the layout. A native renderer keeps it where its toolkit keeps an app's state between runs (egui's persisted memory), and the app's other windows that draw it follow it. Two running copies of a native app are not a browser's two tabs: each reads what the other saved at its next start (sokkel-egui's proposal f90)."
         },
+        "toggleOutside": {
+            "type": "rows",
+            "does": "The sides whose fold button and open button the app draws in another place, most often the start side with the top bar's sidebar button. Those two buttons are then not drawn for that side. Its strip keeps a button for each panel, and its pane menu keeps fold. While another pane is maximized, the side counts as closed, and opening it restores that pane. A side with no panel has no button. Below 768 this option has no effect on the side panes."
+        },
         "bottomSpan": {
             "values": ["documents", "full"],
             "default": "documents",

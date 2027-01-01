@@ -462,16 +462,23 @@ has a toggle for it, and the account menu never has one. The Appearance entry of
 (`onAppearance`) opens Settings at Appearance.
 
 Every control of the frame shows the button's own focus look on keyboard focus, a ring outline two pixels
-off. The menu button of the top bar looks like the collapse control of the rail. The controls of the
+off. The menu button of the top bar looks like the sidebar button of the rail. The controls of the
 frame are:
 
-- the entries, mark, home link and collapse control of the rail;
+- the sidebar button, home link and entries of the rail, and the tile of a strip;
 - the menu button, crumbs and palette button of the top bar;
 - the panel toggle and the account.
 
-The mark and name of the rail go home (`markHref`). When the rail is collapsed, the mark expands it. Its
-edge also expands it, when pulled outward or with Enter, Space or the right arrow. During the pull, the
-rail follows the pointer, and it keeps the width where it is let go.
+The start of the window is the same in every app, in a browser and in a desktop window. First are the
+window's own buttons, if there are any. Then comes the sidebar button, and then the name or the trail.
+The button is at the same place in both states, and Mod+B presses it. It belongs to the rail. In a frame
+without a rail, such as an editor, it belongs to the top bar (`sidebar` of `TopBar`). There it folds the
+left pane of a `DockLayout` (`useDockLayout`, `toggleOutside`). A `nav` rail has no mark. The mark stays
+in a strip, on the sign-in page and in `AppBar`.
+
+The name of the rail goes home (`markHref`). The edge of a collapsed rail also expands it, when pulled
+outward or with Enter, Space or the right arrow. During the pull, the rail follows the pointer, and it
+keeps the width where it is let go.
 
 `TopBar` holds a search field at its start (`search`, a `SearchField` or a `Search`, which `/` focuses).
 The trail comes after it. At its end is the button of the palette, with the keys that open the palette.
@@ -749,8 +756,9 @@ the rail, the top bar and the header of an open panel.
   (Tauri's `startDragging`), and a double click calls its `onWindowZoom`.
 - `trafficLights` leaves space at the start of the strip for the buttons that macOS draws there
   (`--spacing-traffic-lights`, 80px, or the app's pixels). The space is in the head of the rail, or in
-  the top bar where no rail shows. Where a collapsed rail is narrower than the space, its head stays
-  empty under the buttons, with its mark below.
+  the top bar where no rail shows. The sidebar button is just after the space in both states. Beside a
+  collapsed rail, it is over the start of the top bar, which leaves room for it. In a shell without a top
+  bar, the button and the name are in a row below the head.
 
 `SignIn` and `AppBar` take the same `desktop`. The library imports no desktop shell. `isDesktopShell` in
 `lib/desktop` reads which one a page runs in.

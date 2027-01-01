@@ -141,3 +141,20 @@ test('in a narrow window, the keyboard goes on in the mail that replaces the lis
     await expect(mail).toBeHidden()
     await expect(page.locator('button:focus, a:focus')).toBeVisible()
 })
+
+test('the sidebar button stays in its place as the rail collapses and expands, and the keyboard stays on it', async ({ page }) => {
+    for (const id of ['patterns-frame-shell--desktop', 'patterns-frame-rail--expanded', 'patterns-frame-shell--desktop-no-top-bar']) {
+        await open(page, id)
+        const shut = page.getByRole('button', { name: 'Expand the navigation', expanded: false })
+        const shown = page.getByRole('button', { name: 'Collapse the navigation', expanded: true })
+        const before = await shown.boundingBox()
+        await shown.focus()
+        await page.keyboard.press('ControlOrMeta+b')
+        await expect(shut).toBeFocused()
+        await expect(page.locator('aside[data-collapsed]')).toHaveCount(1)
+        expect(await shut.boundingBox()).toEqual(before)
+        await shut.click()
+        await expect(shown).toBeFocused()
+        expect(await shown.boundingBox()).toEqual(before)
+    }
+})

@@ -23,7 +23,6 @@ import {
 import { useEffect, useState } from 'react'
 
 import { APPEARANCE, type Frame } from 'tidevann-shared/frame'
-import { TidevannMark } from 'tidevann-shared/mark'
 import { navigate } from '@winterop-com/sokkel-ui/hooks/use-hash-route.shared'
 import { useOverlayRoute } from '@winterop-com/sokkel-ui/hooks/use-overlay-route'
 import { CHANNELS, VIDEOS, channelById, channelOf, videoById, type Channel, type Video } from './catalog'
@@ -286,14 +285,15 @@ export function Site({ frame }: { frame: Frame }) {
             route={route.join('/')}
             rail={
                 <Rail
-                    mark={<TidevannMark />}
                     markHref="#/"
                     name="Video"
                     groups={groups}
+                    {...frame.rail}
                     foot={
                         <AccountMenu
                             name="ada"
                             where="tidevann.example.org"
+                            collapsed={frame.rail.collapsed}
                             local
                             onSettings={() => navigate('/settings')}
                             onAppearance={() => navigate(APPEARANCE)}
