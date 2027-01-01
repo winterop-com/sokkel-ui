@@ -93,10 +93,47 @@ describe('the highlighter', () => {
         expect(html(lines)).toContain('<span style="color:var(--status-failed-ink)">failed</span>')
     })
 
+    it.each([
+        ['c', 'return 1;', ['h', 'objc']],
+        ['cpp', 'return 1;', ['c++', 'hpp']],
+        ['csharp', 'return 1;', ['c#', 'cs']],
+        ['dart', 'return 1;', []],
+        ['dockerfile', 'FROM debian', ['docker', 'Dockerfile']],
+        ['go', 'func main() {}', ['golang']],
+        ['hcl', 'a = true', ['tf', 'terraform']],
+        ['java', 'return 1;', ['gradle']],
+        ['just', 'name := "harbor"', ['justfile']],
+        ['kotlin', 'val a = 1', ['kt']],
+        ['lua', 'return 1', []],
+        ['makefile', 'NAME = a # the tide', ['make', 'mk', 'Makefile']],
+        ['php', '<?php return 1;', []],
+        ['proto', 'message Tide {}', ['protobuf']],
+        ['ruby', 'return 1', ['rb', 'Gemfile']],
+        ['scala', 'val a = 1', ['sc']],
+        ['scss', '$a: 1px;', ['less']],
+        ['swift', 'let a = 1', []],
+        ['toml', 'name = "harbor"', ['ini', 'lock', 'env']],
+        ['zig', 'return 1;', ['zon']],
+    ])('colors %s, by its name and its other names', async (name, code, others) => {
+        for (const one of [name, ...others]) expect(hasLanguage(one)).toBe(true)
+        expect(html(await highlightCode(code, name))).toMatch(/color:var\(--code-/)
+    })
+
+    it.each([
+        ['toml', 'hour = 2', 'hour'],
+        ['hcl', 'hour = 2', 'hour'],
+    ])('draws a key of %s in the property color', async (language, code, key) => {
+        expect(html(await highlightCode(code, language))).toMatch(new RegExp(`color:var\\(--code-property\\)">${key}`))
+    })
+
+    it('knows no language by the name of a property that each object has', () => {
+        for (const name of ['constructor', 'toString', '__proto__', 'LICENSE', '']) expect(hasLanguage(name)).toBe(false)
+    })
+
     it('takes a language an app registers, by its name and aliases', async () => {
-        expect(hasLanguage('toml')).toBe(false)
-        registerLanguage('toml', () => import('shiki/langs/toml.mjs'), { aliases: ['tml'] })
-        expect(hasLanguage('tml')).toBe(true)
-        expect(html(await highlightCode('name = "harbor"', 'tml'))).toContain('color:var(--code-string)')
+        expect(hasLanguage('elixir')).toBe(false)
+        registerLanguage('elixir', () => import('shiki/langs/elixir.mjs'), { aliases: ['exs'] })
+        expect(hasLanguage('exs')).toBe(true)
+        expect(html(await highlightCode('name = "harbor"', 'exs'))).toContain('color:var(--code-string)')
     })
 })

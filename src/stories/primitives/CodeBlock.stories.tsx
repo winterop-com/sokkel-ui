@@ -12,6 +12,7 @@ import {
     CodeBlockLine,
     CodeBlockTitle,
 } from '@winterop-com/sokkel-ui/primitives/code-block'
+import { Code } from '@winterop-com/sokkel-ui/Code'
 import { useHighlightedCode } from '@winterop-com/sokkel-ui/hooks/use-highlighted-code'
 import { Columns, Stack } from '@winterop-com/sokkel-ui/Layout'
 
@@ -150,6 +151,57 @@ export const Variants: StoryObj = {
     ),
 }
 
+const TIDES = `//! The tides of the harbor.
+use std::time::Duration;
+
+/// How long a lock waits.
+#[derive(Debug, Clone)]
+pub struct Lock<'a> {
+    name: &'a str,
+    wait: Duration,
+}
+
+impl Lock<'_> {
+    pub fn open(&self, level: f64) -> bool {
+        let high = level > 2.5;
+        println!("{} is {high}", self.name);
+        high && MAX_LEVEL > 3
+    }
+}`
+
+const RUNS = `export async function runs(state: RunState = 'failed') {
+    // the newest come first
+    const answer = await fetch(\`/runs?state=\${state}\`)
+    return answer.ok ? ((await answer.json()) as Run[]) : null
+}`
+
+const SETTINGS = `# the night's jobs
+[nightly-export]
+hour = 2
+retry = true
+stations = ["harbor", "juniper"]`
+
+const CHANGE = `diff --git a/jobs.toml b/jobs.toml
+--- a/jobs.toml
++++ b/jobs.toml
+@@ -2,3 +2,3 @@ [nightly-export]
+ hour = 2
+-retry = false
++retry = true`
+
+/** Source code in some of the languages that the highlighter knows: Rust, TypeScript, TOML and a diff. */
+export const SourceLanguages: StoryObj = {
+    name: 'Source languages',
+    render: () => (
+        <Stack>
+            <Code title="lock.rs" value={TIDES} language="rust" />
+            <Code title="runs.ts" value={RUNS} language="ts" />
+            <Code title="jobs.toml" value={SETTINGS} language="toml" />
+            <Code title="The change" value={CHANGE} language="diff" />
+        </Stack>
+    ),
+}
+
 /** An empty code block, and one in a language the highlighter does not know, shown plain. */
 export const States: StoryObj = {
     render: () => (
@@ -167,7 +219,7 @@ export const States: StoryObj = {
                 <Caption>a language the highlighter does not know shows plain</Caption>
                 <CodeBlock>
                     <CodeBlockContent>
-                        <Highlighted code={'[validate]\nrules = "orders"\non_invalid = "fail"'} language="toml" />
+                        <Highlighted code={'rules = ["orders"]\non_invalid = :fail'} language="elixir" />
                     </CodeBlockContent>
                 </CodeBlock>
             </Stack>

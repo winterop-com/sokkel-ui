@@ -6,34 +6,112 @@ import { ansiCss, parseAnsi, type AnsiStyle } from './ansi'
 // The languages the highlighter knows. Each one loads the first time it is used.
 const languages: Record<string, LanguageInput> = {
     bash: () => import('shiki/langs/shellscript.mjs'),
+    c: () => import('shiki/langs/c.mjs'),
+    cpp: () => import('shiki/langs/cpp.mjs'),
+    csharp: () => import('shiki/langs/csharp.mjs'),
     css: () => import('shiki/langs/css.mjs'),
+    dart: () => import('shiki/langs/dart.mjs'),
     diff: () => import('shiki/langs/diff.mjs'),
+    dockerfile: () => import('shiki/langs/docker.mjs'),
+    go: () => import('shiki/langs/go.mjs'),
+    hcl: () => import('shiki/langs/hcl.mjs'),
     html: () => import('shiki/langs/html.mjs'),
+    java: () => import('shiki/langs/java.mjs'),
     javascript: () => import('shiki/langs/javascript.mjs'),
     jq: () => import('./jq-grammar'),
     json: () => import('shiki/langs/json.mjs'),
     jsx: () => import('shiki/langs/jsx.mjs'),
+    just: () => import('shiki/langs/just.mjs'),
+    kotlin: () => import('shiki/langs/kotlin.mjs'),
+    lua: () => import('shiki/langs/lua.mjs'),
+    makefile: () => import('shiki/langs/make.mjs'),
     markdown: () => import('shiki/langs/markdown.mjs'),
+    php: () => import('shiki/langs/php.mjs'),
+    proto: () => import('shiki/langs/proto.mjs'),
     python: () => import('shiki/langs/python.mjs'),
+    ruby: () => import('shiki/langs/ruby.mjs'),
     rust: () => import('shiki/langs/rust.mjs'),
+    scala: () => import('shiki/langs/scala.mjs'),
+    scss: () => import('shiki/langs/scss.mjs'),
     sql: () => import('shiki/langs/sql.mjs'),
+    swift: () => import('shiki/langs/swift.mjs'),
+    toml: () => import('shiki/langs/toml.mjs'),
     tsx: () => import('shiki/langs/tsx.mjs'),
     typescript: () => import('shiki/langs/typescript.mjs'),
     xml: () => import('shiki/langs/xml.mjs'),
     yaml: () => import('shiki/langs/yaml.mjs'),
+    zig: () => import('shiki/langs/zig.mjs'),
 }
 
 const aliases: Record<string, string> = {
+    'c#': 'csharp',
+    'c++': 'cpp',
+    cc: 'cpp',
+    cfg: 'toml',
+    cjs: 'javascript',
+    console: 'bash',
+    containerfile: 'dockerfile',
+    cs: 'csharp',
+    csx: 'csharp',
+    cts: 'typescript',
+    cxx: 'cpp',
+    docker: 'dockerfile',
+    env: 'toml',
+    gemfile: 'ruby',
+    gemspec: 'ruby',
+    geojson: 'json',
+    golang: 'go',
+    gradle: 'java',
+    groovy: 'java',
+    h: 'c',
+    hh: 'cpp',
+    hpp: 'cpp',
+    htm: 'html',
+    hxx: 'cpp',
+    ini: 'toml',
     js: 'javascript',
+    json5: 'json',
+    jsonc: 'json',
+    jsonl: 'json',
+    justfile: 'just',
+    ksh: 'bash',
+    kt: 'kotlin',
+    kts: 'kotlin',
+    less: 'scss',
+    lock: 'toml',
+    m: 'c',
+    mak: 'makefile',
+    make: 'makefile',
     md: 'markdown',
+    mjs: 'javascript',
+    mk: 'makefile',
+    mm: 'c',
+    mts: 'typescript',
+    ndjson: 'json',
+    objc: 'c',
+    'objective-c': 'c',
+    patch: 'diff',
+    properties: 'toml',
+    protobuf: 'proto',
     py: 'python',
+    pyi: 'python',
+    pyw: 'python',
+    rake: 'ruby',
+    rakefile: 'ruby',
+    rb: 'ruby',
     rs: 'rust',
+    sc: 'scala',
     sh: 'bash',
     shell: 'bash',
     shellscript: 'bash',
     svg: 'xml',
+    terraform: 'hcl',
+    tf: 'hcl',
+    tfvars: 'hcl',
     ts: 'typescript',
+    xhtml: 'html',
     yml: 'yaml',
+    zon: 'zig',
     zsh: 'bash',
 }
 
@@ -42,7 +120,7 @@ const aliases: Record<string, string> = {
  * `Code`, in the fences of `Markdown` and in every other part with highlighting.
  *
  * `grammar` is a Shiki language (a TextMate grammar). It is the grammar itself, or a function that
- * imports it, such as `() => import('shiki/langs/go.mjs')`. The function runs the first time code in
+ * imports it, such as `() => import('shiki/langs/elixir.mjs')`. The function runs the first time code in
  * that language is drawn. The `name` of the grammar must be `name` or one of its own aliases. If you
  * register a name again, the new grammar applies to code that is not yet drawn in it.
  */
@@ -132,6 +210,9 @@ const THEME: ThemeRegistration = {
                 'entity.name.tag.yaml',
                 'meta.mapping.key string',
                 'support.variable.property',
+                'variable.other.key.toml',
+                'variable.declaration.hcl variable.other.readwrite.hcl',
+                'meta.mapping.key.hcl variable.other.readwrite.hcl',
             ],
             settings: { foreground: color('property') },
         },
@@ -193,11 +274,11 @@ function getHighlighter() {
 function getLanguage(language: string): string | null {
     const name = language.toLowerCase()
 
-    if (name === 'ansi' || name in languages) {
+    if (name === 'ansi' || Object.hasOwn(languages, name)) {
         return name
     }
 
-    return aliases[name] ?? null
+    return Object.hasOwn(aliases, name) ? (aliases[name] ?? null) : null
 }
 
 /** The state at the end of highlighted code: the state of the grammar, and the depth of the brackets. */
