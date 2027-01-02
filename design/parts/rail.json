@@ -54,6 +54,7 @@
         "entryIcon": "The mark of an expanded entry: its icon, color dot or nothing, in the row's ink. It is in the accent only while the entry is a press that is on. An unfolded parent with an openIcon draws that in the place of its icon.",
         "description": "An entry's second line, under its label, which tells what the place has. It wraps.",
         "count": "How many wait at a place, at the expanded row's end.",
+        "value": "A short reading of the place, such as 75% or 315 KB/s, at the expanded row's end. It is quieter than a count, because it asks for nothing.",
         "cornerCount": "A count at an icon's upper corner, in a collapsed rail and a strip, with a ring in the rail's ground around it. It is quiet, because most counts are only totals. With countTone critical it is alertCount.",
         "alertCount": "The cornerCount of an entry with countTone critical: something is wrong, and a person must look at it. At the end of an expanded row, the count looks the same in both tones.",
         "unreadDot": "Something new at a place, without a number: a dot in the place of a count.",
@@ -63,7 +64,7 @@
         "foldButton": "On a parent with an openIcon and a page of its own: its icon (or open icon) is a button of its own, over the room that the row's link keeps for it. It folds and unfolds the parent. The parent's label names it, and a screen reader reads whether it is open. The link beside it leads to the parent's page. A parent with an openIcon and no page folds on a press anywhere on its row, as without an openIcon.",
         "children": "A parent's entries, unfolded under it in the expanded rail. Their labels line up under the parent's label.",
         "washEntry": "An expanded entry in a rail with activeStyle wash. The place shown is on its wash alone, with no bar at its start (the room for the bar is kept, so nothing moves). Every corner is radius-md, in every state.",
-        "actions": "An entry's more button, when actions gives the entry items. It is parts/button's ghost xs square button with the ellipsis icon, at the row's end (before a chevron, if there is one). It is named words.actions with the entry's label. It shows while the pointer is over the row, while the row has keyboard focus or while its menu is open. The row's count or dot is then hidden under it, and the row's words fade out under it. It is always a Tab stop after the entry, and it opens the entry's menu.",
+        "actions": "An entry's more button, when actions gives the entry items. It is parts/button's ghost xs square button with the ellipsis icon, at the row's end (before a chevron, if there is one). It is named words.actions with the entry's label. It shows while the pointer is over the row, while the row has keyboard focus or while its menu is open. The row's count, value or dot is then hidden under it, and the row's words fade out under it. It is always a Tab stop after the entry, and it opens the entry's menu.",
         "entryMenu": "An entry's menu: the items that actions gives (rename, move, delete, as the app has them, a destructive one in critical, separators between). It opens in parts/dropdown-menu's popup, 192 wide, under the more button and aligned to its end. A right-click anywhere on the row opens the same items at the pointer. Only the expanded rail's entries and their children have it: a collapsed rail, a strip and a flyout draw none.",
         "iconEntry": "One place in the collapsed rail, or in a strip without labels: a tile with its icon alone. A tooltip beside it names it.",
         "tooltip": "The label of a collapsed entry (or of an entry in a strip without labels), then its description. It is beside the entry at the rail's end, in the library's one tooltip (parts/tooltip).",
@@ -82,8 +83,12 @@
     "options": {
         "groups": {
             "type": "rows",
-            "does": "The places: [{ id, title?, titleStyle?, entries, onReorder? }], each entry { id, label, description?, icon?, openIcon?, href?, onSelect?, active?, count?, countTone?, unread?, dot?, keywords?, entries?, drop? }. They are data, the same on every target, and the palette lists them too. An entry with onSelect in place of href is a press, not a place: a button that changes no address. openIcon is a parent's icon while unfolded (titleStyle, countTone and openIcon are their own options below).",
+            "does": "The places: [{ id, title?, titleStyle?, entries, onReorder? }], each entry { id, label, description?, icon?, openIcon?, href?, onSelect?, active?, count?, countTone?, value?, unread?, dot?, keywords?, entries?, drop? }. They are data, the same on every target, and the palette lists them too. An entry with onSelect in place of href is a press, not a place: a button that changes no address. openIcon is a parent's icon while unfolded (titleStyle, countTone and openIcon are their own options below).",
             "sokkel-ui": "Rail groups (RailGroup, RailEntry)"
+        },
+        "value": {
+            "type": "text",
+            "does": "On an entry: a short reading of the place, already written by the app, such as 75% or 315 KB/s. It is at the end of the expanded row. The label is cut before the value is. An entry shows one thing at its end: its count, or else its value, or else its unread dot. A collapsed rail and a strip leave it out."
         },
         "countTone": {
             "values": ["quiet", "critical"],
@@ -386,7 +391,7 @@
         },
         "actionsFade": {
             "value": 32,
-            "note": "While the more button shows, the row's words fade out. The fade starts this far before their end, and the words are fully clear 20 before it. The count or dot is hidden."
+            "note": "While the more button shows, the row's words fade out. The fade starts this far before their end, and the words are fully clear 20 before it. The count, value or dot is hidden."
         },
         "foldButtonStart": {
             "value": 6,
@@ -427,7 +432,7 @@
                 "note": "On a parent with an openIcon and an href, the icon's column is a stop of its own, after the row (as the chevron button is). Enter or Space there folds or unfolds the parent. While it has focus, focus-mark in ring is at the row's first column. The status line then shows the parent's label and what Enter does to it, in words, which tells whether it is open (principle 23). These are foldingRail.unfold (Unfold) while it is folded and foldingRail.fold (Fold) while it is open. A chevron glyph alone tells a symbol, not a state (sokkel-tui's proposal c116). ArrowRight and ArrowLeft on the row fold it as on any parent."
             },
             "actions": {
-                "width": "The last 3 columns: ellipsis with a column at each side, over the row's end (its count or dot is hidden). If a chevron is at the end, they are the 3 columns before it.",
+                "width": "The last 3 columns: ellipsis with a column at each side, over the row's end (its count, value or dot is hidden). If a chevron is at the end, they are the 3 columns before it.",
                 "note": "It shows while the row has hover (a terminal that reports motion), keyboard focus or its menu open. It is over the row's words, which are cut a column before it. Tab from the entry reaches it, as a stop of its own. Enter, Space or Down opens the entry's menu as parts/dropdown-menu's cells draw it. The menu is under the row, its end at the row's end, with the focus on the first item. Escape closes it, and the focus goes back to the button. A terminal has no right-click menu of its own (the right button is the terminal's, parts/button's cells), and not every terminal has a pointer to hover. Thus the button, reached by Tab, is the way to the menu, as in parts/tree's cells."
             },
             "stripEntry": {
@@ -618,6 +623,13 @@
                 "ink": "foreground",
                 "weight": 500,
                 "note": "13/20 (text-xs) at 500 with tabular figures. No text role has that weight."
+            }
+        },
+        "value": {
+            "rest": {
+                "ink": "muted-foreground",
+                "weight": 400,
+                "note": "13/20 (text-xs) with tabular figures, so that a reading that changes does not move. The ink is the same in every state of the row, also on the active one."
             }
         },
         "cornerCount": {

@@ -12,7 +12,12 @@
         "kind": {"enum": ["part", "pattern"]},
         "status": {
             "enum": ["preview", "stable"],
-            "description": "stable: the contract holds the part as sokkel-ui draws it, and a change is a changelog line the renderers follow. preview: new in its round and specified in full, as it landed, but its sizes, paints and layout may still move, so sokkel-ui checks its words, options and keys only and the other renderers may wait before porting it."
+            "description": "stable: the contract holds the part as sokkel-ui draws it (or as a native renderer draws it, with `nativeOnly`), and a change is a changelog line the renderers follow. preview: new in its round and specified in full, as it landed, but its sizes, paints and layout may still move, so sokkel-ui checks its words, options and keys only and the other renderers may wait before porting it."
+        },
+        "nativeOnly": {
+            "description": "Why a browser cannot have the part, in one sentence. Only a part that needs what no web page can do has it. Such a part can be stable with sokkel-ui recorded missing, and the contract holds it as the native renderer that has built it draws it.",
+            "type": "string",
+            "minLength": 20
         },
         "renderers": {
             "description": "How far each renderer has built the part from its spec, and at which commit of its own repository that was read. `status` is the contract's; this is each renderer's, so a renderer behind the others neither blocks a stable part nor is left out of it. The prose of what differs stays in `drift`.",

@@ -1979,6 +1979,11 @@ const PRESSED: RailGroup[] = [
     },
 ]
 
+/** A place with a reading at its end. */
+const VALUED: RailGroup[] = [
+    { id: 'load', entries: [{ id: 'services', label: 'Services', icon: Server, href: '#/services', value: '75%' }] },
+]
+
 /** A place whose count is of things that are wrong. */
 const ALERTS: RailGroup[] = [
     { id: 'watch', entries: [{ id: 'alerts', label: 'Alerts', icon: Server, href: '#/alerts', count: 2, countTone: 'critical' }] },
@@ -2223,6 +2228,8 @@ const RAIL_ADAPTER: Adapter = {
                     expanded.find((element) => classesOf(element).includes('tabular-nums') && classesOf(element).includes('ml-auto')),
                     state,
                 )
+            case 'value':
+                return at(byText(rail({ groups: VALUED }), 'span', '75%'), state)
             case 'cornerCount':
                 return at(
                     collapsed.find((element) => element.attrs['data-tone'] !== undefined),
@@ -7260,6 +7267,7 @@ const CHART_ADAPTER: Adapter = {
     },
     keys: {
         tab: () => (focusable(legendButton(LEGENDS().shown, 'Runs')) ? true : 'a legend entry takes no focus'),
+        'press-category': () => (chartSource('Chart.tsx').includes('onPress') ? true : 'Chart has no onPress'),
         'enter-space': () =>
             legendButton(LEGENDS().shown, 'Runs')?.attrs['aria-pressed'] !== undefined ? true : 'a legend entry is not a toggle button',
     },
@@ -13072,6 +13080,12 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
  * for a drift no class or word shows.
  */
 const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {
+    chart: {
+        onPress: ['keyboard.press-category'],
+        // A builder that draws marks reads them from the spec.
+        'marks of stacked panels': () =>
+            ['linked.ts', 'candlestick.ts'].every((kind) => !chartSource(`kinds/${kind}`).includes('spec.marks')),
+    },
     'street-map': {
         // The engine places only the names of a layer that has a `text-field`.
         "a name below a layer's label": () =>

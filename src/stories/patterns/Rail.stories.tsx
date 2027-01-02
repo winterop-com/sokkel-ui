@@ -687,6 +687,29 @@ export const Described: StoryObj = {
     ),
 }
 
+/** A short reading at the end of an entry's row, as the app writes it. */
+export const Values: StoryObj = {
+    render: () => (
+        <Frame>
+            <Rail
+                name="Tidevann"
+                onCollapsedChange={() => undefined}
+                groups={[
+                    {
+                        id: 'load',
+                        title: 'Load',
+                        entries: [
+                            { id: 'runners', label: 'Runners', icon: Server, href: '#', active: true, value: '75%' },
+                            { id: 'queues', label: 'Queues', icon: Workflow, href: '#', value: '11 waiting' },
+                            { id: 'uploads', label: 'Uploads from the outer buoy', icon: Webhook, href: '#', value: '315 KB/s' },
+                        ],
+                    },
+                ]}
+            />
+        </Frame>
+    ),
+}
+
 /** Parents in the expanded rail: Evaluate holds the active Compare and starts unfolded, its pages lined up under its label; Services has a page of its own, so only its chevron folds it. */
 export const Nested: StoryObj = {
     render: () => (
