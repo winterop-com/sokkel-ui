@@ -407,6 +407,31 @@ describe('Rail strip without labels', () => {
     })
 })
 
+describe('the value of an entry', () => {
+    const drawn = (entry: Partial<RailGroup['entries'][number]>, collapsed = false) =>
+        renderToStaticMarkup(
+            <Rail
+                name="Main"
+                collapsed={collapsed}
+                groups={[{ id: 'load', entries: [{ id: 'runners', label: 'Runners', icon: Radio, href: '#runners', ...entry }] }]}
+            />,
+        )
+
+    it('is quiet at the end of the row, and the label is cut before it is', () => {
+        expect(drawn({ value: '75%' })).toMatch(/ml-auto shrink-0[^"]*text-muted-foreground tabular-nums[^>]*>75%</)
+    })
+
+    it('gives way to a count, and comes before the unread dot', () => {
+        expect(drawn({ value: '75%', count: 3 })).not.toContain('75%')
+        expect(drawn({ value: '75%', unread: true })).not.toContain('Unread')
+        expect(drawn({ value: '', unread: true })).toContain('Unread')
+    })
+
+    it('is left out of a collapsed rail', () => {
+        expect(drawn({ value: '75%' }, true)).not.toContain('75%')
+    })
+})
+
 describe('RailTabs', () => {
     const places: RailGroup[] = [
         {

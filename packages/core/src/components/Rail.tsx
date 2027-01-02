@@ -105,6 +105,11 @@ export interface RailEntry {
      * total and for things that wait. `critical` is for something wrong that a person must look at, such as open alerts.
      */
     countTone?: 'quiet' | 'critical'
+    /**
+     * A short reading of the place at the end of its row, such as `75%` or `315 KB/s`. The app writes it as text. An
+     * entry that has a count shows the count. A collapsed rail and a strip leave the value out.
+     */
+    value?: string
     /** There is something new without a number. A small dot shows in the place of a count. If there is a count, the count shows. */
     unread?: boolean
     /** The color of a dot that replaces the icon, for a label or a tag. It is a CSS color, such as a token. */
@@ -1155,13 +1160,25 @@ function lookState(entry: RailEntry, ribbon: boolean): 'active' | 'pressed' | 'i
     return look === 'current' ? 'active' : look
 }
 
-/** What waits at an expanded row's end: its count, or its unread dot; with a `menu`, hidden while the more button shows. */
+/** What is at an expanded row's end: its count, its value, or its unread dot; with a `menu`, hidden while the more button shows. */
 function RowEnd({ entry, unread, menu = false }: { entry: RailEntry; unread: string; menu?: boolean }) {
     const described = entry.description !== undefined
     if (entry.count !== undefined && entry.count > 0)
         return (
             <span className={cn('ml-auto text-xs font-semibold text-foreground tabular-nums', described && 'mt-px', menu && MENU_HIDES)}>
                 {entry.count}
+            </span>
+        )
+    if (entry.value !== undefined && entry.value !== '')
+        return (
+            <span
+                className={cn(
+                    'ml-auto shrink-0 text-xs font-normal text-muted-foreground tabular-nums',
+                    described && 'mt-px',
+                    menu && MENU_HIDES,
+                )}
+            >
+                {entry.value}
             </span>
         )
     if (entry.unread === true)
