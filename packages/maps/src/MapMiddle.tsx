@@ -65,7 +65,7 @@ export function MapMiddle({ label, onTake, takenMessage, corner = 'top-left' }: 
                 overlay,
             )}
             {createPortal(
-                <Button variant="outline" size="sm" className={cn('gap-1.5', ON_MAP)} onClick={take}>
+                <Button variant="outline" size="sm" className={cn('gap-1.5 text-action', ON_MAP)} onClick={take}>
                     <Crosshair aria-hidden className="size-4" />
                     {label}
                 </Button>,

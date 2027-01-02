@@ -182,7 +182,7 @@ import { MONEY_WORDS } from '@winterop-com/sokkel-ui/Money.shared'
 import { OneTimeCodeField } from '@winterop-com/sokkel-ui/OneTimeCodeField'
 import { PHONE_NUMBER_WORDS, PhoneNumber } from '@winterop-com/sokkel-ui/PhoneNumber'
 import { CODE_READOUT_WORDS, CodeReadout } from '@winterop-com/sokkel-ui/CodeReadout'
-import { QR_CODE_WORDS } from '@winterop-com/sokkel-ui/QrCode'
+import { QR_CODE_WORDS, QrCode } from '@winterop-com/sokkel-ui/QrCode'
 import { COUNTDOWN_WORDS, Countdown } from '@winterop-com/sokkel-ui/Countdown'
 import { MoneyChoiceField } from '@winterop-com/sokkel-ui/MoneyChoiceField'
 import { MONEY_CHOICE_FIELD_WORDS } from '@winterop-com/sokkel-ui/MoneyChoiceField.shared'
@@ -226,6 +226,7 @@ import { REPEATED_GROUP_WORDS, RepeatedGroup, type RepeatedGroupProps } from '@w
 import { SettingRow } from '@winterop-com/sokkel-ui/SettingRow'
 import { SETTINGS_DIALOG_WORDS, SettingsDialog } from '@winterop-com/sokkel-ui/SettingsDialog'
 import { SettingsPage, type SettingsPageProps } from '@winterop-com/sokkel-ui/SettingsPage'
+import { KeyCaps } from '@winterop-com/sokkel-ui/KeyCaps'
 import { SHORTCUTS_DIALOG_WORDS } from '@winterop-com/sokkel-ui/ShortcutsDialog'
 import { Shell, SHELL_PANEL_WORDS, SHELL_WORDS, ShellPanel, type ShellProps } from '@winterop-com/sokkel-ui/Shell'
 import { PanelSection, SIDE_PANEL_WORDS, SidePanel } from '@winterop-com/sokkel-ui/SidePanel'
@@ -4153,9 +4154,39 @@ const SETTINGS_PAGE_ADAPTER: Adapter = {
         resetScope: propValues(SETTINGS_PAGE, 'SettingsPageProps', 'resetScope'),
         rows: propValues(SETTINGS_PAGE, 'SettingsPageProps', 'rows'),
     },
-    size: () => skip('a preview part: its sizes may still move'),
-    paint: () => skip('a preview part: its paints may still move'),
+    size: (size, key) => {
+        const { head, title, card, row, rowDescription, rowError, footer, saved } = settingsPagePieces()
+        // A dense row stands beside its control from `@lg` of its own width.
+        if (size === 'row') return key === 'gap' ? pieceWhere(row, ['@lg']) : undefined
+        return pieceWhere({ head, title, card, rowDescription, rowError, footer, saved }[size])
+    },
+    paint: (_, name) => pieceWhere(settingsPagePieces()[name]),
     effect: () => skip('the settings page states no effects'),
+    more: () => {
+        const { section, words, control } = settingsPagePieces()
+        const narrow = SETTINGS_PAGE.match(/@(?:min|max)-\[[\d.]+rem\]\/settings/g) ?? []
+        return [
+            check('pieces.footError (critical-ink)', 'critical-ink', resolve([classesOf(settingsPagePieces(true).saved)], [], READ.ink)),
+            ...layoutChecks('settings-page', {
+                // Every width that the page asks about is the same one.
+                narrowBelow: () =>
+                    [...new Set(narrow.map((one) => String(Number(/[\d.]+(?=rem)/.exec(one)?.[0]) * 16)))].join(' and ') || undefined,
+                cardTop: () => {
+                    const part = literalAfter(SETTINGS_PARTS, "cn('flex flex-col', card && ")
+                    const foot = literalAfter(SETTINGS_PARTS, "cn('flex flex-col', card ? ")
+                    const found = [lengthOn(section, lengthOf('gap-')), ...[part, foot].map((one) => resolve([one], [], READ.gap))]
+                    return [...new Set(found)].join(' and ')
+                },
+                descriptionTop: () => lengthOn(settingsPagePieces().rowDescription, lengthOf('mt-')),
+                controlRoom: () => resolve([classesOf(control)], ['@lg'], READ.padY),
+            }),
+            check(
+                'sizes.row (half of what a line leaves in density.row, over and under the words)',
+                'py-[calc((var(--density-row)-var(--text-sm--line-height))/2)]',
+                /@lg:(py-\[calc\(\S+\)\])/.exec(classesOf(words))?.[1],
+            ),
+        ]
+    },
     keys: {
         tab: () => {
             const elements = draw(SettingsPage, { ...SETTINGS_PAGE_PROPS, onDone: noop })
@@ -4203,7 +4234,60 @@ const SETTINGS_PAGE_PROPS: SettingsPageProps = {
     onSearchChange: noop,
 }
 
+/** A page with a head, a foot and one setting that is refused, and its pieces; with `refused`, the foot says an error. */
+function settingsPagePieces(refused = false): Record<string, El | undefined> {
+    const drawn = draw(SettingsPage, {
+        ...SETTINGS_PAGE_PROPS,
+        head: true,
+        onDone: noop,
+        footError: refused ? 'Not saved' : undefined,
+        groups: [
+            {
+                id: 'app',
+                sections: [
+                    {
+                        id: 'general',
+                        label: 'General',
+                        settings: [
+                            { id: 'start', title: 'Start page', description: 'Opens first', error: 'No such page', control: 'Runs' },
+                        ],
+                    },
+                ],
+            },
+        ],
+    })
+    const saved = drawn.findLast((element) => element.tag === 'div' && element.attrs.role === (refused ? 'alert' : 'status'))
+    const heading = drawn.find((element) => element.tag === 'h1')
+    const rowDescription = byText(drawn, 'div', 'Opens first')
+    const words = rowDescription?.parent
+    return {
+        container: bySlot(drawn, 'settings-page'),
+        head: heading?.parent,
+        title: heading,
+        section: drawn.find((element) => element.tag === 'section'),
+        card: bySlot(drawn, 'setting-card'),
+        row: words?.parent,
+        words,
+        control: drawn.find((element) => element.parent === words?.parent && element !== words),
+        rowDescription,
+        rowError: byText(drawn, 'div', 'No such page'),
+        footer: saved?.parent,
+        saved,
+    }
+}
+
 // Key caps
+
+/** A sequence of two presses, and its pieces. */
+function keyCapPieces() {
+    const drawn = draw(KeyCaps, { names: ['Ctrl', 'K'], next: ['S'] })
+    return {
+        container: bySlot(drawn, 'key-caps'),
+        press: bySlot(drawn, 'kbd-group'),
+        cap: bySlot(drawn, 'kbd'),
+        sequence: byText(drawn, 'span', String(SHORTCUTS_DIALOG_WORDS.sequence)),
+    }
+}
 
 const KEY_CAPS_ADAPTER: Adapter = {
     wordObjects: { SHORTCUTS_DIALOG_WORDS },
@@ -4211,8 +4295,21 @@ const KEY_CAPS_ADAPTER: Adapter = {
     // Its one word is named then, a key an object is not to be written with.
     words: Object.fromEntries(Object.keys(SPECS.get('key-caps')?.words ?? {}).map((word) => [word, 'SHORTCUTS_DIALOG_WORDS.sequence'])),
     options: {},
-    size: () => skip('a preview part: its sizes may still move'),
-    paint: () => skip('a preview part: its paints may still move'),
+    size: (size, key) => {
+        const pieces = keyCapPieces()
+        // The caps of one press are held together; the room beside `then` is the gap of the line that it stands in.
+        if (size === 'container') return pieceWhere(pieces.press)
+        if (size === 'then' && key === 'padX') {
+            return { layers: [classesOf(pieces.container).replace(/(^|\s)gap-/, '$1px-')], on: [] }
+        }
+        if (size === 'then') return withPart(pieces.container, pieces.sequence)
+        return pieceWhere(size === 'cap' ? pieces.cap : undefined)
+    },
+    paint: (_, name) => {
+        const pieces = keyCapPieces()
+        if (name === 'then') return withPart(pieces.container, pieces.sequence)
+        return pieceWhere(name === 'cap' ? pieces.cap : undefined)
+    },
     effect: () => skip('the key caps state no effects'),
     keys: {},
 }
@@ -14043,10 +14140,15 @@ const MAP_MIDDLE_ADAPTER: Adapter = {
     complete: [],
     words: {},
     options: { corner: MAP_CORNERS },
-    size: (_, key) => (key === 'cross' ? skip('an svg: read in more') : pieceWhere(mapButton(MIDDLE()))),
+    size: (size, key) => {
+        if (size === 'cross') return pieceWhere(MIDDLE().find((element) => element.attrs['data-map-middle'] !== undefined))
+        const button = mapButton(MIDDLE())
+        // The crosshair has a size of its own, not the one that the button gives its icons.
+        return pieceWhere(key === 'icon' ? MIDDLE().find((element) => element.tag === 'svg' && element.parent === button) : button)
+    },
     paint: (_, name, state) => {
         if (name === 'cross') return skip('an svg stroked rather than inked: read in more')
-        return mapButtonWhere(mapButton(MIDDLE()), state)
+        return state === 'focus' ? pieceWhere(mapButton(MIDDLE()), ['focus-visible']) : mapButtonWhere(mapButton(MIDDLE()), state)
     },
     effect: () => skip('the middle of a map states no effects'),
     keys: {
@@ -16588,13 +16690,28 @@ const CODE_READOUT_ADAPTER: Adapter = {
 
 const QR_CODE = source('components/QrCode.tsx')
 
+/** A code with its note, and the sentence in place of one. A drawn shape is filled: its fill is read as a ground or as an ink. */
+function qrCodePieces(): Record<string, Where | undefined> {
+    const drawn = draw(QrCode, { value: 'https://tidevann.example/pair', label: 'Pair a phone', note: 'Scan it' })
+    const long = draw(QrCode, { value: 'x'.repeat(4000), label: 'Pair a phone' })
+    const fills = (element: El | undefined, as: string) => classesOf(element).replace(/(^|\s)fill-/, `$1${as}-`)
+    const shape = (tag: string) => drawn.find((element) => element.tag === tag)
+    return {
+        container: pieceWhere(drawn[0]),
+        ground: { layers: [classesOf(shape('svg')), fills(shape('rect'), 'bg')], on: [] },
+        code: { layers: [fills(shape('path'), 'text')], on: [] },
+        tooLong: pieceWhere(long.find((element) => element.parent === long[0])),
+        note: pieceWhere(byText(drawn, 'span', 'Scan it')),
+    }
+}
+
 const QR_CODE_ADAPTER: Adapter = {
     wordObjects: { QR_CODE_WORDS },
     complete: ['QR_CODE_WORDS'],
     words: { tooLong: 'QR_CODE_WORDS.tooLong' },
     options: { level: propValues(QR_CODE, 'QrCodeProps', 'level') },
-    size: () => skip('a preview part: its sizes may still move'),
-    paint: () => skip('a preview part: its paints may still move'),
+    size: (size) => qrCodePieces()[size],
+    paint: (_, name) => qrCodePieces()[name],
     effect: () => skip('the QR code states no effects'),
     keys: {},
 }
