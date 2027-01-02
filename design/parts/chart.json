@@ -596,12 +596,6 @@
     },
     "drift": [
         {
-            "renderer": "sokkel-ui",
-            "what": "onPress",
-            "spec": "onPress gives the index and the name of the category that is pressed, with the pointer and with the keys.",
-            "today": "Chart has no press handler, and the chart is not a Tab stop."
-        },
-        {
             "renderer": "sokkel-egui",
             "what": "onPress",
             "spec": "onPress gives the index and the name of the category that is pressed, with the pointer and with the keys.",
@@ -612,12 +606,6 @@
             "what": "onPress",
             "spec": "onPress gives the index and the name of the category that is pressed, with the pointer and with the keys.",
             "today": "No press handler (paused)."
-        },
-        {
-            "renderer": "sokkel-ui",
-            "what": "marks of stacked panels",
-            "spec": "linked and candlestick draw each mark through every panel, with its label over the first one.",
-            "today": "kinds/linked.ts and kinds/candlestick.ts do not read marks, so the kinds draw none."
         },
         {
             "renderer": "sokkel-egui",

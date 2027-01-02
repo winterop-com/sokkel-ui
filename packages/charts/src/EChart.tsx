@@ -1,11 +1,12 @@
 'use client'
 
 import type { EChartsCoreOption, EChartsType } from 'echarts/core'
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import { useChartLook, type ChartLook } from './look'
 import { textWidth } from './look.shared'
+import { inView, pixelOf, pressAt, pressAxes, pressOf, steppedTo, type ChartPress } from './press'
 import { chartTheme } from './theme'
 import { keepZoom } from './zoom'
 import { each, fitTicks, loadEngine } from './EChart.shared'
@@ -153,6 +154,12 @@ export interface EChartProps {
     hovered?: string | null
     animate?: boolean
     handle?: Ref<ChartHandle | null>
+    /**
+     * Called with the category that the user presses, in a chart that draws along one axis of categories. A press
+     * counts anywhere in the plot, and a drag is not a press. The chart is then a Tab stop: the arrow keys, Home and
+     * End go to a category, and Enter or Space presses it.
+     */
+    onPress?: (press: ChartPress) => void
     className?: string
 }
 
@@ -163,7 +170,7 @@ export interface EChartProps {
  * to emphasize, so a legend beside the chart drives it. `handle` exports it as SVG or PNG. Keep
  * `option` stable between renders, at module level or memoized, or the chart redraws on each one.
  */
-export function EChart({ option, label, hidden = EMPTY, hovered = null, animate = false, handle, className }: EChartProps) {
+export function EChart({ option, label, hidden = EMPTY, hovered = null, animate = false, handle, onPress, className }: EChartProps) {
     const element = useRef<HTMLDivElement>(null)
     const look = useChartLook(element)
     const chart = useRef<EChartsType | null>(null)
@@ -272,6 +279,62 @@ export function EChart({ option, label, hidden = EMPTY, hovered = null, animate 
         instance.dispatchAction(named ? { type: 'highlight', seriesName: hovered } : { type: 'highlight', seriesIndex: 0, name: hovered })
     }, [ready, settled, resolved, hovered, hidden])
 
+    const axes = useMemo(() => (onPress === undefined || resolved === null ? [] : pressAxes(resolved)), [onPress === undefined, resolved])
+    const hears = axes.length > 0
+    const press = useRef(onPress)
+    useEffect(() => {
+        press.current = onPress
+    }, [onPress])
+
+    // Listened for again once each option is drawn, as drawing one can make the chart again.
+    useEffect(() => {
+        const instance = chart.current
+        if (!ready || !settled || instance === null || !hears) return
+        const surface = instance.getZr()
+        const at = (event: { offsetX: number; offsetY: number }) => pressAt(instance, axes, event.offsetX, event.offsetY)
+        // The engine gives no click after a drag.
+        const click = (event: { offsetX: number; offsetY: number }) => {
+            const pressed = at(event)
+            if (pressed !== undefined) press.current?.(pressed)
+        }
+        const move = (event: { offsetX: number; offsetY: number }) => {
+            if (at(event) !== undefined) surface.setCursorStyle('pointer')
+        }
+        surface.on('click', click)
+        surface.on('mousemove', move)
+        return () => {
+            if (instance.isDisposed()) return
+            surface.off('click', click)
+            surface.off('mousemove', move)
+        }
+    }, [ready, settled, hears, axes])
+
+    // The category that the keys went to.
+    const [stop, setStop] = useState<number | null>(null)
+    const reached = stop === null || !hears ? undefined : pressOf(axes[0], stop)
+    const leave = () => {
+        setStop(null)
+        chart.current?.dispatchAction({ type: 'hideTip' })
+    }
+    const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+        const instance = chart.current
+        if (!settled || instance === null || event.altKey || event.ctrlKey || event.metaKey) return
+        if (event.key === 'Enter' || event.key === ' ') {
+            if (reached === undefined) return
+            if (!event.repeat) onPress?.(reached)
+        } else if (event.key === 'Escape') {
+            if (reached === undefined) return
+            leave()
+        } else {
+            const view = inView(instance, axes[0], { width: event.currentTarget.clientWidth, height: event.currentTarget.clientHeight })
+            const to = view === undefined ? undefined : steppedTo(event.key, reached === undefined ? null : stop, view)
+            if (view === undefined || to === undefined) return
+            setStop(to)
+            instance.dispatchAction({ type: 'showTip', ...pixelOf(instance, axes[0], to, view.middle) })
+        }
+        event.preventDefault()
+    }
+
     useImperativeHandle(handle, () => {
         const render = async (renderer: 'svg' | 'canvas', decor: ExportDecor) => {
             const { init, ensure, ensureSvg } = await loadEngine()
@@ -308,14 +371,30 @@ export function EChart({ option, label, hidden = EMPTY, hovered = null, animate 
     }, [look, resolved, hidden])
 
     return (
-        <div
-            ref={element}
-            role="img"
-            aria-label={label}
-            data-echart=""
-            data-echart-settled={settled ? '' : undefined}
-            className={cn('relative h-full min-h-0 w-full min-w-0', className)}
-        />
+        <>
+            <div
+                ref={element}
+                role="img"
+                aria-label={label}
+                data-echart=""
+                data-echart-settled={settled ? '' : undefined}
+                tabIndex={hears ? 0 : undefined}
+                onKeyDown={hears ? onKeyDown : undefined}
+                onBlur={hears ? leave : undefined}
+                className={cn(
+                    'relative h-full min-h-0 w-full min-w-0',
+                    hears &&
+                        'rounded-md outline-none focus-visible:outline-focus focus-visible:outline-offset-focus focus-visible:outline-ring focus-visible:outline-solid',
+                    className,
+                )}
+            />
+            {/* The engine empties the chart's own element, so the words are beside it. */}
+            {hears && (
+                <span aria-live="polite" className="sr-only">
+                    {reached?.category}
+                </span>
+            )}
+        </>
     )
 }
 

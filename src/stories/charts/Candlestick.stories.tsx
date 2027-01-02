@@ -36,6 +36,7 @@ const SEASON: ChartSpec = {
     averages: [5, 20],
     zoom: ['Sep 1', 'Oct 29'],
 }
+const MARKED: ChartSpec = { ...WITH_RAIN, marks: [{ x: 'Oct 14', label: 'Storm', color: 'warning' }] }
 const BARS: ChartSpec = { ...CANDLES, ohlc: { ...LEVEL, style: 'bars' } }
 
 /** October's days at the harbor as candles: the storm in mid October lifts the level and widens the tides. */
@@ -102,6 +103,22 @@ export const OhlcBars: StoryObj = {
                 title="Water level"
                 subtitle="Harbor, per day"
                 label="The harbor's daily water level in October as OHLC bars"
+                bodyClassName="h-80"
+            />
+        </Ground>
+    ),
+}
+
+/** A storm marked through the candles and the rain under them, with its label over the candles. */
+export const Marked: StoryObj = {
+    render: () => (
+        <Ground title="Harbor, October" columns={1}>
+            <Framed
+                kind="candlestick"
+                spec={MARKED}
+                title="Water level and rain"
+                subtitle="Harbor, per day"
+                label="The harbor's daily water level in October as candles, with the storm marked"
                 bodyClassName="h-80"
             />
         </Ground>

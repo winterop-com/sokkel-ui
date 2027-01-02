@@ -1,10 +1,10 @@
 import { type TooltipRow } from '../look'
 import { tooltipMarkup } from '../look.shared'
 import { BLURRED_MARK } from '../theme'
-import { farCorners, tickWriter, lineData } from './axes'
+import { farCorners, markRoom, tickWriter, lineData } from './axes'
 import { candleShape, rose, type Candle } from './legend-candles'
 import { tones } from './legend-waterfall'
-import { LABELS_BOTTOM, PANEL_BOTTOM, PANEL_RIGHT, panelLayout, panelZoom, sharedLabels, widestTick } from './panels'
+import { LABELS_BOTTOM, PANEL_BOTTOM, PANEL_RIGHT, panelLayout, panelMarks, panelZoom, sharedLabels, widestTick } from './panels'
 import { categoryText, colorOf, unitAt, wordsOf, written, type ChartBuilder } from './spec'
 
 interface Api {
@@ -14,8 +14,6 @@ interface Api {
     visual: (key: string) => string
 }
 
-/** Above the candles, where no panel's name is written. */
-const TOP = 10
 /** The widest a candle, a bar or a volume bar is drawn. */
 const WIDEST = 14
 
@@ -54,7 +52,8 @@ const ohlcBar = (_: unknown, api: Api) => {
  * draws a moving average of the closes over each span as a line; `zoom` opens it on a window with
  * a slider under it, and a drag or a pinch zooms both panels together, as a linked chart's do.
  * The value axis fits the figures in view. Figures are written with `format` and the first `unit`,
- * the volume with the second. Reads `x`, `ohlc`, `averages`, `order`,
+ * the volume with the second. `marks` go down through both panels, labeled over the candles. Reads `x`, `ohlc`,
+ * `averages`, `order`, `marks`,
  * `colors`, `palette`, `smooth`, `format`, `unit`, `fieldNames`, `zoom`, `words`, `labelEvery` and
  * `formatCategory`.
  */
@@ -79,7 +78,7 @@ export const candlestick: ChartBuilder = (spec, look) => {
             widestTick(prices, priceTicks, look.size.label, true),
             volumeName === undefined ? 0 : widestTick(volumes, volumeTicks, look.size.label),
         )
-    const layout = panelLayout(panels === 2 ? [3, 1] : [1], TOP, zoomed ? PANEL_BOTTOM : LABELS_BOTTOM)
+    const layout = panelLayout(panels === 2 ? [3, 1] : [1], markRoom(spec, look), zoomed ? PANEL_BOTTOM : LABELS_BOTTOM)
     const axes = Array.from({ length: panels }, (_, index) => index)
     const labels = sharedLabels(spec)
 
@@ -193,6 +192,7 @@ export const candlestick: ChartBuilder = (spec, look) => {
                           ),
                       },
                   ]),
+            ...panelMarks(spec, look, categories, panels),
         ],
     }
 }

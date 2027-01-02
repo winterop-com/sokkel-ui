@@ -6,7 +6,7 @@ import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import type { PanelFigureProps } from '@winterop-com/sokkel-ui/dashboard/PanelFigure'
 import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../ChartFrame'
 import type { LegendStat } from '../ChartLegend'
-import { Chart } from '../Chart'
+import { Chart, type ChartPress } from '../Chart'
 import type { ChartSpec } from '../kinds'
 import { type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
 import { SPAN } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid.shared'
@@ -38,6 +38,8 @@ export interface BarPanelProps extends ChartFrameViewProps {
     horizontal?: boolean
     gap?: 'tight' | 'normal'
     labelEvery?: number
+    /** Called with the category that the user presses, with the pointer or with the keys. See `Chart`. */
+    onPress?: (press: ChartPress) => void
     legend?: 'list' | 'table' | 'none'
     legendStats?: readonly LegendStat[]
     span?: PanelSpan
@@ -84,6 +86,7 @@ export function BarPanel({
     horizontal,
     gap,
     labelEvery,
+    onPress,
     legend = series.length > 1 ? 'list' : 'none',
     legendStats,
     span = 'half',
@@ -154,7 +157,9 @@ export function BarPanel({
             onViewChange={onViewChange}
             className={cn(SPAN[span], className)}
         >
-            {(state) => <Chart kind="bar" label={typeof title === 'string' ? title : chartNames.bar} {...spec} {...state} />}
+            {(state) => (
+                <Chart kind="bar" label={typeof title === 'string' ? title : chartNames.bar} {...spec} {...state} onPress={onPress} />
+            )}
         </ChartFrame>
     )
 }

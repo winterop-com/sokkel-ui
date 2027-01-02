@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from 'react'
 
 import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import type { PanelFigureProps } from '@winterop-com/sokkel-ui/dashboard/PanelFigure'
-import { Chart, useSpec } from '../Chart'
+import { Chart, useSpec, type ChartPress } from '../Chart'
 import { chartLegend } from '../chart-legend.shared'
 import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../ChartFrame'
 import type { LegendStat } from '../ChartLegend'
@@ -27,6 +27,11 @@ export type ChartPanelProps = ChartSpec & {
     actions?: ReactNode
     /** The items of the dropdown menu behind the more button of the panel. */
     menu?: ReactNode
+    /**
+     * Called with the category that the user presses, with the pointer or with the keys. See
+     * `Chart`.
+     */
+    onPress?: (press: ChartPress) => void
     legend?: 'list' | 'table' | 'none'
     legendStats?: readonly LegendStat[]
     span?: PanelSpan
@@ -70,6 +75,7 @@ export function ChartPanel({
     info,
     actions,
     menu,
+    onPress,
     legend = 'list',
     legendStats,
     span = 'half',
@@ -126,7 +132,15 @@ export function ChartPanel({
             onViewChange={onViewChange}
             className={cn(SPAN[span], className)}
         >
-            {(state) => <Chart kind={kind} label={label ?? (typeof title === 'string' ? title : chartNames.chart)} {...spec} {...state} />}
+            {(state) => (
+                <Chart
+                    kind={kind}
+                    label={label ?? (typeof title === 'string' ? title : chartNames.chart)}
+                    {...spec}
+                    {...state}
+                    onPress={onPress}
+                />
+            )}
         </ChartFrame>
     )
 }

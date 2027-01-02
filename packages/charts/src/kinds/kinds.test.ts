@@ -815,6 +815,62 @@ describe('the chart kinds', () => {
     })
 })
 
+describe('marks through stacked panels', () => {
+    const ROWS = ['mon', 'tue', 'wed', 'thu'].map((day, at) => ({ day, runs: at, waits: at, open: 1, close: 2, low: 0, high: 3 }))
+    const marks = [
+        { x: 'tue', label: 'Release', color: 'info' },
+        { x: 'sun', label: 'Not here' },
+    ]
+    type Child = { type: string; x?: number; shape?: { x1: number }; style: { text?: string; stroke?: string } }
+    type Carrier = {
+        type: string
+        name: string
+        xAxisIndex: number
+        data: number[][]
+        renderItem: (params: unknown, api: unknown) => { children: Child[] } | undefined
+    }
+    const carriers = (kind: ChartKind, spec: ChartSpec) =>
+        (KINDS[kind].build(spec, LOOK) as unknown as { series: Carrier[] }).series.filter(
+            (entry) => entry.type === 'custom' && entry.name === '',
+        )
+    /** A mark drawn in a panel from 40 to 240 of a chart 250 wide, with its line at `x`. */
+    const drawn = (carrier: Carrier, x: number) =>
+        carrier.renderItem(
+            { coordSys: { x: 40, y: 20, width: 200, height: 50 } },
+            { value: (at: number) => carrier.data[0][at], coord: () => [x, 0], getWidth: () => 250 },
+        )?.children
+    const linked: ChartSpec = { rows: ROWS, x: 'day', y: ['runs', 'waits'], marks }
+
+    it('draws a line in every panel of linked charts, with the label over the first', () => {
+        const found = carriers('linked', linked)
+        expect(found.map((carrier) => [carrier.xAxisIndex, carrier.data])).toEqual([
+            [0, [[1, 0]]],
+            [1, [[1, 0]]],
+        ])
+        expect(drawn(found[0], 140)?.map((child) => child.style.text ?? child.style.stroke)).toEqual(['info', 'Release'])
+        expect(drawn(found[1], 140)?.map((child) => child.type)).toEqual(['line'])
+    })
+
+    it('draws nothing for a mark out of view, and keeps the label after the name and inside the chart', () => {
+        const [first] = carriers('linked', linked)
+        expect([drawn(first, 20), drawn(first, 260)]).toEqual([undefined, undefined])
+        const label = (x: number) => drawn(first, x)?.[1].x ?? 0
+        expect(label(140)).toBe(140.5)
+        expect(label(42)).toBeGreaterThan(60)
+        expect(label(240)).toBeLessThan(240)
+    })
+
+    it('draws them through the candles and the volume, and leaves room for the label', () => {
+        const ohlc = { open: 'open', close: 'close', low: 'low', high: 'high' }
+        const spec: ChartSpec = { rows: ROWS, x: 'day', ohlc: { ...ohlc, volume: 'runs' }, marks }
+        expect(carriers('candlestick', spec)).toHaveLength(2)
+        expect(carriers('candlestick', { ...spec, ohlc })).toHaveLength(1)
+        expect(carriers('candlestick', { ...spec, marks: undefined })).toHaveLength(0)
+        const top = (given: ChartSpec) => (KINDS.candlestick.build(given, LOOK) as unknown as { grid: { top: number }[] }).grid[0].top
+        expect(top(spec)).toBeGreaterThan(top({ ...spec, marks: undefined }))
+    })
+})
+
 describe('the kinds apart', () => {
     it('loads the same builder for every kind on its own', async () => {
         for (const kind of Object.keys(KINDS) as ChartKind[]) expect([kind, await loadKind(kind)]).toEqual([kind, KINDS[kind].build])

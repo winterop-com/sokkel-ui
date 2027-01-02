@@ -13,13 +13,15 @@ declare global {
 interface Fake {
     calls: string[]
     option: Record<string, unknown> | null
+    /** What listens to the surface, by event. */
+    heard: Map<string, (event: { offsetX: number; offsetY: number }) => void>
 }
 
 const engine = vi.hoisted(() => ({ parts: 0, made: [] as Fake[] }))
 
 vi.mock('./engine', () => ({
     init: () => {
-        const fake: Fake = { calls: [], option: null }
+        const fake: Fake = { calls: [], option: null, heard: new Map() }
         engine.made.push(fake)
         return {
             setOption: (option: Record<string, unknown>) => {
@@ -32,6 +34,16 @@ vi.mock('./engine', () => ({
             },
             dispatchAction: (action: { type: string }) => fake.calls.push(action.type),
             setTheme: () => undefined,
+            isDisposed: () => false,
+            getZr: () => ({
+                on: (name: string, hear: (event: { offsetX: number; offsetY: number }) => void) => fake.heard.set(name, hear),
+                off: (name: string) => fake.heard.delete(name),
+                setCursorStyle: (style: string) => fake.calls.push(`cursor ${style}`),
+            }),
+            // The plot is the first 100 pixels each way, with a category each 50.
+            containPixel: (_: unknown, [x, y]: number[]) => x >= 0 && x < 100 && y >= 0 && y < 100,
+            convertFromPixel: (_: unknown, pixel: number) => (pixel - 25) / 50,
+            convertToPixel: (_: unknown, index: number) => 25 + index * 50,
             resize: () => undefined,
             dispose: () => fake.calls.push('dispose'),
             renderToSVGString: () => '<svg />',
@@ -97,6 +109,51 @@ describe('EChart', () => {
         act(() => root?.render(<EChart option={{ ...BARS }} label="Runs" hovered="runs" />))
         await settle()
         expect(fake?.calls.lastIndexOf('highlight')).toBeGreaterThan(fake?.calls.lastIndexOf('setOption') ?? -1)
+    })
+
+    it('gives the category under a press, and is a hand only over the plot', async () => {
+        const onPress = vi.fn()
+        await mount(<EChart option={BARS} label="Runs" onPress={onPress} />)
+        const fake = engine.made[0]
+        fake?.heard.get('mousemove')?.({ offsetX: 200, offsetY: 10 })
+        expect(fake?.calls).not.toContain('cursor pointer')
+        fake?.heard.get('mousemove')?.({ offsetX: 80, offsetY: 10 })
+        expect(fake?.calls).toContain('cursor pointer')
+        fake?.heard.get('click')?.({ offsetX: 200, offsetY: 10 })
+        fake?.heard.get('click')?.({ offsetX: 80, offsetY: 10 })
+        expect(onPress.mock.calls).toEqual([[{ index: 1, category: 'tue' }]])
+    })
+
+    it('presses with the keys the category that the arrows went to', async () => {
+        const onPress = vi.fn()
+        await mount(<EChart option={BARS} label="Runs" onPress={onPress} />)
+        const chart = host?.querySelector<HTMLElement>('[data-echart]')
+        Object.defineProperty(chart, 'clientWidth', { value: 120 })
+        Object.defineProperty(chart, 'clientHeight', { value: 120 })
+        const key = (name: string, more: KeyboardEventInit = {}) =>
+            act(() => void chart?.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, ...more })))
+        expect(chart?.tabIndex).toBe(0)
+        key('Enter')
+        expect(onPress).not.toHaveBeenCalled()
+        key('ArrowRight')
+        key('ArrowRight')
+        expect(host?.querySelector('[aria-live]')?.textContent).toBe('tue')
+        expect(engine.made[0]?.calls).toContain('showTip')
+        key('Enter')
+        key('Enter', { repeat: true })
+        expect(onPress.mock.calls).toEqual([[{ index: 1, category: 'tue' }]])
+        key('Escape')
+        key(' ')
+        expect(onPress).toHaveBeenCalledTimes(1)
+        expect(engine.made[0]?.calls).toContain('hideTip')
+    })
+
+    it('is no Tab stop and hears no press without a handler, or without categories', async () => {
+        await mount(<EChart option={BARS} label="Runs" />)
+        expect([host?.querySelector('[data-echart]')?.getAttribute('tabindex'), engine.made[0]?.heard.size]).toEqual([null, 0])
+        act(() => root?.render(<EChart option={{ series: [{ type: 'pie', data: [1] }] }} label="Runs" onPress={() => undefined} />))
+        await settle()
+        expect([host?.querySelector('[data-echart]')?.getAttribute('tabindex'), engine.made[0]?.heard.size]).toEqual([null, 0])
     })
 
     it('fits the category labels to the exported image, as on the page', async () => {

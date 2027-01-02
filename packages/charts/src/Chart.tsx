@@ -10,10 +10,12 @@ import type { ChartKind, ChartSpec } from './kinds'
 import { CHART_PART } from './kinds/words'
 import type { ChartLook } from './look'
 import { readsHidden } from './kinds/load'
+import type { ChartPress } from './press'
 import { useBuilder } from './use-builder'
 import { sameSpec } from './Chart.shared'
 
 export { sameSpec } from './Chart.shared'
+export type { ChartPress } from './press'
 
 export type ChartProps = ChartSpec & {
     kind: ChartKind
@@ -28,6 +30,12 @@ export type ChartProps = ChartSpec & {
      */
     windowed?: boolean
     animate?: boolean
+    /**
+     * Called with the category that the user presses, in a kind that draws along categories, such as `bar`, `line`,
+     * `area` and `linked`. A press counts anywhere in the plot, and a drag that moves the part in view is not a press.
+     * The arrow keys go to a category, and Enter or Space presses it. To show the category, give it back in `marks`.
+     */
+    onPress?: (press: ChartPress) => void
     className?: string
 }
 
@@ -42,14 +50,23 @@ export type ChartProps = ChartSpec & {
  * Keep `rows` stable between renders, because the chart is built again when they change. The builder of a
  * kind loads with the first chart of that kind, together with the engine.
  */
-export function Chart({ kind, label, hidden, hovered, handle, windowed: _windowed, animate, className, ...spec }: ChartProps) {
+export function Chart({ kind, label, hidden, hovered, handle, windowed: _windowed, animate, onPress, className, ...spec }: ChartProps) {
     const kept = useSpec(spec)
     useFrameData(kind, kept)
     const build = useBuilder(kind)
     const reads = readsHidden(kind) ? hidden : undefined
     const option = useMemo(() => (build === undefined ? null : (look: ChartLook) => build(kept, look, reads)), [build, kept, reads])
     return (
-        <EChart option={option} label={label} hidden={hidden} hovered={hovered} handle={handle} animate={animate} className={className} />
+        <EChart
+            option={option}
+            label={label}
+            hidden={hidden}
+            hovered={hovered}
+            handle={handle}
+            animate={animate}
+            onPress={onPress}
+            className={className}
+        />
     )
 }
 
