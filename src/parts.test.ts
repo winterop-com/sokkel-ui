@@ -275,6 +275,7 @@ import { boxArea, MapArea, MAP_AREA_WORDS } from '@winterop-com/sokkel-ui-maps/M
 import { MapSearch, MAP_SEARCH_WORDS } from '@winterop-com/sokkel-ui-maps/MapSearch'
 import { MapMiddle } from '@winterop-com/sokkel-ui-maps/MapMiddle'
 import { MAP_RULER_WORDS, MapRuler } from '@winterop-com/sokkel-ui-maps/MapRuler'
+import { streetColors, streetStyle } from '@winterop-com/sokkel-ui-maps/street-map'
 import { TRACK_WORDS, TrackLayer, type Track, type TrackLayerProps } from '@winterop-com/sokkel-ui-maps/TrackLayer'
 import { MapContext, type MapContextValue } from '../packages/maps/src/context'
 import { defaultKeymap } from '@codemirror/commands'
@@ -446,6 +447,8 @@ interface Spec {
     kind: 'part' | 'pattern'
     /** `preview` while a new part's looks may still move: its sizes, paints and layout are not checked. */
     status?: 'preview' | 'stable'
+    /** Why only a native renderer can have the part, for one that a browser cannot have. */
+    nativeOnly?: string
     renderers: Record<string, { state: 'missing' | 'partial' | 'built' }>
     options?: Record<string, { values?: string[]; default?: unknown; context?: string }>
     sizes?: Record<string, Record<string, Length | null | undefined>>
@@ -14337,10 +14340,74 @@ const ZONE_LAYER_ADAPTER: Adapter = {
 
 // Street map
 
-/**
- * The street map is a preview part that sokkel-ui does not have as a part of its own. `MapView` draws a
- * base map in its place, and the spec's drift entries say what differs (see `DRIFT`).
- */
+/** The style of a tiled street map that the engine gets, in a scheme. */
+const streetStyleOf = (dark: boolean, labelScale = 1) =>
+    streetStyle(
+        { tiles: 'https://tiles.example/planet', credits: [{ label: 'Tidevann Charts' }] },
+        { palette: streetColors(dark), family: 'sans-serif', labelScale },
+    )
+/** A value that a layer of the street map gives the engine, in its paint or its layout. */
+function streetValue(id: string, key: string, dark = false, labelScale = 1): unknown {
+    const layer = streetStyleOf(dark, labelScale).layers.find((one) => one.id === id)
+    return { ...(layer as { layout?: object } | undefined)?.layout, ...(layer as { paint?: object } | undefined)?.paint }[key as never]
+}
+/** A color of the style as a class: `card`, a share of `foreground` on it, or a plain token. */
+function streetClass(color: unknown, prefix: string): string {
+    const share = /^color-mix\(in srgb, var\(--foreground\) (\d+)%, var\(--card\)\)$/.exec(String(color))?.[1]
+    if (share !== undefined) return `${prefix}${share === '0' ? 'card' : `foreground/${share}`}`
+    return `${prefix}${/^var\(--([a-z-]+)\)$/.exec(String(color))?.[1] ?? 'unknown'}`
+}
+/** The layers that draw a piece, as `[layer, paint, class prefix]`. Each layer of a piece has the same color. */
+const STREET_PIECES: Record<string, [RegExp, string, string][]> = {
+    park: [[/^(park|grass)$/, 'fill-color', 'bg-']],
+    wood: [[/^wood$/, 'fill-color', 'bg-']],
+    water: [
+        [/^water$/, 'fill-color', 'bg-'],
+        [/^stream$/, 'line-color', 'bg-'],
+    ],
+    path: [[/^(road|tunnel)-path$/, 'line-color', 'bg-']],
+    street: [[/^road-(street|main-far|motorway-far)$/, 'line-color', 'bg-']],
+    road: [
+        [/^road-(main|motorway)$/, 'line-color', 'bg-'],
+        [/^road-(main|motorway)-casing$/, 'line-color', 'border-'],
+    ],
+    tunnel: [
+        [/^tunnel-(street|main|motorway)$/, 'line-color', 'bg-'],
+        [/^tunnel-(main|motorway)-casing$/, 'line-color', 'border-'],
+    ],
+    border: [[/^border-/, 'line-color', 'border-']],
+    place: [
+        [/^town-name-(village|town|city|capital|country)$/, 'text-color', 'text-'],
+        [/^town-name-(village|town|city|capital|country)$/, 'text-halo-color', 'border-'],
+    ],
+    part: [
+        [/^town-name-(part|state)$/, 'text-color', 'text-'],
+        [/^town-name-(part|state)$/, 'text-halo-color', 'border-'],
+    ],
+    streetName: [
+        [/^street-name-/, 'text-color', 'text-'],
+        [/^street-name-/, 'text-halo-color', 'border-'],
+    ],
+}
+/** A piece of the street map, with the colors of its layers as classes, in both schemes. */
+function streetPiece(name: string): Where | undefined {
+    if (name === 'credits')
+        return { layers: [literalAfter(MAPS_SOURCE('MapView.tsx'), '{credits.length > 0 && (', '<p className=')], on: [] }
+    const classes = [false, true].flatMap((dark) => {
+        const on = dark ? 'dark:' : ''
+        if (name === 'ground') return [on + streetClass(streetColors(dark).ground, 'bg-')]
+        return (STREET_PIECES[name] ?? []).map(([layers, paint, prefix]) => {
+            const found = streetStyleOf(dark)
+                .layers.filter((layer) => layers.test(layer.id))
+                .map((layer) => streetClass(streetValue(layer.id, paint, dark), prefix))
+            // Two colors in one piece are no color of the contract, so the check fails.
+            return on + (new Set(found).size === 1 ? found[0] : `${prefix}unknown`)
+        })
+    })
+    return classes.length === 0 ? undefined : { layers: [classes.join(' ')], on: [] }
+}
+
+/** The street map is the `streetMap` of a base map, which `MapView` draws. Its look is a style for the map engine. */
 const STREET_MAP_ADAPTER: Adapter = {
     wordObjects: {},
     complete: [],
@@ -14348,10 +14415,71 @@ const STREET_MAP_ADAPTER: Adapter = {
     options: {
         scheme: skip('MapView has no scheme: the tone of the base map says it, dark or none for page'),
     },
-    size: () => skip('a preview part: its sizes may still move'),
-    paint: () => skip('a preview part: its paints may still move'),
+    size: () => undefined,
+    paint: (_, name) => streetPiece(name),
     effect: () => skip('the street map states no effects'),
     keys: {},
+    more: () => {
+        const grows = (id: string, paint = 'line-width') => (streetValue(id, paint) as unknown[]).slice(3).join(' ')
+        const from = (id: string) => String((streetStyleOf(false).layers.find((layer) => layer.id === id) as { minzoom?: number }).minzoom)
+        const bold = (id: string) => String((streetValue(id, 'text-font') as string[])[0] === 'SemiBold')
+        const names = streetStyleOf(false).layers.filter((layer) => layer.type === 'symbol')
+        return [
+            check('layout.halo', layoutValue(SPECS.get('street-map'), 'halo'), String(streetValue('town-name-city', 'text-halo-width'))),
+            check('layout.halo (times labelScale)', '2.4', String(streetValue('town-name-city', 'text-halo-width', false, 2))),
+            // The engine decides how far two names of one street are apart (rendererSpecific), so `apart` is not read.
+            check('layout.again', layoutValue(SPECS.get('street-map'), 'again'), String(streetValue('street-name-main', 'symbol-spacing'))),
+            check('anatomy.water (a stream: 0.8 at zoom 10, 8 at 20)', '10 0.8 20 8', grows('stream')),
+            check('anatomy.path (1 at zoom 13, 10 at 20)', '13 1 20 10', grows('road-path')),
+            check('anatomy.street (1.8 at zoom 13, 20 at 20)', '13 1.8 20 20', grows('road-street')),
+            check(
+                'anatomy.street (main roads and motorways far out)',
+                '2 1.3',
+                ['main', 'motorway'].map((road) => streetValue(`road-${road}-far`, 'line-width')).join(' '),
+            ),
+            check('anatomy.road (main: 2 at zoom 10, 20 at 20, from 11)', '10 2 20 20, 11', `${grows('road-main')}, ${from('road-main')}`),
+            check('anatomy.road (the casing of a main road)', '10 3 20 23', grows('road-main-casing')),
+            check(
+                'anatomy.road (motorway: 1.3 at zoom 6, 30 at 20, from 6)',
+                '6 1.3 20 30, 6',
+                `${grows('road-motorway')}, ${from('road-motorway')}`,
+            ),
+            check('anatomy.road (the casing of a motorway)', '6 3 20 40', grows('road-motorway-casing')),
+            check('anatomy.border (a country: 1 at zoom 3, 2.5 at 12)', '3 1 12 2.5', grows('border-country')),
+            check(
+                'anatomy.border (a region: 0.8 at zoom 7, 1.5 at 11, dashed 3 on 2)',
+                '7 0.8 11 1.5, 3 2',
+                `${grows('border-region')}, ${(streetValue('border-region', 'line-dasharray') as number[]).join(' ')}`,
+            ),
+            check(
+                'anatomy.streetName (named from zoom 12, streets from 15, paths from 16)',
+                '12 12 15 16',
+                ['motorway', 'main', 'street', 'path'].map((road) => from(`street-name-${road}`)).join(' '),
+            ),
+            check('anatomy.streetName (bends 30 at most)', '30', String(streetValue('street-name-main', 'text-max-angle'))),
+            check('pieces.streetName (11 at zoom 12, 13 from 16)', '12 11 16 13', grows('street-name-main', 'text-size')),
+            check(
+                'pieces.place (a city 11 to 18, a town 12 to 14, a village 10 to 12)',
+                '4 11 11 18, 7 12 11 14, 7 10 11 12',
+                ['city', 'town', 'village'].map((place) => grows(`town-name-${place}`, 'text-size')).join(', '),
+            ),
+            check(
+                'pieces.place (a country and a capital at 600, a city not)',
+                'true true false',
+                ['country', 'capital', 'city'].map((place) => bold(`town-name-${place}`)).join(' '),
+            ),
+            check(
+                'pieces.part (in capitals, 9 at zoom 10, 10.5 from 13)',
+                'uppercase 10 9 13 10.5',
+                `${String(streetValue('town-name-part', 'text-transform'))} ${grows('town-name-part', 'text-size')}`,
+            ),
+            check(
+                'standsOn (the halo of every name is the ground)',
+                'true',
+                String(names.length > 0 && names.every((name) => streetValue(name.id, 'text-halo-color') === streetColors(false).ground)),
+            ),
+        ]
+    },
 }
 
 // Coverage layer
@@ -15186,18 +15314,11 @@ const DETECTION_OVERLAY_ADAPTER: Adapter = {
         },
     },
     more: () => {
-        const tags = detectionOverlay({ ids: true }).filter(
-            (element) => element.text.includes('person') || element.text.includes('vehicle'),
-        )
         const looks = (['box', 'brackets', 'marker'] as const).map(
             (look) => detectionMarks(detectionOverlay({ look }))[0]?.attrs['data-look'],
         )
         return [
-            check(
-                'anatomy.tag (label, id with ids, then a whole percent)',
-                'person p-1 90%',
-                tags.find((tag) => tag.text.startsWith('person'))?.text,
-            ),
+            check('anatomy.tag (label, id with ids, then a whole percent)', 'person p-1 90%', detectionPieces({ ids: true }).tag?.text),
             check('options.look (each look drawn)', 'box brackets marker', looks.join(' ')),
             check('sizes.box.width (the outline, 2 wide)', '2', /\bborder-(\d)\b/.exec(classesOf(detectionPieces().mark))?.[1]),
             check(
@@ -20690,9 +20811,12 @@ async function holds(id: string, ...aspects: string[]) {
     expect(differing.map((one) => said(id, one))).toEqual([])
 }
 
-/** The specs held here: all but a preview part that only a native renderer has, recorded missing in sokkel-ui. */
+/**
+ * The specs held here: all but a part that sokkel-ui does not have. Such a part is in preview, or `nativeOnly` says why
+ * a browser cannot have it.
+ */
 const HELD = [...SPECS.values()]
-    .filter((spec) => !(spec.status === 'preview' && spec.renderers['sokkel-ui'].state === 'missing'))
+    .filter((spec) => !(spec.renderers['sokkel-ui'].state === 'missing' && (spec.status === 'preview' || spec.nativeOnly !== undefined)))
     .map((spec) => spec.id)
 
 describe('the design pin', () => {
@@ -20705,6 +20829,11 @@ describe('the design pin', () => {
     })
 })
 
+/** The checks of a part's looks, which can still move while it is in preview. */
+const LOOKS = ['sizes.', 'variants.', 'pieces.', 'states.', 'layout.']
+/** The checks that have a test of their own below. */
+const ASPECTS = [...LOOKS, 'words.', 'messages.', 'options.', 'keyboard.', 'routes.']
+
 for (const id of HELD) {
     // A preview spec's sizes, paints and layout may still move, so only its words, options, keys and routes are held.
     const preview = SPECS.get(id)?.status === 'preview'
@@ -20716,6 +20845,11 @@ for (const id of HELD) {
         it.skipIf(preview)('paints each state as the spec does', () => holds(id, 'variants.', 'pieces.', 'states.'))
         it('handles the keys the spec binds', () => holds(id, 'keyboard.'))
         it('meets the rest of the spec', () => (preview ? holds(id, 'routes.') : holds(id, 'routes.', 'layout.')))
+        // A check under another name, such as `anatomy.`, is held too, so that none is made and never read.
+        it('meets every other check', async () => {
+            const names = new Set((await checksOf(id)).map((one) => `${one.key.split('.')[0]}.`))
+            await holds(id, ...[...names].filter((name) => !ASPECTS.includes(name) && !(preview && LOOKS.includes(name))))
+        })
         it("states its drift: each of sokkel-ui's drift entries still differs, and nothing else is allowed to", async () => {
             const spec = SPECS.get(id)
             const checks = await checksOf(id)
