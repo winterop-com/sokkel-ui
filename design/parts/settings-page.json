@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "settings-page",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "7c348f3"},
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},

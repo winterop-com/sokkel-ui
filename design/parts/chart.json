@@ -4,7 +4,7 @@
     "kind": "part",
     "status": "stable",
     "renderers": {
-        "sokkel-ui": {"state": "built", "as_of": "ea2e535"},
+        "sokkel-ui": {"state": "partial", "as_of": "53798d7"},
         "sokkel-egui": {
             "state": "partial",
             "as_of": "ec8e76b8",
@@ -143,7 +143,11 @@
         },
         "marks": {
             "type": "rows",
-            "does": "Lines down the chart at categories of x ({ x, label?, color? }), such as the start of a forecast, or a release (markLine)."
+            "does": "Lines down the chart at categories of x ({ x, label?, color? }), such as the start of a forecast, a release, or the place that the app holds (markLine). linked and candlestick draw each mark through every panel, with one label, over the first panel. The label goes after the name of that panel and stays inside the chart. A mark that is not in view is not drawn."
+        },
+        "onPress": {
+            "type": "callback",
+            "does": "Called with the category that the user presses ({ index, category }), in a kind that draws along categories (bar, line, area, step, range, fan, dual, linked, candlestick and others). index is the place among all categories, also those that a zoom leaves out of view. A press counts anywhere in the plot, and the pointer is then a hand over it. A drag that moves the part in view is not a press. The app keeps the category, and gives it back in marks to show it."
         },
         "targets": {
             "type": "rows",
@@ -511,6 +515,12 @@
             "keys": ["Enter", "Space"],
             "does": "Hides or shows the series of an entry. Focus on an entry emphasizes its series.",
             "when": "a legend entry has focus"
+        },
+        {
+            "id": "press-category",
+            "keys": ["Enter", "Space"],
+            "does": "Presses the category that the arrow keys went to, as a press with the pointer does.",
+            "when": "onPress is given, and the chart has focus"
         }
     ],
     "words": {
@@ -585,6 +595,42 @@
         ]
     },
     "drift": [
+        {
+            "renderer": "sokkel-ui",
+            "what": "onPress",
+            "spec": "onPress gives the index and the name of the category that is pressed, with the pointer and with the keys.",
+            "today": "Chart has no press handler, and the chart is not a Tab stop."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "onPress",
+            "spec": "onPress gives the index and the name of the category that is pressed, with the pointer and with the keys.",
+            "today": "No press handler (archived)."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "onPress",
+            "spec": "onPress gives the index and the name of the category that is pressed, with the pointer and with the keys.",
+            "today": "No press handler (paused)."
+        },
+        {
+            "renderer": "sokkel-ui",
+            "what": "marks of stacked panels",
+            "spec": "linked and candlestick draw each mark through every panel, with its label over the first one.",
+            "today": "kinds/linked.ts and kinds/candlestick.ts do not read marks, so the kinds draw none."
+        },
+        {
+            "renderer": "sokkel-egui",
+            "what": "marks of stacked panels",
+            "spec": "linked and candlestick draw each mark through every panel, with its label over the first one.",
+            "today": "The marks of these two kinds are not compared (archived)."
+        },
+        {
+            "renderer": "sokkel-tui",
+            "what": "marks of stacked panels",
+            "spec": "linked and candlestick draw each mark through every panel, with its label over the first one.",
+            "today": "The marks of these two kinds are not compared (paused)."
+        },
         {
             "renderer": "sokkel-egui",
             "what": "percent axis",

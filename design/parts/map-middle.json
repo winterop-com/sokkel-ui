@@ -2,7 +2,7 @@
     "$schema": "../schema/part.schema.json",
     "id": "map-middle",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {"state": "built", "as_of": "4ebe63d"},
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
@@ -49,6 +49,7 @@
             "icon": 16,
             "text": "text.action",
             "radius": "radius-control",
+            "radiusMax": 12,
             "phoneMinHeight": "spacing-finger"
         }
     },

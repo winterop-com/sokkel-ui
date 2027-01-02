@@ -2,12 +2,12 @@
     "$schema": "../schema/part.schema.json",
     "id": "street-map",
     "kind": "part",
-    "status": "preview",
+    "status": "stable",
     "renderers": {
         "sokkel-ui": {
             "state": "partial",
             "as_of": "1b74b30",
-            "note": "The streetMap of a base map, from tiles or from the app's own streets. A name can be under the label of a point or a track. The default base maps are still OpenFreeMap's own Positron and Dark styles."
+            "note": "The streetMap of a base map, from tiles or from the app's own streets. QUIET_BASEMAP is a ready one. It is an option: the default base maps are OpenFreeMap's own Positron and Dark styles. A name can be under the label of a point or a track."
         },
         "sokkel-egui": {"state": "missing", "as_of": "ed5558c", "note": "Deprecated: sokkel-egui gets no new parts."},
         "sokkel-tui": {"state": "missing", "as_of": "86b0984", "note": "Its maps stand on outlines."},
