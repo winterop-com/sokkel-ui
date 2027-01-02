@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useMemo, useState } from 'react'
 
 import type { ChartSpec } from '@winterop-com/sokkel-ui-charts/kinds'
+import { ChartPanel } from '@winterop-com/sokkel-ui-charts/dashboard/ChartPanel'
 import { Segmented } from '@winterop-com/sokkel-ui/Segmented'
 import { RAIN_DAYS } from '../fixtures/rainDays'
 import { Framed, Ground } from './Ground'
@@ -105,6 +106,38 @@ export const Zoomed: StoryObj = {
                     label="Each region's river flow per day, zoomed in to August"
                     bodyClassName="h-96"
                     actions={<Segmented label="Scale" value={scales} options={SCALES} onValueChange={setScales} />}
+                />
+            </Ground>
+        )
+    },
+}
+
+/**
+ * Press a day to mark it in every panel, and press it again to take the mark away. The app keeps the day, and gives
+ * it back in `marks`. With the keys, go to a day with the arrows and press Enter.
+ */
+export const Pressed: StoryObj = {
+    name: 'Pressed day',
+    render: function Render() {
+        const [day, setDay] = useState<string | undefined>('Aug 14')
+        const spec = useMemo<ChartSpec>(
+            () => ({
+                ...RAIN_AND_FLOW,
+                marks: [{ x: 'Jun 4', label: 'New gauge', color: 'info' }, ...(day === undefined ? [] : [{ x: day, label: day }])],
+            }),
+            [day],
+        )
+        return (
+            <Ground title="Rivers, June to October" columns={1}>
+                <ChartPanel
+                    kind="linked"
+                    {...spec}
+                    title="Rain and flow"
+                    subtitle={day === undefined ? 'South Asia, press a day' : `South Asia, ${day}`}
+                    label="Daily rainfall over the river's flow in South Asia"
+                    bodyClassName="h-80"
+                    span="full"
+                    onPress={({ category }) => setDay((held) => (held === category ? undefined : category))}
                 />
             </Ground>
         )

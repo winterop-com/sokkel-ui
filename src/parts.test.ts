@@ -13080,12 +13080,6 @@ const SORTABLE_GRID_ADAPTER: Adapter = {
  * for a drift no class or word shows.
  */
 const DRIFT: Record<string, Record<string, readonly string[] | (() => boolean)>> = {
-    chart: {
-        onPress: ['keyboard.press-category'],
-        // A builder that draws marks reads them from the spec.
-        'marks of stacked panels': () =>
-            ['linked.ts', 'candlestick.ts'].every((kind) => !chartSource(`kinds/${kind}`).includes('spec.marks')),
-    },
     'street-map': {
         // The engine places only the names of a layer that has a `text-field`.
         "a name below a layer's label": () =>

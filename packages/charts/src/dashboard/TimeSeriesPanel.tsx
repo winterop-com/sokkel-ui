@@ -6,7 +6,7 @@ import { cn } from '@winterop-com/sokkel-ui/lib/cn'
 import type { PanelFigureProps } from '@winterop-com/sokkel-ui/dashboard/PanelFigure'
 import { ChartFrame, type ChartFrameViewProps, type ChartFrameWords } from '../ChartFrame'
 import type { LegendStat } from '../ChartLegend'
-import { Chart } from '../Chart'
+import { Chart, type ChartPress } from '../Chart'
 import type { ChartSpec, ChartTarget } from '../kinds'
 import { type PanelSpan } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid'
 import { SPAN } from '@winterop-com/sokkel-ui/dashboard/DashboardGrid.shared'
@@ -50,6 +50,8 @@ export interface TimeSeriesPanelProps extends ChartFrameViewProps {
     max?: number
     /** Labels every nth time on the axis. Without it, ECharts chooses. */
     labelEvery?: number
+    /** Called with the category that the user presses, with the pointer or with the keys. See `Chart`. */
+    onPress?: (press: ChartPress) => void
     legend?: 'list' | 'table' | 'none'
     legendStats?: readonly LegendStat[]
     span?: PanelSpan
@@ -104,6 +106,7 @@ export function TimeSeriesPanel({
     min,
     max,
     labelEvery,
+    onPress,
     legend = 'list',
     legendStats,
     span = 'half',
@@ -176,7 +179,15 @@ export function TimeSeriesPanel({
             onViewChange={onViewChange}
             className={cn(SPAN[span], className)}
         >
-            {(state) => <Chart kind={kind} label={typeof title === 'string' ? title : chartNames.timeSeries} {...spec} {...state} />}
+            {(state) => (
+                <Chart
+                    kind={kind}
+                    label={typeof title === 'string' ? title : chartNames.timeSeries}
+                    {...spec}
+                    {...state}
+                    onPress={onPress}
+                />
+            )}
         </ChartFrame>
     )
 }

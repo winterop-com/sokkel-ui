@@ -89,6 +89,18 @@ describe('dashboard panels', () => {
         })
     }
 
+    it('gives the press of its chart to the app', () => {
+        const onPress = vi.fn()
+        for (const panel of [
+            <TimeSeriesPanel title="Runs" x={X} series={SERIES} onPress={onPress} />,
+            <BarPanel title="Runs" x={X} series={SERIES} onPress={onPress} />,
+            <ChartPanel kind="linked" title="Runs" rows={[{ time: '00:00', runs: 12 }]} x="time" y="runs" onPress={onPress} />,
+        ]) {
+            const chart = (frameOf(panel).children as (state: object) => ReactElement<{ onPress?: unknown }>)({})
+            expect(chart.props.onPress).toBe(onPress)
+        }
+    })
+
     it("TimeSeriesPanel draws its marks as the chart spec's targets, beside its thresholds", () => {
         const marks = [{ value: 40, label: 'Limit', color: 'warning' }]
         const frame = frameOf(

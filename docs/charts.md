@@ -138,6 +138,14 @@ Each value axis is shared with the same axis of the other charts:
 - The bins of a histogram are cut from the numbers of every chart.
 - The spokes of a radar and the scale of a bullet chart end where the furthest chart reaches.
 
+**A press.** `onPress` of a `Chart` gives the category that the user presses, as `{ index, category }`.
+
+- It works in each kind that draws along one axis of categories, such as `bar`, `line`, `area` and `linked`.
+- A press counts anywhere in the plot. A drag is not a press.
+- The chart is then a Tab stop. The arrow keys, Home and End go to a category, and Enter or Space presses it.
+- To show the category, keep it in the app and give it back in `marks`. The story Charts/Linked/Pressed day does this.
+- `ChartPanel`, `TimeSeriesPanel` and `BarPanel` have `onPress` too.
+
 **In a dashboard.** `ChartPanel` is a dashboard panel of a `Chart`. It takes the same `kind` and fields.
 It adds the title of the panel, its span in a `DashboardGrid`, a legend, and loading and empty states.
 The other dashboard panels draw what dashboards draw most, each with its own props:
@@ -232,7 +240,7 @@ below says which.
 | `points`         | The field drawn as dots, not a line: a fan's observed truth.                                                                                                                                                                        |
 | `history`        | The field drawn as a solid line on the rows before a fan's forecast starts.                                                                                                                                                         |
 | `bridge`         | Whether the median of a fan is drawn from the last `history` figure, so that history and forecast look like one line. True by default.                                                                                              |
-| `marks`          | Lines down the chart at categories of `x`, each dashed, with a `label` at its top and a `color` token: where a forecast starts.                                                                                                     |
+| `marks`          | Lines down the chart at categories of `x`, each dashed, with a `label` at its top and a `color` token: where a forecast starts. In `linked` and `candlestick` they go through every panel.                                          |
 | `ohlc`           | The fields that a candlestick reads its `open`, `high`, `low` and `close` from. Its `volume` is drawn as bars in a panel under it. Its `style` is `candles` (the default) or `bars`.                                                |
 | `averages`       | Moving averages a candlestick draws over its closes, each a line over this many categories: `[5, 20]`.                                                                                                                              |
 
@@ -348,9 +356,9 @@ On a phone, gauges are two to a row, with their figures at `--chart-stat-size-sm
 
 ### Linked
 
-| Kind     | For                                                                                        | Reads                                                                                                                                                                           | Story         |
-| -------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| `linked` | Panels on one shared axis, one per `y` field or per series, pointed at and zoomed together | `x`, `y`, `series`, `aggregate`, `order`, `seriesOrder`, `scales`, `panels`, `zoom`, `colors`, `fill`, `smooth`, `fieldNames`, `format`, `unit`, `labelEvery`, `formatCategory` | Charts/Linked |
+| Kind     | For                                                                                        | Reads                                                                                                                                                                                    | Story         |
+| -------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| `linked` | Panels on one shared axis, one per `y` field or per series, pointed at and zoomed together | `x`, `y`, `series`, `aggregate`, `order`, `seriesOrder`, `scales`, `panels`, `zoom`, `marks`, `colors`, `fill`, `smooth`, `fieldNames`, `format`, `unit`, `labelEvery`, `formatCategory` | Charts/Linked |
 
 Each panel has a value axis of its own.
 
@@ -367,9 +375,9 @@ Each panel has a value axis of its own.
 
 ### Open, high, low and close
 
-| Kind          | For                                                                                         | Reads                                                                                                                                            | Story              |
-| ------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| `candlestick` | Prices or readings over time: a candle per category from its open to its close, low to high | `x`, `ohlc`, `averages`, `order`, `zoom`, `colors`, `palette`, `smooth`, `format`, `unit`, `fieldNames`, `words`, `labelEvery`, `formatCategory` | Charts/Candlestick |
+| Kind          | For                                                                                         | Reads                                                                                                                                                     | Story              |
+| ------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `candlestick` | Prices or readings over time: a candle per category from its open to its close, low to high | `x`, `ohlc`, `averages`, `order`, `zoom`, `marks`, `colors`, `palette`, `smooth`, `format`, `unit`, `fieldNames`, `words`, `labelEvery`, `formatCategory` | Charts/Candlestick |
 
 - **Tones.** A category that closes at or above its open rises, in the `good` tone. One that closes
   below its open falls, in the `critical` tone. The rises and falls of a waterfall are the same.

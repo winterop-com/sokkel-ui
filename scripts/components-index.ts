@@ -242,6 +242,7 @@ export const PRIVATE: Partial<Record<PackageDir, Record<string, string>>> = {
         theme: 'the ECharts theme drawn from the tokens',
         'use-builder': "a kind's builder, loaded with the first chart of that kind",
         zoom: "the window a chart's zoom keeps",
+        press: 'The category under a press or a key in EChart',
     },
     maps: {
         color: 'tokens resolved to colors maplibre can draw',

@@ -2,7 +2,7 @@ import { type ChartLook } from '../look'
 import { tooltipMarkup } from '../look.shared'
 import { farCorners, fading, tickWriter, lineData } from './axes'
 import { shaped } from './legend-series'
-import { panelLayout, panelZoom, PANEL_RIGHT, sharedLabels, widestTick } from './panels'
+import { panelLayout, panelMarks, panelZoom, PANEL_RIGHT, sharedLabels, widestTick } from './panels'
 import { written, categoryText, colorOf, isFigure, unitAt, type ChartBuilder, type LinkedPanel } from './spec'
 
 const NO_STYLE: LinkedPanel = {}
@@ -15,7 +15,8 @@ const NO_STYLE: LinkedPanel = {}
  * under the last panel, dragging across a panel, and a pinch or Ctrl and the wheel. `panels` says
  * how each is drawn: as bars, a line or an area, standing or hanging from its top, and its share of
  * the height. `zoom` sets the part in view at first. The legend's hidden series drop their panels.
- * Reads `x`, `y`, `series`, `aggregate`, `order`, `seriesOrder`, `colors`, `format`, `unit`,
+ * `marks` go down through every panel, labeled over the first one. Reads `x`, `y`, `series`, `aggregate`, `order`,
+ * `seriesOrder`, `colors`, `format`, `unit`, `marks`,
  * `fieldNames`, `smooth`, `fill`, `labelEvery`, `formatCategory`, `scales`, `panels` and `zoom`.
  */
 export const linked: ChartBuilder = (spec, look, hidden) => {
@@ -113,6 +114,7 @@ export const linked: ChartBuilder = (spec, look, hidden) => {
                 seriesOf(panel, index, spec.smooth === true, spec.fill, look, colorOf(spec, look, panel.name, panel.index)),
             ),
             ...(shared ? sharedScale(panels, categories.length) : []),
+            ...panelMarks(spec, look, categories, panels.length, spec.fieldNames?.[panels[0].name] ?? panels[0].name),
         ],
     }
 }

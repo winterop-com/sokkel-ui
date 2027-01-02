@@ -6,6 +6,16 @@ import { textWidth, withAlpha } from '../look.shared'
 import { niceExtent } from '../scales'
 import { categoryLabels, type ChartSpec } from './spec'
 
+interface MarkArea {
+    coordSys: { x: number; y: number; width: number; height: number }
+}
+
+interface MarkApi {
+    value: (dimension: number) => number
+    coord: (point: [number, number]) => [number, number]
+    getWidth: () => number
+}
+
 /** The height the fixed parts of stacked panels are laid out against, in pixels; a taller chart widens its gaps in proportion. */
 const NOMINAL = 320
 /** Above the first panel, for its name. */
@@ -18,6 +28,8 @@ export const PANEL_BOTTOM = 58
 export const LABELS_BOTTOM = 26
 /** The zoom slider's height and its distance from the bottom. */
 const SLIDER = { height: 18, bottom: 6 }
+/** Between a panel's name and the label of a mark. */
+const NAME_ROOM = 8
 /** The room at the panels' end. */
 export const PANEL_RIGHT = 10
 
@@ -74,6 +86,67 @@ export function sharedLabels(spec: ChartSpec) {
         ...(spec.labelEvery === undefined ? {} : { interval: spec.labelEvery - 1 }),
         ...categoryLabels(spec),
     }
+}
+
+/**
+ * The spec's marks through stacked panels: an unseen series for each panel, with a dashed line down it at each mark
+ * in view. The first panel has the labels above it. A label is centered on its line, but starts after `name`, the
+ * text above the start of that panel, and stays inside the chart.
+ */
+export function panelMarks(spec: ChartSpec, look: ChartLook, categories: readonly string[], panels: number, name = '') {
+    const marks = (spec.marks ?? []).flatMap((mark) => {
+        const at = categories.indexOf(mark.x)
+        return at < 0 ? [] : [{ at, label: mark.label, color: mark.color === undefined ? look.muted : look.token(mark.color) }]
+    })
+    if (marks.length === 0) return []
+    const size = look.size.small
+    const lineOf = (panel: number) => (params: MarkArea & { dataIndex: number }, api: MarkApi) => {
+        const mark = marks[api.value(1)]
+        const { x: left, y: top, width, height } = params.coordSys
+        const x = Math.round(api.coord([api.value(0), 0])[0]) + 0.5
+        if (x < left - 1 || x > left + width + 1) return undefined
+        // A mark stays as it is while the legend emphasizes a series.
+        const line = {
+            type: 'line',
+            shape: { x1: x, y1: top, x2: x, y2: top + height },
+            style: { stroke: mark.color, lineWidth: 1, lineDash: [4, 4] },
+            blur: { style: { opacity: 1 } },
+        }
+        if (panel > 0 || mark.label === undefined) return { type: 'group', children: [line] }
+        const half = textWidth(mark.label, size) / 2
+        const from = left + (name === '' ? 0 : textWidth(name, size) + NAME_ROOM)
+        const center = Math.max(Math.min(x, api.getWidth() - half - 2), from + half)
+        return {
+            type: 'group',
+            children: [
+                line,
+                {
+                    type: 'text',
+                    x: center,
+                    y: top - 8,
+                    style: { text: mark.label, fill: mark.color, font: `${size}px ${look.font}`, align: 'center', verticalAlign: 'bottom' },
+                    blur: { style: { opacity: 1 } },
+                },
+            ],
+        }
+    }
+    return Array.from({ length: panels }, (_, panel) => ({
+        type: 'custom',
+        name: '',
+        silent: true,
+        clip: false,
+        z: 5,
+        xAxisIndex: panel,
+        yAxisIndex: panel,
+        // The second value is the mark's place in the list, and is on no axis.
+        dimensions: ['category', { name: 'mark', type: 'ordinal' }],
+        encode: { x: 0, y: -1, tooltip: [] },
+        data: marks.map((mark, index) => [mark.at, index]),
+        renderItem: lineOf(panel),
+        tooltip: { show: false },
+        emphasis: { disabled: true },
+        animation: false,
+    }))
 }
 
 /** The part of the axis `zoom` opens on: in percent, or by its first and last category. */
